@@ -1,6 +1,6 @@
 function collectionGameVersions(game){
   if(!window.RGLGallery?.active || !game.gameGroup || JTDData.isAddon(game)) return [game];
-  return GAMES.filter(copy => copy.gameGroup === game.gameGroup && !JTDData.isAddon(copy));
+  return GAMES.filter(copy => copy.gameGroup === game.gameGroup && copy.plateforme === game.plateforme && !JTDData.isAddon(copy));
 }
 
 (() => {
@@ -14,11 +14,12 @@ function collectionGameVersions(game){
   const back = byId('gallery-sheet-back');
   const overlay = byId('modal-overlay');
   const sheetGame = () => GAMES.find(game => game.id === editingId);
-  const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? 'group:'+game.gameGroup : 'purchase:'+game.id;
+  const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? JSON.stringify([game.gameGroup,game.plateforme]) : 'purchase:'+game.id;
   const platformOf = game => JTDData.effectivePlatform(game,GAMES);
   const formatOf = game => JTDData.isAddon(game) ? contentKind(game) : JTDData.isDigital(game) ? 'Numérique' : 'Physique';
   const shortPlatform = name => name.replace(/^PlayStation\s*(\d+)$/i,'PS$1').replace(/^Nintendo /i,'');
-  const settings = [display,group];
+  const density=byId('gallery-density');
+  const settings = [display,group,density];
   let preferredGroup=group.value;
   for(const field of settings){
     try{
@@ -53,10 +54,17 @@ function collectionGameVersions(game){
         '<span class="gallery-format" title="'+escapeHTML(format)+'" aria-label="'+escapeHTML(format)+'">'+icon+'</span></span>';
     }).join('');
     card.querySelector('.card-identity').append(marks);
+    if(JTDData.isAddon(game)){
+      const label=document.createElement('span');
+      label.className='gallery-addon-ribbon';
+      label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC';
+      card.querySelector('.card-banner').append(label);
+    }
     return card;
   }
   function renderGallery(grid,games){
     grid.dataset.view='rgl';
+    grid.dataset.density=density.value;
     const singlePlatform=!!state.platform;
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;
@@ -132,7 +140,7 @@ function collectionGameVersions(game){
     search.addEventListener('input',()=>{
       const needle=JTDData.searchKey(search.value.trim());
       const choices=needle ? GAMES.filter(candidate=>!JTDData.isAddon(candidate) &&
-        groupKey(candidate)!==groupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
+        candidate.plateforme===game.plateforme && groupKey(candidate)!==groupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
       target.replaceChildren(new Option('Choisir un autre achat',''),...choices.map(candidate=>new Option(candidate.nom+' · '+candidate.plateforme,candidate.id)));
       optionsFor(null);
     });
@@ -140,9 +148,9 @@ function collectionGameVersions(game){
     submit.addEventListener('click',()=>{
       const selected=GAMES.find(item=>item.id===target.value);
       const current=sheetGame();
-      if(!selected || !current || groupKey(selected)===groupKey(current)) return;
+      if(!selected || !current || selected.plateforme!==current.plateforme || groupKey(selected)===groupKey(current)) return;
       const ids=new Set([...collectionGameVersions(current),...collectionGameVersions(selected)].map(copy=>copy.id));
-      const gameGroup=selected.gameGroup || current.gameGroup || crypto.randomUUID();
+      const gameGroup=crypto.randomUUID();
       saveGroup(GAMES.map(copy=>ids.has(copy.id)?{...copy,gameGroup,status:status.value || null}:copy),current.id);
     });
     return panel;
@@ -188,39 +196,50 @@ function collectionGameVersions(game){
     const identity=byId('f-identity-summary');
     identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom});
     identity.querySelector('.identity-edit-btn')?.remove();
+    identity.querySelector('.identity-copy > span')?.classList.add('gallery-sheet-platform');
     const heading=document.createElement('h3');
     heading.className='form-section-title';
     heading.textContent='Jeu';
     purchaseSection.append(heading,groupingPanel(game));
-    for(const copy of copies){
-      const row=document.createElement('div');
-      row.className='gallery-purchase-row';
-      const info=document.createElement('div');
-      info.className='gallery-purchase-info';
-      const format=formatOf(copy);
-      const formatIcon=MEDIA_ICONS[JTDData.isDigital(copy)?'digital':'physical'];
-      info.innerHTML='<div class="gallery-purchase-title">'+platformMark(copy.plateforme)+
-        '<strong>'+escapeHTML(copy.plateforme)+'</strong><span class="gallery-purchase-format">'+formatIcon+escapeHTML(format)+'</span></div>';
-      const fields=[
-        ['Prix',copy.prix!=null?purchaseMoney(copy):''],
-        ['Date d’achat',copy.date?dateFR(copy.date):''],
-        ['Enseigne',copy.source]
-      ].filter(([,value])=>value);
-      if(fields.length){
-        const details=document.createElement('dl');
-        details.className='gallery-purchase-details';
-        details.innerHTML=fields.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(value)+'</dd></div>').join('');
-        info.append(details);
+    for(const digital of [false,true]){
+      const purchases=copies.filter(copy=>JTDData.isDigital(copy)===digital);
+      if(!purchases.length) continue;
+      const formatLabel=document.createElement('h4');
+      formatLabel.className='gallery-format-heading';
+      formatLabel.innerHTML=MEDIA_ICONS[digital?'digital':'physical']+(digital?'Numérique':'Physique');
+      purchaseSection.append(formatLabel);
+      for(const copy of purchases){
+        const row=document.createElement('div');
+        row.className='gallery-purchase-row';
+        const info=document.createElement('div');
+        info.className='gallery-purchase-info';
+        const format=formatOf(copy);
+        info.innerHTML='<div class="gallery-purchase-title"><strong>'+escapeHTML(copy.nom)+'</strong></div>';
+        const fields=[
+          ['Prix',copy.prix!=null?purchaseMoney(copy):''],
+          ['Date d’achat',copy.date?dateFR(copy.date):''],
+          ['Enseigne',copy.source]
+        ].filter(([,value])=>value);
+        if(fields.length){
+          const details=document.createElement('dl');
+          details.className='gallery-purchase-details';
+          details.innerHTML=fields.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(value)+'</dd></div>').join('');
+          info.append(details);
+        }
+        const edit=document.createElement('button');
+        edit.type='button';
+        edit.className='gallery-purchase-edit';
+        edit.title='Modifier cet achat';
+        edit.setAttribute('aria-label','Modifier cet achat · '+copy.plateforme+' · '+format);
+        edit.innerHTML=contextEditIcon();
+        edit.onclick=()=>editPurchase(copy);
+        const art=collectionSquareArtwork(copy);
+        const thumb=document.createElement('div');
+        thumb.className='gallery-purchase-thumb'+gameImageClass(art);
+        thumb.innerHTML=art.image ? gameImageHtml(art) : platformMark(copy.plateforme);
+        row.append(thumb,info,edit);
+        purchaseSection.append(row);
       }
-      const edit=document.createElement('button');
-      edit.type='button';
-      edit.className='gallery-purchase-edit';
-      edit.title='Modifier cet achat';
-      edit.setAttribute('aria-label','Modifier cet achat · '+copy.plateforme+' · '+format);
-      edit.innerHTML=contextEditIcon();
-      edit.onclick=()=>editPurchase(copy);
-      row.append(info,edit);
-      purchaseSection.append(row);
     }
     purchaseSection.classList.remove('hidden');
     overlay.classList.add('gallery-sheet-purchases-visible');

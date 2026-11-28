@@ -84,7 +84,7 @@ function buildPreviewCollectionDemo(){
     const first=games[0];
     first.gameGroup='demo-jardins-aster';
     first.status='termine';
-    games.push({...first,id:'demo-collection-aster-ps4',plateforme:'PlayStation 4',format:'Numérique',prix:19.99});
+    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',prix:19.99});
   }
   return games;
 }
@@ -104,7 +104,7 @@ function decoratePreviewData(data){
   }
   return data;
 }
-const PREVIEW_STORAGE_KEY = 'jtd:sandbox:cemetery-poc-v1' + (HAS_PREVIEW_COLLECTION_DEMO ? ':collection-demo-v2' : '');
+const PREVIEW_STORAGE_KEY = 'jtd:sandbox:cemetery-poc-v1' + (HAS_PREVIEW_COLLECTION_DEMO ? ':collection-demo-v3' : '');
 let previewData;
 function hasPreviewSnapshot(){try {const raw=localStorage.getItem(PREVIEW_STORAGE_KEY);return raw!==null;}catch{return true;}}
 function loadPreviewData(){
@@ -806,7 +806,8 @@ function setStatus(id, statusKey){
   const g = GAMES.find(x => x.id === id);
   if(!g || !isPlayablePurchase(g)) return;
   if(window.getLinkedJournalCompletion?.(id)) return;
-  const matches = game => game.id === id || (!!g.gameGroup && game.gameGroup === g.gameGroup && !JTDData.isAddon(game));
+  const ids = new Set((window.RGLGallery?.active ? collectionGameVersions(g) : [g]).map(game=>game.id));
+  const matches = game => ids.has(game.id);
   const previousStatuses = new Map(GAMES.filter(matches).map(game => [game.id,game.status]));
   const nextStatus = (getEffectiveStatus(g) === statusKey) ? null : statusKey;
   const generation = window.JTDAccountGeneration;
@@ -2069,6 +2070,7 @@ function renderHomeStats(){
         <div class="home-completion-legend"><span><i class="completion-dot done"></i>Terminés<strong>${finished}</strong></span><span><i class="completion-dot multi"></i>Multi<strong>${multi}</strong></span><span><i class="completion-dot todo"></i>À faire<strong>${todo}</strong></span><span><i class="completion-dot abandoned"></i>Abandonnés<strong>${abandoned}</strong></span></div>
       </div></div>`;
   }).join('');
+  window.RGLHome?.refresh();
 }
 
 /* ---------- Accueil : Arrivages & Wishlist ---------- */
@@ -3182,10 +3184,11 @@ let navigationReady = false;
 let restoringNavigation = false;
 let navigationPage = 'home';
 let navigationBoard = 'arrivals';
+let homeBoardView = null;
 let firstNavigation = true;
 
 function navigationSnapshot(){
-  return {page:navigationPage, board:navigationBoard, ...state};
+  return {page:navigationPage, board:navigationBoard, ...(homeBoardView ? {boardView:homeBoardView} : {}), ...state};
 }
 function navigationHash(view){
   const params = new URLSearchParams();
@@ -3194,6 +3197,7 @@ function navigationHash(view){
   for(const key of ['collector','japanese','bundle']) if(view[key]) params.set(key, '1');
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
+  if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
   return '#' + view.page + (params.size ? '?' + params.toString() : '');
 }
 function availablePage(page){
@@ -3247,7 +3251,8 @@ function applyNavigation(view = {}){
   };
   document.getElementById('search-input').value = state.search;
   document.getElementById('sort-select').value = state.sort;
-  setHomeBoard(view.board);
+  homeBoardView=view.page==='home' && ['arrivals','wishlist'].includes(view.boardView) ? view.boardView : null;
+  setHomeBoard(homeBoardView || view.board);
   goToPage(navigationPage, false);
   restoringNavigation = false;
   persistNavigation();
@@ -3316,6 +3321,7 @@ function goToPage(page, push = true){
   restoringNavigation = wasRestoring;
   closeMobileDrawers();
   requestCollectionContextUpdate();
+  window.RGLHome?.syncNavigation();
   if(push) persistNavigation(true);
 }
 window.addEventListener('popstate', event => {

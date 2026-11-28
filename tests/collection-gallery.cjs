@@ -19,14 +19,29 @@ const server=createSandboxServer({journal:false,gallery:true});
         applyRestoredData(JTDData.normalizeData({games:[
           {id:'switch',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine'},
           {id:'ps4',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
-          {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon}
+          {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon},
+          {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer'}
         ]}));
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
-      assert.equal(await cards.count(),3);
+      assert.equal(await cards.count(),4);
       assert.match(await cards.first().locator('.game-art-image').getAttribute('src'),/garden\.svg$/);
-      if(width===390)assert.equal(await page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+      if(width===390){
+        const columns=()=>page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+        assert.equal(await columns(),2);
+        await page.locator('#gallery-density').selectOption('4');
+        assert.equal(await columns(),4);
+        await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
+        assert.equal(await page.locator('.rgl-stat-card').count(),3);
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
+        await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
+        await page.locator('.rgl-preview-heading').first().click();
+        assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
+        await page.goBack();
+        assert.equal(await page.locator('#rgl-home-overview').isVisible(),true);
+        await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Collection'}).click();
+      }
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       const banner=page.locator('#f-identity-summary .game-art-image');
       assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
@@ -41,14 +56,16 @@ const server=createSandboxServer({journal:false,gallery:true});
       await actions.click();
       await page.getByRole('button',{name:'Associer un exemplaire'}).click();
       await page.locator('#gallery-link-panel input').fill('PlayStation');
-      await page.locator('#gallery-link-panel select').first().selectOption('ps4');
+      assert.equal(await page.locator('#gallery-link-panel option[value="ps4"]').count(),0);
+      await page.locator('#gallery-link-panel input').fill('Aster');
+      await page.locator('#gallery-link-panel select').first().selectOption('digital');
       await page.locator('#gallery-link-panel select').nth(1).selectOption('termine');
       await page.locator('#gallery-link-panel').getByRole('button',{name:'Associer',exact:true}).click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
       assert.equal(await page.locator('#f-media-section').isVisible(),false);
       assert.equal(await page.locator('#f-sheet-status .game-sheet-status').innerText(),'Terminé');
       await page.getByRole('button',{name:'Retour',exact:true}).click();
-      assert.equal(await cards.count(),2);
+      assert.equal(await cards.count(),3);
       await page.locator('#gallery-group').selectOption('platform');
       assert.equal(await cards.count(),3);
       await page.evaluate(()=>applyNavigation({page:'collection',media:'all',platform:'Switch'}));
@@ -57,7 +74,11 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.evaluate(()=>applyNavigation({page:'collection',media:'all'}));
       assert.equal(await page.locator('#gallery-group').inputValue(),'platform');
       await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').click();
+      assert.equal(await page.locator('.gallery-purchase-row').count(),1);
+      await page.getByRole('button',{name:'Retour',exact:true}).click();
+      await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique','Numérique']);
       await page.locator('#f-sheet-status summary').click();
       const abandoned=page.locator('#f-sheet-status').getByRole('button',{name:'Abandonné',exact:true});
       const completed=page.locator('#f-sheet-status').getByRole('button',{name:'Terminé',exact:true});
@@ -70,13 +91,13 @@ const server=createSandboxServer({journal:false,gallery:true});
       const menu=page.locator('#gallery-sheet-actions .sheet-actions-list');
       assert.equal(await menu.getByRole('button').last().innerText(),'Supprimer');
       assert.equal(await menu.getByRole('button',{name:/Modifier la complétion|Modifier l’achat/}).count(),0);
-      await menu.getByRole('button',{name:/Dissocier · PS4/}).click();
+      await menu.getByRole('button',{name:/Dissocier · Switch · Numérique/}).click();
       await page.locator('#confirm-modal-overlay').getByRole('button',{name:'Dissocier',exact:true}).click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),1);
       await page.reload();
       await page.locator('#app-shell').waitFor({state:'visible'});
       assert.equal(await page.locator('#gallery-group').inputValue(),'platform');
-      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='ps4').gameGroup),null);
+      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='digital').gameGroup),null);
       assert.deepEqual(errors,[]);
       await context.close();
     }

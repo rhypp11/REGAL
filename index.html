@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
 <meta name="regal-version" content="3_28.11.26-2">
 <meta name="regal-pull-request" content="126">
@@ -24,13 +24,14 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=mobile-121">
 <link rel="stylesheet" href="regal.css?v=rgl-drive-1">
-<link rel="stylesheet" href="collection-gallery.css?v=purchase-actions">
+<link rel="stylesheet" href="collection-gallery.css?v=homepage-127">
 <link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
+<link rel="stylesheet" href="rgl-home.css">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -94,8 +95,8 @@
     </div>
     <div class="topnav-break"></div>
     <div class="topnav-actions">
-      <button type="button" class="topnav-search-btn" id="global-search-open" title="Rechercher dans les listes" aria-label="Rechercher dans les listes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
       <span class="cloud-sync-status hidden" id="cloud-sync-status" role="status" aria-live="polite" aria-atomic="true" title=""></span>
+      <button type="button" class="topnav-search-btn" id="global-search-open" title="Rechercher dans les listes" aria-label="Rechercher dans les listes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
       <div class="profile-menu-wrap">
         <button class="profile-menu-btn" id="profile-menu-btn" title="Menu" aria-label="Menu du profil">
           <img class="hidden" data-avatar-img alt="">
@@ -153,6 +154,7 @@
 </nav>
 
 
+<nav class="rgl-mobile-nav hidden" id="rgl-mobile-nav" aria-label="Navigation mobile"></nav>
 <div class="page" id="page-home">
   <div class="home-app">
     <aside class="sidebar home-sidebar" id="home-sidebar" aria-label="Statistiques">
@@ -184,6 +186,13 @@
 
     </header>
 
+    <div id="rgl-home-overview" class="hidden">
+      <section aria-label="Statistiques">
+        <div class="rgl-stat-track" tabindex="0" aria-label="Collection, achats et statuts"></div>
+        <div class="rgl-stat-pagination" role="group" aria-label="Choisir les statistiques"></div>
+      </section>
+      <div class="rgl-home-previews"></div>
+    </div>
     <div class="home-boards show-arrivals" id="home-boards">
 
       <section class="board arrivals" id="arrivals-board">
@@ -426,6 +435,7 @@
 
     <div class="collection-gallery-controls hidden" id="collection-gallery-controls">
       <label>Afficher <select id="gallery-display"><option value="games">Une tuile par jeu</option><option value="copies">Une tuile par exemplaire</option></select></label>
+      <label class="rgl-density">Densité <select id="gallery-density"><option value="2">2 colonnes</option><option value="4">4 colonnes</option></select></label>
       <label>Grouper par <select id="gallery-group"><option value="none">Aucun</option><option value="platform">Plateforme</option><option value="status">Statut de complétion</option></select></label>
     </div>
     <div class="results-bar" id="results-bar" role="status" aria-live="polite"></div>
@@ -800,7 +810,7 @@
 <script src="dialogs.js?v=mobile-121"></script>
 <script src="digital.js?v=home-sheet-1"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=purchase-actions"></script>
+<script src="app.js?v=homepage-127"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -810,7 +820,8 @@
 <script src="journal.js?v=journal-archive-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=purchase-actions"></script>
+<script src="collection-gallery.js?v=homepage-127"></script>
+<script src="rgl-home.js"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){
