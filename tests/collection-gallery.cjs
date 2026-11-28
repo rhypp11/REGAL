@@ -17,8 +17,8 @@ const server=createSandboxServer({journal:false,gallery:true});
         const icon=new URL('preview-assets/garden.svg',location.href).href;
         const banner=new URL('preview-assets/lighthouse.svg',location.href).href;
         applyRestoredData(JTDData.normalizeData({games:[
-          {id:'switch',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine'},
-          {id:'ps4',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
+          {id:'switch',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine'},
+          {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
           {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon},
           {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer'}
         ]}));
@@ -34,6 +34,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await columns(),4);
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
         assert.equal(await page.locator('.rgl-stat-card').count(),3);
+        assert.equal(await page.locator('.topnav-nav').isVisible(),false);
         await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
         await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
         await page.locator('.rgl-preview-heading').first().click();
@@ -85,7 +86,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.notEqual(await abandoned.evaluate(el=>getComputedStyle(el).color),await completed.evaluate(el=>getComputedStyle(el).color));
       await abandoned.click();
       assert.equal(await page.locator('#f-sheet-status summary').innerText(),'Abandonné');
-      assert.equal(await page.evaluate(()=>GAMES.filter(item=>item.gameGroup).every(item=>item.status==='abandonne')),true);
+      assert.equal(await page.evaluate(()=>GAMES.filter(item=>item.gameGroup && item.plateforme==='Switch').every(item=>item.status==='abandonne') && GAMES.find(item=>item.id==='ps4').status==='a_jouer'),true);
       assert.equal(await page.locator('.gallery-purchase-row .gallery-purchase-edit').count(),2);
       await page.locator('#gallery-sheet-actions summary').click();
       const menu=page.locator('#gallery-sheet-actions .sheet-actions-list');
