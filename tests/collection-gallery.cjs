@@ -26,6 +26,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       });
       const cards=page.locator('.gallery-grid .card');
       assert.equal(await cards.count(),4);
+      assert.equal(await page.locator('[data-dialog-trigger="game:ps4"] .gallery-platform-label').innerText(),'PS4');
+      assert.match(await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').getAttribute('aria-label'),/^Ouvrir la fiche/);
       assert.match(await cards.first().locator('.game-art-image').getAttribute('src'),/garden\.svg$/);
       if(width===390){
         const columns=()=>page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -110,6 +112,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
       assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique','Numérique']);
+      assert.equal(await page.locator('#f-identity-summary .gallery-sheet-platform').innerText(),'Switch');
+      assert.equal(await page.locator('.gallery-purchase-thumb img.game-art-image').count(),2);
       await page.locator('#f-sheet-status summary').click();
       const abandoned=page.locator('#f-sheet-status').getByRole('button',{name:'Abandonné',exact:true});
       const completed=page.locator('#f-sheet-status').getByRole('button',{name:'Terminé',exact:true});

@@ -43,16 +43,28 @@ function collectionGameVersions(game){
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
   function renderTile(game, copies, loading){
-    const card=renderCard(game,{imageLoading:loading,onOpen:()=>openModal(game.id)});
+    const card=renderCard(game,{imageLoading:loading});
     const marks=document.createElement('div');
     marks.className='gallery-marks';
-    const identities=new Map(copies.map(copy=>[platformOf(copy)+'|'+formatOf(copy),copy]));
-    marks.innerHTML=[...identities.values()].map(copy=>{
-      const format=formatOf(copy);
-      const icon=JTDData.isAddon(copy) ? contentIcon(copy) : MEDIA_ICONS[JTDData.isDigital(copy)?'digital':'physical'];
-      return '<span class="gallery-mark">'+platformMark(platformOf(copy))+
-        '<span class="gallery-format" title="'+escapeHTML(format)+'" aria-label="'+escapeHTML(format)+'">'+icon+'</span></span>';
-    }).join('');
+    const platform=platformOf(game);
+    const platformLabel=document.createElement('span');
+    platformLabel.className='gallery-platform-label';
+    platformLabel.title=platform;
+    platformLabel.textContent=shortPlatform(platform);
+    marks.append(platformLabel);
+    if(!JTDData.isAddon(game)){
+      const formats=new Set(copies.map(copy=>JTDData.isDigital(copy)));
+      for(const digital of formats){
+        const format=document.createElement('span');
+        const label=digital?'Numérique':'Physique';
+        format.className='gallery-format';
+        format.setAttribute('aria-label',label);
+        format.setAttribute('role','img');
+        format.title=label;
+        format.innerHTML=MEDIA_ICONS[digital?'digital':'physical'];
+        marks.append(format);
+      }
+    }
     card.querySelector('.card-identity').append(marks);
     if(JTDData.isAddon(game)){
       const label=document.createElement('span');
@@ -188,15 +200,15 @@ function collectionGameVersions(game){
     back.classList.remove('hidden');
     const existingMenu=byId('f-game-actions');
     if(existingMenu) actionSlot.append(existingMenu);
-    if(JTDData.isAddon(game)) return;
     const copies=collectionGameVersions(game);
     const canonical=copies[0];
     const art=copies.find(copy=>copy.image) || canonical;
     if(existingMenu) addPurchaseActions(existingMenu,copies);
     const identity=byId('f-identity-summary');
-    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom});
+    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical)});
     identity.querySelector('.identity-edit-btn')?.remove();
     identity.querySelector('.identity-copy > span')?.classList.add('gallery-sheet-platform');
+    if(JTDData.isAddon(game)) return;
     const heading=document.createElement('h3');
     heading.className='form-section-title';
     heading.textContent='Jeu';
@@ -204,17 +216,22 @@ function collectionGameVersions(game){
     for(const digital of [false,true]){
       const purchases=copies.filter(copy=>JTDData.isDigital(copy)===digital);
       if(!purchases.length) continue;
-      const formatLabel=document.createElement('h4');
-      formatLabel.className='gallery-format-heading';
-      formatLabel.innerHTML=MEDIA_ICONS[digital?'digital':'physical']+(digital?'Numérique':'Physique');
-      purchaseSection.append(formatLabel);
       for(const copy of purchases){
         const row=document.createElement('div');
         row.className='gallery-purchase-row';
         const info=document.createElement('div');
         info.className='gallery-purchase-info';
         const format=formatOf(copy);
-        info.innerHTML='<div class="gallery-purchase-title"><strong>'+escapeHTML(copy.nom)+'</strong></div>';
+        const title=document.createElement('h4');
+        title.className='gallery-format-heading';
+        title.innerHTML=MEDIA_ICONS[digital?'digital':'physical']+escapeHTML(format);
+        info.append(title);
+        if(copy.nom!==canonical.nom || purchases.length>1){
+          const name=document.createElement('strong');
+          name.className='gallery-purchase-title';
+          name.textContent=copy.nom;
+          info.append(name);
+        }
         const fields=[
           ['Prix',copy.prix!=null?purchaseMoney(copy):''],
           ['Date d’achat',copy.date?dateFR(copy.date):''],
