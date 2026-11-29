@@ -1173,7 +1173,10 @@ function renderPlatformBanner(cards){
     requestCollectionContextUpdate();
   });
   renderCollectionFilterContext(banner);
-  if(navigationPage === 'collection') banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
+  if(navigationPage === 'collection'){
+    if(window.RGL_GALLERY_ENABLED) document.getElementById('collection-gallery-controls').after(mobileFilterToggle);
+    else banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
+  }
 }
 
 function renderCard(g, options = {}){
@@ -1641,11 +1644,9 @@ function setIdentityEditor(prefix, item, compact){
     if(JTDData.isAddon(game)){
       actions.push(['Modifier le rattachement', () => editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
-      if(!window.RGLGallery?.active){
-        actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
-        if(isSwitchUpgradeParent(game)){
-          actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
-        }
+      actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
+      if(isSwitchUpgradeParent(game)){
+        actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
       }
       if(!JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
     }
@@ -2079,7 +2080,7 @@ function renderHomeStats(){
 
 
 function boardThumb(item){
-  item = window.RGLGallery?.active ? collectionSquareArtwork(item) : purchaseArtwork(item);
+  item = purchaseArtwork(item);
   const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
   const logo = getPlatformLogo(item.plateforme);
   const color = getPlatformColor(item.plateforme);
@@ -3293,7 +3294,7 @@ function goToPage(page, push = true){
   mobileFilterToggle.classList.toggle('page-stats-toggle', statsControl);
   mobileFilterToggle.innerHTML = statsControl
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span>Statistiques</span>'
-    : filterToggleIcon;
+    : window.RGL_GALLERY_ENABLED && navigationPage==='collection' ? '<span>Filtres</span>' : filterToggleIcon;
   document.querySelectorAll('.nav-tab').forEach(b => {
     const active = b.dataset.page === navigationPage;
     b.classList.toggle('active', active);

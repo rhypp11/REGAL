@@ -36,8 +36,14 @@ function collectionGameVersions(game){
   byId('collection-view-switch').classList.add('hidden');
   back.addEventListener('click',closeModal);
 
+  function platformLogo(platform){
+    const builtIn=/^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
+      : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
+      : /^PC$/i.test(platform) ? 'pc' : null;
+    return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
+  }
   function platformMark(platform){
-    const logo=safeURL(getPlatformLogo(platform),true);
+    const logo=platformLogo(platform);
     return '<span class="gallery-platform" title="'+escapeHTML(platform)+'" aria-label="'+escapeHTML(platform)+'">'+
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
@@ -50,6 +56,14 @@ function collectionGameVersions(game){
     platformLabel.className='gallery-platform-label';
     platformLabel.title=platform;
     platformLabel.textContent=shortPlatform(platform);
+    const logo=platformLogo(platform);
+    if(logo){
+      const icon=document.createElement('img');
+      icon.className='gallery-platform-icon';
+      icon.src=logo;
+      icon.alt='';
+      marks.append(icon);
+    }
     marks.append(platformLabel);
     if(!JTDData.isAddon(game)){
       const formats=new Set(copies.map(copy=>JTDData.isDigital(copy)));
@@ -102,7 +116,7 @@ function collectionGameVersions(game){
       if(label){
         const heading=document.createElement('h2');
         if(group.value==='platform'){
-          const logo=getPlatformLogo(label);
+          const logo=platformLogo(label);
           if(logo){
             const icon=document.createElement('img');
             icon.src=logo;

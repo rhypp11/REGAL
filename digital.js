@@ -327,35 +327,18 @@ function renderContentDetails(game){
     button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(parent.id));section.appendChild(button);
   }
   const gallery=window.RGLGallery?.active;
-  if(children.length || (gallery && !JTDData.isAddon(game))){
+  if(children.length){
     const groups=gallery
       ? [['DLC',children.filter(JTDData.isDLC),'dlc'],['Mises à niveau',children.filter(child=>child.contentType==='upgrade'),'upgrade']]
       : [['DLC et mises à niveau',children]];
     for(const [label,items,kind] of groups){
-      if(!items.length && (!kind || (kind==='upgrade' && !isSwitchUpgradeParent(game)))) continue;
+      if(!items.length) continue;
       const group=document.createElement('div');
       group.className='content-sheet-group';
       const title=document.createElement('h3');
       title.className='form-section-title';
       title.textContent=label;
-      if(kind){
-        const heading=document.createElement('div');
-        heading.className='content-sheet-heading';
-        const add=document.createElement('button');
-        add.type='button';
-        add.className='content-sheet-add';
-        add.textContent='+ Ajouter';
-        add.setAttribute('aria-label',kind==='dlc' ? 'Ajouter un DLC' : 'Ajouter une mise à niveau');
-        add.onclick=()=>openCollectionContent(game,kind);
-        heading.append(title,add);
-        group.append(heading);
-        if(!items.length){
-          const empty=document.createElement('p');
-          empty.className='content-parent-note';
-          empty.textContent=kind==='dlc' ? 'Aucun DLC rattaché' : 'Aucune mise à niveau rattachée';
-          group.append(empty);
-        }
-      }else section.append(title);
+      (kind ? group : section).append(title);
       for(const child of items){
         const button = document.createElement('button');button.type='button';button.className='content-purchase-link content-addon-link content-type-'+child.contentType;
         const status=JTDData.isDLC(child)?STATUS_OPTIONS.find(s=>s.key===getEffectiveStatus(child)):null;
