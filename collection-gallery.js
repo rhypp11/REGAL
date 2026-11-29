@@ -1,83 +1,135 @@
 function collectionGameVersions(game){
   if(!window.RGLGallery?.active || !game.gameGroup || JTDData.isAddon(game)) return [game];
-  return GAMES.filter(copy => copy.gameGroup === game.gameGroup && !JTDData.isAddon(copy));
+  return GAMES.filter(copy => copy.gameGroup === game.gameGroup && copy.plateforme === game.plateforme && !JTDData.isAddon(copy));
 }
 
 (() => {
   if(!window.RGL_GALLERY_ENABLED) return;
   const byId = id => document.getElementById(id);
   const controls = byId('collection-gallery-controls');
-  const display = byId('gallery-display');
   const group = byId('gallery-group');
   const purchaseSection = byId('gallery-sheet-purchases');
   const actionSlot = byId('gallery-sheet-actions');
   const back = byId('gallery-sheet-back');
   const overlay = byId('modal-overlay');
   const sheetGame = () => GAMES.find(game => game.id === editingId);
-  const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? 'group:'+game.gameGroup : 'purchase:'+game.id;
+  const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? JSON.stringify([game.gameGroup,game.plateforme]) : 'purchase:'+game.id;
   const platformOf = game => JTDData.effectivePlatform(game,GAMES);
   const formatOf = game => JTDData.isAddon(game) ? contentKind(game) : JTDData.isDigital(game) ? 'Numérique' : 'Physique';
   const shortPlatform = name => name.replace(/^PlayStation\s*(\d+)$/i,'PS$1').replace(/^Nintendo /i,'');
-  const settings = [display,group];
-  let preferredGroup=group.value;
-  for(const field of settings){
-    try{
-      const value=localStorage.getItem('rgl:'+field.id);
-      if([...field.options].some(option=>option.value===value)) field.value=value;
-    }catch{}
-    if(field===group) preferredGroup=field.value;
-    field.addEventListener('change',()=>{
-      if(field===group) preferredGroup=field.value;
-      try{localStorage.setItem('rgl:'+field.id,field.value);}catch{}
-      render();
-    });
-  }
+  const densityChoices = controls.querySelectorAll('input[name="gallery-density"]');
+  let preferredGroup = group.value;
+  try {
+    const savedGroup = localStorage.getItem('rgl:gallery-group');
+    if ([...group.options].some(option => option.value === savedGroup)) preferredGroup = group.value = savedGroup;
+    const savedDensity = localStorage.getItem('rgl:gallery-density');
+    for (const choice of densityChoices) if (choice.value === savedDensity) choice.checked = true;
+  } catch {}
+  controls.addEventListener('change', event => {
+    const field = event.target;
+    if (field === group) preferredGroup = group.value;
+    try { localStorage.setItem('rgl:' + (field.name || field.id), field.value); } catch {}
+    render();
+  });
   controls.classList.remove('hidden');
   byId('collection-view-switch').classList.add('hidden');
   back.addEventListener('click',closeModal);
 
+  function platformLogo(platform){
+    const builtIn=/^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
+      : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
+      : /^PC$/i.test(platform) ? 'pc' : null;
+    return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
+  }
   function platformMark(platform){
-    const logo=safeURL(getPlatformLogo(platform),true);
+    const logo=platformLogo(platform);
     return '<span class="gallery-platform" title="'+escapeHTML(platform)+'" aria-label="'+escapeHTML(platform)+'">'+
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
   function renderTile(game, copies, loading){
-    const card=renderCard(game,{imageLoading:loading,onOpen:()=>openModal(game.id)});
+    const card=renderCard(game,{imageLoading:loading});
     const marks=document.createElement('div');
     marks.className='gallery-marks';
-    const identities=new Map(copies.map(copy=>[platformOf(copy)+'|'+formatOf(copy),copy]));
-    marks.innerHTML=[...identities.values()].map(copy=>{
-      const format=formatOf(copy);
-      const icon=JTDData.isAddon(copy) ? contentIcon(copy) : MEDIA_ICONS[JTDData.isDigital(copy)?'digital':'physical'];
-      return '<span class="gallery-mark">'+platformMark(platformOf(copy))+
-        '<span class="gallery-format" title="'+escapeHTML(format)+'" aria-label="'+escapeHTML(format)+'">'+icon+'</span></span>';
-    }).join('');
+    const platform=platformOf(game);
+    const platformLabel=document.createElement('span');
+    platformLabel.className='gallery-platform-label';
+    platformLabel.title=platform;
+    platformLabel.textContent=shortPlatform(platform);
+    const logo=platformLogo(platform);
+    if(logo){
+      const icon=document.createElement('img');
+      icon.className='gallery-platform-icon';
+      icon.src=logo;
+      icon.alt='';
+      marks.append(icon);
+    }
+    marks.append(platformLabel);
+    if(!JTDData.isAddon(game)){
+      const formats=new Set(copies.map(copy=>JTDData.isDigital(copy)));
+      for(const digital of formats){
+        const format=document.createElement('span');
+        const label=digital?'Numérique':'Physique';
+        format.className='gallery-format';
+        format.setAttribute('aria-label',label);
+        format.setAttribute('role','img');
+        format.title=label;
+        format.innerHTML=MEDIA_ICONS[digital?'digital':'physical'];
+        marks.append(format);
+      }
+    }
     card.querySelector('.card-identity').append(marks);
+    if(JTDData.isAddon(game)){
+      const label=document.createElement('span');
+      label.className='gallery-addon-ribbon';
+      label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC';
+      card.querySelector('.card-banner').append(label);
+    }
     return card;
   }
   function renderGallery(grid,games){
     grid.dataset.view='rgl';
+    grid.dataset.density=controls.querySelector('input[name="gallery-density"]:checked').value;
     const singlePlatform=!!state.platform;
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;
     const sections=new Map();
     const statusLabels=new Map(STATUS_OPTIONS.map(option=>[option.key,option.label]));
+    const supportOf=game=>JTDData.isDigital(game) ? 'Numérique' : 'Physique';
     for(const game of games){
       const section = group.value==='platform' ? platformOf(game)
+        : group.value==='media' ? supportOf(game)
         : group.value==='status' ? statusLabels.get(getEffectiveStatus(game)) || 'Sans statut' : '';
       if(!sections.has(section)) sections.set(section,new Map());
       const tiles=sections.get(section);
-      const key=display.value==='copies' ? game.id : groupKey(game);
+      const key=groupKey(game);
       if(!tiles.has(key)) tiles.set(key,[]);
       tiles.get(key).push(game);
     }
     let index=0;
-    for(const [label,tiles] of sections){
+    const ordered=group.value==='media'
+      ? ['Physique','Numérique'].filter(label=>sections.has(label)).map(label=>[label,sections.get(label)])
+      : sections;
+    for(const [label,tiles] of ordered){
       const section=document.createElement('section');
       section.className='gallery-group';
       if(label){
         const heading=document.createElement('h2');
-        heading.textContent=label;
+        if(group.value==='platform'){
+          const logo=platformLogo(label);
+          if(logo){
+            const icon=document.createElement('img');
+            icon.src=logo;
+            icon.alt='';
+            heading.append(icon);
+          }else{
+            const marker=document.createElement('span');
+            marker.className='gallery-platform-dot';
+            marker.style.backgroundColor=getPlatformColor(label);
+            marker.setAttribute('aria-hidden','true');
+            heading.append(marker);
+          }
+        }
+        heading.append(label);
         section.append(heading);
       }
       const row=document.createElement('div');
@@ -132,7 +184,7 @@ function collectionGameVersions(game){
     search.addEventListener('input',()=>{
       const needle=JTDData.searchKey(search.value.trim());
       const choices=needle ? GAMES.filter(candidate=>!JTDData.isAddon(candidate) &&
-        groupKey(candidate)!==groupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
+        candidate.plateforme===game.plateforme && groupKey(candidate)!==groupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
       target.replaceChildren(new Option('Choisir un autre achat',''),...choices.map(candidate=>new Option(candidate.nom+' · '+candidate.plateforme,candidate.id)));
       optionsFor(null);
     });
@@ -140,9 +192,9 @@ function collectionGameVersions(game){
     submit.addEventListener('click',()=>{
       const selected=GAMES.find(item=>item.id===target.value);
       const current=sheetGame();
-      if(!selected || !current || groupKey(selected)===groupKey(current)) return;
+      if(!selected || !current || selected.plateforme!==current.plateforme || groupKey(selected)===groupKey(current)) return;
       const ids=new Set([...collectionGameVersions(current),...collectionGameVersions(selected)].map(copy=>copy.id));
-      const gameGroup=selected.gameGroup || current.gameGroup || crypto.randomUUID();
+      const gameGroup=crypto.randomUUID();
       saveGroup(GAMES.map(copy=>ids.has(copy.id)?{...copy,gameGroup,status:status.value || null}:copy),current.id);
     });
     return panel;
@@ -180,47 +232,63 @@ function collectionGameVersions(game){
     back.classList.remove('hidden');
     const existingMenu=byId('f-game-actions');
     if(existingMenu) actionSlot.append(existingMenu);
-    if(JTDData.isAddon(game)) return;
     const copies=collectionGameVersions(game);
     const canonical=copies[0];
     const art=copies.find(copy=>copy.image) || canonical;
     if(existingMenu) addPurchaseActions(existingMenu,copies);
     const identity=byId('f-identity-summary');
-    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom});
+    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical)});
     identity.querySelector('.identity-edit-btn')?.remove();
+    identity.querySelector('.identity-copy > span')?.classList.add('gallery-sheet-platform');
+    if(JTDData.isAddon(game)) return;
     const heading=document.createElement('h3');
     heading.className='form-section-title';
     heading.textContent='Jeu';
     purchaseSection.append(heading,groupingPanel(game));
-    for(const copy of copies){
-      const row=document.createElement('div');
-      row.className='gallery-purchase-row';
-      const info=document.createElement('div');
-      info.className='gallery-purchase-info';
-      const format=formatOf(copy);
-      const formatIcon=MEDIA_ICONS[JTDData.isDigital(copy)?'digital':'physical'];
-      info.innerHTML='<div class="gallery-purchase-title">'+platformMark(copy.plateforme)+
-        '<strong>'+escapeHTML(copy.plateforme)+'</strong><span class="gallery-purchase-format">'+formatIcon+escapeHTML(format)+'</span></div>';
-      const fields=[
-        ['Prix',copy.prix!=null?purchaseMoney(copy):''],
-        ['Date d’achat',copy.date?dateFR(copy.date):''],
-        ['Enseigne',copy.source]
-      ].filter(([,value])=>value);
-      if(fields.length){
-        const details=document.createElement('dl');
-        details.className='gallery-purchase-details';
-        details.innerHTML=fields.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(value)+'</dd></div>').join('');
-        info.append(details);
+    for(const digital of [false,true]){
+      const purchases=copies.filter(copy=>JTDData.isDigital(copy)===digital);
+      if(!purchases.length) continue;
+      for(const copy of purchases){
+        const row=document.createElement('div');
+        row.className='gallery-purchase-row';
+        const info=document.createElement('div');
+        info.className='gallery-purchase-info';
+        const format=formatOf(copy);
+        const title=document.createElement('h4');
+        title.className='gallery-format-heading';
+        title.innerHTML=MEDIA_ICONS[digital?'digital':'physical']+escapeHTML(format);
+        info.append(title);
+        if(copy.nom!==canonical.nom || purchases.length>1){
+          const name=document.createElement('strong');
+          name.className='gallery-purchase-title';
+          name.textContent=copy.nom;
+          info.append(name);
+        }
+        const fields=[
+          ['Prix',copy.prix!=null?purchaseMoney(copy):''],
+          ['Date d’achat',copy.date?dateFR(copy.date):''],
+          ['Enseigne',copy.source]
+        ].filter(([,value])=>value);
+        if(fields.length){
+          const details=document.createElement('dl');
+          details.className='gallery-purchase-details';
+          details.innerHTML=fields.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(value)+'</dd></div>').join('');
+          info.append(details);
+        }
+        const edit=document.createElement('button');
+        edit.type='button';
+        edit.className='gallery-purchase-edit';
+        edit.title='Modifier cet achat';
+        edit.setAttribute('aria-label','Modifier cet achat · '+copy.plateforme+' · '+format);
+        edit.innerHTML=contextEditIcon();
+        edit.onclick=()=>editPurchase(copy);
+        const art=collectionSquareArtwork(copy);
+        const thumb=document.createElement('div');
+        thumb.className='gallery-purchase-thumb'+gameImageClass(art);
+        thumb.innerHTML=art.image ? gameImageHtml(art) : platformMark(copy.plateforme);
+        row.append(thumb,info,edit);
+        purchaseSection.append(row);
       }
-      const edit=document.createElement('button');
-      edit.type='button';
-      edit.className='gallery-purchase-edit';
-      edit.title='Modifier cet achat';
-      edit.setAttribute('aria-label','Modifier cet achat · '+copy.plateforme+' · '+format);
-      edit.innerHTML=contextEditIcon();
-      edit.onclick=()=>editPurchase(copy);
-      row.append(info,edit);
-      purchaseSection.append(row);
     }
     purchaseSection.classList.remove('hidden');
     overlay.classList.add('gallery-sheet-purchases-visible');

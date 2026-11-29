@@ -3,6 +3,23 @@
   const stack = [];
   const inerted = new Map();
   let lastPointer = null;
+  let scrollLock;
+  function syncScrollLock(locked){
+    const root=document.documentElement;
+    if(locked && !scrollLock){
+      scrollLock={x:window.scrollX,y:window.scrollY};
+      root.style.setProperty('--dialog-page-width',root.clientWidth+'px');
+      root.style.setProperty('--dialog-page-top',-scrollLock.y+'px');
+      root.style.setProperty('--dialog-page-left',-scrollLock.x+'px');
+      root.classList.add('dialog-scroll-lock');
+    }else if(!locked && scrollLock){
+      const {x,y}=scrollLock;
+      scrollLock=null;
+      root.classList.remove('dialog-scroll-lock');
+      for(const property of ['width','top','left']) root.style.removeProperty('--dialog-page-'+property);
+      window.scrollTo({left:x,top:y,behavior:'instant'});
+    }
+  }
   const visible = el => !!el?.isConnected && !!el.getClientRects().length && !el.closest('.hidden,[inert]');
   const focusable = root => [...root.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex]')]
     .filter(el => visible(el) && !el.disabled && el.tabIndex >= 0);
@@ -15,6 +32,7 @@
     resetInert();
     for(let i=stack.length-1;i>=0;i--) if(stack[i].isOpen ? !stack[i].isOpen() : stack[i].overlay.classList.contains('hidden')) stack.splice(i,1);
     const overlay = top()?.overlay;
+    syncScrollLock(!!overlay);
     if(!overlay) return;
     // Inert siblings along the ancestor path, never an ancestor of the dialog.
     for(let node=overlay;node && node!==document.body;node=node.parentElement){

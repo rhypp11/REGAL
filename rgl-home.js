@@ -1,0 +1,171 @@
+(() => {
+  if (!window.RGL_GALLERY_ENABLED) return;
+  const nav = document.getElementById('rgl-mobile-nav');
+  const overview = document.getElementById('rgl-home-overview');
+  const home = document.getElementById('page-home');
+  const track = overview.querySelector('.rgl-stat-track');
+  const pagination = overview.querySelector('.rgl-stat-pagination');
+  const previews = overview.querySelector('.rgl-home-previews');
+  const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
+  const listBack = document.getElementById('rgl-home-list-back');
+  const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+  const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
+  document.documentElement.classList.add('rgl-redesign');
+  nav.classList.remove('hidden');
+  overview.classList.remove('hidden');
+
+  function navigate(target){
+    const view = navigationSnapshot();
+    const board = ['arrivals','wishlist'].includes(target) ? target : null;
+    const next = {...view,page:board ? 'home' : target,boardView:board};
+    const hash = navigationHash(next);
+    if (hash !== location.hash) history.pushState(null,'',hash);
+    applyNavigation(next);
+    window.scrollTo(0,0);
+  }
+  const buttons = new Map([...mainTabs].map(source=>{
+    const key=source.dataset.page;
+    const button=document.createElement('button');
+    button.type='button';
+    button.append(source.querySelector('svg').cloneNode(true),document.createTextNode(key==='collection' ? 'Collection' : source.textContent.trim()));
+    button.onclick=()=>navigate(key);
+    nav.append(button);
+    return [key,button];
+  }));
+  listBack.onclick=()=>navigate('home');
+  // A desktop return to Accueil also clears a mobile list opened through its direct link.
+  mainTabs[0].addEventListener('click',()=>{ if(homeBoardView) navigate('home'); });
+
+  function syncNavigation(){
+    const active=navigationPage;
+    for(const [key,button] of buttons){
+      if (key===active) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+    home.dataset.boardView=homeBoardView || '';
+    home.classList.toggle('rgl-home-list',!!homeBoardView);
+    listBack.classList.toggle('hidden',!homeBoardView);
+    if(homeBoardView && navigationPage==='home') document.title=homeBoardView==='arrivals' ? 'Arrivages' : 'Wishlist';
+  }
+
+  const labels=['Collection','Achats','Statuts'];
+  let activeSlide=0;
+  function updatePagination(){
+    const left=track.getBoundingClientRect().left;
+    const offsets=[...track.children].map(card=>Math.abs(card.getBoundingClientRect().left-left));
+    if(!offsets.length || !track.clientWidth) return;
+    activeSlide=offsets.indexOf(Math.min(...offsets));
+    [...pagination.children].forEach((button,index)=>button.setAttribute('aria-pressed',String(index===activeSlide)));
+  }
+  labels.forEach((label,index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label',label);
+    button.setAttribute('aria-pressed',String(index===0));
+    button.onclick=()=>track.scrollTo({left:track.children[index].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    pagination.append(button);
+  });
+  track.addEventListener('scroll',updatePagination,{passive:true});
+
+  function stat(label,symbol,value,detail){
+    return '<article class="rgl-stat-card"><h2>'+symbol+label+'</h2><strong class="rgl-stat-total">'+value+'</strong>'+detail+'</article>';
+  }
+  function breakdown(entries){
+    const segments=entries.filter(entry=>entry.count>0).map(entry=>
+      '<span style="flex:'+entry.count+';background:'+entry.color+'"></span>').join('');
+    const legend=entries.map(entry=>'<div><dt><i style="background:'+entry.color+'" aria-hidden="true"></i>'+entry.label+'</dt><dd>'+entry.count+'</dd></div>').join('');
+    return '<div class="rgl-stat-bar" aria-hidden="true">'+segments+'</div><dl class="rgl-stat-legend">'+legend+'</dl>';
+  }
+  function refresh(){
+    const games=GAMES.filter(game=>!JTDData.isAddon(game));
+    const digital=games.filter(JTDData.isDigital).length;
+    const priced=GAMES.filter(game=>game.prix!=null);
+    const amounts=new Map();
+    for(const game of priced){
+      const currency=game.currency || 'EUR';
+      amounts.set(currency,(amounts.get(currency) || 0)+game.prix);
+    }
+    const total=[...amounts].map(([currency,prix])=>escapeHTML(purchaseMoney({currency,prix}))).join(' · ');
+    const counts=new Map();
+    const completed=games.filter(game=>{
+      const status=getEffectiveStatus(game);
+      const key=status || '';
+      counts.set(key,(counts.get(key) || 0)+1);
+      return status==='termine' || status==='termine_ailleurs';
+    });
+    const completedDigital=completed.filter(JTDData.isDigital).length;
+    const formats=(count,digitalCount)=>[
+      {label:'Physique',count:count-digitalCount,color:'var(--teal)'},
+      {label:'Numérique',count:digitalCount,color:'var(--status-multi)'}
+    ];
+    const contentTypes=[
+      {label:'DLC',count:GAMES.filter(JTDData.isDLC).length,color:'var(--arrival)'},
+      {label:'Mises à niveau',count:GAMES.filter(game=>game.contentType==='upgrade').length,color:'var(--wishlist)'}
+    ];
+    const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
+      .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
+    const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
+      games.length+' jeu'+(games.length===1?'':'x'),breakdown(formats(games.length,digital))+
+        '<h3>Contenus additionnels</h3>'+breakdown(contentTypes))+
+      stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),total || '—',
+        '<p>'+priced.length+' avec un prix renseigné</p><button type="button" class="rgl-report">Bilan annuel</button>')+
+      stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
+        completed.length+' terminé'+(completed.length>1?'s':''),
+        (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>')+
+        (completed.length ? '<h3>Terminés par support</h3>'+breakdown(formats(completed.length,completedDigital)) : ''));
+    if(track.dataset.content!==stats){
+      track.innerHTML=stats;
+      track.dataset.content=stats;
+      track.querySelector('.rgl-report').onclick=()=>document.getElementById('purchase-report-open')?.click();
+      if(track.children[activeSlide]) track.scrollLeft=track.children[activeSlide].offsetLeft;
+    }
+    previews.replaceChildren(
+      renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
+      renderPreview('Wishlist','wishlist',WISHLIST,openWishlistModal)
+    );
+  }
+  function renderPreview(title,key,items,open){
+    const section=document.createElement('section');
+    section.className='rgl-preview-'+key;
+    const heading=document.createElement('h2');
+    const link=document.createElement('button');
+    link.type='button';
+    link.className='rgl-preview-heading';
+    const symbol=document.querySelector('#home-boards .'+key+' .board-head-icon').cloneNode(true);
+    const label=document.createElement('span');
+    label.textContent=title;
+    link.append(symbol,label);
+    link.setAttribute('aria-label','Voir tous les '+(key==='arrivals'?'arrivages':'jeux de la wishlist'));
+    link.onclick=()=>navigate(key);
+    heading.append(link);
+    section.append(heading);
+    const sorted=[...items].sort((a,b)=>(a.date && a.date!=='TBD'?a.date:'9999').localeCompare(b.date && b.date!=='TBD'?b.date:'9999'));
+    for(const item of sorted.slice(0,3)){
+      const row=document.createElement('button');
+      row.type='button';
+      row.className='rgl-preview-row';
+      const price=key==='arrivals' && item.prix!=null ? purchaseMoney(item) : '';
+      const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
+      row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML([item.plateforme,price].filter(Boolean).join(' · '))+'</span>'+
+        (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+'</span>';
+      row.onclick=()=>open(item.id);
+      section.append(row);
+    }
+    if(!sorted.length){
+      const empty=document.createElement('p');
+      empty.className='rgl-preview-empty';
+      empty.textContent=key==='arrivals' ? 'Aucun arrivage prévu' : 'La wishlist est vide';
+      section.append(empty);
+    }
+    return section;
+  }
+  window.RGLHome={refresh,syncNavigation};
+  if(IS_PREVIEW_MODE){
+    const sync=document.getElementById('cloud-sync-status');
+    sync.textContent='Sync locale';
+    sync.title='Sandbox : sauvegarde locale sur cet appareil';
+    sync.classList.remove('hidden');
+    refresh();
+    syncNavigation();
+  }
+})();

@@ -84,7 +84,7 @@ function buildPreviewCollectionDemo(){
     const first=games[0];
     first.gameGroup='demo-jardins-aster';
     first.status='termine';
-    games.push({...first,id:'demo-collection-aster-ps4',plateforme:'PlayStation 4',format:'Numérique',prix:19.99});
+    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',prix:19.99});
   }
   return games;
 }
@@ -104,7 +104,7 @@ function decoratePreviewData(data){
   }
   return data;
 }
-const PREVIEW_STORAGE_KEY = 'jtd:sandbox:cemetery-poc-v1' + (HAS_PREVIEW_COLLECTION_DEMO ? ':collection-demo-v2' : '');
+const PREVIEW_STORAGE_KEY = 'jtd:sandbox:cemetery-poc-v1' + (HAS_PREVIEW_COLLECTION_DEMO ? ':collection-demo-v3' : '');
 let previewData;
 function hasPreviewSnapshot(){try {const raw=localStorage.getItem(PREVIEW_STORAGE_KEY);return raw!==null;}catch{return true;}}
 function loadPreviewData(){
@@ -806,7 +806,8 @@ function setStatus(id, statusKey){
   const g = GAMES.find(x => x.id === id);
   if(!g || !isPlayablePurchase(g)) return;
   if(window.getLinkedJournalCompletion?.(id)) return;
-  const matches = game => game.id === id || (!!g.gameGroup && game.gameGroup === g.gameGroup && !JTDData.isAddon(game));
+  const ids = new Set((window.RGLGallery?.active ? collectionGameVersions(g) : [g]).map(game=>game.id));
+  const matches = game => ids.has(game.id);
   const previousStatuses = new Map(GAMES.filter(matches).map(game => [game.id,game.status]));
   const nextStatus = (getEffectiveStatus(g) === statusKey) ? null : statusKey;
   const generation = window.JTDAccountGeneration;
@@ -1172,7 +1173,15 @@ function renderPlatformBanner(cards){
     requestCollectionContextUpdate();
   });
   renderCollectionFilterContext(banner);
-  if(navigationPage === 'collection') banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
+  if(navigationPage === 'collection'){
+    if(window.RGL_GALLERY_ENABLED){
+      const summary=document.querySelector('.collection-filter-summary');
+      if(mobileFilterToggle.parentElement !== summary){
+        document.querySelector('#page-collection .top-row').append(summary);
+        summary.prepend(mobileFilterToggle);
+      }
+    } else banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
+  }
 }
 
 function renderCard(g, options = {}){
@@ -1640,9 +1649,9 @@ function setIdentityEditor(prefix, item, compact){
     if(JTDData.isAddon(game)){
       actions.push(['Modifier le rattachement', () => editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
-      actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
+      actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
       if(isSwitchUpgradeParent(game)){
-        actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
+        actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
       }
       if(!JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
     }
@@ -2069,13 +2078,14 @@ function renderHomeStats(){
         <div class="home-completion-legend"><span><i class="completion-dot done"></i>Terminés<strong>${finished}</strong></span><span><i class="completion-dot multi"></i>Multi<strong>${multi}</strong></span><span><i class="completion-dot todo"></i>À faire<strong>${todo}</strong></span><span><i class="completion-dot abandoned"></i>Abandonnés<strong>${abandoned}</strong></span></div>
       </div></div>`;
   }).join('');
+  window.RGLHome?.refresh();
 }
 
 /* ---------- Accueil : Arrivages & Wishlist ---------- */
 
 
 function boardThumb(item){
-  item = window.RGLGallery?.active ? collectionSquareArtwork(item) : purchaseArtwork(item);
+  item = purchaseArtwork(item);
   const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
   const logo = getPlatformLogo(item.plateforme);
   const color = getPlatformColor(item.plateforme);
@@ -3182,10 +3192,11 @@ let navigationReady = false;
 let restoringNavigation = false;
 let navigationPage = 'home';
 let navigationBoard = 'arrivals';
+let homeBoardView = null;
 let firstNavigation = true;
 
 function navigationSnapshot(){
-  return {page:navigationPage, board:navigationBoard, ...state};
+  return {page:navigationPage, board:navigationBoard, ...(homeBoardView ? {boardView:homeBoardView} : {}), ...state};
 }
 function navigationHash(view){
   const params = new URLSearchParams();
@@ -3194,6 +3205,7 @@ function navigationHash(view){
   for(const key of ['collector','japanese','bundle']) if(view[key]) params.set(key, '1');
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
+  if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
   return '#' + view.page + (params.size ? '?' + params.toString() : '');
 }
 function availablePage(page){
@@ -3247,7 +3259,8 @@ function applyNavigation(view = {}){
   };
   document.getElementById('search-input').value = state.search;
   document.getElementById('sort-select').value = state.sort;
-  setHomeBoard(view.board);
+  homeBoardView=view.page==='home' && ['arrivals','wishlist'].includes(view.boardView) ? view.boardView : null;
+  setHomeBoard(homeBoardView || view.board);
   goToPage(navigationPage, false);
   restoringNavigation = false;
   persistNavigation();
@@ -3286,7 +3299,7 @@ function goToPage(page, push = true){
   mobileFilterToggle.classList.toggle('page-stats-toggle', statsControl);
   mobileFilterToggle.innerHTML = statsControl
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span>Statistiques</span>'
-    : filterToggleIcon;
+    : window.RGL_GALLERY_ENABLED && navigationPage==='collection' ? '<span>Filtres</span>' : filterToggleIcon;
   document.querySelectorAll('.nav-tab').forEach(b => {
     const active = b.dataset.page === navigationPage;
     b.classList.toggle('active', active);
@@ -3316,6 +3329,7 @@ function goToPage(page, push = true){
   restoringNavigation = wasRestoring;
   closeMobileDrawers();
   requestCollectionContextUpdate();
+  window.RGLHome?.syncNavigation();
   if(push) persistNavigation(true);
 }
 window.addEventListener('popstate', event => {
@@ -3484,7 +3498,7 @@ if(IS_PREVIEW_MODE){
       if(shell) shell.classList.remove('hidden');
       if(logout) logout.classList.add('hidden');
       if(divider) divider.classList.add('hidden');
-      if(sync) sync.classList.add('hidden');
+      if(sync && !window.RGL_GALLERY_ENABLED) sync.classList.add('hidden');
     })
     .catch(err => {
       console.error('Erreur de démarrage sandbox', err);

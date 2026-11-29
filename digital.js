@@ -326,16 +326,19 @@ function renderContentDetails(game){
     button.innerHTML = '<span class="content-related-identity">'+relatedGameHtml(parent)+'</span>';
     button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(parent.id));section.appendChild(button);
   }
+  const gallery=window.RGLGallery?.active;
   if(children.length){
-    const groups=window.RGLGallery?.active
-      ? [['DLC',children.filter(JTDData.isDLC)],['Mises à niveau',children.filter(child=>child.contentType==='upgrade')]]
+    const groups=gallery
+      ? [['DLC',children.filter(JTDData.isDLC),'dlc'],['Mises à niveau',children.filter(child=>child.contentType==='upgrade'),'upgrade']]
       : [['DLC et mises à niveau',children]];
-    for(const [label,items] of groups){
+    for(const [label,items,kind] of groups){
       if(!items.length) continue;
+      const group=document.createElement('div');
+      group.className='content-sheet-group';
       const title=document.createElement('h3');
       title.className='form-section-title';
       title.textContent=label;
-      section.append(title);
+      (kind ? group : section).append(title);
       for(const child of items){
         const button = document.createElement('button');button.type='button';button.className='content-purchase-link content-addon-link content-type-'+child.contentType;
         const status=JTDData.isDLC(child)?STATUS_OPTIONS.find(s=>s.key===getEffectiveStatus(child)):null;
@@ -348,14 +351,16 @@ function renderContentDetails(game){
           (status?'<span class="content-dlc-status">'+escapeHTML(status.label)+'</span>':'')+'</span></span>'+
           (child.prix != null?'<span class="content-related-price">'+escapeHTML(purchaseMoney(child))+'</span>':'')+
           '<svg class="content-row-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
-        button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(child.id));section.appendChild(button);
+        button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(child.id));
+        (kind ? group : section).append(button);
       }
+      if(kind) section.append(group);
     }
     const sums = new Map();
     for(const purchase of [...versions,...children]) if(purchase.prix != null) sums.set(purchase.currency || 'EUR',(sums.get(purchase.currency || 'EUR') || 0)+purchase.prix);
     const total = document.createElement('div');total.className='content-purchase-total';
     total.textContent = 'Total jeu et contenus : '+[...sums].map(([currency,prix])=>purchaseMoney({currency,prix})).join(' + ');
-    if(sums.size) section.appendChild(total);
+    if(children.length && sums.size) section.appendChild(total);
   }
   if(section.childNodes.length) container.appendChild(section);
 }
@@ -373,25 +378,46 @@ function setCollectionContentPlatform(platform){
   setSelectValueAndSync('f-plateforme',platform);
 }
 function openCollectionContent(game, kind){
-  const digital = JTDData.isDigital(game);
-  const content = {kind, parentId:digital ? game.id : null, platform:collectionContentPlatform(game,kind)};
+  const gallery=window.RGLGallery?.active;
+  const versions=gallery ? collectionGameVersions(game) : [game];
+  const eligible=versions.filter(JTDData.isDigital);
+  let parent=eligible.find(copy=>copy.id===game.id) || eligible[0];
   const overlay = 'collection-content-overlay';
   const close = () => window.JTDDialogs.close(overlay);
-  const create = () => {close();openModal(null,'games',content);};
-  if(!digital){create();return;}
+  const create = () => {
+    close();
+    openModal(null,'games',{kind,parentId:parent?.id || null,platform:collectionContentPlatform(parent || game,kind)});
+  };
+  if(!parent && !gallery){create();return;}
   const search = document.getElementById('collection-content-search');
   const results = document.getElementById('collection-content-results');
   const empty = document.getElementById('collection-content-empty');
   const add = document.getElementById('collection-content-create');
+  const base = document.getElementById('collection-content-base');
+  const edition = document.getElementById('collection-content-edition');
   document.getElementById('collection-content-title').textContent = kind === 'dlc' ? 'Ajouter ou rattacher un DLC' : 'Ajouter ou rattacher une mise à niveau';
   add.textContent = kind === 'dlc' ? 'Créer un DLC' : 'Créer une mise à niveau';
   add.onclick = create;
   document.getElementById('collection-content-cancel').onclick = close;
+  search.parentElement.classList.toggle('hidden',!parent);
+  base.classList.toggle('hidden',!gallery);
+  document.getElementById('collection-content-edition-field').classList.toggle('hidden',eligible.length<2);
+  edition.replaceChildren(...eligible.map((copy,index)=>new Option(
+    [copy.nom,copy.date ? dateFR(copy.date) : '',copy.prix!=null ? purchaseMoney(copy) : '',eligible.length>1 ? 'Exemplaire '+(index+1) : ''].filter(Boolean).join(' · '),copy.id
+  )));
+  edition.value=parent?.id || '';
+  edition.onchange=()=>{
+    parent=eligible.find(copy=>copy.id===edition.value);
+    renderCandidates();
+  };
   search.value = '';
   function renderCandidates(){
+    base.textContent=parent
+      ? 'Jeu de base : '+parent.nom+' · '+parent.plateforme
+      : 'Le rattachement nécessite un exemplaire numérique. Tu peux créer ce contenu séparément.';
     const query = JTDData.foldImport(search.value);
     const candidates = GAMES.filter(child => child.contentType === kind && !JTDData.contentParent(child,GAMES)
-      && JTDData.canAttachContent(child,game) && JTDData.foldImport(child.nom).includes(query));
+      && JTDData.canAttachContent(child,parent) && JTDData.foldImport(child.nom).includes(query));
     results.replaceChildren();
     for(const child of candidates.slice(0,30)){
       const button = document.createElement('button');
@@ -399,13 +425,13 @@ function openCollectionContent(game, kind){
       button.className = 'parent-search-result';
       button.innerHTML = relatedGameHtml(child);
       button.onclick = () => {
-        const parent = GAMES.find(item => item.id === game.id);
+        const currentParent = GAMES.find(item => item.id === parent?.id);
         const candidate = GAMES.find(item => item.id === child.id);
-        if(!JTDData.canAttachContent(candidate,parent) || JTDData.contentParent(candidate,GAMES)){
+        if(!JTDData.canAttachContent(candidate,currentParent) || JTDData.contentParent(candidate,GAMES)){
           renderCandidates();
           return;
         }
-        if(!commitCollection(GAMES.map(item => item.id === child.id ? {...item,parentId:game.id} : item))) return;
+        if(!commitCollection(GAMES.map(item => item.id === child.id ? {...item,parentId:currentParent.id} : item))) return;
         close();
         openModal(game.id);
         buildPlatformList();
@@ -414,11 +440,11 @@ function openCollectionContent(game, kind){
       };
       results.append(button);
     }
-    empty.textContent = candidates.length ? '' : 'Aucun contenu compatible à rattacher.';
+    empty.textContent = !parent || candidates.length ? '' : 'Aucun contenu compatible à rattacher.';
   }
   search.oninput = renderCandidates;
   renderCandidates();
-  window.JTDDialogs.open(overlay,{onDismiss:close,initialFocus:'#collection-content-search'});
+  window.JTDDialogs.open(overlay,{onDismiss:close,initialFocus:parent ? '#collection-content-search' : '#collection-content-create'});
 }
 
 function initDigitalControls(){
