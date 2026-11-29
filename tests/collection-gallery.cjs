@@ -34,6 +34,9 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         await page.locator('.topnav-nav [data-page="home"]').click();
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
+        for(const layout of ['#page-home .home-app','#page-collection .app']){
+          assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+        }
         await page.locator('.topnav-nav [data-page="collection"]').click();
       }
       assert.equal(await cards.count(),4);
@@ -43,7 +46,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===390){
         const columns=()=>page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
         assert.equal(await columns(),2);
-        await page.locator('#gallery-density').selectOption('4');
+        await page.getByRole('radio',{name:'4 colonnes'}).check();
         assert.equal(await columns(),4);
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
         assert.equal(await page.locator('.rgl-stat-card').count(),3);

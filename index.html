@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_29.11.26-6">
+<meta name="regal-version" content="3_29.11.26-7">
 <meta name="regal-pull-request" content="127">
-<meta name="regal-build" content="f3bab063eb8b4775fb119dca">
+<meta name="regal-build" content="907a81586b7fcd056e75388a">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=6">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=6">
 <link rel="manifest" href="manifest.json">
@@ -22,16 +22,16 @@
 <link rel="stylesheet" href="home-boards-v2.css?v=density-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
-<link rel="stylesheet" href="ui-foundations.css?v=scroll-lock">
+<link rel="stylesheet" href="ui-foundations.css?v=layout-127">
 <link rel="stylesheet" href="regal.css?v=rgl-drive-1">
-<link rel="stylesheet" href="collection-gallery.css?v=toolbar-127">
+<link rel="stylesheet" href="collection-gallery.css?v=layout-127">
 <link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=toolbar-127">
+<link rel="stylesheet" href="rgl-home.css?v=layout-127">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -427,7 +427,11 @@
         <option value="date-asc">Date d'achat (ancien)</option>
       </select>
     <div class="collection-gallery-controls hidden" id="collection-gallery-controls">
-      <label class="rgl-density">Densité <select id="gallery-density"><option value="2">2 colonnes</option><option value="4">4 colonnes</option></select></label>
+      <fieldset class="rgl-density">
+        <legend>Densité</legend>
+        <label><input type="radio" name="gallery-density" value="2" aria-label="2 colonnes" checked><span>2</span></label>
+        <label><input type="radio" name="gallery-density" value="4" aria-label="4 colonnes"><span>4</span></label>
+      </fieldset>
       <label>Grouper par <select id="gallery-group"><option value="none">Aucun</option><option value="platform">Plateforme</option><option value="media">Type de support</option><option value="status">Statut de complétion</option></select></label>
     </div>
       <button class="add-btn add-btn-inline" id="add-btn" aria-label="Ajouter un jeu" title="Ajouter un jeu"><svg class="collection-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="collection-add-label">Ajouter</span></button>
@@ -823,7 +827,7 @@
 <script src="journal.js?v=journal-archive-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=toolbar-127"></script>
+<script src="collection-gallery.js?v=layout-127"></script>
 <script src="rgl-home.js?v=mobile-navigation-2"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

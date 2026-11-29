@@ -17,21 +17,20 @@ function collectionGameVersions(game){
   const platformOf = game => JTDData.effectivePlatform(game,GAMES);
   const formatOf = game => JTDData.isAddon(game) ? contentKind(game) : JTDData.isDigital(game) ? 'Numérique' : 'Physique';
   const shortPlatform = name => name.replace(/^PlayStation\s*(\d+)$/i,'PS$1').replace(/^Nintendo /i,'');
-  const density=byId('gallery-density');
-  const settings = [group,density];
-  let preferredGroup=group.value;
-  for(const field of settings){
-    try{
-      const value=localStorage.getItem('rgl:'+field.id);
-      if([...field.options].some(option=>option.value===value)) field.value=value;
-    }catch{}
-    if(field===group) preferredGroup=field.value;
-    field.addEventListener('change',()=>{
-      if(field===group) preferredGroup=field.value;
-      try{localStorage.setItem('rgl:'+field.id,field.value);}catch{}
-      render();
-    });
-  }
+  const densityChoices = controls.querySelectorAll('input[name="gallery-density"]');
+  let preferredGroup = group.value;
+  try {
+    const savedGroup = localStorage.getItem('rgl:gallery-group');
+    if ([...group.options].some(option => option.value === savedGroup)) preferredGroup = group.value = savedGroup;
+    const savedDensity = localStorage.getItem('rgl:gallery-density');
+    for (const choice of densityChoices) if (choice.value === savedDensity) choice.checked = true;
+  } catch {}
+  controls.addEventListener('change', event => {
+    const field = event.target;
+    if (field === group) preferredGroup = group.value;
+    try { localStorage.setItem('rgl:' + (field.name || field.id), field.value); } catch {}
+    render();
+  });
   controls.classList.remove('hidden');
   byId('collection-view-switch').classList.add('hidden');
   back.addEventListener('click',closeModal);
@@ -83,13 +82,13 @@ function collectionGameVersions(game){
       const label=document.createElement('span');
       label.className='gallery-addon-ribbon';
       label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC';
-      marks.append(label);
+      card.querySelector('.card-banner').append(label);
     }
     return card;
   }
   function renderGallery(grid,games){
     grid.dataset.view='rgl';
-    grid.dataset.density=density.value;
+    grid.dataset.density=controls.querySelector('input[name="gallery-density"]:checked').value;
     const singlePlatform=!!state.platform;
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;
