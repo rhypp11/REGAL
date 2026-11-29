@@ -1641,9 +1641,11 @@ function setIdentityEditor(prefix, item, compact){
     if(JTDData.isAddon(game)){
       actions.push(['Modifier le rattachement', () => editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
-      actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
-      if(isSwitchUpgradeParent(game)){
-        actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
+      if(!window.RGLGallery?.active){
+        actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
+        if(isSwitchUpgradeParent(game)){
+          actions.push([JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
+        }
       }
       if(!JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
     }

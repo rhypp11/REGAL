@@ -99,7 +99,15 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#f-sheet-status .game-sheet-status').innerText(),'Terminé');
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       assert.equal(await cards.count(),3);
+      assert.equal(await page.locator('#gallery-display').count(),0);
+      await page.locator('#gallery-group').selectOption('media');
+      assert.deepEqual(await page.locator('.gallery-group h2').allTextContents(),['Physique','Numérique']);
+      assert.equal(await cards.count(),4);
+      await page.evaluate(()=>{
+        ensurePlatformMeta('Switch').logo=new URL('preview-assets/switch.svg',location.href).href;
+      });
       await page.locator('#gallery-group').selectOption('platform');
+      assert.equal(await page.locator('.gallery-group h2').filter({hasText:/^Switch$/}).locator('img').count(),1);
       assert.equal(await cards.count(),3);
       await page.evaluate(()=>applyNavigation({page:'collection',media:'all',platform:'Switch'}));
       assert.equal(await page.locator('#gallery-group').inputValue(),'none');
@@ -133,6 +141,24 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#app-shell').waitFor({state:'visible'});
       assert.equal(await page.locator('#gallery-group').inputValue(),'platform');
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='digital').gameGroup),null);
+      await page.evaluate(()=>{
+        const copies=GAMES.map(item=>['switch','digital'].includes(item.id) ? {...item,gameGroup:'test-switch'} : item);
+        commitCollection([...copies,
+          {id:'addon',nom:'Extension de test',plateforme:'Switch',format:'Numérique',contentType:'dlc'},
+          {id:'upgrade',nom:'Upgrade de test',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'}
+        ]);
+        render();
+      });
+      await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
+      await page.getByRole('button',{name:'Ajouter un DLC',exact:true}).click();
+      const content=page.locator('#collection-content-overlay');
+      assert.match(await content.locator('#collection-content-base').innerText(),/Chroniques d’Aster/);
+      await content.getByRole('button',{name:/Extension de test/}).click();
+      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'digital');
+      await page.getByRole('button',{name:'Ajouter une mise à niveau',exact:true}).click();
+      await content.getByRole('button',{name:/Upgrade de test/}).click();
+      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'digital');
+      assert.equal(await page.locator('#f-content-details .content-addon-link').count(),2);
       assert.deepEqual(errors,[]);
       await context.close();
     }

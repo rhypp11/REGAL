@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_29.11.26-4">
+<meta name="regal-version" content="3_29.11.26-5">
 <meta name="regal-pull-request" content="127">
-<meta name="regal-build" content="3e0ff21148e92e3aca8b2059">
+<meta name="regal-build" content="fb7f5a87613473b743bda141">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=6">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=6">
 <link rel="manifest" href="manifest.json">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=scroll-lock">
 <link rel="stylesheet" href="regal.css?v=rgl-drive-1">
-<link rel="stylesheet" href="collection-gallery.css?v=visual-127">
+<link rel="stylesheet" href="collection-gallery.css?v=support-127">
 <link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
@@ -434,9 +434,8 @@
     </div>
 
     <div class="collection-gallery-controls hidden" id="collection-gallery-controls">
-      <label>Afficher <select id="gallery-display"><option value="games">Une tuile par jeu</option><option value="copies">Une tuile par exemplaire</option></select></label>
       <label class="rgl-density">Densité <select id="gallery-density"><option value="2">2 colonnes</option><option value="4">4 colonnes</option></select></label>
-      <label>Grouper par <select id="gallery-group"><option value="none">Aucun</option><option value="platform">Plateforme</option><option value="status">Statut de complétion</option></select></label>
+      <label>Grouper par <select id="gallery-group"><option value="none">Aucun</option><option value="platform">Plateforme</option><option value="media">Type de support</option><option value="status">Statut de complétion</option></select></label>
     </div>
     <div class="results-bar" id="results-bar" role="status" aria-live="polite"></div>
     <div class="grid" id="grid"></div>
@@ -574,6 +573,10 @@
 <div class="modal-overlay sheet-dialog hidden" id="collection-content-overlay" role="dialog" aria-modal="true" aria-labelledby="collection-content-title">
   <div class="modal">
     <h2 id="collection-content-title"></h2>
+    <p id="collection-content-base" class="content-parent-note hidden"></p>
+    <label class="field hidden" id="collection-content-edition-field">Exemplaire de base
+      <select id="collection-content-edition"></select>
+    </label>
     <div class="field">
       <label for="collection-content-search">Rattacher un contenu de la collection</label>
       <input type="search" id="collection-content-search" placeholder="Rechercher par titre…" autocomplete="off" aria-controls="collection-content-results">
@@ -808,9 +811,9 @@
 </div>
 <script src="jtd-data.js?v=home-sheet-1"></script>
 <script src="dialogs.js?v=scroll-lock"></script>
-<script src="digital.js?v=home-sheet-1"></script>
+<script src="digital.js?v=support-127"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=mobile-navigation-2"></script>
+<script src="app.js?v=support-127"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -820,7 +823,7 @@
 <script src="journal.js?v=journal-archive-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=visual-127"></script>
+<script src="collection-gallery.js?v=support-127"></script>
 <script src="rgl-home.js?v=mobile-navigation-2"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
