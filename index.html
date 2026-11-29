@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_29.11.26-10">
+<meta name="regal-version" content="3_29.11.26-11">
 <meta name="regal-pull-request" content="127">
-<meta name="regal-build" content="cd8bc760cd1c0f153658e5ad">
+<meta name="regal-build" content="ef0f77d797cf2df92c647fab">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=6">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=6">
 <link rel="manifest" href="manifest.json">
@@ -24,14 +24,14 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
 <link rel="stylesheet" href="regal.css?v=rgl-drive-1">
-<link rel="stylesheet" href="collection-gallery.css?v=panels-127">
+<link rel="stylesheet" href="collection-gallery.css?v=wide-127">
 <link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=panels-lists-127">
+<link rel="stylesheet" href="rgl-home.css?v=wide-127">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -418,14 +418,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input type="text" id="search-input" placeholder="Chercher un jeu..." aria-label="Rechercher un jeu">
       </div>
-      <select class="sort-select" id="sort-select" aria-label="Trier la collection">
+      <label class="collection-sort-field"><span>Trier par</span><select class="sort-select" id="sort-select" aria-label="Trier la collection">
         <option value="name-asc">Nom (A → Z)</option>
         <option value="name-desc">Nom (Z → A)</option>
         <option value="price-desc">Prix (élevé → bas)</option>
         <option value="price-asc">Prix (bas → élevé)</option>
         <option value="date-desc">Date d'achat (récent)</option>
         <option value="date-asc">Date d'achat (ancien)</option>
-      </select>
+      </select></label>
     <div class="collection-gallery-controls hidden" id="collection-gallery-controls">
       <fieldset class="rgl-density">
         <legend>Densité</legend>
@@ -440,8 +440,9 @@
 <button type="button" data-view="gallery" aria-pressed="false" title="Galerie" aria-label="Galerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
 <button type="button" data-view="list" aria-pressed="false" title="Liste" aria-label="Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5h2M3 12h2M3 19h2"/></svg></button></div>
     </div>
-
-    <div class="results-bar" id="results-bar" role="status" aria-live="polite"></div>
+    <div class="collection-filter-summary">
+      <div class="results-bar" id="results-bar" role="status" aria-live="polite"></div>
+    </div>
     <div class="grid" id="grid"></div>
   </main>
 </div>
@@ -817,7 +818,7 @@
 <script src="dialogs.js?v=scroll-lock"></script>
 <script src="digital.js?v=toolbar-127"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=toolbar-127"></script>
+<script src="app.js?v=wide-127"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -828,7 +829,7 @@
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=layout-127"></script>
-<script src="rgl-home.js?v=panels-127"></script>
+<script src="rgl-home.js?v=wide-127"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

@@ -1174,8 +1174,13 @@ function renderPlatformBanner(cards){
   });
   renderCollectionFilterContext(banner);
   if(navigationPage === 'collection'){
-    if(window.RGL_GALLERY_ENABLED) document.getElementById('collection-gallery-controls').after(mobileFilterToggle);
-    else banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
+    if(window.RGL_GALLERY_ENABLED){
+      const summary=document.querySelector('.collection-filter-summary');
+      if(mobileFilterToggle.parentElement !== summary){
+        document.querySelector('#page-collection .top-row').append(summary);
+        summary.prepend(mobileFilterToggle);
+      }
+    } else banner.querySelector('.platform-banner-head').prepend(mobileFilterToggle);
   }
 }
 

@@ -10,7 +10,6 @@
   const listBack = document.getElementById('rgl-home-list-back');
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
-  const wishlistIcon = icon('<path d="M20.8 8.5c0 3.4-4.9 7.1-8.8 10.5-3.9-3.4-8.8-7.1-8.8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.8 1.5Z"/>');
   document.documentElement.classList.add('rgl-redesign');
   nav.classList.remove('hidden');
   overview.classList.remove('hidden');
@@ -96,13 +95,18 @@
     });
     const completedDigital=completed.filter(JTDData.isDigital).length;
     const formats=(count,digitalCount)=>[
-      {label:'Physique',count:count-digitalCount,color:'var(--ui-accent)'},
-      {label:'Numérique',count:digitalCount,color:'var(--teal)'}
+      {label:'Physique',count:count-digitalCount,color:'var(--teal)'},
+      {label:'Numérique',count:digitalCount,color:'var(--status-multi)'}
+    ];
+    const contentTypes=[
+      {label:'DLC',count:GAMES.filter(JTDData.isDLC).length,color:'var(--arrival)'},
+      {label:'Mises à niveau',count:GAMES.filter(game=>game.contentType==='upgrade').length,color:'var(--wishlist)'}
     ];
     const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
       .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
     const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
-      games.length+' jeu'+(games.length>1?'x':''),breakdown(formats(games.length,digital)))+
+      games.length+' jeu'+(games.length===1?'':'x'),breakdown(formats(games.length,digital))+
+        '<h3>Contenus additionnels</h3>'+breakdown(contentTypes))+
       stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),total || '—',
         '<p>'+priced.length+' avec un prix renseigné</p><button type="button" class="rgl-report">Bilan annuel</button>')+
       stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
@@ -122,11 +126,15 @@
   }
   function renderPreview(title,key,items,open){
     const section=document.createElement('section');
+    section.className='rgl-preview-'+key;
     const heading=document.createElement('h2');
     const link=document.createElement('button');
     link.type='button';
     link.className='rgl-preview-heading';
-    link.innerHTML=(key==='arrivals' ? calendar : wishlistIcon)+'<span>'+title+'</span>';
+    const symbol=document.querySelector('#home-boards .'+key+' .board-head-icon').cloneNode(true);
+    const label=document.createElement('span');
+    label.textContent=title;
+    link.append(symbol,label);
     link.setAttribute('aria-label','Voir tous les '+(key==='arrivals'?'arrivages':'jeux de la wishlist'));
     link.onclick=()=>navigate(key);
     heading.append(link);
