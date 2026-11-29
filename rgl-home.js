@@ -125,5 +125,12 @@
     return section;
   }
   window.RGLHome={refresh,syncNavigation};
-  if(IS_PREVIEW_MODE){refresh();syncNavigation();}
+  if(IS_PREVIEW_MODE){
+    const sync=document.getElementById('cloud-sync-status');
+    sync.textContent='Sync locale';
+    sync.title='Sandbox : sauvegarde locale sur cet appareil';
+    sync.classList.remove('hidden');
+    refresh();
+    syncNavigation();
+  }
 })();
