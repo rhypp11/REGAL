@@ -3490,7 +3490,11 @@ if(IS_PREVIEW_MODE){
       if(shell) shell.classList.remove('hidden');
       if(logout) logout.classList.add('hidden');
       if(divider) divider.classList.add('hidden');
-      if(sync) sync.classList.add('hidden');
+      if(sync && window.RGLHome){
+        sync.textContent='Sync locale';
+        sync.title='Sandbox : sauvegarde locale sur cet appareil';
+        sync.classList.remove('hidden');
+      }
     })
     .catch(err => {
       console.error('Erreur de démarrage sandbox', err);

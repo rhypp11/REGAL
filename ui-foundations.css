@@ -312,3 +312,13 @@ body.mobile-drawer-open { overflow:hidden; }
     font-size:16px !important;
   }
 }
+
+html.dialog-scroll-lock { overflow:hidden; overscroll-behavior:none; }
+html.dialog-scroll-lock body {
+  position:fixed;
+  top:var(--dialog-page-top);
+  left:var(--dialog-page-left);
+  width:var(--dialog-page-width);
+  overscroll-behavior:none;
+}
+html.dialog-scroll-lock :is(.modal-overlay,.modal,.collection-sheet-body) { overscroll-behavior:contain; }

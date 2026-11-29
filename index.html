@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_29.11.26-1">
+<meta name="regal-version" content="3_29.11.26-2">
 <meta name="regal-pull-request" content="127">
-<meta name="regal-build" content="52fee483b08b91caf8942729">
+<meta name="regal-build" content="2b2128464acb431dbea6b75f">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=6">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=6">
 <link rel="manifest" href="manifest.json">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="home-boards-v2.css?v=density-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
-<link rel="stylesheet" href="ui-foundations.css?v=mobile-121">
+<link rel="stylesheet" href="ui-foundations.css?v=scroll-lock">
 <link rel="stylesheet" href="regal.css?v=rgl-drive-1">
 <link rel="stylesheet" href="collection-gallery.css?v=homepage-127">
 <link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css">
+<link rel="stylesheet" href="rgl-home.css?v=mobile-navigation">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -168,7 +168,7 @@
     </aside>
   <main class="home-main">
     <header class="home-heading">
-      <div class="home-title-row"><h1>Accueil</h1><div id="home-heading-actions"></div></div>
+      <div class="home-title-row"><button type="button" id="rgl-home-list-back" class="hidden">← Accueil</button><h1>Accueil</h1><div id="home-heading-actions"></div></div>
     <div class="home-view-controls" id="home-view-controls">
     <div class="home-boards-switcher" id="home-boards-switcher" role="group" aria-label="Arrivages et wishlist">
       <button type="button" class="home-boards-switch-btn active" data-target="arrivals">
@@ -807,10 +807,10 @@
   </div>
 </div>
 <script src="jtd-data.js?v=home-sheet-1"></script>
-<script src="dialogs.js?v=mobile-121"></script>
+<script src="dialogs.js?v=scroll-lock"></script>
 <script src="digital.js?v=home-sheet-1"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=homepage-127"></script>
+<script src="app.js?v=mobile-navigation"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -821,7 +821,7 @@
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=homepage-127"></script>
-<script src="rgl-home.js"></script>
+<script src="rgl-home.js?v=mobile-navigation"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

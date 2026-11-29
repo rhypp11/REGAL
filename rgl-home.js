@@ -7,12 +7,7 @@
   const pagination = overview.querySelector('.rgl-stat-pagination');
   const previews = overview.querySelector('.rgl-home-previews');
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
-  const boardTabs = document.querySelectorAll('.home-boards-switch-btn');
-  const tabs = [
-    ...[...mainTabs].slice(0,2).map(tab=>[tab.dataset.page,tab]),
-    ...[...boardTabs].map(tab=>[tab.dataset.target,tab]),
-    ['pokedex',document.getElementById('pokedex-nav')]
-  ];
+  const listBack = document.getElementById('rgl-home-list-back');
   document.documentElement.classList.add('rgl-redesign');
   nav.classList.remove('hidden');
   overview.classList.remove('hidden');
@@ -26,7 +21,8 @@
     applyNavigation(next);
     window.scrollTo(0,0);
   }
-  const buttons = new Map(tabs.map(([key,source])=>{
+  const buttons = new Map([...mainTabs].map(source=>{
+    const key=source.dataset.page;
     const button=document.createElement('button');
     button.type='button';
     button.append(source.querySelector('svg').cloneNode(true),document.createTextNode(key==='collection' ? 'Collection' : source.textContent.trim()));
@@ -34,16 +30,20 @@
     nav.append(button);
     return [key,button];
   }));
+  listBack.onclick=()=>navigate('home');
   // A desktop return to Accueil also clears a mobile list opened through its direct link.
   mainTabs[0].addEventListener('click',()=>{ if(homeBoardView) navigate('home'); });
 
   function syncNavigation(){
-    const active=navigationPage==='home' ? homeBoardView || 'home' : navigationPage;
+    const active=navigationPage;
     for(const [key,button] of buttons){
       if (key===active) button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
+    home.dataset.boardView=homeBoardView || '';
     home.classList.toggle('rgl-home-list',!!homeBoardView);
+    listBack.classList.toggle('hidden',!homeBoardView);
+    if(homeBoardView && navigationPage==='home') document.title=homeBoardView==='arrivals' ? 'Arrivages' : 'Wishlist';
   }
 
   const labels=['Collection','Achats','Statuts'];

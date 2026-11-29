@@ -37,10 +37,40 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
         await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
         await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
-        await page.locator('.rgl-preview-heading').first().click();
-        assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
-        await page.goBack();
-        assert.equal(await page.locator('#rgl-home-overview').isVisible(),true);
+        const nav=page.locator('#rgl-mobile-nav');
+        assert.deepEqual(await nav.getByRole('button').allTextContents(),['Accueil','Collection','Pokédex']);
+        assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
+        assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
+        assert.equal(await page.locator('#home-boards').isVisible(),false);
+        for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
+          await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
+          assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
+          assert.equal(await page.locator('#home-boards-switcher').isVisible(),false);
+          assert.equal(await page.locator('#home-boards .board.'+name).isVisible(),true);
+          assert.equal(await page.locator('#home-boards .board.'+other).isVisible(),false);
+          if(name==='arrivals') await page.goBack();
+          else await page.locator('#rgl-home-list-back').click();
+          assert.equal(await page.locator('#rgl-home-overview').isVisible(),true);
+          assert.equal(await page.locator('#home-boards').isVisible(),false);
+        }
+        const topBefore=await page.evaluate(()=>{
+          const spacer=document.createElement('div');
+          spacer.id='test-scroll-space';
+          spacer.style.height='2400px';
+          document.getElementById('page-home').append(spacer);
+          window.scrollTo(0,200);
+          openArrivalModal();
+          return document.getElementById('page-home').getBoundingClientRect().top;
+        });
+        await page.mouse.move(200,450);
+        await page.mouse.wheel(0,1000);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),true);
+        assert.equal((await page.locator('#page-home').boundingBox()).y,topBefore);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),false);
+        assert.equal(await page.evaluate(()=>window.scrollY),200);
+        await page.locator('#test-scroll-space').evaluate(el=>el.remove());
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Collection'}).click();
       }
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
