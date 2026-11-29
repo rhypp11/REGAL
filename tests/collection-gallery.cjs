@@ -21,19 +21,29 @@ const server=createSandboxServer({journal:false,gallery:true});
           {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
           {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon},
           {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer'}
-        ]}));
+        ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
       assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .gallery-platform-icon').count(),1);
       const filters=page.locator('.top-row #global-filter-toggle');
-      await filters.click();
-      assert.equal(await page.locator('#collection-sidebar.mobile-open').isVisible(),true);
-      await page.keyboard.press('Escape');
-      assert.equal(await page.locator('#collection-sidebar').isVisible(),false);
+      const sidebar=page.locator('#collection-sidebar');
+      if(width===390){
+        await filters.click();
+        assert.equal(await page.locator('#collection-sidebar.mobile-open').isVisible(),true);
+        await page.keyboard.press('Escape');
+        assert.equal(await sidebar.isVisible(),false);
+      }
       if(width===1440){
+        assert.equal(await filters.isVisible(),false);
+        assert.equal(await sidebar.evaluate(el=>getComputedStyle(el).position),'sticky');
+        await page.keyboard.press('Escape');
+        assert.equal(await sidebar.isVisible(),true);
         await page.locator('.topnav-nav [data-page="home"]').click();
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
+        const stats=await page.locator('#rgl-home-overview').boundingBox();
+        const boards=await page.locator('#home-boards').boundingBox();
+        assert.ok(stats.x+stats.width < boards.x);
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
@@ -58,6 +68,10 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
+        const previewArt=page.locator('.rgl-preview-row .game-art-image');
+        await previewArt.scrollIntoViewIfNeeded();
+        assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
+        assert.equal(await page.locator('.rgl-preview-row .game-art-backdrop').isVisible(),false);
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
           await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);

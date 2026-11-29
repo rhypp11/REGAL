@@ -8,6 +8,9 @@
   const previews = overview.querySelector('.rgl-home-previews');
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
   const listBack = document.getElementById('rgl-home-list-back');
+  const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+  const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
+  const wishlistIcon = icon('<path d="M20.8 8.5c0 3.4-4.9 7.1-8.8 10.5-3.9-3.4-8.8-7.1-8.8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.8 1.5Z"/>');
   document.documentElement.classList.add('rgl-redesign');
   nav.classList.remove('hidden');
   overview.classList.remove('hidden');
@@ -65,8 +68,14 @@
   });
   track.addEventListener('scroll',updatePagination,{passive:true});
 
-  function stat(label,value,detail){
-    return '<article class="rgl-stat-card"><h2>'+label+'</h2><strong>'+value+'</strong><p>'+detail+'</p></article>';
+  function stat(label,symbol,value,detail){
+    return '<article class="rgl-stat-card"><h2>'+symbol+label+'</h2><strong class="rgl-stat-total">'+value+'</strong>'+detail+'</article>';
+  }
+  function breakdown(entries){
+    const segments=entries.filter(entry=>entry.count>0).map(entry=>
+      '<span style="flex:'+entry.count+';background:'+entry.color+'"></span>').join('');
+    const legend=entries.map(entry=>'<div><dt><i style="background:'+entry.color+'" aria-hidden="true"></i>'+entry.label+'</dt><dd>'+entry.count+'</dd></div>').join('');
+    return '<div class="rgl-stat-bar" aria-hidden="true">'+segments+'</div><dl class="rgl-stat-legend">'+legend+'</dl>';
   }
   function refresh(){
     const games=GAMES.filter(game=>!JTDData.isAddon(game));
@@ -78,10 +87,28 @@
       amounts.set(currency,(amounts.get(currency) || 0)+game.prix);
     }
     const total=[...amounts].map(([currency,prix])=>escapeHTML(purchaseMoney({currency,prix}))).join(' · ');
-    const finished=games.filter(game=>['termine','termine_ailleurs'].includes(getEffectiveStatus(game))).length;
-    const stats=stat('Collection',games.length+' jeux',(games.length-digital)+' physiques · '+digital+' numériques')+
-      stat('Achats',total || '—',priced.length+' achats avec prix renseigné').replace('</article>','<button type="button" class="rgl-report">Bilan annuel</button></article>')+
-      stat('Statuts',finished+' terminés',games.filter(game=>getEffectiveStatus(game)==='a_jouer').length+' à jouer');
+    const counts=new Map();
+    const completed=games.filter(game=>{
+      const status=getEffectiveStatus(game);
+      const key=status || '';
+      counts.set(key,(counts.get(key) || 0)+1);
+      return status==='termine' || status==='termine_ailleurs';
+    });
+    const completedDigital=completed.filter(JTDData.isDigital).length;
+    const formats=(count,digitalCount)=>[
+      {label:'Physique',count:count-digitalCount,color:'var(--ui-accent)'},
+      {label:'Numérique',count:digitalCount,color:'var(--teal)'}
+    ];
+    const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
+      .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
+    const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
+      games.length+' jeu'+(games.length>1?'x':''),breakdown(formats(games.length,digital)))+
+      stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),total || '—',
+        '<p>'+priced.length+' avec un prix renseigné</p><button type="button" class="rgl-report">Bilan annuel</button>')+
+      stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
+        completed.length+' terminé'+(completed.length>1?'s':''),
+        (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>')+
+        (completed.length ? '<h3>Terminés par support</h3>'+breakdown(formats(completed.length,completedDigital)) : ''));
     if(track.dataset.content!==stats){
       track.innerHTML=stats;
       track.dataset.content=stats;
@@ -99,7 +126,7 @@
     const link=document.createElement('button');
     link.type='button';
     link.className='rgl-preview-heading';
-    link.textContent=title;
+    link.innerHTML=(key==='arrivals' ? calendar : wishlistIcon)+'<span>'+title+'</span>';
     link.setAttribute('aria-label','Voir tous les '+(key==='arrivals'?'arrivages':'jeux de la wishlist'));
     link.onclick=()=>navigate(key);
     heading.append(link);
@@ -112,7 +139,7 @@
       const price=key==='arrivals' && item.prix!=null ? purchaseMoney(item) : '';
       const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
       row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML([item.plateforme,price].filter(Boolean).join(' · '))+'</span>'+
-        (date?'<small>'+escapeHTML(date)+'</small>':'')+'</span>';
+        (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+'</span>';
       row.onclick=()=>open(item.id);
       section.append(row);
     }
