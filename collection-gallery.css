@@ -18,11 +18,25 @@
 #grid[data-view="rgl"] :is(.card-platform,.card-media-mark,.card-dlc-count,.card-list-details,.card-status-control,.card-acquisition,.dlc-label) { display:none; }
 #grid[data-view="rgl"] .card-state-row { display:none; }
 .gallery-marks { display:flex; align-items:center; gap:5px; min-width:0; margin-top:4px; color:var(--ui-text-muted); }
-.gallery-platform-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--ui-text-xs); }
+.gallery-marks { flex-wrap:wrap; }
+.gallery-platform-label { font-size:var(--ui-text-xs); }
+.gallery-platform svg { width:15px; height:15px; }
+.gallery-linked { display:inline-flex; align-items:center; gap:3px; padding:2px 5px; border-radius:6px; font-size:11px; line-height:1.15; font-weight:650; color:var(--linked-color); background:color-mix(in srgb,var(--linked-color) 14%,transparent); }
+.gallery-linked svg { width:13px; height:13px; }
+.gallery-linked-dlc { --linked-color:var(--arrival); }
+.gallery-linked-upgrade { --linked-color:var(--wishlist); }
 .gallery-platform,.gallery-format { display:inline-flex; align-items:center; color:var(--ui-text-muted); }
 .gallery-platform img,.gallery-format svg { width:14px; height:14px; object-fit:contain; }
 .gallery-format { flex:none; }
+.gallery-marks .japanese-edition-mark,.gallery-marks .card-title-collector { flex:none; margin:0; }
 .gallery-sheet-header { flex:none; }
+@media(min-width:821px) {
+  #modal-overlay.gallery-sheet.game-sheet-viewing > .modal { padding-top:16px; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body {
+    margin-inline-end:-18px;
+    padding-inline-end:21px;
+  }
+}
 #modal-overlay.gallery-sheet #cancel-btn { display:none; }
 #gallery-sheet-actions { display:none; }
 #modal-overlay.gallery-sheet .gallery-sheet-header {
@@ -44,21 +58,20 @@
 #modal-overlay.gallery-sheet.gallery-sheet-purchases-visible #f-media-section { display:none; }
 .gallery-completion-menu { justify-self:start; }
 .gallery-completion-menu > summary { cursor:pointer; }
-.gallery-completion-menu .sheet-actions-list { inset: auto auto calc(100% + 5px) 0; }
+.gallery-completion-menu .sheet-actions-list { inset:auto 0 calc(100% + 5px) auto; }
 .gallery-completion-menu .sheet-actions-list [aria-pressed="true"] { background:var(--ui-surface); }
-#gallery-sheet-purchases:not(.hidden) { display:grid; gap:0; }
+#gallery-sheet-purchases:not(.hidden) { display:grid; gap:20px; }
+#gallery-sheet-purchases > .gallery-purchase-group { display:grid; gap:6px; }
+#gallery-sheet-purchases > .gallery-purchase-group > h3 { margin:0 0 3px; font-size:var(--ui-text-lg); }
 #gallery-sheet-purchases > #gallery-link-panel:not(.hidden) { margin-block:8px 12px; }
 #gallery-sheet-purchases > h3 { margin:0; }
 .gallery-purchase-row {
   display:grid; grid-template-columns:clamp(58px,16vw,84px) minmax(0,1fr) 44px;
-  align-items:start; gap:12px; min-width:0; padding:12px 0; border-top:1px solid var(--ui-border);
+  align-items:center; gap:12px; min-width:0; padding:5px 0;
 }
 .gallery-purchase-info { display:grid; gap:4px; min-width:0; }
-.gallery-purchase-title { font-size:var(--ui-text-md); overflow-wrap:anywhere; }
-.gallery-purchase-details { display:grid; gap:3px; margin:2px 0 0; font-size:var(--ui-text-sm); }
-.gallery-purchase-details > div { display:flex; flex-wrap:wrap; gap:2px 8px; }
-.gallery-purchase-details dt { color:var(--ui-text-muted); }
-.gallery-purchase-details dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+.gallery-purchase-title { font-size:var(--ui-text-md); overflow-wrap:anywhere; line-height:1.2; }
+.gallery-purchase-details { font-size:var(--ui-text-sm); color:var(--ui-text-muted); overflow-wrap:anywhere; }
 #gallery-link-panel { padding:9px; border:1px solid var(--ui-border); border-radius:8px; }
 .gallery-link-form { display:grid; gap:8px; }
 .gallery-link-actions { display:flex; justify-content:flex-end; gap:8px; }
@@ -100,6 +113,28 @@
 }
 .gallery-purchase-edit svg { width:17px; height:17px; }
 .gallery-purchase-edit:is(:hover,:focus-visible) { color:var(--ui-text); background:var(--ui-surface); }
+.gallery-purchase-menu[open] { z-index:4; }
+.gallery-completion-row {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:8px 12px; padding:8px 12px; border-radius:var(--ui-radius-sm); background:var(--ui-surface-raised);
+}
+.gallery-completion-row > span { flex:1 1 120px; min-width:0; overflow-wrap:anywhere; }
+.gallery-completion-row details { margin-inline-start:auto; }
+
+#modal-overlay[data-gallery-editor="identity"] #f-quick-hide-fields,
+#modal-overlay[data-gallery-editor="identity"] .switch-square-field,
+#modal-overlay[data-gallery-editor="purchase"] :is(#f-edit-hero,.collection-identity-fields > .field:has(#f-plateforme),.switch-banner-field,#f-media-field,#f-digital-fields,#f-edit-purchase-art),
+#modal-overlay[data-gallery-editor="addon"] :is(#f-edit-hero,#f-media-field,#f-digital-fields,#f-edit-purchase-art),
+#modal-overlay[data-gallery-editor="link"] :is(#f-identity-editor,.purchase-format-heading,#f-edit-purchase-art,#f-individual-fields,#f-bundle-fields,#f-source-field,#f-edition-options,#f-content-status-field,#f-context-editor > .field) {
+  display:none;
+}
+#modal-overlay[data-gallery-editor] #f-identity-editor .switch-artwork-grid,
+#modal-overlay[data-gallery-editor="purchase"] .collection-identity-fields { grid-template-columns:minmax(0,1fr); }
+@media(min-width:540px) {
+  #modal-overlay[data-gallery-editor="addon"] #f-identity-editor .switch-artwork-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+#modal-overlay[data-gallery-editor="purchase"] #f-image-options { margin:0; }
+.rgl-redesign #modal-overlay:not(.game-sheet-viewing):not([data-gallery-editor="addon"]):has([name="f-media-choice"][value="dlc"]:checked,[name="f-media-choice"][value="upgrade"]:checked) .switch-square-field { display:none; }
 
 #page-collection #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) { background:none; border:0; box-shadow:none; }
 #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) .card-body { padding:7px 3px 0; }
@@ -108,9 +143,9 @@
 .gallery-group h2 img { width:22px; height:22px; object-fit:contain; }
 .gallery-platform-dot { width:8px; height:8px; border-radius:50%; }
 .gallery-addon-ribbon { position:absolute; z-index:2; inset:auto 0 0; padding:3px 4px; background:rgb(12 12 14 / 88%); color:white; text-align:center; font-size:clamp(10px,2.5vw,12px); font-weight:650; line-height:1.25; pointer-events:none; }
-#modal-overlay.gallery-sheet #f-identity-summary .identity-copy > .gallery-sheet-platform { display:inline-flex; width:fit-content; padding:4px 9px; border:1px solid color-mix(in srgb,var(--ui-accent) 64%,var(--ui-border)); border-radius:var(--ui-radius-pill); }
-.gallery-format-heading { display:flex; align-items:center; gap:7px; margin:0; font-size:var(--ui-text-md); }
-.gallery-format-heading svg { width:17px; height:17px; }
+#modal-overlay.gallery-sheet #f-identity-summary .identity-copy > .gallery-sheet-platform { display:inline-flex; width:fit-content; gap:7px; padding:0; border:0; background:none; }
+.gallery-format-heading { display:flex; align-items:center; gap:6px; margin:0; font-size:var(--ui-text-sm); color:var(--ui-text-muted); }
+.gallery-format-heading svg { width:15px; height:15px; flex:none; }
 .gallery-purchase-thumb { position:relative; display:grid; place-items:center; aspect-ratio:1; overflow:hidden; border-radius:var(--ui-radius-sm); background:var(--ui-surface); }
 @media(max-width:820px){
   #modal-overlay.gallery-sheet { background:var(--ui-canvas); backdrop-filter:none; overscroll-behavior:none; }
@@ -137,7 +172,6 @@
 #modal-overlay.gallery-sheet .content-addon-link .content-kind-label { display:none; }
 @media(max-width:820px){
   #collection-gallery-controls select { min-width:0; padding-inline:7px; }
-  #grid[data-density="4"] .gallery-platform-label { font-size:10px; }
   #grid[data-density="4"] .gallery-format svg { width:12px; height:12px; }
   #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary .identity-thumb {
     width:calc(100% + 28px); max-width:none; margin-inline:-14px; border-radius:0;

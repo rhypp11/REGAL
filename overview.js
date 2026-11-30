@@ -68,18 +68,9 @@
   const year = byId('purchase-report-year');
   const report = byId('purchase-report-results');
   const closeReport = () => JTDDialogs.close(reportDialog);
-  const purchases = () => [...GAMES,...CEMETERY];
+  const purchases = () => JTDData.uniquePurchases([...GAMES,...CEMETERY]);
   const purchaseYear = item => /^(\d{4})(?:-\d{2}(?:-\d{2})?)?$/.exec(item.date || '')?.[1];
-  const totals = items => {
-    const sums = new Map();
-    for(const item of items){
-      if(item.prix == null) continue;
-      const currency = item.currency || 'EUR';
-      sums.set(currency,(sums.get(currency) || 0) + item.prix);
-    }
-    return [...sums].sort(([a],[b])=>a.localeCompare(b))
-      .map(([currency,prix])=>escapeHTML(purchaseMoney({currency,prix}))).join(' · ') || '—';
-  };
+  const totals = items => escapeHTML(purchaseMoney({prix:JTDData.purchaseTotal(items)}));
   const quantity = count => `${count} achat${count > 1 ? 's' : ''}`;
   function renderReport(){
     const all = purchases();
@@ -89,8 +80,9 @@
     if(!items.length){ report.innerHTML = '<p class="overview-note">Aucun achat daté pour cette année.</p>'+excluded; return; }
     const platforms = new Map();
     for(const item of items){
-      if(!platforms.has(item.plateforme)) platforms.set(item.plateforme,[]);
-      platforms.get(item.plateforme).push(item);
+      const platform = [...item.platforms].sort((a,b)=>a.localeCompare(b,'fr')).join(' · ');
+      if(!platforms.has(platform)) platforms.set(platform,[]);
+      platforms.get(platform).push(item);
     }
     const missing = items.filter(item=>item.prix == null).length;
     report.innerHTML = `<div class="purchase-report-total"><span>${quantity(items.length)}</span><strong>${totals(items)}</strong></div>

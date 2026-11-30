@@ -19,6 +19,10 @@ test('DLC grouping follows format and survives sold, deleted and mismatched pare
   assert.deepEqual(D.collectionCards([box,base,dlc],'all').map(g=>g.id),['box','base']);
   const physicalDlc={...dlc,parentId:'box'};
   assert.deepEqual(D.collectionCards([box,physicalDlc],'digital').map(g=>g.id),['dlc']);
+  assert.deepEqual(D.collectionCards([box,physicalDlc],'all').map(g=>g.id),['box']);
+  assert.equal(D.contentParent({...physicalDlc,plateforme:'Nintendo Switch'},[box]),box);
+  assert.equal(D.contentParent({...physicalDlc,plateforme:'Nintendo 3DS'},[box]),null);
+  assert.equal(D.normalizeData({games:[box,physicalDlc]}).games[1].parentId,'box');
   assert.deepEqual(D.collectionCards([dlc],'digital').map(g=>g.id),['dlc']);
   assert.equal(D.contentParent({...dlc,plateforme:'PS5'},[base]),null);
   assert.equal(D.contentParent({...dlc,parentId:'dlc'},[dlc]),null);
@@ -33,12 +37,12 @@ test('invalid content, currencies, accounts and self-links are rejected',()=>{
 });
 test('Switch 2 upgrades retain their target platform and link to a Switch copy',()=>{
   const upgrade={...dlc,id:'upgrade',contentType:'upgrade',plateforme:'Switch 2',parentId:'box'};
-  assert.equal(D.contentParent(upgrade,[box]),null);
+  assert.equal(D.contentParent(upgrade,[box]),box);
   assert.equal(D.contentParent({...upgrade,plateforme:'PlayStation 5'},[box]),null);
   assert.equal(D.contentParent({...upgrade,contentType:'dlc'},[box]),null);
   assert.equal(D.normalizeData({games:[box,upgrade]}).games[1].contentType,'upgrade');
   const digitalBase={...box,format:'Numérique'};
-  assert.equal(D.normalizeData({games:[box,upgrade]}).games[1].parentId,null);
+  assert.equal(D.normalizeData({games:[box,upgrade]}).games[1].parentId,'box');
   assert.equal(D.effectivePlatform(digitalBase,[digitalBase,upgrade]),'Switch 2');
   assert.equal(digitalBase.plateforme,'Switch');
   assert.deepEqual(D.collectionCards([digitalBase,upgrade],'digital').map(g=>g.id),['box']);
@@ -76,4 +80,22 @@ test('accentless searches keep parent grouping and standalone DLC discovery cons
  assert.deepEqual(D.collectionCards([parent,child],'digital',null,'ECHOS').map(g=>g.id),[parent.id]);
  assert.deepEqual(D.collectionCards([parent,child],'digital',null,'a l’horizon').map(g=>g.id),[child.id]);
  assert.deepEqual(D.collectionCards([parent,child],'digital',null,'inconnu'),[]);
+});
+
+test('Bundle purchases round-trip and count once, without sharing their private details',()=>{
+  const purchaseBundle={id:'pack',name:'Collection fictive',prix:29.99,date:'2026-11-30'};
+  const games=[
+    {...base,purchaseBundle},
+    {...base,id:'other-game',plateforme:'Switch 2',purchaseBundle},
+    {...dlc,prix:5}
+  ];
+  const saved=D.normalizeData({games});
+  const restored=D.parseBackup(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(restored.games[1].purchaseBundle,purchaseBundle);
+  const purchases=D.uniquePurchases(restored.games);
+  assert.equal(purchases.length,2);
+  assert.deepEqual([...purchases[0].platforms],['Switch','Switch 2']);
+  assert.equal(D.purchaseTotal(purchases),34.99);
+  assert.doesNotMatch(JSON.stringify(D.createPublicSharePayload(restored)),/Collection fictive|purchaseBundle/);
+  assert.throws(()=>D.normalizeData({games:[games[0],{...games[1],purchaseBundle:{...purchaseBundle,prix:10}}]}),/incohérentes/);
 });

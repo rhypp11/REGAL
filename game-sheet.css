@@ -150,6 +150,7 @@
 #modal-overlay.game-sheet-viewing :is(#save-btn,#delete-btn) { display:none; }
 /* A shared rhythm for identity, purchase and related content in every sheet. */
 .sheet-dialog > .modal .form-section:has(+ .modal-edit-actions),
+.sheet-dialog .board-sheet-body > .form-section:last-child,
 .sheet-dialog > .modal #f-quick-hide-fields { border-bottom:0; }
 .sheet-dialog .form-section-title { color:var(--text); font-size:12px; font-weight:600; }
 .sheet-dialog .context-summary { background:transparent; box-shadow:none; }
@@ -357,7 +358,8 @@
 #modal-overlay .modal-edit-actions { justify-content:flex-end; }
 #modal-overlay:not(.cemetery-game-editor) #delete-btn,
 #journal-overlay:has(#journal-detail-actions) #journal-delete { display:none; }
-.collection-quick-add :is(#f-image-options,#f-context-editor,.collection-purchase-heading) { display:none; }
+.collection-quick-add :is(#f-image-options,.collection-purchase-heading),
+.collection-quick-add:has(#f-purchase-mode-field.hidden) #f-context-editor { display:none; }
 .sheet-actions-menu { position:relative; flex:none; align-self:flex-start; }
 .sheet-actions-menu > summary { list-style:none; }
 .sheet-actions-menu > summary::-webkit-details-marker { display:none; }
@@ -404,9 +406,92 @@
 .sheet-dialog .sheet-dialog-heading:has(.sheet-actions-menu) h2 { margin:0; }
 .sheet-dialog .sheet-section-title { margin:0 0 8px; font-size:16px; font-weight:700; letter-spacing:-.02em; }
 .sheet-dialog .sheet-summary-card.context-summary { grid-template-columns:minmax(0,1fr); }
-.sheet-dialog:has(#a-sheet-actions .sheet-actions-menu,#w-sheet-actions .sheet-actions-menu)
-  :is(.sheet-identity-card .identity-edit-btn,.sheet-summary-card .context-edit-btn,#a-delete-btn,#w-delete-btn) { display:none; }
+/* Board details share the collection sheet’s header and separated scrolling area. */
+.board-sheet-body { display:contents; }
+:is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing > .modal {
+  overflow:hidden !important;
+}
+.board-sheet-viewing .sheet-dialog-heading {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  gap:8px;
+  padding:0 0 8px;
+  border-bottom:1px solid var(--ui-border);
+  flex:none;
+}
+.board-sheet-viewing .sheet-dialog-heading:has(.sheet-actions-menu) { margin:0; }
+.board-sheet-viewing .sheet-dialog-heading h2 {
+  text-align:center;
+  font-size:var(--ui-text-md);
+  font-weight:650;
+}
+.board-sheet-back {
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ui-text);
+  font-size:24px;
+}
+.board-sheet-viewing .board-sheet-menu .identity-edit-btn { width:44px; height:44px; }
+.board-sheet-viewing .board-sheet-body {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  gap:20px;
+  padding:2px 3px;
+  overflow:auto;
+  scrollbar-gutter:stable;
+  overscroll-behavior:contain;
+}
+.board-sheet-viewing .board-sheet-body > .form-section {
+  flex:none;
+  padding:0;
+  border:0;
+  background:none;
+}
+.board-sheet-viewing .sheet-identity-card:not(.hidden) {
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:0;
+  border:0;
+  background:none;
+}
+.board-sheet-viewing .sheet-identity-card .identity-thumb {
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+}
+.board-sheet-viewing .sheet-identity-card .identity-thumb:not(:has(.game-art-image)) { display:none; }
+.board-sheet-viewing .sheet-identity-card .identity-copy strong {
+  font-size:clamp(22px,4vw,32px);
+  line-height:1.18;
+}
+:is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .modal-primary-actions,
+:is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .modal-secondary-actions {
+  display:none;
+}
+.board-sheet-viewing .modal-actions { flex:none; }
+@media(min-width:821px) {
+  :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing > .modal { padding-top:16px; }
+  .board-sheet-viewing .board-sheet-body { margin-inline-end:-18px; padding-inline-end:21px; }
+}
 
 #f-context-editor .edition-options { margin-top:10px; }
 .switch-square-field > label:has(select) { display:grid; gap:6px; }
 .purchase-format-options label { min-height:44px; }
+
+.purchase-bundle-name {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.purchase-bundle-name svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  align-self: center;
+}

@@ -84,7 +84,11 @@ function buildPreviewCollectionDemo(){
     const first=games[0];
     first.gameGroup='demo-jardins-aster';
     first.status='termine';
-    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',prix:19.99});
+    first.collector=false;
+    games.push({...first,id:'demo-collection-aster-collector',collector:true,japanese:false,prix:79.99});
+    const bundle={id:'demo-bundle-aster',name:'Collection Aster',prix:39.99,date:'2026-10-15'};
+    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',japanese:false,prix:null,purchaseBundle:bundle});
+    games.push({...games[1],id:'demo-collection-aster-bundle',nom:'Les Archives d’Aster',format:'Numérique',japanese:false,collector:false,prix:null,purchaseBundle:bundle});
   }
   return games;
 }
@@ -480,7 +484,6 @@ let convertingArrivalToWishlistId = null; // id de l'arrivage en cours de bascul
 let state = {
   media: window.RGL_GALLERY_ENABLED ? 'all' : 'physical',
   contentType: null,
-  bundle: false,
   platform: null,
   collector: false,
   japanese: false,
@@ -815,6 +818,7 @@ function setStatus(id, statusKey){
   const cards = [...document.querySelectorAll('#grid .card')];
   const index = cards.findIndex(card=>card.dataset.dialogTrigger==='game:'+id);
   render();
+  window.RGLGallery?.refreshCompletion();
   const updated = [...document.querySelectorAll('#grid .card')];
   const same = updated.find(card=>card.dataset.dialogTrigger==='game:'+id);
   const target = same?.querySelector('.card-status-badge') || updated[Math.min(index,updated.length-1)]?.querySelector('.card-open-control') || document.getElementById('search-input');
@@ -826,6 +830,7 @@ function setStatus(id, statusKey){
     if(!current || current.status !== nextStatus) return;
     if(!commitCollection(GAMES.map(game => previousStatuses.has(game.id) && game.status === nextStatus ? {...game,status:previousStatuses.get(game.id)} : game))) return;
     render();
+    window.RGLGallery?.refreshCompletion();
     const card = [...document.querySelectorAll('#grid .card')].find(card => card.dataset.dialogTrigger === 'game:'+id);
     card?.querySelector('.card-status-badge')?.focus({preventScroll:true});
   });
@@ -934,24 +939,15 @@ function buildFormatToggles(){
   setFilterAccessibility(collectorChip, state.collector);
   collectorChip.innerHTML = `<span class="toggle-chip-label">${FORMAT_ICON_STAR}<span>Collector</span></span>`;
   collectorChip.onclick = () => { state.collector = !state.collector; buildFormatToggles(); render(); };
-  if(state.media !== 'digital') container.appendChild(collectorChip);
+  container.appendChild(collectorChip);
   const japaneseChip = document.createElement('div');
   japaneseChip.className = 'toggle-chip' + (state.japanese ? ' active' : '');
   japaneseChip.tabIndex = 0;
   setFilterAccessibility(japaneseChip, state.japanese);
-  japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>'+(state.media === 'digital' ? 'Compte japonais' : 'Japonais')+'</span></span>';
+  japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>Japonais</span></span>';
   japaneseChip.onclick = () => { state.japanese = !state.japanese; buildFormatToggles(); render(); };
   container.appendChild(japaneseChip);
-  document.getElementById('collection-version-label').textContent = state.media === 'physical' ? 'Édition' : 'Version';
-  if(state.media !== 'physical'){
-    const bundleChip = document.createElement('div');
-    bundleChip.className = 'toggle-chip' + (state.bundle ? ' active' : '');
-    bundleChip.tabIndex = 0;
-    setFilterAccessibility(bundleChip, state.bundle);
-    bundleChip.innerHTML = '<span class="toggle-chip-label">'+MEDIA_ICONS.bundle+'<span>Bundle</span></span>';
-    bundleChip.onclick = () => { state.bundle = !state.bundle; buildFormatToggles(); render(); };
-    container.appendChild(bundleChip);
-  }
+  document.getElementById('collector-filter-section').classList.toggle('hidden',state.media === 'digital');
 }
 
 function buildStatusToggles(){
@@ -992,10 +988,8 @@ function getEffectiveStatus(g){
 }
 
 function matchesCollectionVersion(game){
-  const digital = JTDData.isDigital(game);
-  return (!state.collector || game.collector)
-    && (!state.japanese || (digital ? game.japaneseAccount : game.japanese))
-    && (!state.bundle || (digital && game.bundle));
+  if(!state.collector && !state.japanese) return true;
+  return !JTDData.isDigital(game) && (!state.collector || game.collector) && (!state.japanese || game.japanese);
 }
 
 function filteredGames(){
@@ -1019,10 +1013,10 @@ function sortGames(games){
   switch(state.sort){
     case 'name-asc': arr.sort((a,b) => a.nom.localeCompare(b.nom)); break;
     case 'name-desc': arr.sort((a,b) => b.nom.localeCompare(a.nom)); break;
-    case 'price-desc': arr.sort((a,b) => (b.prix ?? -1) - (a.prix ?? -1)); break;
-    case 'price-asc': arr.sort((a,b) => (a.prix ?? 999999) - (b.prix ?? 999999)); break;
-    case 'date-desc': arr.sort((a,b) => (b.date || '').localeCompare(a.date || '')); break;
-    case 'date-asc': arr.sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999')); break;
+    case 'price-desc': arr.sort((a,b) => (JTDData.purchaseInfo(b).prix ?? -1) - (JTDData.purchaseInfo(a).prix ?? -1)); break;
+    case 'price-asc': arr.sort((a,b) => (JTDData.purchaseInfo(a).prix ?? 999999) - (JTDData.purchaseInfo(b).prix ?? 999999)); break;
+    case 'date-desc': arr.sort((a,b) => (JTDData.purchaseInfo(b).date || '').localeCompare(JTDData.purchaseInfo(a).date || '')); break;
+    case 'date-asc': arr.sort((a,b) => (JTDData.purchaseInfo(a).date || '9999').localeCompare(JTDData.purchaseInfo(b).date || '9999')); break;
   }
   return arr;
 }
@@ -1098,7 +1092,6 @@ function renderPlatformBanner(cards){
   requestCollectionContextUpdate();
   const total = games.length;
   const playableGames = games.filter(isPlayablePurchase);
-  const spent = games.reduce((sum,g) => sum + ((g.currency || 'EUR') === 'EUR' ? (g.prix || 0) : 0), 0);
   const collectors = games.filter(g => g.collector).length;
   const platformsCount = new Set(games.map(g => g.plateforme)).size;
   const statIcons = {
@@ -1136,7 +1129,7 @@ function renderPlatformBanner(cards){
   const statsHtml = `<section class="library-stat-group" aria-labelledby="collection-stats-title">
     <h3 id="collection-stats-title">Collection</h3><div class="library-stat-values library-collection-values">${collectionStats}</div>
     </section><section class="library-stat-group" aria-labelledby="completion-stats-title">
-    <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games, spent), 'Valeur', 'spent')}</section>`;
+    <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games), 'Valeur', 'spent')}</section>`;
 
   const color = state.platform ? getPlatformColor(state.platform) : 'var(--teal)';
   const logo = state.platform ? getPlatformLogo(state.platform) : '';
@@ -1212,9 +1205,8 @@ function renderCard(g, options = {}){
       <div class="card-status-menu hidden">${statusMenu}</div>
     </div>`;
 
-  const collectorTitleHtml = g.collector
-    ? `<span class="card-title-collector" title="Édition collector" aria-label="Édition collector">${FORMAT_ICON_STAR}</span>`
-    : '';
+  const editionMarks = options.readOnly ? physicalEditionMarks([g]) : '';
+  const purchase = JTDData.purchaseInfo(g);
 
   const art = window.RGLGallery?.active ? collectionSquareArtwork(g) : purchaseArtwork(g,!options.readOnly && collectionView !== 'cards');
   const bannerInner = art.image
@@ -1240,10 +1232,10 @@ function renderCard(g, options = {}){
     const dateHtml = g.date ? `<time class="card-purchase-date" datetime="${escapeHTML(g.date)}" title="Date d'achat">${escapeHTML(dateFR(g.date))}</time>` : '';
     if(dateHtml || bits.length) acquisitionHtml = `<div class="card-acquisition">${dateHtml}${bits.length ? `<div class="card-purchase">${bits.join('')}</div>` : ''}</div>`;
   } else if(state.sort.startsWith('price-')){
-    acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Prix d'achat</span><span class="card-price">${g.prix != null ? euros(g.prix) : 'Non renseigné'}</span></div>`;
+    acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Prix d'achat</span><span class="card-price">${purchase.prix != null ? purchaseMoney(g) : 'Non renseigné'}</span></div>`;
   } else if(state.sort.startsWith('date-')){
-    const dateHtml = g.date
-      ? `<time class="card-purchase-date" datetime="${escapeHTML(g.date)}">${escapeHTML(dateFR(g.date))}</time>`
+    const dateHtml = purchase.date
+      ? `<time class="card-purchase-date" datetime="${escapeHTML(purchase.date)}">${escapeHTML(dateFR(purchase.date))}</time>`
       : '<span class="card-purchase-date">Non renseignée</span>';
     acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Date d'achat</span>${dateHtml}</div>`;
   }
@@ -1251,10 +1243,10 @@ function renderCard(g, options = {}){
   card.innerHTML = `
     ${bannerHtml}
     <div class="card-body">
-      <button type="button" class="card-name card-open-control" aria-label="${options.onOpen ? 'Modifier la vente de ' : 'Ouvrir la fiche de '}${escapeHTML(g.nom)}" title="${escapeHTML(g.nom)}">${collectorTitleHtml}${japaneseEditionMark(g)}${bundleMark(g)}<span class="card-name-text">${escapeHTML(g.nom)}</span></button>
+      <button type="button" class="card-name card-open-control" aria-label="${options.onOpen ? 'Modifier la vente de ' : 'Ouvrir la fiche de '}${escapeHTML(g.nom)}" title="${escapeHTML(g.nom)}">${editionMarks}<span class="card-name-text">${escapeHTML(g.nom)}</span></button>
       <div class="card-summary card-identity">
         ${(options.readOnly || collectionView === 'list' || state.platform !== g.plateforme) ? `<span class="card-platform">${platformHtml}</span>` : ''}
-        ${statusBadgeHtml}
+        ${!options.readOnly && !window.RGLGallery?.active ? physicalEditionMarks([g]) : ''}${statusBadgeHtml}
       </div>
       ${acquisitionHtml}
     </div>
@@ -1287,7 +1279,7 @@ function renderCard(g, options = {}){
     const detail=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
     const digital=JTDData.isDigital(g);
     const details=document.createElement('dl');details.className='card-list-details';
-    details.innerHTML=detail('Prix',g.prix != null ? escapeHTML(purchaseMoney(g)) : '—')+detail('Date d’achat',g.date ? escapeHTML(dateFR(g.date)) : '—')+(digital ? '' : detail('Enseigne',escapeHTML(g.source || '—')));
+    details.innerHTML=detail('Prix',purchase.prix != null ? escapeHTML(purchaseMoney(g)) : '—')+detail('Date d’achat',purchase.date ? escapeHTML(dateFR(purchase.date)) : '—')+(digital ? '' : detail('Enseigne',escapeHTML(g.source || '—')));
     card.querySelector('.card-body').appendChild(details);
   }
   decorateDigitalCard(card, g, options);
@@ -1322,7 +1314,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(g.id));
+  const onOpen = options.onOpen || (() => openModal(window.RGLGallery?.sheetId(g.id) || g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);
@@ -1337,8 +1329,7 @@ function renderResultsBar(){
   if(state.platform) filters.push(['platform',state.platform]);
   for(const type of selectedContentTypes()) filters.push(['contentType',contentFilterLabel([type]),type]);
   if(state.collector) filters.push(['collector','Collector']);
-  if(state.japanese) filters.push(['japanese',state.media === 'digital' ? 'Compte japonais' : 'Japonais']);
-  if(state.bundle) filters.push(['bundle','Bundle']);
+  if(state.japanese) filters.push(['japanese','Japonais']);
   if(state.status){
     const status = STATUS_OPTIONS.find(option => option.key === state.status);
     filters.push(['status',state.status === '__none__' ? 'Sans statut' : (status?.label || state.status)]);
@@ -1452,14 +1443,15 @@ function getPlatformOptionIconHtml(name){
 }
 
 function japaneseEditionMark(item){
-  const digital = JTDData.isDigital(item);
-  if(!(digital ? item?.japaneseAccount : item?.japanese)) return '';
-  const label = digital ? 'Compte japonais' : 'Édition japonaise';
-  return '<span class="japanese-edition-mark japanese-flag" title="'+label+'" aria-label="'+label+'"></span>';
+  return !JTDData.isDigital(item) && item?.japanese
+    ? '<span class="japanese-edition-mark japanese-flag" role="img" title="Édition japonaise" aria-label="Édition japonaise"></span>' : '';
 }
-
-function bundleMark(item){
-  return JTDData.isDigital(item) && item.bundle ? '<span class="card-bundle-mark" role="img" title="Bundle" aria-label="Bundle">'+MEDIA_ICONS.bundle+'</span>' : '';
+function physicalEditionMarks(copies){
+  const physical = copies.filter(copy=>!JTDData.isDigital(copy));
+  const japanese = physical.find(copy=>copy.japanese);
+  const collector = physical.some(copy=>copy.collector)
+    ? '<span class="card-title-collector" role="img" title="Édition collector" aria-label="Édition collector">'+FORMAT_ICON_STAR+'</span>' : '';
+  return japaneseEditionMark(japanese)+collector;
 }
 
 const ICON_EDITION_REGION = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18Z"/></svg>`;
@@ -1569,14 +1561,19 @@ function setLastUsed(key, value){
 }
 
 function collectionSquareArtwork(item){
-  const image = safeURL(item?.squareImage,true);
-  return {...item,image,imageFit:item?.squareImageFit,alternateImage:null};
+  if(JTDData.isAddon(item)){
+    const art=purchaseArtwork(item);
+    return {...art,imageFit:'contain',formatFallback:!!art.image};
+  }
+  return purchaseArtwork(item,true);
 }
 
 function purchaseArtwork(item, preferSquare = false){
   const banner = safeURL(item?.image,true), square = safeURL(item?.squareImage,true);
   const useSquare = square && (preferSquare || !banner);
-  return {...item,image:useSquare ? square : banner,imageFit:useSquare ? item?.squareImageFit : item?.imageFit,
+  const formatFallback = preferSquare ? !square && !!banner : !banner && !!square;
+  return {...item,image:useSquare ? square : banner, formatFallback,
+    imageFit:formatFallback ? 'contain' : useSquare ? item?.squareImageFit : item?.imageFit,
     alternateImage:useSquare ? banner : square};
 }
 
@@ -1589,7 +1586,9 @@ function gameImageHtml(item, alt = '', board = false, loading = 'eager'){
   const load = loading === 'lazy' ? 'lazy' : 'eager';
   return `<img class="game-art-backdrop" loading="${load}" src="${src}" alt="" aria-hidden="true" decoding="async"><img class="game-art-image" loading="${load}" ${board ? 'data-board-art' : ''} src="${src}" alt="${escapeHTML(alt)}"${item.alternateImage && item.alternateImage !== url ? ` data-art-fallback="${escapeHTML(item.alternateImage)}"` : ''} decoding="async">`;
 }
-function gameImageClass(item){ return ' game-art-frame image-fit-' + (item?.imageFit === 'cover' ? 'cover' : 'contain'); }
+function gameImageClass(item){
+  return ' game-art-frame image-fit-' + (item?.imageFit === 'cover' ? 'cover' : 'contain') + (item?.formatFallback ? ' artwork-format-fallback' : '');
+}
 
 function sheetArtworkHtml(item, square, className){
   const art = purchaseArtwork(item,square);
@@ -1615,7 +1614,7 @@ function identitySummaryHtml(item, detail = '', preferSquare = false){
   return `
     <div class="identity-thumb${gameImageClass(item)}" style="${image ? '' : `background:${color}`}">${thumb}</div>
     <div class="identity-copy">
-      <strong>${collectorMark}${japaneseEditionMark(item)}${bundleMark(item)}<span>${escapeHTML(name)}</span></strong>
+      <strong>${collectorMark}${japaneseEditionMark(item)}<span>${escapeHTML(name)}</span></strong>
       <span>${platformIcon}${escapeHTML(platform)}</span>
       ${detail ? `<small class="identity-detail">${escapeHTML(detail)}</small>` : ''}
     </div>
@@ -1645,18 +1644,21 @@ function setIdentityEditor(prefix, item, compact){
   const editBtn = summary.querySelector('.identity-edit-btn');
   if(editBtn && prefix === 'f' && editingCollection === 'games' && !convertingArrivalId && item){
     const game = GAMES.find(game => game.id === editingId);
-    const actions = [['Modifier la fiche', () => editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
-    if(JTDData.isAddon(game)){
-      actions.push(['Modifier le rattachement', () => editCollectionSheet('f-parent-enabled'), null, 'link']);
+    const gallery = window.RGLGallery;
+    const addon = JTDData.isAddon(game);
+    const editLabel = gallery && addon ? gallery.addonEditLabel(game) : 'Modifier la fiche';
+    const actions = [[editLabel, () => gallery ? gallery.edit(addon ? 'addon' : 'identity',game) : editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
+    if(addon){
+      actions.push(['Modifier le rattachement', () => gallery ? gallery.edit('link',game) : editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
-      actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher un DLC' : 'Ajouter un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
+      actions.push(['Ajouter ou rattacher un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
       if(isSwitchUpgradeParent(game)){
-        actions.push([window.RGLGallery?.active || JTDData.isDigital(game) ? 'Ajouter ou rattacher une mise à niveau' : 'Ajouter une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
+        actions.push(['Ajouter ou rattacher une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
       }
-      if(!JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
+      if(!gallery && !JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
     }
     if(window.RGLGallery?.active && !JTDData.isAddon(game)) actions.push(['Associer un exemplaire', () => window.RGLGallery.openGrouping(), null, 'link']);
-    actions.push(['Supprimer', () => document.getElementById('delete-btn').click(), null, 'delete']);
+    if(!gallery) actions.push(['Supprimer', () => document.getElementById('delete-btn').click(), null, 'delete']);
     editBtn.replaceWith(sheetActions(actions, 'f-game-actions'));
   }else if(editBtn){
     editBtn.addEventListener('click', () => {
@@ -1719,12 +1721,13 @@ function contextEditIcon(){
 
 function contextSummaryHtml(item, type){
   if(type === 'purchase'){
+    const {prix,date} = JTDData.purchaseInfo(item);
     const bits = [
-      `<span><small>Prix payé</small><strong>${item.prix != null ? purchaseMoney(item) : '—'}</strong></span>`,
-      `<span><small>Date d'achat</small><strong>${escapeHTML(item.date ? dateFR(item.date) : '—')}</strong></span>`,
+      `<span><small>Prix payé</small><strong>${prix != null ? purchaseMoney(item) : '—'}</strong></span>`,
+      `<span><small>Date d'achat</small><strong>${escapeHTML(date ? dateFR(date) : '—')}</strong></span>`,
       JTDData.isDigital(item) ? '' : `<span><small>Source</small><strong>${escapeHTML(item.source || '—')}</strong></span>`
     ].join('');
-    return `<div class="context-summary-values">${bits}</div><button type="button" class="context-edit-btn" title="Modifier l'achat" aria-label="Modifier l'achat">${contextEditIcon()}</button>`;
+    return `${bundleNameHtml(item)}<div class="context-summary-values">${bits}</div><button type="button" class="context-edit-btn" title="Modifier l'achat" aria-label="Modifier l'achat">${contextEditIcon()}</button>`;
   }
   if(type === 'arrival'){
     const bits = [
@@ -1760,7 +1763,7 @@ function setContextEditor(prefix, item, type, compact){
     if(item){
       const format = JTDData.isDigital(item) ? 'digital' : 'physical';
       const label = JTDData.isAddon(item) ? contentKind(item) : format === 'digital' ? 'Numérique' : 'Physique';
-      summary.insertAdjacentHTML('afterbegin',sheetArtworkHtml(item,true,'purchase-square')+'<div id="f-format-title">'+MEDIA_ICONS[format]+escapeHTML(label)+'</div>');
+      summary.insertAdjacentHTML('afterbegin',sheetArtworkHtml(item,true,'purchase-square')+'<div id="f-format-title">'+MEDIA_ICONS[format]+escapeHTML([label,...editionLabels(item)].join(' · '))+'</div>');
     }
   }
   const btn = summary.querySelector('.context-edit-btn');
@@ -1881,6 +1884,7 @@ function setPurchaseDate(date = ''){
 }
 
 function openModal(id, collection = 'games', content = null){
+  window.RGLGallery?.resetEditor();
   editingCollection = collection === 'cemetery' ? 'cemetery' : 'games';
   const items = editingCollection === 'cemetery' ? CEMETERY : GAMES;
   editingId = id || null;
@@ -1900,7 +1904,7 @@ function openModal(id, collection = 'games', content = null){
     setSelectValueAndSync('f-plateforme', g.plateforme);
     document.getElementById('f-collector').checked = !!g.collector;
   document.getElementById('f-japanese').checked = !!g.japanese;
-    document.getElementById('f-prix').value = g.prix != null ? Number(g.prix).toFixed(g.currency === 'JPY' ? 0 : 2).replace('.',',') : '';
+    document.getElementById('f-prix').value = g.prix != null ? Number(g.prix).toFixed(2).replace('.',',') : '';
     setPurchaseDate(g.date);
     document.getElementById('f-source').value = g.source || '';
     document.getElementById('f-image').value = g.image || '';
@@ -1937,11 +1941,12 @@ function openModal(id, collection = 'games', content = null){
   setGameSheetViewing(!!editingId && editingCollection === 'games');
   window.RGLGallery?.sheet(editingCollection === 'games' ? identityItem : null);
   document.getElementById('save-btn').textContent = editingId ? 'Enregistrer' : 'Ajouter';
-  openBoardEditor('modal-overlay', 'f', closeModal);
+  openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
   if(!editingId) document.getElementById('f-nom').focus();
 }
 
 function closeModal(){
+  window.RGLGallery?.resetEditor();
   document.getElementById('receipt-status-note').classList.add('hidden');
   document.getElementById('modal-overlay').classList.remove('collection-quick-add');
   document.getElementById('save-btn').textContent = 'Enregistrer';
@@ -1959,18 +1964,25 @@ function updateImagePreview(){
   updateImagePreviewFor('f-image', 'image-preview');
 }
 
+function dismissCollectionEditor(){
+  if(!window.RGLGallery?.returnFromEditor()) closeModal();
+}
+
 function saveModal(){
+  if(window.RGLGallery?.saveEditor()) return;
   const {nom, plateforme, collector, japanese, image, imageFit, ...artwork} = readIdentityFields('f');
   window.JTDDialogs.clearErrors(document.getElementById('modal-overlay'));
   if(!nom){ window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
   if(!plateforme){ window.JTDDialogs.error('f-plateforme','Choisis une plateforme.'); return; }
-  const prix = parsePriceInput(document.getElementById('f-prix').value);
-  const date = document.getElementById('f-date').value || document.getElementById('f-partial-date').value || null;
-  const source = document.getElementById('f-source').value.trim() || null;
-  const fields = {nom, plateforme, prix, date, source, collector, japanese, image, imageFit, ...artwork};
-  try { Object.assign(fields, readDigitalFields()); }
-  catch(error){ window.JTDDialogs.error(error.field || 'f-parent',error.message); return; }
   const owned = GAMES.find(game => game.id === editingId);
+  const fields = {nom, plateforme, collector, japanese, image, imageFit, ...artwork};
+  try {
+    Object.assign(fields, readDigitalFields());
+    Object.assign(fields, readPurchaseFields(JTDData.isDigital(fields),owned));
+  } catch(error){
+    window.JTDDialogs.error(error.field || 'f-parent',error.message);
+    return;
+  }
   if(editingCollection === 'games' && owned && hasIncompatibleContent(owned,fields)){
     const note = document.getElementById('f-purchase-change-note');
     updatePurchaseChangeNote();
@@ -1988,9 +2000,8 @@ function saveModal(){
   if(editedCemetery){
     if(!window.updateCemeteryGame?.(editingId, fields)) return;
   } else if(!convertingArrivalId){
-    const next = editingId
-      ? GAMES.map(game => game.id === editingId ? {...game,...fields} : game)
-      : [...GAMES,{id:savedId,type:null,status:null,...fields}];
+    const next = GAMES.map(game=>game.id === editingId ? {...game,...fields} : updateBundleMember(game,fields.purchaseBundle));
+    if(!editingId) next.push({id:savedId,type:null,status:null,...fields});
     if(!commitCollection(next)) return;
   } else renderArrivals();
 
@@ -2021,7 +2032,7 @@ function revealCollectionPurchase(id){
   if(!game) return;
   // An explicit content filter keeps a newly saved DLC visible independently of its parent.
   applyNavigation({page:'collection',media:JTDData.isDigital(game) ? 'digital' : 'physical',
-    platform:JTDData.effectivePlatform(game,GAMES),contentType:JTDData.isAddon(game) ? game.contentType : null,
+    platform:collectionDisplayPlatform(game),contentType:JTDData.isAddon(game) ? game.contentType : null,
     search:game.nom,sort:state.sort,board:navigationBoard});
   const card = [...document.querySelectorAll('#grid .card')].find(card => card.dataset.dialogTrigger === 'game:'+id);
   card?.scrollIntoView({block:'center'});
@@ -2059,8 +2070,8 @@ function renderHomeStats(){
   const icon=(content)=>`<span class="stats-icon" aria-hidden="true">${content}</span>`;
   const row=(label,value,content='')=>`<div class="home-summary-stat">${content ? icon(content) : ''}<span>${label}</span><strong>${value}</strong></div>`;
   const meta=document.getElementById('home-summary-meta');
-  const sums=new Map();GAMES.forEach(g=>{if(g.prix!=null)sums.set(g.currency || 'EUR',(sums.get(g.currency || 'EUR') || 0)+g.prix);});
-  if(meta) meta.innerHTML=row('Physique',physical.length,MEDIA_ICONS.physical)+row('Numérique',digital.length,MEDIA_ICONS.digital)+row('Plateformes',new Set(games.map(g=>JTDData.effectivePlatform(g,GAMES))).size,document.querySelector('#manage-platforms-btn svg').outerHTML)+row('Collectors',physical.filter(g=>g.collector).length,FORMAT_ICON_STAR)+row('Éditions japonaises',physical.filter(g=>g.japanese).length,ICON_EDITION_REGION)+row('DLC et mises à niveau',GAMES.filter(g=>JTDData.isAddon(g)).length,MEDIA_ICONS.dlc)+`<button type="button" class="home-value-stat" id="purchase-report-open" aria-label="Valeur d’achat, ouvrir le bilan annuel" aria-haspopup="dialog"><span>Valeur d’achat</span><strong>${[...sums].map(([currency,prix])=>`<span>${escapeHTML(purchaseMoney({currency,prix}))}</span>`).join('') || '—'}</strong></button>`;
+  const purchaseValue = purchaseMoney({prix:JTDData.purchaseTotal(JTDData.uniquePurchases(GAMES))});
+  if(meta) meta.innerHTML=row('Physique',physical.length,MEDIA_ICONS.physical)+row('Numérique',digital.length,MEDIA_ICONS.digital)+row('Plateformes',new Set(games.map(g=>JTDData.effectivePlatform(g,GAMES))).size,document.querySelector('#manage-platforms-btn svg').outerHTML)+row('Collectors',physical.filter(g=>g.collector).length,FORMAT_ICON_STAR)+row('Éditions japonaises',physical.filter(g=>g.japanese).length,ICON_EDITION_REGION)+row('DLC et mises à niveau',GAMES.filter(g=>JTDData.isAddon(g)).length,MEDIA_ICONS.dlc)+`<button type="button" class="home-value-stat" id="purchase-report-open" aria-label="Valeur d’achat, ouvrir le bilan annuel" aria-haspopup="dialog"><span>Valeur d’achat</span><strong>${escapeHTML(purchaseValue)}</strong></button>`;
   const breakdown=document.getElementById('home-status-breakdown');
   if(breakdown) breakdown.innerHTML = [['physical','Physique'],['digital','Numérique']].map(([format,label])=>{
     const playable=GAMES.filter(game=>isPlayablePurchase(game) && JTDData.isDigital(game)===(format==='digital'));
@@ -2121,21 +2132,35 @@ function calendarGroupHtml(label, year, color, loose = false){
   </div>`;
 }
 
+function setBoardSheetViewing(prefix, viewing){
+  const back = document.getElementById(prefix+'-back-btn');
+  const overlay = back.closest('.sheet-dialog');
+  overlay.classList.toggle('board-sheet-viewing', viewing);
+  back.classList.toggle('hidden', !viewing);
+  document.getElementById(prefix+'-sheet-actions').classList.toggle('hidden', !viewing);
+  overlay.querySelector('.board-sheet-body').scrollTop = 0;
+}
+function isBoardSheetViewing(prefix){
+  return document.getElementById(prefix+'-back-btn').closest('.sheet-dialog').classList.contains('board-sheet-viewing');
+}
 function openBoardSheetFields(prefix){
-  document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.click();
-  document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.click();
-  document.getElementById(prefix+'-game-heading').classList.add('hidden');
+  window.JTDDialogs.clearErrors(document.getElementById(prefix+'-back-btn').closest('.sheet-dialog'));
+  setIdentityEditor(prefix,null,false);
+  setContextEditor(prefix,null,prefix==='a' ? 'arrival' : 'wishlist',false);
+  setBoardSheetViewing(prefix,false);
+  document.getElementById(prefix+'-nom').focus();
 }
 function boardSheetActions(prefix, item){
   const slot = document.getElementById(prefix+'-sheet-actions');
   slot.replaceChildren();
-  document.getElementById(prefix+'-game-heading').classList.toggle('hidden',!item);
+  setBoardSheetViewing(prefix,!!item);
   if(!item) return;
-  const arrival = prefix==='a';
+  document.getElementById(prefix+'-identity-summary').innerHTML = identitySummaryHtml(item);
+  document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.remove();
+  document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.remove();
   slot.append(sheetActions([
     ['Modifier la fiche', () => openBoardSheetFields(prefix), prefix+'-edit-sheet', 'edit'],
-    [arrival?'Réceptionner':'Commander', () => document.getElementById(arrival?'a-received-btn':'w-order-btn').click(), null, 'transfer'],
-    ['Supprimer', () => document.getElementById(prefix+'-delete-btn').click(), null, 'delete']
+    ['Supprimer', prefix==='a' ? deleteArrival : deleteWishlist, null, 'delete']
   ]));
 }
 
@@ -2155,7 +2180,7 @@ function mountBoardRowActions(row, id, label, kind){
       openBoardSheetFields(prefix);
     }, null, 'edit'],
     [arrival ? 'Réceptionner' : 'Commander', () => run(arrival ? '#a-received-btn' : '#w-order-btn'), null, 'transfer'],
-    ['Supprimer', () => run('#'+prefix+'-delete-btn'), null, 'delete']
+    ['Supprimer', () => {open(); (arrival ? deleteArrival : deleteWishlist)();}, null, 'delete']
   ]);
   menu.classList.add('board-row-actions');
   menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label.replace(/^Modifier (?:l’arrivage : )?/, ''));
@@ -2519,20 +2544,17 @@ function openArrivalModal(id){
   fillIdentityFields('a', identityItem || {});
   document.getElementById('a-save-btn').textContent = editingArrivalId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('arrival-modal-title');
-  const deleteBtn = document.getElementById('a-delete-btn');
   const receivedBtn = document.getElementById('a-received-btn');
 
   if(editingArrivalId){
     const item = ARRIVALS.find(x => x.id === editingArrivalId);
     title.textContent = 'Arrivage';
-    deleteBtn.classList.remove('hidden');
     receivedBtn.classList.remove('hidden');
     document.getElementById('a-date').value = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? item.date : '';
     document.getElementById('a-prix').value = item.prix != null ? String(item.prix).replace('.',',') : '';
     document.getElementById('a-source').value = item.source || '';
   } else {
     title.textContent = 'Ajouter un arrivage';
-    deleteBtn.classList.add('hidden');
     receivedBtn.classList.add('hidden');
     document.getElementById('a-date').value = '';
     document.getElementById('a-prix').value = '';
@@ -2541,8 +2563,13 @@ function openArrivalModal(id){
   setIdentityEditor('a', identityItem, !!editingArrivalId);
   setContextEditor('a', identityItem, 'arrival', !!editingArrivalId);
   boardSheetActions('a',identityItem);
-  openBoardEditor('arrival-modal-overlay', 'a', closeArrivalModal);
-  if(!editingArrivalId) document.getElementById('a-nom').focus();
+  openBoardEditor('arrival-modal-overlay', 'a', dismissArrivalModal);
+  document.getElementById(editingArrivalId ? 'a-back-btn' : 'a-nom').focus();
+}
+
+function dismissArrivalModal(){
+  if(editingArrivalId && !isBoardSheetViewing('a')) openArrivalModal(editingArrivalId);
+  else closeArrivalModal();
 }
 
 function closeArrivalModal(){
@@ -2558,7 +2585,9 @@ function saveArrivalModal(){
   if(!nom){ window.JTDDialogs.error('a-nom','Indique le nom du jeu.'); return; }
   if(!plateforme){ window.JTDDialogs.error('a-plateforme','Choisis une plateforme.'); return; }
 
-  const date = document.getElementById('a-date').value || null;
+  const originalDate = ARRIVALS.find(item=>item.id===editingArrivalId)?.date;
+  const legacyDate = originalDate && !/^\d{4}-\d{2}-\d{2}$/.test(originalDate) ? originalDate : null;
+  const date = document.getElementById('a-date').value || legacyDate;
   const prix = parsePriceInput(document.getElementById('a-prix').value);
   const source = document.getElementById('a-source').value.trim() || null;
 
@@ -2568,16 +2597,20 @@ function saveArrivalModal(){
     if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, fields)) return;
     renderWishlist();
   } else {
-    if(editingArrivalId) Object.assign(ARRIVALS.find(x => x.id === editingArrivalId), fields);
-    else ARRIVALS.push({id:crypto.randomUUID(), ...fields});
-    saveArrivals();
+    const previous = ARRIVALS;
+    ARRIVALS = editingArrivalId ? previous.map(item=>item.id===editingArrivalId ? {...item,...fields} : item)
+      : [...previous,{id:crypto.randomUUID(),...fields}];
+    if(!saveArrivals()){ ARRIVALS = previous; return; }
   }
 
   ensurePlatformMeta(plateforme);
   savePlatformMeta();
-  closeArrivalModal();
   buildPlatformList();
   renderArrivals();
+  if(editingArrivalId){
+    openArrivalModal(editingArrivalId);
+    showToast('Modifications enregistrées.');
+  } else closeArrivalModal();
   if(ordered){ setHomeBoard('arrivals'); goToPage('home'); showToast(`« ${nom} » ajouté aux arrivages.`); }
 }
 
@@ -2673,19 +2706,16 @@ function openWishlistModal(id){
   fillIdentityFields('w', identityItem || {});
   document.getElementById('w-save-btn').textContent = editingWishlistId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('wishlist-modal-title');
-  const deleteBtn = document.getElementById('w-delete-btn');
   const orderBtn = document.getElementById('w-order-btn');
 
   if(editingWishlistId){
     const item = WISHLIST.find(x => x.id === editingWishlistId);
     title.textContent = 'Wishlist';
-    deleteBtn.classList.remove('hidden');
     orderBtn.classList.remove('hidden');
     setFlexibleDate('w', item.date);
     document.getElementById('w-lien').value = item.lien || '';
   } else {
     title.textContent = 'Ajouter à la wishlist';
-    deleteBtn.classList.add('hidden');
     orderBtn.classList.add('hidden');
     setFlexibleDate('w', '');
     document.getElementById('w-lien').value = '';
@@ -2693,8 +2723,13 @@ function openWishlistModal(id){
   setIdentityEditor('w', identityItem, !!editingWishlistId);
   setContextEditor('w', identityItem, 'wishlist', !!editingWishlistId);
   boardSheetActions('w',identityItem);
-  openBoardEditor('wishlist-modal-overlay', 'w', closeWishlistModal);
-  if(!editingWishlistId) document.getElementById('w-nom').focus();
+  openBoardEditor('wishlist-modal-overlay', 'w', dismissWishlistModal);
+  document.getElementById(editingWishlistId ? 'w-back-btn' : 'w-nom').focus();
+}
+
+function dismissWishlistModal(){
+  if(editingWishlistId && !isBoardSheetViewing('w')) openWishlistModal(editingWishlistId);
+  else closeWishlistModal();
 }
 
 function closeWishlistModal(){
@@ -2719,18 +2754,24 @@ function saveWishlistModal(){
     if(!commitBoardTransfer('arrivals', 'wishlist', convertingArrivalToWishlistId, fields)) return;
     renderArrivals();
   } else {
-    if(editingWishlistId){
-      const item = WISHLIST.find(x => x.id === editingWishlistId);
-      Object.assign(item, fields); delete item.prix;
-    } else WISHLIST.push({id:crypto.randomUUID(), ...fields});
-    saveWishlist();
+    const previous = WISHLIST;
+    WISHLIST = editingWishlistId ? previous.map(item=>{
+      if(item.id!==editingWishlistId) return item;
+      const updated = {...item,...fields};
+      delete updated.prix;
+      return updated;
+    }) : [...previous,{id:crypto.randomUUID(),...fields}];
+    if(!saveWishlist()){ WISHLIST = previous; return; }
   }
 
   ensurePlatformMeta(plateforme);
   savePlatformMeta();
-  closeWishlistModal();
   buildPlatformList();
   renderWishlist();
+  if(editingWishlistId){
+    openWishlistModal(editingWishlistId);
+    showToast('Modifications enregistrées.');
+  } else closeWishlistModal();
 }
 
 function deleteWishlist(){
@@ -2761,7 +2802,6 @@ function moveWishlistToArrivals(id, draft){
 
   document.getElementById('arrival-modal-title').textContent = 'Confirmer la commande';
   boardSheetActions('a',null);
-  document.getElementById('a-delete-btn').classList.add('hidden');
   document.getElementById('a-received-btn').classList.add('hidden');
   document.getElementById('a-save-btn').textContent = 'Confirmer la commande';
   document.getElementById('a-date').value = '';
@@ -2784,7 +2824,6 @@ function moveArrivalToWishlist(id){
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);
   document.getElementById('w-save-btn').textContent = 'Remettre en wishlist';
-  document.getElementById('w-delete-btn').classList.add('hidden');
   document.getElementById('w-order-btn').classList.add('hidden');
   setFlexibleDate('w', '');
   document.getElementById('w-lien').value = '';
@@ -2812,9 +2851,9 @@ for(const prefix of ['f','a','w']){
 }
 
 document.getElementById('add-arrival-btn').addEventListener('click', () => openArrivalModal(null));
-document.getElementById('a-cancel-btn').addEventListener('click', () => withBoardEditorChanges('arrival-modal-overlay', 'a', closeArrivalModal));
+document.getElementById('a-cancel-btn').addEventListener('click', () => withBoardEditorChanges('arrival-modal-overlay', 'a', dismissArrivalModal));
 document.getElementById('a-save-btn').addEventListener('click', saveArrivalModal);
-document.getElementById('a-delete-btn').addEventListener('click', deleteArrival);
+document.getElementById('a-back-btn').addEventListener('click', closeArrivalModal);
 document.getElementById('a-image').addEventListener('input', () => updateImagePreviewFor('a-image','a-image-preview'));
 document.getElementById('a-received-btn').addEventListener('click', () => {
   if(!editingArrivalId) return;
@@ -2830,9 +2869,9 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 /* Un clic en dehors de la fenêtre d'édition d'un arrivage ne la ferme plus (évite les pertes accidentelles) */
 
 document.getElementById('add-wishlist-btn').addEventListener('click', () => openWishlistModal(null));
-document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', closeWishlistModal));
+document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));
 document.getElementById('w-save-btn').addEventListener('click', saveWishlistModal);
-document.getElementById('w-delete-btn').addEventListener('click', deleteWishlist);
+document.getElementById('w-back-btn').addEventListener('click', closeWishlistModal);
 document.getElementById('w-order-btn').addEventListener('click', () => {
   if(!editingWishlistId) return;
   const id = editingWishlistId;
@@ -3154,7 +3193,7 @@ document.getElementById('profile-avatar-input').addEventListener('change', async
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
-document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', closeModal));
+document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
 document.getElementById('f-image').addEventListener('input', updateImagePreview);
@@ -3178,7 +3217,7 @@ document.getElementById('sort-select').addEventListener('change', (e) => {
 });
 
 document.getElementById('reset-btn').addEventListener('click', () => {
-  state = { media:state.media || 'physical', bundle:false, contentType:null, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
+  state = { media:state.media || 'physical', contentType:null, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
   document.getElementById('search-input').value = "";
   document.getElementById('sort-select').value = "name-asc";
   buildPlatformList();
@@ -3202,7 +3241,7 @@ function navigationHash(view){
   const params = new URLSearchParams();
   for(const key of ['platform','status','search','contentType']) if(view[key]) params.set(key, view[key]);
   if(view.media && view.media !== (window.RGL_GALLERY_ENABLED ? 'all' : 'physical')) params.set('media',view.media);
-  for(const key of ['collector','japanese','bundle']) if(view[key]) params.set(key, '1');
+  for(const key of ['collector','japanese']) if(view[key]) params.set(key, '1');
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
   if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
@@ -3216,7 +3255,7 @@ function navigationFromHash(){
   const match = location.hash.match(/^#(home|collection|cemetery|journal|pokedex)(?:\?(.*))?$/);
   if(!match) return null;
   const params = new URLSearchParams(match[2]);
-  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1', bundle:params.get('bundle') === '1'};
+  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1'};
 }
 function saveNavigationView(view){
   try {
@@ -3250,9 +3289,8 @@ function applyNavigation(view = {}){
   state = {
     media:['all','physical','digital'].includes(view.media) ? view.media : (window.RGL_GALLERY_ENABLED ? 'all' : 'physical'),
     contentType:['all','digital'].includes(view.media) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
-    bundle:['all','digital'].includes(view.media) && view.bundle === true,
     platform:allPlatformNames().includes(view.platform) ? view.platform : null,
-    collector:view.media !== 'digital' && view.collector === true, japanese:view.japanese === true,
+    collector:view.media !== 'digital' && view.collector === true, japanese:view.media !== 'digital' && view.japanese === true,
     status:STATUS_OPTIONS.some(s => s.key === view.status) || view.status === '__none__' ? view.status : null,
     search:typeof view.search === 'string' ? view.search.slice(0,200) : '',
     sort:['name-asc','name-desc','price-desc','price-asc','date-desc','date-asc'].includes(view.sort) ? view.sort : 'name-asc'
@@ -3524,6 +3562,14 @@ document.addEventListener('error', event => {
     if(image.dataset.artFallback){
       const fallback = image.dataset.artFallback;
       delete image.dataset.artFallback;
+      parent.classList.remove('image-fit-cover');
+      parent.classList.add('image-fit-contain','artwork-format-fallback');
+      const backdrop=document.createElement('img');
+      backdrop.className='game-art-backdrop';
+      backdrop.alt='';
+      backdrop.setAttribute('aria-hidden','true');
+      backdrop.src=fallback;
+      image.before(backdrop);
       image.src = fallback;
       return;
     }
