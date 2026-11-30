@@ -237,6 +237,27 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
       assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
       const addonMenu=groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})}).locator('.gallery-purchase-menu');
+      if(width===1440){
+        const modal=await page.locator('#modal-overlay > .modal').boundingBox();
+        const body=await page.locator('.collection-sheet-body').boundingBox();
+        const back=await page.locator('#gallery-sheet-back').boundingBox();
+        const pencil=await addonMenu.locator('summary').boundingBox();
+        assert.ok(modal.x+modal.width-body.x-body.width<=16,'Desktop scrollbar sits near the edge of the sheet');
+        assert.ok(body.x+body.width-pencil.x-pencil.width>=18,'The scrollbar has room beyond the pencil');
+        assert.ok(back.y-modal.y<=26,'Desktop header controls sit closer to the top');
+      }
+      await addonMenu.locator('summary').click();
+      assert.equal(await addonMenu.getByRole('button',{name:/Modifier (cet achat|le contenu)/}).count(),0);
+      await addonMenu.getByRole('button',{name:'Modifier ce DLC',exact:true}).click();
+      assert.equal(await page.locator('#f-nom').isVisible(),true);
+      assert.equal(await page.locator('#f-prix').isVisible(),true);
+      await page.locator('#f-nom').fill('Extension de test révisée');
+      await page.locator('#f-prix').fill('19,99');
+      await page.locator('#save-btn').click();
+      assert.deepEqual(await page.evaluate(()=>{
+        const {nom,prix,parentId}=GAMES.find(item=>item.id==='addon');
+        return [nom,prix,parentId];
+      }),['Extension de test révisée',19.99,'switch']);
       await addonMenu.locator('summary').click();
       await addonMenu.getByRole('button',{name:'Modifier le rattachement',exact:true}).click();
       assert.equal(await page.locator('#f-parent-enabled').isVisible(),true);
@@ -244,7 +265,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#f-bundle-fields').isVisible(),false);
       await page.locator('#cancel-btn').click();
       const completion=page.locator('#f-sheet-status .gallery-completion-row');
-      assert.deepEqual(await completion.locator(':scope > span').allTextContents(),['Jeu de base','Extension de test']);
+      assert.deepEqual(await completion.locator(':scope > span').allTextContents(),['Jeu de base','Extension de test révisée']);
       await completion.last().locator('summary').click();
       await completion.last().getByRole('button',{name:'Terminé',exact:true}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='addon').status),'termine');

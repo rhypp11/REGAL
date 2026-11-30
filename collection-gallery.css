@@ -30,6 +30,13 @@
 .gallery-format { flex:none; }
 .gallery-marks .japanese-edition-mark,.gallery-marks .card-title-collector { flex:none; margin:0; }
 .gallery-sheet-header { flex:none; }
+@media(min-width:821px) {
+  #modal-overlay.gallery-sheet.game-sheet-viewing > .modal { padding-top:16px; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body {
+    margin-inline-end:-18px;
+    padding-inline-end:21px;
+  }
+}
 #modal-overlay.gallery-sheet #cancel-btn { display:none; }
 #gallery-sheet-actions { display:none; }
 #modal-overlay.gallery-sheet .gallery-sheet-header {
@@ -117,12 +124,12 @@
 #modal-overlay[data-gallery-editor="identity"] #f-quick-hide-fields,
 #modal-overlay[data-gallery-editor="identity"] .switch-square-field,
 #modal-overlay[data-gallery-editor="purchase"] :is(#f-edit-hero,.collection-identity-fields,.switch-banner-field,#f-media-field,#f-digital-fields),
+#modal-overlay[data-gallery-editor="addon"] :is(#f-media-field,#f-digital-fields),
 #modal-overlay[data-gallery-editor="link"] :is(#f-identity-editor,.purchase-format-heading,#f-edit-purchase-art,#f-individual-fields,#f-bundle-fields,#f-source-field,#f-edition-options,#f-content-status-field,#f-context-editor > .field) {
   display:none;
 }
 #modal-overlay[data-gallery-editor] #f-identity-editor .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
 #modal-overlay[data-gallery-editor="purchase"] #f-image-options { margin:0; }
-#modal-overlay.gallery-addon-editor[data-gallery-editor="purchase"] #f-identity-editor,
 .rgl-redesign #modal-overlay:not(.game-sheet-viewing):has([name="f-media-choice"][value="dlc"]:checked,[name="f-media-choice"][value="upgrade"]:checked) .switch-square-field { display:none; }
 
 #page-collection #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) { background:none; border:0; box-shadow:none; }

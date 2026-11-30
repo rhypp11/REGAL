@@ -1645,8 +1645,10 @@ function setIdentityEditor(prefix, item, compact){
   if(editBtn && prefix === 'f' && editingCollection === 'games' && !convertingArrivalId && item){
     const game = GAMES.find(game => game.id === editingId);
     const gallery = window.RGLGallery;
-    const actions = [['Modifier la fiche', () => gallery ? gallery.edit('identity',game) : editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
-    if(JTDData.isAddon(game)){
+    const addon = JTDData.isAddon(game);
+    const editLabel = gallery && addon ? gallery.addonEditLabel(game) : 'Modifier la fiche';
+    const actions = [[editLabel, () => gallery ? gallery.edit(addon ? 'addon' : 'identity',game) : editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
+    if(addon){
       actions.push(['Modifier le rattachement', () => gallery ? gallery.edit('link',game) : editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
       actions.push(['Ajouter ou rattacher un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);

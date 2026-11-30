@@ -175,10 +175,12 @@ function collectionGameVersions(game){
 
   let editor = null;
   const editorTitles = {identity:'Modifier la fiche',purchase:'Modifier cet achat',link:'Modifier le rattachement'};
+  function addonEditLabel(game){
+    return JTDData.isDLC(game) ? 'Modifier ce DLC' : 'Modifier cette mise à niveau';
+  }
   function resetEditor(){
     editor=null;
     delete overlay.dataset.galleryEditor;
-    overlay.classList.remove('gallery-addon-editor');
   }
   function edit(scope, game){
     const returnId=editingId;
@@ -186,9 +188,8 @@ function collectionGameVersions(game){
     if(target.id!==editingId) openModal(target.id);
     editor={scope,returnId};
     overlay.dataset.galleryEditor=scope;
-    overlay.classList.toggle('gallery-addon-editor',JTDData.isAddon(target));
-    byId('modal-title').textContent=editorTitles[scope];
-    editCollectionSheet({identity:'f-nom',purchase:target.purchaseBundle?'f-bundle-name':'f-prix',link:'f-parent-enabled'}[scope]);
+    byId('modal-title').textContent=scope==='addon' ? addonEditLabel(target) : editorTitles[scope];
+    editCollectionSheet({identity:'f-nom',addon:'f-nom',purchase:target.purchaseBundle?'f-bundle-name':'f-prix',link:'f-parent-enabled'}[scope]);
   }
   function returnFromEditor(){
     if(!editor) return false;
@@ -201,9 +202,9 @@ function collectionGameVersions(game){
     if(!game) { closeModal(); return true; }
     window.JTDDialogs.clearErrors(overlay);
     const fail=(field,message)=>{window.JTDDialogs.error(field,message);return true;};
-    let fields;
+    let fields={};
     let copies=[game];
-    if(editor.scope==='identity'){
+    if(editor.scope==='identity' || editor.scope==='addon'){
       const {nom,plateforme,image,imageFit}=readIdentityFields('f');
       if(!nom) return fail('f-nom','Indique le nom du jeu.');
       if(!plateforme) return fail('f-plateforme','Choisis une plateforme.');
@@ -222,10 +223,11 @@ function collectionGameVersions(game){
         return fail('f-parent-search','Choisis un jeu de base compatible ou désactive le rattachement.');
       }
       fields={parentId};
-    }else{
+    }
+    if(editor.scope==='purchase' || editor.scope==='addon'){
       const digital=JTDData.isDigital(game);
       try {
-        fields={...readPurchaseFields(digital,game),...readArtworkFields('f'),
+        fields={...fields,...readPurchaseFields(digital,game),...readArtworkFields('f'),
           ...(digital ? {} : {collector:byId('f-collector').checked,japanese:byId('f-japanese').checked})};
       } catch(error){ return fail(error.field,error.message); }
     }
@@ -296,10 +298,11 @@ function collectionGameVersions(game){
     actionSlot.replaceChildren();
   }
   function purchaseActions(copy, canDetach){
-    const actions=[['Modifier cet achat',()=>edit('purchase',copy),null,'edit']];
+    const addon=JTDData.isAddon(copy);
+    const actions=[addon ? [addonEditLabel(copy),()=>edit('addon',copy),null,'edit']
+      : ['Modifier cet achat',()=>edit('purchase',copy),null,'edit']];
     if(canDetach) actions.push(['Dissocier cet exemplaire',()=>detach(copy),null,'link']);
-    if(JTDData.isAddon(copy)){
-      actions.push(['Modifier le contenu',()=>edit('identity',copy),null,'edit']);
+    if(addon){
       actions.push(['Modifier le rattachement',()=>edit('link',copy),null,'link']);
     }
     if(!JTDData.isDigital(copy)) actions.push(['Mettre en vente',()=>openSaleModal(copy.id,'new'),null,'sale']);
@@ -448,7 +451,7 @@ function collectionGameVersions(game){
       const item=GAMES.find(game=>game.id===id);
       return JTDData.contentParent(item,GAMES)?.id || id;
     },
-    edit,resetEditor,returnFromEditor,saveEditor,
+    edit,addonEditLabel,resetEditor,returnFromEditor,saveEditor,
     refreshCompletion(){
       const game=sheetGame();
       if(!game || !overlay.classList.contains('gallery-sheet')) return;
