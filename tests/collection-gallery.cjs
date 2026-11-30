@@ -17,10 +17,10 @@ const server=createSandboxServer({journal:false,gallery:true});
         const icon=new URL('preview-assets/garden.svg',location.href).href;
         const banner=new URL('preview-assets/lighthouse.svg',location.href).href;
         applyRestoredData(JTDData.normalizeData({games:[
-          {id:'switch',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine'},
+          {id:'switch',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine',prix:12},
           {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
           {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon},
-          {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer'}
+          {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer',prix:2800,currency:'JPY'}
         ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
@@ -60,7 +60,9 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('.topnav-nav [data-page="collection"]').click();
       }
       assert.equal(await cards.count(),4);
-      assert.equal(await page.locator('[data-dialog-trigger="game:ps4"] .gallery-platform-label').innerText(),'PS4');
+      const ps4Mark=page.locator('[data-dialog-trigger="game:ps4"] .gallery-platform');
+      assert.equal(await ps4Mark.getAttribute('aria-label'),'PlayStation 4');
+      assert.equal(await ps4Mark.innerText(),'');
       assert.match(await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').getAttribute('aria-label'),/^Ouvrir la fiche/);
       assert.match(await cards.first().locator('.game-art-image').getAttribute('src'),/garden\.svg$/);
       if(width===390){
@@ -70,6 +72,9 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await columns(),4);
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
         assert.equal(await page.locator('.rgl-stat-card').count(),3);
+        assert.equal(await page.locator('.rgl-spending-total > span').count(),2);
+        assert.match(await page.locator('.rgl-spending-support dd').first().innerText(),/12/);
+        assert.equal(await page.locator('.rgl-spending-support small').last().innerText(),'1 avec prix');
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
         await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
         await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
@@ -182,7 +187,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.evaluate(()=>{
         const copies=GAMES.map(item=>['switch','digital'].includes(item.id) ? {...item,gameGroup:'test-switch'} : item);
         commitCollection([...copies,
-          {id:'addon',nom:'Extension de test',plateforme:'Switch',format:'Numérique',contentType:'dlc'},
+          {id:'addon',nom:'Extension de test',plateforme:'Nintendo Switch',format:'Numérique',contentType:'dlc'},
+          {id:'addon-3ds',nom:'Extension 3DS',plateforme:'3DS',format:'Numérique',contentType:'dlc'},
           {id:'upgrade',nom:'Upgrade de test',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'}
         ]);
         render();
@@ -193,14 +199,18 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Ajouter ou rattacher un DLC',exact:true}).click();
       const content=page.locator('#collection-content-overlay');
       assert.match(await content.locator('#collection-content-base').innerText(),/Chroniques d’Aster/);
+      assert.equal(await content.getByRole('button',{name:/Extension 3DS/}).count(),0);
       await content.getByRole('button',{name:/Extension de test/}).click();
-      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'digital');
+      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'switch');
       assert.equal(await page.locator('#f-content-details .content-sheet-group').count(),1);
       await page.locator('#gallery-sheet-actions summary').click();
       await page.getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
       await content.getByRole('button',{name:/Upgrade de test/}).click();
-      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'digital');
+      assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
       assert.equal(await page.locator('#f-content-details .content-addon-link').count(),2);
+      await page.getByRole('button',{name:'Retour',exact:true}).click();
+      const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');
+      assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['1 DLC','1 mise à niveau']);
       assert.deepEqual(errors,[]);
       await context.close();
     }

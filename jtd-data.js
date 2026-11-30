@@ -100,10 +100,6 @@
       });
     };
     const games = list('games'), arrivals = list('arrivals'), wishlist = list('wishlist'), cemetery = list('cemetery');
-    const physicalIds = new Set([...games,...cemetery].filter(game => !isDigital(game)).map(game => game.id));
-    for(const child of games){
-      if(isAddon(child) && physicalIds.has(child.parentId)) child.parentId = null;
-    }
     // Opaque archive only: never validate or replay retired journal semantics.
     const journal = Array.isArray(data.journal) ? detachJournalPurchases(JSON.parse(JSON.stringify(data.journal)),games) : [];
     if(data.platformMeta !== undefined && !isRecord(data.platformMeta)) throw new Error('Métadonnées invalides');
@@ -190,20 +186,21 @@
   function isDLC(game){ return isDigital(game) && game.contentType === 'dlc'; }
   function isAddon(game){ return isDigital(game) && ['dlc','upgrade'].includes(game.contentType); }
   function canAttachContent(child, parent){
-    if(!isAddon(child) || !isDigital(parent) || isAddon(parent) || parent.id === child.id) return false;
+    if(!isAddon(child) || !parent || isAddon(parent) || parent.id === child.id) return false;
+    const target = importPlatform(child.plateforme);
+    const platform = importPlatform(parent.plateforme);
     if(child.contentType === 'upgrade'){
-      return /^(?:Nintendo )?Switch 2$/i.test(child.plateforme) && /^(?:Nintendo )?Switch(?: [12])?$/i.test(parent.plateforme);
+      return target === 'Nintendo Switch 2' && ['Nintendo Switch','Nintendo Switch 2'].includes(platform);
     }
-    return child.plateforme === parent.plateforme;
+    return !!target && searchKey(target) === searchKey(platform);
   }
   function contentParent(game, games){
     if(!isAddon(game) || !game.parentId) return null;
     return games.find(parent => parent.id === game.parentId && canAttachContent(game,parent)) || null;
   }
   function effectivePlatform(game, games){
-    if(!isDigital(game)) return game.plateforme;
     const base = isDLC(game) ? contentParent(game,games) : game;
-    if(!base || !/^(?:Nintendo )?Switch(?: 1)?$/i.test(base.plateforme)) return game.plateforme;
+    if(!base || importPlatform(base.plateforme) !== 'Nintendo Switch') return game.plateforme;
     const upgrade = games.find(child => child.contentType === 'upgrade' && child.parentId === base.id && canAttachContent(child,base));
     return upgrade ? upgrade.plateforme : game.plateforme;
   }
@@ -218,7 +215,7 @@
       if(accountId && game.accountId !== accountId) return false;
       const parent = contentParent(game,games);
       // Keep a child discoverable by its account or its own name when its parent is filtered out.
-      if(groupAddons && isAddon(game) && parent && isDigital(parent) && (!accountId || parent.accountId === accountId) &&
+      if(groupAddons && isAddon(game) && parent && (mode !== 'digital' || isDigital(parent)) && (!accountId || parent.accountId === accountId) &&
         (!query || searchKey(parent.nom).includes(query))) return false;
       return !query || searchKey(game.nom).includes(query);
     });

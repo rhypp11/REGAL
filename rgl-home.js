@@ -67,8 +67,17 @@
   });
   track.addEventListener('scroll',updatePagination,{passive:true});
 
-  function stat(label,symbol,value,detail){
-    return '<article class="rgl-stat-card"><h2>'+symbol+label+'</h2><strong class="rgl-stat-total">'+value+'</strong>'+detail+'</article>';
+  function stat(label,symbol,value,detail,action=''){
+    return '<article class="rgl-stat-card"><header><h2>'+symbol+label+'</h2>'+action+'</header>'+value+detail+'</article>';
+  }
+  function spending(purchases){
+    const amounts=new Map();
+    for(const {currency='EUR',prix} of purchases){
+      const code=currency || 'EUR';
+      amounts.set(code,(amounts.get(code) || 0)+prix);
+    }
+    return [...amounts].sort(([a],[b])=>a==='EUR' ? -1 : b==='EUR' ? 1 : a.localeCompare(b))
+      .map(([currency,prix])=>'<span>'+escapeHTML(purchaseMoney({currency,prix}))+'</span>').join('') || '—';
   }
   function breakdown(entries){
     const segments=entries.filter(entry=>entry.count>0).map(entry=>
@@ -80,12 +89,11 @@
     const games=GAMES.filter(game=>!JTDData.isAddon(game));
     const digital=games.filter(JTDData.isDigital).length;
     const priced=GAMES.filter(game=>game.prix!=null);
-    const amounts=new Map();
-    for(const game of priced){
-      const currency=game.currency || 'EUR';
-      amounts.set(currency,(amounts.get(currency) || 0)+game.prix);
-    }
-    const total=[...amounts].map(([currency,prix])=>escapeHTML(purchaseMoney({currency,prix}))).join(' · ');
+    const spendingBySupport=[[false,'Physique'],[true,'Numérique']].map(([digital,label])=>{
+      const purchases=priced.filter(game=>JTDData.isDigital(game)===digital);
+      const kind=digital ? 'digital' : 'physical';
+      return '<div><dt>'+MEDIA_ICONS[kind]+label+' <small>'+purchases.length+' avec prix</small></dt><dd>'+spending(purchases)+'</dd></div>';
+    }).join('');
     const counts=new Map();
     const completed=games.filter(game=>{
       const status=getEffectiveStatus(game);
@@ -105,12 +113,13 @@
     const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
       .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
     const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
-      games.length+' jeu'+(games.length===1?'':'x'),breakdown(formats(games.length,digital))+
+      '<strong class="rgl-stat-total">'+games.length+' jeu'+(games.length===1?'':'x')+'</strong>',breakdown(formats(games.length,digital))+
         '<h3>Contenus additionnels</h3>'+breakdown(contentTypes))+
-      stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),total || '—',
-        '<p>'+priced.length+' avec un prix renseigné</p><button type="button" class="rgl-report">Bilan annuel</button>')+
+      stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),
+        '<strong class="rgl-spending-total">'+spending(priced)+'</strong>',
+        '<dl class="rgl-spending-support">'+spendingBySupport+'</dl>','<button type="button" class="rgl-report">Bilan annuel</button>')+
       stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
-        completed.length+' terminé'+(completed.length>1?'s':''),
+        '<strong class="rgl-stat-total">'+completed.length+' terminé'+(completed.length===1?'':'s')+'</strong>',
         (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>')+
         (completed.length ? '<h3>Terminés par support</h3>'+breakdown(formats(completed.length,completedDigital)) : ''));
     if(track.dataset.content!==stats){

@@ -44,7 +44,7 @@ function collectionPurchases(cards, {ignorePlatform = false, search = state.sear
   if(types.length) return [...purchases.values()];
   const query = JTDData.searchKey(search.trim());
   for(const game of cards){
-    if(!JTDData.isDigital(game)) continue;
+    if(state.media === 'physical') continue;
     for(const child of gameContents(game)){
       const platform = JTDData.effectivePlatform(child,GAMES);
       if(!matchesCollectionVersion(child)) continue;
@@ -152,12 +152,19 @@ function commitCollection(games, digitalAccounts = DIGITAL_ACCOUNTS){
 }
 function populateParentGames(selected){
   const value=document.getElementById('f-parent');
-  if(selected!==undefined)value.value=GAMES.some(g=>g.id===selected && JTDData.isDigital(g) && !JTDData.isAddon(g)) ? selected : '';
+  const kind=document.getElementById('f-content-type').value;
+  const platform=document.getElementById('f-plateforme').value;
+  const child={id:editingId,format:'Numérique',contentType:kind,plateforme:kind==='upgrade' ? 'Switch 2' : platform};
+  if(selected!==undefined)value.value=GAMES.some(g=>g.id===selected && !JTDData.isAddon(g)) ? selected : '';
   const query=JTDData.foldImport(document.getElementById('f-parent-search').value);
   const results=document.getElementById('f-parent-results');results.replaceChildren();
-  const candidates=query ? GAMES.filter(g=>g.id!==editingId && JTDData.isDigital(g) && !JTDData.isAddon(g)
-    && (document.getElementById('f-content-type').value !== 'upgrade' || /^(?:Nintendo )?Switch(?: [12])?$/i.test(g.plateforme)) && JTDData.foldImport(g.nom+' '+g.plateforme).includes(query)) : [];
-  document.getElementById('f-parent-search-status').textContent=!query ? (value.value ? '' : 'Recherche un jeu numérique de ta collection.') : !candidates.length ? 'Aucun jeu trouvé. Essaie un autre mot du titre.' : candidates.length>30 ? '30 premiers résultats. Précise la recherche pour affiner.' : candidates.length+' jeu(x) trouvé(s).';
+  const candidates=query ? GAMES.filter(g=>JTDData.canAttachContent({...child,plateforme:child.plateforme || g.plateforme},g)
+    && JTDData.foldImport(g.nom+' '+g.plateforme).includes(query)) : [];
+  const compatibility = kind==='upgrade' ? 'Plateformes compatibles : Switch et Switch 2.'
+    : platform ? 'Plateforme du DLC : '+platform+'.' : 'Choisis un jeu de base pour renseigner sa plateforme.';
+  document.getElementById('f-parent-search-status').textContent=!query ? (value.value ? '' : compatibility)
+    : !candidates.length ? 'Aucun jeu compatible trouvé. '+compatibility
+    : candidates.length>30 ? '30 premiers résultats. Précise la recherche pour affiner.' : candidates.length+' jeu(x) trouvé(s).';
   for(const game of candidates.slice(0,30)){
     const button=document.createElement('button');button.type='button';button.className='parent-search-result';button.dataset.parentId=game.id;
     button.innerHTML=relatedGameHtml(game);
@@ -365,11 +372,11 @@ function renderContentDetails(game){
   if(section.childNodes.length) container.appendChild(section);
 }
 function isSwitchUpgradeParent(game){
-  return /^(?:Nintendo )?Switch(?: [12])?$/i.test(game.plateforme);
+  return ['Nintendo Switch','Nintendo Switch 2'].includes(JTDData.importPlatform(game.plateforme));
 }
 function collectionContentPlatform(parent, kind){
-  if(kind === 'dlc' || /^(?:Nintendo )?Switch 2$/i.test(parent.plateforme)) return parent.plateforme;
-  return allPlatformNames().find(platform => /^(?:Nintendo )?Switch 2$/i.test(platform)) || 'Switch 2';
+  if(kind === 'dlc' || JTDData.importPlatform(parent.plateforme)==='Nintendo Switch 2') return parent.plateforme;
+  return allPlatformNames().find(platform => JTDData.importPlatform(platform)==='Nintendo Switch 2') || 'Switch 2';
 }
 function setCollectionContentPlatform(platform){
   if(!platform) return;
@@ -380,7 +387,7 @@ function setCollectionContentPlatform(platform){
 function openCollectionContent(game, kind){
   const gallery=window.RGLGallery?.active;
   const versions=gallery ? collectionGameVersions(game) : [game];
-  const eligible=versions.filter(JTDData.isDigital);
+  const eligible=versions;
   let parent=eligible.find(copy=>copy.id===game.id) || eligible[0];
   const overlay = 'collection-content-overlay';
   const close = () => window.JTDDialogs.close(overlay);
@@ -388,7 +395,6 @@ function openCollectionContent(game, kind){
     close();
     openModal(null,'games',{kind,parentId:parent?.id || null,platform:collectionContentPlatform(parent || game,kind)});
   };
-  if(!parent && !gallery){create();return;}
   const search = document.getElementById('collection-content-search');
   const results = document.getElementById('collection-content-results');
   const empty = document.getElementById('collection-content-empty');
@@ -400,10 +406,10 @@ function openCollectionContent(game, kind){
   add.onclick = create;
   document.getElementById('collection-content-cancel').onclick = close;
   search.parentElement.classList.toggle('hidden',!parent);
-  base.classList.toggle('hidden',!gallery);
+  base.classList.remove('hidden');
   document.getElementById('collection-content-edition-field').classList.toggle('hidden',eligible.length<2);
   edition.replaceChildren(...eligible.map((copy,index)=>new Option(
-    [copy.nom,copy.date ? dateFR(copy.date) : '',copy.prix!=null ? purchaseMoney(copy) : '',eligible.length>1 ? 'Exemplaire '+(index+1) : ''].filter(Boolean).join(' · '),copy.id
+    [JTDData.isDigital(copy) ? 'Numérique' : 'Physique',copy.date ? dateFR(copy.date) : '',copy.prix!=null ? purchaseMoney(copy) : '',eligible.length>1 ? 'Exemplaire '+(index+1) : ''].filter(Boolean).join(' · '),copy.id
   )));
   edition.value=parent?.id || '';
   edition.onchange=()=>{
@@ -413,8 +419,8 @@ function openCollectionContent(game, kind){
   search.value = '';
   function renderCandidates(){
     base.textContent=parent
-      ? 'Jeu de base : '+parent.nom+' · '+parent.plateforme
-      : 'Le rattachement nécessite un exemplaire numérique. Tu peux créer ce contenu séparément.';
+      ? 'Jeu de base : '+parent.nom+' · '+parent.plateforme+' · '+(JTDData.isDigital(parent) ? 'Numérique' : 'Physique')
+      : '';
     const query = JTDData.foldImport(search.value);
     const candidates = GAMES.filter(child => child.contentType === kind && !JTDData.contentParent(child,GAMES)
       && JTDData.canAttachContent(child,parent) && JTDData.foldImport(child.nom).includes(query));
@@ -440,7 +446,7 @@ function openCollectionContent(game, kind){
       };
       results.append(button);
     }
-    empty.textContent = !parent || candidates.length ? '' : 'Aucun contenu compatible à rattacher.';
+    empty.textContent = !parent || candidates.length ? '' : 'Aucun contenu compatible à rattacher sur '+collectionContentPlatform(parent,kind)+'.';
   }
   search.oninput = renderCandidates;
   renderCandidates();
@@ -485,10 +491,10 @@ function initDigitalControls(){
     setGameSheetViewing(false);
     const parent=GAMES.find(g=>g.id===event.target.value);if(!parent)return;
     const upgrade = document.getElementById('f-content-type').value === 'upgrade';
-    setCollectionContentPlatform(collectionContentPlatform(parent, upgrade ? 'upgrade' : 'dlc'));
+    if(upgrade || !document.getElementById('f-plateforme').value) setCollectionContentPlatform(collectionContentPlatform(parent, upgrade ? 'upgrade' : 'dlc'));
     renderParentPreview();
   };
-  document.getElementById('f-plateforme').addEventListener('change',renderParentPreview);
+  document.getElementById('f-plateforme').addEventListener('change',()=>populateParentGames());
 }
 document.addEventListener('DOMContentLoaded',initDigitalControls);
 

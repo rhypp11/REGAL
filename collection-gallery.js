@@ -46,36 +46,45 @@ function collectionGameVersions(game){
     return '<span class="gallery-platform" title="'+escapeHTML(platform)+'" aria-label="'+escapeHTML(platform)+'">'+
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
-  function renderTile(game, copies, loading){
+  function renderTile(game, copies, linked, loading){
     const card=renderCard(game,{imageLoading:loading});
     const marks=document.createElement('div');
     marks.className='gallery-marks';
     const platform=platformOf(game);
     const platformLabel=document.createElement('span');
-    platformLabel.className='gallery-platform-label';
+    platformLabel.className='gallery-platform';
     platformLabel.title=platform;
-    platformLabel.textContent=shortPlatform(platform);
+    platformLabel.setAttribute('role','img');
+    platformLabel.setAttribute('aria-label',platform);
     const logo=platformLogo(platform);
     if(logo){
       const icon=document.createElement('img');
       icon.className='gallery-platform-icon';
       icon.src=logo;
       icon.alt='';
-      marks.append(icon);
-    }
+      platformLabel.append(icon);
+    }else platformLabel.innerHTML=ICON_STATUS_PLAYING;
     marks.append(platformLabel);
-    if(!JTDData.isAddon(game)){
-      const formats=new Set(copies.map(copy=>JTDData.isDigital(copy)));
-      for(const digital of formats){
+    const formats=new Set(copies.map(copy=>JTDData.isAddon(copy) ? copy.contentType : JTDData.isDigital(copy) ? 'digital' : 'physical'));
+    for(const key of formats){
         const format=document.createElement('span');
-        const label=digital?'Numérique':'Physique';
+        const label={digital:'Numérique',physical:'Physique',dlc:'DLC',upgrade:'Mise à niveau'}[key];
         format.className='gallery-format';
         format.setAttribute('aria-label',label);
         format.setAttribute('role','img');
         format.title=label;
-        format.innerHTML=MEDIA_ICONS[digital?'digital':'physical'];
+        format.innerHTML=MEDIA_ICONS[key];
         marks.append(format);
-      }
+    }
+    for(const [kind,count] of linked || []){
+      const badge=document.createElement('span');
+      badge.className='gallery-linked gallery-linked-'+kind;
+      const label=kind==='dlc' ? 'DLC' : count===1 ? 'mise à niveau' : 'mises à niveau';
+      badge.title=count+' '+label;
+      badge.setAttribute('role','img');
+      badge.setAttribute('aria-label',badge.title);
+      badge.innerHTML=MEDIA_ICONS[kind]+'<span aria-hidden="true">+'+count+'</span>';
+      marks.append(badge);
     }
     card.querySelector('.card-identity').append(marks);
     if(JTDData.isAddon(game)){
@@ -93,6 +102,16 @@ function collectionGameVersions(game){
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;
     const sections=new Map();
+    const originals=new Map(GAMES.map(game=>[game.id,game]));
+    const linkedByGroup=new Map();
+    for(const child of GAMES){
+      const parent=originals.get(child.parentId);
+      if(!JTDData.canAttachContent(child,parent)) continue;
+      const key=groupKey(parent);
+      if(!linkedByGroup.has(key)) linkedByGroup.set(key,new Map());
+      const counts=linkedByGroup.get(key);
+      counts.set(child.contentType,(counts.get(child.contentType) || 0)+1);
+    }
     const statusLabels=new Map(STATUS_OPTIONS.map(option=>[option.key,option.label]));
     const supportOf=game=>JTDData.isDigital(game) ? 'Numérique' : 'Physique';
     for(const game of games){
@@ -136,7 +155,8 @@ function collectionGameVersions(game){
       row.className='gallery-grid';
       for(const copies of tiles.values()){
         const game=copies.find(copy=>copy.squareImage) || copies[0];
-        row.append(renderTile(game,copies,navigationPage==='collection' && index++<12?'eager':'lazy'));
+        row.append(renderTile(game,copies,linkedByGroup.get(groupKey(originals.get(game.id) || game)),
+          navigationPage==='collection' && index++<12?'eager':'lazy'));
       }
       section.append(row);
       grid.append(section);
@@ -239,7 +259,16 @@ function collectionGameVersions(game){
     const identity=byId('f-identity-summary');
     identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical)});
     identity.querySelector('.identity-edit-btn')?.remove();
-    identity.querySelector('.identity-copy > span')?.classList.add('gallery-sheet-platform');
+    const platformLine=identity.querySelector('.identity-copy > span');
+    platformLine?.classList.add('gallery-sheet-platform');
+    const fallback=platformLine?.querySelector('.identity-platform-dot');
+    const logo=fallback && platformLogo(platformOf(game));
+    if(logo){
+      const icon=document.createElement('img');
+      icon.src=logo;
+      icon.alt='';
+      fallback.replaceWith(icon);
+    }
     if(JTDData.isAddon(game)) return;
     const heading=document.createElement('h3');
     heading.className='form-section-title';
