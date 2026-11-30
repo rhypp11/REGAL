@@ -349,9 +349,8 @@ function readPurchaseFields(digital, original){
   return {
     prix:purchaseBundle ? original?.prix ?? null : readEuroPrice('f-prix'),
     date:purchaseBundle ? original?.date ?? null : date,
-    purchaseBundle,
-    ...(digital ? {source:null,currency:null,japaneseAccount:false,bundle:false}
-      : {source:document.getElementById('f-source').value.trim() || null})
+    source:document.getElementById('f-source').value.trim() || null,
+    ...(digital ? {purchaseBundle,currency:null,japaneseAccount:false,bundle:false} : {})
   };
 }
 function updateBundleMember(game,bundle){
