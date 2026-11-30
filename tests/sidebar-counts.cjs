@@ -43,8 +43,8 @@ async function drawer(page){if(await page.locator('#global-filter-toggle').isVis
   await drawer(page);await page.locator('#content-type-options').getByRole('button',{name:'DLC',exact:true}).click();
   assert.deepEqual(await counts(page),{Toutes:1,'Switch 2':1});
   await page.locator('#content-type-options').getByRole('button',{name:'DLC',exact:true}).click();
-  await page.locator('#format-toggles').getByRole('button',{name:'Bundle',exact:true}).click();
-  assert.deepEqual(await counts(page),{Toutes:1,'Switch 2':1});
+  assert.equal(await page.locator('#collector-filter-section').isVisible(),false,'Edition filters apply only to physical copies');
+  assert.deepEqual(await counts(page),{Toutes:2,'Switch 2':2});
   await page.keyboard.press('Escape');await page.evaluate(()=>applyNavigation({page:'collection',media:'physical',status:'termine'}));
   await page.locator('[data-dialog-trigger="game:s"] .card-status-badge').click();
   await page.locator('[data-dialog-trigger="game:s"]').getByRole('button',{name:'Abandonné',exact:true}).click();
