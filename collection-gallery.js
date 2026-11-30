@@ -189,7 +189,7 @@ function collectionGameVersions(game){
     editor={scope,returnId};
     overlay.dataset.galleryEditor=scope;
     byId('modal-title').textContent=scope==='addon' ? addonEditLabel(target) : editorTitles[scope];
-    editCollectionSheet({identity:'f-nom',addon:'f-nom',purchase:target.purchaseBundle?'f-bundle-name':'f-prix',link:'f-parent-enabled'}[scope]);
+    editCollectionSheet({identity:'f-nom',addon:'f-nom',purchase:'f-nom',link:'f-parent-enabled'}[scope]);
   }
   function returnFromEditor(){
     if(!editor) return false;
@@ -224,6 +224,11 @@ function collectionGameVersions(game){
       }
       fields={parentId};
     }
+    if(editor.scope==='purchase'){
+      const nom=byId('f-nom').value.trim();
+      if(!nom) return fail('f-nom','Indique le nom de cet exemplaire.');
+      fields={nom};
+    }
     if(editor.scope==='purchase' || editor.scope==='addon'){
       const digital=JTDData.isDigital(game);
       try {
@@ -232,7 +237,14 @@ function collectionGameVersions(game){
       } catch(error){ return fail(error.field,error.message); }
     }
     const ids=new Set(copies.map(copy=>copy.id));
-    if(Object.keys(fields).length && !commitCollection(GAMES.map(copy=>ids.has(copy.id)?{...copy,...fields}:updateBundleMember(copy,fields.purchaseBundle)))) return true;
+    if(Object.keys(fields).length){
+      const next=GAMES.map(copy=>{
+        if(!ids.has(copy.id)) return updateBundleMember(copy,fields.purchaseBundle);
+        const customName=editor.scope==='identity' && copy.nom!==game.nom;
+        return {...copy,...fields,...(customName ? {nom:copy.nom} : {})};
+      });
+      if(!commitCollection(next)) return true;
+    }
     buildPlatformList();
     render();
     returnFromEditor();

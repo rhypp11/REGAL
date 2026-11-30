@@ -197,12 +197,16 @@ const server=createSandboxServer({journal:false,gallery:true});
       await digitalMenu.locator('summary').click();
       assert.equal(await digitalMenu.getByRole('button',{name:'Mettre en vente'}).count(),0);
       await digitalMenu.getByRole('button',{name:'Modifier cet achat'}).click();
-      assert.equal(await page.locator('#f-nom').isVisible(),false);
+      assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),true);
       assert.equal(await page.locator('#f-square-image').isVisible(),true);
+      assert.equal(await page.locator('#f-edit-purchase-art').isVisible(),false);
+      await page.locator('#f-nom').fill('Chroniques d’Aster — numérique');
       await page.locator('#f-prix').fill('2900');
       await page.locator('#save-btn').click();
       assert.deepEqual(await page.evaluate(()=>['switch','digital'].map(id=>GAMES.find(g=>g.id===id).prix)),[12,2900]);
+      assert.deepEqual(await page.locator('.gallery-purchase-title').allTextContents(),
+        ['Chroniques d’Aster — édition','Chroniques d’Aster — numérique']);
       await digitalMenu.locator('summary').click();
       await digitalMenu.getByRole('button',{name:'Dissocier cet exemplaire'}).click();
       await page.locator('#confirm-modal-overlay').getByRole('button',{name:'Dissocier',exact:true}).click();
@@ -251,13 +255,27 @@ const server=createSandboxServer({journal:false,gallery:true});
       await addonMenu.getByRole('button',{name:'Modifier ce DLC',exact:true}).click();
       assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),true);
+      assert.equal(await page.locator('#f-edit-hero').isVisible(),false);
+      assert.equal(await page.locator('#f-edit-purchase-art').isVisible(),false);
+      const iconField=page.locator('#f-square-image');
+      const bannerField=page.locator('#f-image');
+      assert.equal(await iconField.isVisible(),true);
+      assert.equal(await bannerField.isVisible(),true);
+      if(width===1440){
+        const icon=await iconField.boundingBox();
+        const banner=await bannerField.boundingBox();
+        assert.ok(icon.x>=banner.x+banner.width,'Both artwork inputs fit next to each other');
+      }
+      const artwork=await page.evaluate(()=>[new URL('preview-assets/garden.svg',location.href).href,new URL('preview-assets/lighthouse.svg',location.href).href]);
+      await iconField.fill(artwork[0]);
+      await bannerField.fill(artwork[1]);
       await page.locator('#f-nom').fill('Extension de test révisée');
       await page.locator('#f-prix').fill('19,99');
       await page.locator('#save-btn').click();
       assert.deepEqual(await page.evaluate(()=>{
-        const {nom,prix,parentId}=GAMES.find(item=>item.id==='addon');
-        return [nom,prix,parentId];
-      }),['Extension de test révisée',19.99,'switch']);
+        const {nom,prix,parentId,squareImage,image}=GAMES.find(item=>item.id==='addon');
+        return [nom,prix,parentId,squareImage,image];
+      }),['Extension de test révisée',19.99,'switch',...artwork]);
       await addonMenu.locator('summary').click();
       await addonMenu.getByRole('button',{name:'Modifier le rattachement',exact:true}).click();
       assert.equal(await page.locator('#f-parent-enabled').isVisible(),true);

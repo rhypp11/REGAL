@@ -123,14 +123,18 @@
 
 #modal-overlay[data-gallery-editor="identity"] #f-quick-hide-fields,
 #modal-overlay[data-gallery-editor="identity"] .switch-square-field,
-#modal-overlay[data-gallery-editor="purchase"] :is(#f-edit-hero,.collection-identity-fields,.switch-banner-field,#f-media-field,#f-digital-fields),
-#modal-overlay[data-gallery-editor="addon"] :is(#f-media-field,#f-digital-fields),
+#modal-overlay[data-gallery-editor="purchase"] :is(#f-edit-hero,.collection-identity-fields > .field:has(#f-plateforme),.switch-banner-field,#f-media-field,#f-digital-fields,#f-edit-purchase-art),
+#modal-overlay[data-gallery-editor="addon"] :is(#f-edit-hero,#f-media-field,#f-digital-fields,#f-edit-purchase-art),
 #modal-overlay[data-gallery-editor="link"] :is(#f-identity-editor,.purchase-format-heading,#f-edit-purchase-art,#f-individual-fields,#f-bundle-fields,#f-source-field,#f-edition-options,#f-content-status-field,#f-context-editor > .field) {
   display:none;
 }
-#modal-overlay[data-gallery-editor] #f-identity-editor .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
+#modal-overlay[data-gallery-editor] #f-identity-editor .switch-artwork-grid,
+#modal-overlay[data-gallery-editor="purchase"] .collection-identity-fields { grid-template-columns:minmax(0,1fr); }
+@media(min-width:540px) {
+  #modal-overlay[data-gallery-editor="addon"] #f-identity-editor .switch-artwork-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 #modal-overlay[data-gallery-editor="purchase"] #f-image-options { margin:0; }
-.rgl-redesign #modal-overlay:not(.game-sheet-viewing):has([name="f-media-choice"][value="dlc"]:checked,[name="f-media-choice"][value="upgrade"]:checked) .switch-square-field { display:none; }
+.rgl-redesign #modal-overlay:not(.game-sheet-viewing):not([data-gallery-editor="addon"]):has([name="f-media-choice"][value="dlc"]:checked,[name="f-media-choice"][value="upgrade"]:checked) .switch-square-field { display:none; }
 
 #page-collection #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) { background:none; border:0; box-shadow:none; }
 #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) .card-body { padding:7px 3px 0; }
