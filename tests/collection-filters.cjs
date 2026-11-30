@@ -27,7 +27,7 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
       await page.locator('#profile-menu-btn').click();
       assert.equal(await page.evaluate(()=>window.shareCalls),0,'Sandbox sharing never publishes');
       if(await page.locator('#profile-menu').isVisible())await page.locator('#profile-menu-btn').click();
-      await page.evaluate(data=>{applyRestoredData(JTDData.normalizeData(data));applyNavigation({page:'collection',media:'digital',platform:'Switch 2',japanese:true,contentType:'game,dlc'});},fixture);
+      await page.evaluate(data=>{applyRestoredData(JTDData.normalizeData(data));applyNavigation({page:'collection',media:'digital',platform:'Switch 2',status:'termine',contentType:'game,dlc'});},fixture);
       assert.deepEqual((await cards(page)).sort(),['game:base','game:dlc']);
       await page.locator('.collection-stat-toggle').click();
       assert.equal(await stat(page,'games'),2);
@@ -54,20 +54,13 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
       assert.equal(await page.locator('#search-input').inputValue(),'');
       await page.getByRole('button',{name:'Retirer DLC',exact:true}).press('Enter');
       assert.equal(await page.getByRole('button',{name:'Retirer DLC',exact:true}).count(),0);
-      assert.equal(await page.getByRole('button',{name:'Retirer Compte japonais',exact:true}).evaluate(el=>el===document.activeElement),true);
-      assert.deepEqual(await page.evaluate(()=>[state.platform,state.japanese,state.media,state.contentType,state.sort]),['Switch 2',true,'digital','game','name-desc']);
+      assert.ok(await page.locator('#results-bar button:focus').count());
+      assert.deepEqual(await page.evaluate(()=>[state.platform,state.status,state.media,state.contentType,state.sort]),['Switch 2','termine','digital','game','name-desc']);
       assert.deepEqual(await cards(page),['game:base']);
       assert.equal(await page.evaluate(()=>new URLSearchParams(location.hash.split('?')[1]).get('contentType')),'game');
-      await page.getByRole('button',{name:'Retirer Compte japonais',exact:true}).click();
+      await page.getByRole('button',{name:/^Retirer Termin/}).click();
       assert.deepEqual((await cards(page)).sort(),['game:base','game:other']);
-      await page.evaluate(view=>applyNavigation({...view,bundle:true}),currentView);
-      await page.getByRole('button',{name:'Retirer Bundle',exact:true}).click();
-      assert.deepEqual((await cards(page)).sort(),['game:base','game:dlc']);
-      await page.evaluate(view=>applyNavigation({...view,japanese:false,bundle:true}),currentView);
-      await page.getByRole('button',{name:'Retirer Jeux',exact:true}).click();
-      assert.deepEqual(await cards(page),[]);
-      assert.equal(await page.locator('#platform-list .active .plat-name').textContent(),'Switch 2');
-      assert.equal(await page.evaluate(()=>state.platform),'Switch 2');
+      assert.equal(await page.locator('#collector-filter-section').isVisible(),false);
       await page.evaluate(view=>applyNavigation(view),currentView);
       await types(page,'game');
       assert.deepEqual(await cards(page),['game:base']);
@@ -136,7 +129,7 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
         assert.equal(await page.locator('[data-dialog-trigger="game:base"] .card-state-row .card-media-mark').count(),1);
         await page.screenshot({path:'/tmp/jtd-card-surface-'+view+'-'+width+'-'+theme+'.png'});
       }
-      await page.evaluate(()=>{state.media='digital';state.japanese=true;buildPlatformList();render();openModal('base');});
+      await page.evaluate(()=>{state.media='digital';buildPlatformList();render();openModal('base');});
       assert.equal(await page.locator('#f-content-details .content-addon-link').count(),2);
       assert.equal(await page.locator('#f-content-details .content-purchases > h3').innerText(),'DLC et mises à niveau');
       const linkedColors=await page.locator('#f-content-details .content-addon-link').evaluateAll(rows=>rows.map(row=>getComputedStyle(row).backgroundColor));
@@ -149,7 +142,7 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
       assert.equal(await page.locator('#f-format-title').innerText(),'Numérique');
       assert.equal(await page.evaluate(()=>document.getElementById('f-media-section').compareDocumentPosition(document.getElementById('f-identity-summary')) & Node.DOCUMENT_POSITION_PRECEDING),2);
       await page.locator('#f-game-actions summary').click();await page.locator('#f-edit-game').click();
-      assert.equal(await page.locator('#f-digital-version-options').isVisible(),true);
+      assert.equal(await page.locator('#f-purchase-mode').isVisible(),true);
       await page.locator('[name="f-media-choice"][value="dlc"]').check();
       await page.locator('#save-btn').click();
       assert.match(await page.locator('#f-purchase-change-note').innerText(),/Détache ou rattache/);

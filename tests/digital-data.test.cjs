@@ -77,3 +77,21 @@ test('accentless searches keep parent grouping and standalone DLC discovery cons
  assert.deepEqual(D.collectionCards([parent,child],'digital',null,'a l’horizon').map(g=>g.id),[child.id]);
  assert.deepEqual(D.collectionCards([parent,child],'digital',null,'inconnu'),[]);
 });
+
+test('Bundle purchases round-trip and count once, without sharing their private details',()=>{
+  const purchaseBundle={id:'pack',name:'Collection fictive',prix:29.99,date:'2026-11-30'};
+  const games=[
+    {...base,purchaseBundle},
+    {...base,id:'other-game',plateforme:'Switch 2',purchaseBundle},
+    {...dlc,prix:5}
+  ];
+  const saved=D.normalizeData({games});
+  const restored=D.parseBackup(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(restored.games[1].purchaseBundle,purchaseBundle);
+  const purchases=D.uniquePurchases(restored.games);
+  assert.equal(purchases.length,2);
+  assert.deepEqual([...purchases[0].platforms],['Switch','Switch 2']);
+  assert.equal(D.purchaseTotal(purchases),34.99);
+  assert.doesNotMatch(JSON.stringify(D.createPublicSharePayload(restored)),/Collection fictive|purchaseBundle/);
+  assert.throws(()=>D.normalizeData({games:[games[0],{...games[1],purchaseBundle:{...purchaseBundle,prix:10}}]}),/incohérentes/);
+});

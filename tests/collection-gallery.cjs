@@ -201,6 +201,36 @@ const server=createSandboxServer({journal:false,gallery:true});
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'digital');
       assert.equal(await page.locator('#f-content-details .content-addon-link').count(),2);
+      await page.evaluate(()=>{
+        closeModal();
+        const bundle={id:'bundle',name:'Trilogie du Rivage',prix:29.99,date:'2026-09-30'};
+        applyRestoredData(JTDData.normalizeData({games:[
+          {id:'jp-copy',nom:'Tactiques du Nord',plateforme:'Switch 2',format:'Physique',gameGroup:'two-copies',japanese:true},
+          {id:'ce-copy',nom:'Tactiques du Nord',plateforme:'Switch 2',format:'Physique',gameGroup:'two-copies',collector:true},
+          {id:'rivage-1',nom:'Le Rivage I',plateforme:'Switch 2',format:'Numérique',purchaseBundle:bundle},
+          {id:'rivage-2',nom:'Le Rivage II',plateforme:'Switch 2',format:'Numérique',purchaseBundle:bundle}
+        ]}));
+        applyNavigation({page:'collection',media:'all'});
+      });
+      const grouped = page.locator('[data-dialog-trigger="game:jp-copy"]');
+      assert.equal(await grouped.locator('.gallery-marks .japanese-flag').count(),1);
+      assert.equal(await grouped.locator('.gallery-marks .star-icon').count(),1);
+      assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
+      await grouped.locator('.card-name').click();
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique · Japonais','Physique · Collector']);
+      assert.equal(await page.locator('#f-identity-summary .identity-collector,#f-identity-summary .japanese-flag').count(),0);
+      await page.locator('#gallery-sheet-back').click();
+      await page.locator('[data-dialog-trigger="game:rivage-1"] .card-name').click();
+      assert.match(await page.locator('.gallery-purchase-row').innerText(),/Bundle · Trilogie du Rivage/);
+      await page.locator('.gallery-purchase-edit').click();
+      await page.locator('#f-bundle-name').fill('Collection du Rivage');
+      await page.locator('#f-bundle-price').fill('32,50');
+      await page.locator('#save-btn').click();
+      assert.deepEqual(await page.evaluate(()=>GAMES.filter(game=>game.purchaseBundle).map(game=>game.purchaseBundle.prix)),[32.50,32.50]);
+      await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
+      await page.locator('[data-dialog-trigger="game:rivage-2"] .card-name').click();
+      assert.match(await page.locator('.gallery-purchase-row').innerText(),/Collection du Rivage/);
+      assert.match(await page.locator('.gallery-purchase-row').innerText(),/32,50\s*€/);
       assert.deepEqual(errors,[]);
       await context.close();
     }

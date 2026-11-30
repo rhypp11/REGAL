@@ -357,7 +357,8 @@
 #modal-overlay .modal-edit-actions { justify-content:flex-end; }
 #modal-overlay:not(.cemetery-game-editor) #delete-btn,
 #journal-overlay:has(#journal-detail-actions) #journal-delete { display:none; }
-.collection-quick-add :is(#f-image-options,#f-context-editor,.collection-purchase-heading) { display:none; }
+.collection-quick-add :is(#f-image-options,.collection-purchase-heading),
+.collection-quick-add:has(#f-purchase-mode-field.hidden) #f-context-editor { display:none; }
 .sheet-actions-menu { position:relative; flex:none; align-self:flex-start; }
 .sheet-actions-menu > summary { list-style:none; }
 .sheet-actions-menu > summary::-webkit-details-marker { display:none; }
@@ -410,3 +411,17 @@
 #f-context-editor .edition-options { margin-top:10px; }
 .switch-square-field > label:has(select) { display:grid; gap:6px; }
 .purchase-format-options label { min-height:44px; }
+
+.purchase-bundle-name {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.purchase-bundle-name svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  align-self: center;
+}

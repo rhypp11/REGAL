@@ -64,6 +64,7 @@ function collectionGameVersions(game){
       marks.append(icon);
     }
     marks.append(platformLabel);
+    marks.insertAdjacentHTML('beforeend',physicalEditionMarks(copies));
     if(!JTDData.isAddon(game)){
       const formats=new Set(copies.map(copy=>JTDData.isDigital(copy)));
       for(const digital of formats){
@@ -146,7 +147,7 @@ function collectionGameVersions(game){
 
   function editPurchase(copy){
     openModal(copy.id);
-    editCollectionSheet('f-prix');
+    editCollectionSheet(copy.purchaseBundle ? 'f-bundle-name' : 'f-prix');
   }
   function saveGroup(next,id){
     if(!commitCollection(next)) return;
@@ -222,7 +223,7 @@ function collectionGameVersions(game){
   function addPurchaseActions(topMenu,copies){
     if(copies.length<2) return;
     appendActions(topMenu,copies.map(copy=>[
-      'Dissocier · '+shortPlatform(copy.plateforme)+' · '+formatOf(copy),()=>detach(copy),null,'link'
+      'Dissocier · '+shortPlatform(copy.plateforme)+' · '+[formatOf(copy),...editionLabels(copy)].join(' · '),()=>detach(copy),null,'link'
     ]));
   }
   function renderSheet(game){
@@ -237,7 +238,7 @@ function collectionGameVersions(game){
     const art=copies.find(copy=>copy.image) || canonical;
     if(existingMenu) addPurchaseActions(existingMenu,copies);
     const identity=byId('f-identity-summary');
-    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical)});
+    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical),collector:false,japanese:false});
     identity.querySelector('.identity-edit-btn')?.remove();
     identity.querySelector('.identity-copy > span')?.classList.add('gallery-sheet-platform');
     if(JTDData.isAddon(game)) return;
@@ -253,20 +254,22 @@ function collectionGameVersions(game){
         row.className='gallery-purchase-row';
         const info=document.createElement('div');
         info.className='gallery-purchase-info';
-        const format=formatOf(copy);
+        const format=[formatOf(copy),...editionLabels(copy)].join(' · ');
+        const purchase=JTDData.purchaseInfo(copy);
         const title=document.createElement('h4');
         title.className='gallery-format-heading';
         title.innerHTML=MEDIA_ICONS[digital?'digital':'physical']+escapeHTML(format);
         info.append(title);
-        if(copy.nom!==canonical.nom || purchases.length>1){
+        if(copy.nom!==canonical.nom){
           const name=document.createElement('strong');
           name.className='gallery-purchase-title';
           name.textContent=copy.nom;
           info.append(name);
         }
+        info.insertAdjacentHTML('beforeend',bundleNameHtml(copy));
         const fields=[
-          ['Prix',copy.prix!=null?purchaseMoney(copy):''],
-          ['Date d’achat',copy.date?dateFR(copy.date):''],
+          [copy.purchaseBundle ? 'Prix du bundle' : 'Prix',purchase.prix!=null?purchaseMoney(copy):''],
+          ['Date d’achat',purchase.date?dateFR(purchase.date):''],
           ['Enseigne',copy.source]
         ].filter(([,value])=>value);
         if(fields.length){

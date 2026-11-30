@@ -409,8 +409,6 @@
 .purchase-options > summary { cursor:pointer; padding:10px 0; min-height:44px; }
 .purchase-options[open] > summary { margin-bottom:6px; }
 .purchase-options .image-url-row { margin-bottom:10px; }
-#modal-overlay > .modal #f-context-editor .purchase-price-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-#modal-overlay > .modal #f-context-editor .purchase-price-row:has(#f-purchase-digital-fields.hidden) { grid-template-columns:1fr !important; }
 #f-partial-date-note { margin-top:6px; font-size:12px; }
 /* Keep the sheet controls outside the scrolling form at every viewport size. */
 #modal-overlay > .modal { overflow:hidden !important; }

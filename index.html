@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_29.11.26-12">
-<meta name="regal-pull-request" content="127">
-<meta name="regal-build" content="aecfdc904d6581037d310bc4">
+<meta name="regal-version" content="3_30.11.26-1">
+<meta name="regal-pull-request" content="129">
+<meta name="regal-build" content="e982ae1598e04a006c79a693">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=6">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=6">
 <link rel="manifest" href="manifest.json">
@@ -525,14 +525,24 @@
       </div>
 
 
-      <div class="field-row purchase-price-row">
-        <div class="field"><label for="f-prix">Prix payé</label><div class="input-with-suffix"><input type="text" id="f-prix" inputmode="decimal" placeholder="39,99"><span id="f-price-currency">€</span></div></div>
-        <div id="f-purchase-digital-fields" class="hidden"><div class="field"><label for="f-currency">Devise</label><select id="f-currency"><option value="EUR">Euro (€)</option><option value="JPY">Yen (¥)</option><option value="USD">Dollar ($)</option><option value="GBP">Livre (£)</option></select></div></div>
+      <div class="field hidden" id="f-purchase-mode-field">
+        <label for="f-purchase-mode">Type d’achat</label>
+        <select id="f-purchase-mode"><option value="individual">Achat individuel</option><option value="bundle">Achat en bundle</option></select>
       </div>
+      <div id="f-bundle-fields" class="hidden">
+        <div class="field"><label for="f-bundle-select">Bundle</label><select id="f-bundle-select"></select></div>
+        <div class="field"><label for="f-bundle-name">Nom du bundle</label><input type="text" id="f-bundle-name" maxlength="150"></div>
+        <div class="field"><label for="f-bundle-price">Prix total du bundle</label><div class="input-with-suffix"><input type="text" id="f-bundle-price" inputmode="decimal" placeholder="39,99"><span>€</span></div></div>
+        <div class="field"><label for="f-bundle-date">Date d’achat du bundle</label><input type="date" id="f-bundle-date"></div>
+        <p id="f-bundle-members" class="content-parent-note hidden"></p>
+      </div>
+      <div id="f-individual-fields">
+      <div class="field"><label for="f-prix">Prix payé</label><div class="input-with-suffix"><input type="text" id="f-prix" inputmode="decimal" placeholder="39,99"><span>€</span></div></div>
       <div class="field">
         <label for="f-date">Date d’achat</label><input type="date" id="f-date">
         <input type="hidden" id="f-partial-date">
         <div id="f-partial-date-note" class="hidden"><span></span> <button type="button" class="manage-link">Effacer cette date</button></div>
+      </div>
       </div>
       <div class="field" id="f-source-field"><label for="f-source">Enseigne / source</label><input type="text" id="f-source" placeholder="ex. Fnac, boutique, particulier…"></div>
       <div id="f-edition-options" class="purchase-options">
@@ -548,13 +558,6 @@
             <span class="japanese-flag" aria-hidden="true"></span>
             <span>Japonais</span>
           </label>
-        </div>
-      </div>
-      <div id="f-digital-version-options" class="purchase-options hidden">
-        <div class="field edition-options" role="group" aria-label="Version numérique">
-          <span class="edition-options-label">Version numérique</span>
-          <label class="identity-collector-control" for="f-japanese-account"><input type="checkbox" id="f-japanese-account"><span class="japanese-flag" aria-hidden="true"></span><span>Compte japonais</span></label>
-          <label class="identity-collector-control" for="f-bundle"><input type="checkbox" id="f-bundle"><span class="bundle-choice-icon" data-format-icon="bundle"></span><span>Bundle</span></label>
         </div>
       </div>
       <p id="f-purchase-change-note" class="content-parent-note hidden" role="status"></p>
@@ -809,7 +812,7 @@
   <div class="modal overview-modal">
     <h2 id="purchase-report-title">Bilan des achats</h2>
     <div class="field"><label for="purchase-report-year">Année</label><select id="purchase-report-year"></select></div>
-    <p class="overview-note">Achats de la Collection et du Cimetière, par devise.</p>
+    <p class="overview-note">Achats de la Collection et du Cimetière.</p>
     <div id="purchase-report-results"></div>
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>

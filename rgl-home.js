@@ -79,13 +79,8 @@
   function refresh(){
     const games=GAMES.filter(game=>!JTDData.isAddon(game));
     const digital=games.filter(JTDData.isDigital).length;
-    const priced=GAMES.filter(game=>game.prix!=null);
-    const amounts=new Map();
-    for(const game of priced){
-      const currency=game.currency || 'EUR';
-      amounts.set(currency,(amounts.get(currency) || 0)+game.prix);
-    }
-    const total=[...amounts].map(([currency,prix])=>escapeHTML(purchaseMoney({currency,prix}))).join(' · ');
+    const priced=JTDData.uniquePurchases(GAMES).filter(purchase=>purchase.prix!=null);
+    const total=escapeHTML(purchaseMoney({prix:JTDData.purchaseTotal(priced)}));
     const counts=new Map();
     const completed=games.filter(game=>{
       const status=getEffectiveStatus(game);

@@ -41,10 +41,44 @@
       return result;
     });
   }
+  function purchaseInfo(item){
+    return isDigital(item) && item.purchaseBundle ? item.purchaseBundle : item;
+  }
+  function uniquePurchases(items){
+    const purchases = new Map();
+    for(const item of items){
+      const purchase = purchaseInfo(item);
+      const key = purchase === item ? 'item:'+item.id : 'bundle:'+purchase.id;
+      if(purchases.has(key)) purchases.get(key).platforms.add(item.plateforme);
+      else purchases.set(key,{prix:purchase.prix,date:purchase.date,platforms:new Set([item.plateforme])});
+    }
+    return [...purchases.values()];
+  }
+  function purchaseTotal(purchases){
+    let cents = 0;
+    let priced = false;
+    for(const {prix} of purchases){
+      if(prix == null) continue;
+      priced = true;
+      cents += Math.round(prix*100);
+    }
+    return priced ? cents/100 : null;
+  }
+  function normalizePurchaseBundle(value){
+    if(!isRecord(value)) throw new Error('Bundle invalide');
+    const id = text(value.id,'identifiant du bundle',false).trim();
+    const name = text(value.name,'nom du bundle',false).trim();
+    const date = text(value.date,'date du bundle');
+    const prix = value.prix ?? null;
+    if(!id || !name || (date && !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) ||
+      (prix !== null && (typeof prix !== 'number' || !Number.isFinite(prix) || prix < 0))) throw new Error('Bundle invalide');
+    return {id,name,prix,date};
+  }
   function normalizeData(data, defaults = {}){
     if(!isRecord(data) || !Array.isArray(data.games)) throw new Error('Collection invalide');
     const used = new Set();
     let sequence = 0;
+    const bundles = new Map();
     const list = (key) => {
       if(data[key] === undefined && key !== 'games') return [];
       if(!Array.isArray(data[key])) throw new Error('Liste invalide : ' + key);
@@ -94,6 +128,14 @@
           if(item.contentType && !['game','dlc','upgrade'].includes(item.contentType)) throw new Error('Type de contenu invalide');
           if(item.currency && !['EUR','JPY','USD','GBP'].includes(item.currency)) throw new Error('Devise invalide');
           if(['dlc','upgrade'].includes(item.contentType) && !isDigital(item)) throw new Error('Un contenu additionnel doit être numérique');
+          if(isDigital(item) && value.purchaseBundle != null){
+            const bundle = normalizePurchaseBundle(value.purchaseBundle);
+            if(bundles.has(bundle.id) && JSON.stringify(bundles.get(bundle.id)) !== JSON.stringify(bundle)){
+              throw new Error('Informations incohérentes pour le bundle '+bundle.name);
+            }
+            bundles.set(bundle.id,bundle);
+            item.purchaseBundle = bundle;
+          }
           if(item.parentId === item.id) throw new Error('Un contenu ne peut pas se rattacher à lui-même');
         }
         return item;
@@ -394,7 +436,7 @@
     },data:{journal}};
   }
 
-  const api = {journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
+  const api = {purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
   root.JTDData = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

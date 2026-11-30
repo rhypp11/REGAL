@@ -22,6 +22,7 @@
 .gallery-platform,.gallery-format { display:inline-flex; align-items:center; color:var(--ui-text-muted); }
 .gallery-platform img,.gallery-format svg { width:14px; height:14px; object-fit:contain; }
 .gallery-format { flex:none; }
+.gallery-marks .japanese-edition-mark,.gallery-marks .card-title-collector { flex:none; margin:0; }
 .gallery-sheet-header { flex:none; }
 #modal-overlay.gallery-sheet #cancel-btn { display:none; }
 #gallery-sheet-actions { display:none; }

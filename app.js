@@ -84,7 +84,11 @@ function buildPreviewCollectionDemo(){
     const first=games[0];
     first.gameGroup='demo-jardins-aster';
     first.status='termine';
-    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',prix:19.99});
+    first.collector=false;
+    games.push({...first,id:'demo-collection-aster-collector',collector:true,japanese:false,prix:79.99});
+    const bundle={id:'demo-bundle-aster',name:'Collection Aster',prix:39.99,date:'2026-10-15'};
+    games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',japanese:false,prix:null,purchaseBundle:bundle});
+    games.push({...games[1],id:'demo-collection-aster-bundle',nom:'Les Archives d’Aster',format:'Numérique',japanese:false,collector:false,prix:null,purchaseBundle:bundle});
   }
   return games;
 }
@@ -480,7 +484,6 @@ let convertingArrivalToWishlistId = null; // id de l'arrivage en cours de bascul
 let state = {
   media: window.RGL_GALLERY_ENABLED ? 'all' : 'physical',
   contentType: null,
-  bundle: false,
   platform: null,
   collector: false,
   japanese: false,
@@ -934,24 +937,15 @@ function buildFormatToggles(){
   setFilterAccessibility(collectorChip, state.collector);
   collectorChip.innerHTML = `<span class="toggle-chip-label">${FORMAT_ICON_STAR}<span>Collector</span></span>`;
   collectorChip.onclick = () => { state.collector = !state.collector; buildFormatToggles(); render(); };
-  if(state.media !== 'digital') container.appendChild(collectorChip);
+  container.appendChild(collectorChip);
   const japaneseChip = document.createElement('div');
   japaneseChip.className = 'toggle-chip' + (state.japanese ? ' active' : '');
   japaneseChip.tabIndex = 0;
   setFilterAccessibility(japaneseChip, state.japanese);
-  japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>'+(state.media === 'digital' ? 'Compte japonais' : 'Japonais')+'</span></span>';
+  japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>Japonais</span></span>';
   japaneseChip.onclick = () => { state.japanese = !state.japanese; buildFormatToggles(); render(); };
   container.appendChild(japaneseChip);
-  document.getElementById('collection-version-label').textContent = state.media === 'physical' ? 'Édition' : 'Version';
-  if(state.media !== 'physical'){
-    const bundleChip = document.createElement('div');
-    bundleChip.className = 'toggle-chip' + (state.bundle ? ' active' : '');
-    bundleChip.tabIndex = 0;
-    setFilterAccessibility(bundleChip, state.bundle);
-    bundleChip.innerHTML = '<span class="toggle-chip-label">'+MEDIA_ICONS.bundle+'<span>Bundle</span></span>';
-    bundleChip.onclick = () => { state.bundle = !state.bundle; buildFormatToggles(); render(); };
-    container.appendChild(bundleChip);
-  }
+  document.getElementById('collector-filter-section').classList.toggle('hidden',state.media === 'digital');
 }
 
 function buildStatusToggles(){
@@ -992,10 +986,8 @@ function getEffectiveStatus(g){
 }
 
 function matchesCollectionVersion(game){
-  const digital = JTDData.isDigital(game);
-  return (!state.collector || game.collector)
-    && (!state.japanese || (digital ? game.japaneseAccount : game.japanese))
-    && (!state.bundle || (digital && game.bundle));
+  if(!state.collector && !state.japanese) return true;
+  return !JTDData.isDigital(game) && (!state.collector || game.collector) && (!state.japanese || game.japanese);
 }
 
 function filteredGames(){
@@ -1019,10 +1011,10 @@ function sortGames(games){
   switch(state.sort){
     case 'name-asc': arr.sort((a,b) => a.nom.localeCompare(b.nom)); break;
     case 'name-desc': arr.sort((a,b) => b.nom.localeCompare(a.nom)); break;
-    case 'price-desc': arr.sort((a,b) => (b.prix ?? -1) - (a.prix ?? -1)); break;
-    case 'price-asc': arr.sort((a,b) => (a.prix ?? 999999) - (b.prix ?? 999999)); break;
-    case 'date-desc': arr.sort((a,b) => (b.date || '').localeCompare(a.date || '')); break;
-    case 'date-asc': arr.sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999')); break;
+    case 'price-desc': arr.sort((a,b) => (JTDData.purchaseInfo(b).prix ?? -1) - (JTDData.purchaseInfo(a).prix ?? -1)); break;
+    case 'price-asc': arr.sort((a,b) => (JTDData.purchaseInfo(a).prix ?? 999999) - (JTDData.purchaseInfo(b).prix ?? 999999)); break;
+    case 'date-desc': arr.sort((a,b) => (JTDData.purchaseInfo(b).date || '').localeCompare(JTDData.purchaseInfo(a).date || '')); break;
+    case 'date-asc': arr.sort((a,b) => (JTDData.purchaseInfo(a).date || '9999').localeCompare(JTDData.purchaseInfo(b).date || '9999')); break;
   }
   return arr;
 }
@@ -1098,7 +1090,6 @@ function renderPlatformBanner(cards){
   requestCollectionContextUpdate();
   const total = games.length;
   const playableGames = games.filter(isPlayablePurchase);
-  const spent = games.reduce((sum,g) => sum + ((g.currency || 'EUR') === 'EUR' ? (g.prix || 0) : 0), 0);
   const collectors = games.filter(g => g.collector).length;
   const platformsCount = new Set(games.map(g => g.plateforme)).size;
   const statIcons = {
@@ -1136,7 +1127,7 @@ function renderPlatformBanner(cards){
   const statsHtml = `<section class="library-stat-group" aria-labelledby="collection-stats-title">
     <h3 id="collection-stats-title">Collection</h3><div class="library-stat-values library-collection-values">${collectionStats}</div>
     </section><section class="library-stat-group" aria-labelledby="completion-stats-title">
-    <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games, spent), 'Valeur', 'spent')}</section>`;
+    <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games), 'Valeur', 'spent')}</section>`;
 
   const color = state.platform ? getPlatformColor(state.platform) : 'var(--teal)';
   const logo = state.platform ? getPlatformLogo(state.platform) : '';
@@ -1212,9 +1203,8 @@ function renderCard(g, options = {}){
       <div class="card-status-menu hidden">${statusMenu}</div>
     </div>`;
 
-  const collectorTitleHtml = g.collector
-    ? `<span class="card-title-collector" title="Édition collector" aria-label="Édition collector">${FORMAT_ICON_STAR}</span>`
-    : '';
+  const editionMarks = options.readOnly ? physicalEditionMarks([g]) : '';
+  const purchase = JTDData.purchaseInfo(g);
 
   const art = window.RGLGallery?.active ? collectionSquareArtwork(g) : purchaseArtwork(g,!options.readOnly && collectionView !== 'cards');
   const bannerInner = art.image
@@ -1240,10 +1230,10 @@ function renderCard(g, options = {}){
     const dateHtml = g.date ? `<time class="card-purchase-date" datetime="${escapeHTML(g.date)}" title="Date d'achat">${escapeHTML(dateFR(g.date))}</time>` : '';
     if(dateHtml || bits.length) acquisitionHtml = `<div class="card-acquisition">${dateHtml}${bits.length ? `<div class="card-purchase">${bits.join('')}</div>` : ''}</div>`;
   } else if(state.sort.startsWith('price-')){
-    acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Prix d'achat</span><span class="card-price">${g.prix != null ? euros(g.prix) : 'Non renseigné'}</span></div>`;
+    acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Prix d'achat</span><span class="card-price">${purchase.prix != null ? purchaseMoney(g) : 'Non renseigné'}</span></div>`;
   } else if(state.sort.startsWith('date-')){
-    const dateHtml = g.date
-      ? `<time class="card-purchase-date" datetime="${escapeHTML(g.date)}">${escapeHTML(dateFR(g.date))}</time>`
+    const dateHtml = purchase.date
+      ? `<time class="card-purchase-date" datetime="${escapeHTML(purchase.date)}">${escapeHTML(dateFR(purchase.date))}</time>`
       : '<span class="card-purchase-date">Non renseignée</span>';
     acquisitionHtml = `<div class="card-acquisition"><span class="card-sort-label">Date d'achat</span>${dateHtml}</div>`;
   }
@@ -1251,10 +1241,10 @@ function renderCard(g, options = {}){
   card.innerHTML = `
     ${bannerHtml}
     <div class="card-body">
-      <button type="button" class="card-name card-open-control" aria-label="${options.onOpen ? 'Modifier la vente de ' : 'Ouvrir la fiche de '}${escapeHTML(g.nom)}" title="${escapeHTML(g.nom)}">${collectorTitleHtml}${japaneseEditionMark(g)}${bundleMark(g)}<span class="card-name-text">${escapeHTML(g.nom)}</span></button>
+      <button type="button" class="card-name card-open-control" aria-label="${options.onOpen ? 'Modifier la vente de ' : 'Ouvrir la fiche de '}${escapeHTML(g.nom)}" title="${escapeHTML(g.nom)}">${editionMarks}<span class="card-name-text">${escapeHTML(g.nom)}</span></button>
       <div class="card-summary card-identity">
         ${(options.readOnly || collectionView === 'list' || state.platform !== g.plateforme) ? `<span class="card-platform">${platformHtml}</span>` : ''}
-        ${statusBadgeHtml}
+        ${!options.readOnly && !window.RGLGallery?.active ? physicalEditionMarks([g]) : ''}${statusBadgeHtml}
       </div>
       ${acquisitionHtml}
     </div>
@@ -1287,7 +1277,7 @@ function renderCard(g, options = {}){
     const detail=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
     const digital=JTDData.isDigital(g);
     const details=document.createElement('dl');details.className='card-list-details';
-    details.innerHTML=detail('Prix',g.prix != null ? escapeHTML(purchaseMoney(g)) : '—')+detail('Date d’achat',g.date ? escapeHTML(dateFR(g.date)) : '—')+(digital ? '' : detail('Enseigne',escapeHTML(g.source || '—')));
+    details.innerHTML=detail('Prix',purchase.prix != null ? escapeHTML(purchaseMoney(g)) : '—')+detail('Date d’achat',purchase.date ? escapeHTML(dateFR(purchase.date)) : '—')+(digital ? '' : detail('Enseigne',escapeHTML(g.source || '—')));
     card.querySelector('.card-body').appendChild(details);
   }
   decorateDigitalCard(card, g, options);
@@ -1337,8 +1327,7 @@ function renderResultsBar(){
   if(state.platform) filters.push(['platform',state.platform]);
   for(const type of selectedContentTypes()) filters.push(['contentType',contentFilterLabel([type]),type]);
   if(state.collector) filters.push(['collector','Collector']);
-  if(state.japanese) filters.push(['japanese',state.media === 'digital' ? 'Compte japonais' : 'Japonais']);
-  if(state.bundle) filters.push(['bundle','Bundle']);
+  if(state.japanese) filters.push(['japanese','Japonais']);
   if(state.status){
     const status = STATUS_OPTIONS.find(option => option.key === state.status);
     filters.push(['status',state.status === '__none__' ? 'Sans statut' : (status?.label || state.status)]);
@@ -1452,14 +1441,15 @@ function getPlatformOptionIconHtml(name){
 }
 
 function japaneseEditionMark(item){
-  const digital = JTDData.isDigital(item);
-  if(!(digital ? item?.japaneseAccount : item?.japanese)) return '';
-  const label = digital ? 'Compte japonais' : 'Édition japonaise';
-  return '<span class="japanese-edition-mark japanese-flag" title="'+label+'" aria-label="'+label+'"></span>';
+  return !JTDData.isDigital(item) && item?.japanese
+    ? '<span class="japanese-edition-mark japanese-flag" role="img" title="Édition japonaise" aria-label="Édition japonaise"></span>' : '';
 }
-
-function bundleMark(item){
-  return JTDData.isDigital(item) && item.bundle ? '<span class="card-bundle-mark" role="img" title="Bundle" aria-label="Bundle">'+MEDIA_ICONS.bundle+'</span>' : '';
+function physicalEditionMarks(copies){
+  const physical = copies.filter(copy=>!JTDData.isDigital(copy));
+  const japanese = physical.find(copy=>copy.japanese);
+  const collector = physical.some(copy=>copy.collector)
+    ? '<span class="card-title-collector" role="img" title="Édition collector" aria-label="Édition collector">'+FORMAT_ICON_STAR+'</span>' : '';
+  return japaneseEditionMark(japanese)+collector;
 }
 
 const ICON_EDITION_REGION = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18Z"/></svg>`;
@@ -1615,7 +1605,7 @@ function identitySummaryHtml(item, detail = '', preferSquare = false){
   return `
     <div class="identity-thumb${gameImageClass(item)}" style="${image ? '' : `background:${color}`}">${thumb}</div>
     <div class="identity-copy">
-      <strong>${collectorMark}${japaneseEditionMark(item)}${bundleMark(item)}<span>${escapeHTML(name)}</span></strong>
+      <strong>${collectorMark}${japaneseEditionMark(item)}<span>${escapeHTML(name)}</span></strong>
       <span>${platformIcon}${escapeHTML(platform)}</span>
       ${detail ? `<small class="identity-detail">${escapeHTML(detail)}</small>` : ''}
     </div>
@@ -1719,12 +1709,13 @@ function contextEditIcon(){
 
 function contextSummaryHtml(item, type){
   if(type === 'purchase'){
+    const {prix,date} = JTDData.purchaseInfo(item);
     const bits = [
-      `<span><small>Prix payé</small><strong>${item.prix != null ? purchaseMoney(item) : '—'}</strong></span>`,
-      `<span><small>Date d'achat</small><strong>${escapeHTML(item.date ? dateFR(item.date) : '—')}</strong></span>`,
+      `<span><small>Prix payé</small><strong>${prix != null ? purchaseMoney(item) : '—'}</strong></span>`,
+      `<span><small>Date d'achat</small><strong>${escapeHTML(date ? dateFR(date) : '—')}</strong></span>`,
       JTDData.isDigital(item) ? '' : `<span><small>Source</small><strong>${escapeHTML(item.source || '—')}</strong></span>`
     ].join('');
-    return `<div class="context-summary-values">${bits}</div><button type="button" class="context-edit-btn" title="Modifier l'achat" aria-label="Modifier l'achat">${contextEditIcon()}</button>`;
+    return `${bundleNameHtml(item)}<div class="context-summary-values">${bits}</div><button type="button" class="context-edit-btn" title="Modifier l'achat" aria-label="Modifier l'achat">${contextEditIcon()}</button>`;
   }
   if(type === 'arrival'){
     const bits = [
@@ -1760,7 +1751,7 @@ function setContextEditor(prefix, item, type, compact){
     if(item){
       const format = JTDData.isDigital(item) ? 'digital' : 'physical';
       const label = JTDData.isAddon(item) ? contentKind(item) : format === 'digital' ? 'Numérique' : 'Physique';
-      summary.insertAdjacentHTML('afterbegin',sheetArtworkHtml(item,true,'purchase-square')+'<div id="f-format-title">'+MEDIA_ICONS[format]+escapeHTML(label)+'</div>');
+      summary.insertAdjacentHTML('afterbegin',sheetArtworkHtml(item,true,'purchase-square')+'<div id="f-format-title">'+MEDIA_ICONS[format]+escapeHTML([label,...editionLabels(item)].join(' · '))+'</div>');
     }
   }
   const btn = summary.querySelector('.context-edit-btn');
@@ -1900,7 +1891,7 @@ function openModal(id, collection = 'games', content = null){
     setSelectValueAndSync('f-plateforme', g.plateforme);
     document.getElementById('f-collector').checked = !!g.collector;
   document.getElementById('f-japanese').checked = !!g.japanese;
-    document.getElementById('f-prix').value = g.prix != null ? Number(g.prix).toFixed(g.currency === 'JPY' ? 0 : 2).replace('.',',') : '';
+    document.getElementById('f-prix').value = g.prix != null ? Number(g.prix).toFixed(2).replace('.',',') : '';
     setPurchaseDate(g.date);
     document.getElementById('f-source').value = g.source || '';
     document.getElementById('f-image').value = g.image || '';
@@ -1964,12 +1955,20 @@ function saveModal(){
   window.JTDDialogs.clearErrors(document.getElementById('modal-overlay'));
   if(!nom){ window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
   if(!plateforme){ window.JTDDialogs.error('f-plateforme','Choisis une plateforme.'); return; }
-  const prix = parsePriceInput(document.getElementById('f-prix').value);
   const date = document.getElementById('f-date').value || document.getElementById('f-partial-date').value || null;
   const source = document.getElementById('f-source').value.trim() || null;
-  const fields = {nom, plateforme, prix, date, source, collector, japanese, image, imageFit, ...artwork};
-  try { Object.assign(fields, readDigitalFields()); }
-  catch(error){ window.JTDDialogs.error(error.field || 'f-parent',error.message); return; }
+  const fields = {nom, plateforme, date, source, collector, japanese, image, imageFit, ...artwork};
+  try {
+    Object.assign(fields, readDigitalFields());
+    if(fields.purchaseBundle){
+      const original = GAMES.find(game=>game.id === editingId);
+      fields.prix = original?.prix ?? null;
+      fields.date = original?.date ?? null;
+    } else fields.prix = readEuroPrice('f-prix');
+  } catch(error){
+    window.JTDDialogs.error(error.field || 'f-parent',error.message);
+    return;
+  }
   const owned = GAMES.find(game => game.id === editingId);
   if(editingCollection === 'games' && owned && hasIncompatibleContent(owned,fields)){
     const note = document.getElementById('f-purchase-change-note');
@@ -1988,9 +1987,14 @@ function saveModal(){
   if(editedCemetery){
     if(!window.updateCemeteryGame?.(editingId, fields)) return;
   } else if(!convertingArrivalId){
-    const next = editingId
-      ? GAMES.map(game => game.id === editingId ? {...game,...fields} : game)
-      : [...GAMES,{id:savedId,type:null,status:null,...fields}];
+    const next = GAMES.map(game=>{
+      if(game.id === editingId) return {...game,...fields};
+      if(fields.purchaseBundle && game.purchaseBundle?.id === fields.purchaseBundle.id){
+        return {...game,purchaseBundle:fields.purchaseBundle};
+      }
+      return game;
+    });
+    if(!editingId) next.push({id:savedId,type:null,status:null,...fields});
     if(!commitCollection(next)) return;
   } else renderArrivals();
 
@@ -2059,8 +2063,8 @@ function renderHomeStats(){
   const icon=(content)=>`<span class="stats-icon" aria-hidden="true">${content}</span>`;
   const row=(label,value,content='')=>`<div class="home-summary-stat">${content ? icon(content) : ''}<span>${label}</span><strong>${value}</strong></div>`;
   const meta=document.getElementById('home-summary-meta');
-  const sums=new Map();GAMES.forEach(g=>{if(g.prix!=null)sums.set(g.currency || 'EUR',(sums.get(g.currency || 'EUR') || 0)+g.prix);});
-  if(meta) meta.innerHTML=row('Physique',physical.length,MEDIA_ICONS.physical)+row('Numérique',digital.length,MEDIA_ICONS.digital)+row('Plateformes',new Set(games.map(g=>JTDData.effectivePlatform(g,GAMES))).size,document.querySelector('#manage-platforms-btn svg').outerHTML)+row('Collectors',physical.filter(g=>g.collector).length,FORMAT_ICON_STAR)+row('Éditions japonaises',physical.filter(g=>g.japanese).length,ICON_EDITION_REGION)+row('DLC et mises à niveau',GAMES.filter(g=>JTDData.isAddon(g)).length,MEDIA_ICONS.dlc)+`<button type="button" class="home-value-stat" id="purchase-report-open" aria-label="Valeur d’achat, ouvrir le bilan annuel" aria-haspopup="dialog"><span>Valeur d’achat</span><strong>${[...sums].map(([currency,prix])=>`<span>${escapeHTML(purchaseMoney({currency,prix}))}</span>`).join('') || '—'}</strong></button>`;
+  const purchaseValue = purchaseMoney({prix:JTDData.purchaseTotal(JTDData.uniquePurchases(GAMES))});
+  if(meta) meta.innerHTML=row('Physique',physical.length,MEDIA_ICONS.physical)+row('Numérique',digital.length,MEDIA_ICONS.digital)+row('Plateformes',new Set(games.map(g=>JTDData.effectivePlatform(g,GAMES))).size,document.querySelector('#manage-platforms-btn svg').outerHTML)+row('Collectors',physical.filter(g=>g.collector).length,FORMAT_ICON_STAR)+row('Éditions japonaises',physical.filter(g=>g.japanese).length,ICON_EDITION_REGION)+row('DLC et mises à niveau',GAMES.filter(g=>JTDData.isAddon(g)).length,MEDIA_ICONS.dlc)+`<button type="button" class="home-value-stat" id="purchase-report-open" aria-label="Valeur d’achat, ouvrir le bilan annuel" aria-haspopup="dialog"><span>Valeur d’achat</span><strong>${escapeHTML(purchaseValue)}</strong></button>`;
   const breakdown=document.getElementById('home-status-breakdown');
   if(breakdown) breakdown.innerHTML = [['physical','Physique'],['digital','Numérique']].map(([format,label])=>{
     const playable=GAMES.filter(game=>isPlayablePurchase(game) && JTDData.isDigital(game)===(format==='digital'));
@@ -3178,7 +3182,7 @@ document.getElementById('sort-select').addEventListener('change', (e) => {
 });
 
 document.getElementById('reset-btn').addEventListener('click', () => {
-  state = { media:state.media || 'physical', bundle:false, contentType:null, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
+  state = { media:state.media || 'physical', contentType:null, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
   document.getElementById('search-input').value = "";
   document.getElementById('sort-select').value = "name-asc";
   buildPlatformList();
@@ -3202,7 +3206,7 @@ function navigationHash(view){
   const params = new URLSearchParams();
   for(const key of ['platform','status','search','contentType']) if(view[key]) params.set(key, view[key]);
   if(view.media && view.media !== (window.RGL_GALLERY_ENABLED ? 'all' : 'physical')) params.set('media',view.media);
-  for(const key of ['collector','japanese','bundle']) if(view[key]) params.set(key, '1');
+  for(const key of ['collector','japanese']) if(view[key]) params.set(key, '1');
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
   if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
@@ -3216,7 +3220,7 @@ function navigationFromHash(){
   const match = location.hash.match(/^#(home|collection|cemetery|journal|pokedex)(?:\?(.*))?$/);
   if(!match) return null;
   const params = new URLSearchParams(match[2]);
-  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1', bundle:params.get('bundle') === '1'};
+  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1'};
 }
 function saveNavigationView(view){
   try {
@@ -3250,9 +3254,8 @@ function applyNavigation(view = {}){
   state = {
     media:['all','physical','digital'].includes(view.media) ? view.media : (window.RGL_GALLERY_ENABLED ? 'all' : 'physical'),
     contentType:['all','digital'].includes(view.media) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
-    bundle:['all','digital'].includes(view.media) && view.bundle === true,
     platform:allPlatformNames().includes(view.platform) ? view.platform : null,
-    collector:view.media !== 'digital' && view.collector === true, japanese:view.japanese === true,
+    collector:view.media !== 'digital' && view.collector === true, japanese:view.media !== 'digital' && view.japanese === true,
     status:STATUS_OPTIONS.some(s => s.key === view.status) || view.status === '__none__' ? view.status : null,
     search:typeof view.search === 'string' ? view.search.slice(0,200) : '',
     sort:['name-asc','name-desc','price-desc','price-asc','date-desc','date-asc'].includes(view.sort) ? view.sort : 'name-asc'
