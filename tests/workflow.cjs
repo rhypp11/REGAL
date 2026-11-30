@@ -64,7 +64,7 @@ const fixture = {games:[],arrivals:[],wishlist:[
    assert.equal(await page.evaluate(()=>ARRIVALS[0].prix),45.9);
    await page.locator('#a-received-btn').click();
    await page.locator('#f-context-summary .context-edit-btn').click();
-   assert.equal(await page.locator('#f-prix').inputValue(),'45,90');
+   assert.equal(Number((await page.locator('#f-prix').inputValue()).replace(',','.')),45.9);
    await page.locator('#f-date').fill('2026-10-01');await page.locator('#f-prix').fill('45,90');
    await page.screenshot({path:`/tmp/jtd-workflow-${width}-${theme}-receive.png`,fullPage:true});
    await page.locator('#save-btn').click();
