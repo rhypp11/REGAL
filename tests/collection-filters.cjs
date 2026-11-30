@@ -61,7 +61,7 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
       await page.getByRole('button',{name:/^Retirer Termin/}).click();
       assert.deepEqual((await cards(page)).sort(),['game:base','game:other']);
       assert.equal(await page.locator('#collector-filter-section').isVisible(),false);
-      await page.evaluate(view=>applyNavigation(view),currentView);
+      await page.evaluate(view=>applyNavigation({...view,status:null,search:'Jardin'}),currentView);
       await types(page,'game');
       assert.deepEqual(await cards(page),['game:base']);
       assert.equal(await stat(page,'games'),1);assert.equal(await stat(page,'termine'),1);
