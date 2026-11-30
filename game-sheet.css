@@ -150,6 +150,7 @@
 #modal-overlay.game-sheet-viewing :is(#save-btn,#delete-btn) { display:none; }
 /* A shared rhythm for identity, purchase and related content in every sheet. */
 .sheet-dialog > .modal .form-section:has(+ .modal-edit-actions),
+.sheet-dialog .board-sheet-body > .form-section:last-child,
 .sheet-dialog > .modal #f-quick-hide-fields { border-bottom:0; }
 .sheet-dialog .form-section-title { color:var(--text); font-size:12px; font-weight:600; }
 .sheet-dialog .context-summary { background:transparent; box-shadow:none; }
