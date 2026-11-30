@@ -43,7 +43,16 @@ const server=createSandboxServer();
      await page.locator('#f-game-actions summary').click();await page.locator('#f-edit-game').click();
      assert.equal(await page.locator('#save-btn').isVisible(),true,'Game pencil enters editing');
     }
-    const lastSection=page.locator('.modal-overlay:not(.hidden) :is(.modal,.collection-sheet-body,.sale-sheet-body) > .form-section').last();
+    if(scene==='wishlist' || scene==='arrival'){
+     const prefix=scene==='wishlist' ? 'w' : 'a';
+     const actions=page.locator('#'+prefix+'-sheet-actions');
+     const viewFooter=page.locator('.modal-overlay:not(.hidden) .modal-edit-actions');
+     assert.equal(await page.locator('#'+prefix+'-back-btn').isVisible(),true);
+     assert.deepEqual(await viewFooter.locator('button:visible').evaluateAll(buttons=>buttons.map(button=>button.dataset.modalAction)),['context']);
+     await actions.locator('summary').click();
+     await actions.getByRole('button',{name:'Modifier la fiche',exact:true}).click();
+    }
+    const lastSection=page.locator('.modal-overlay:not(.hidden) :is(.modal,.collection-sheet-body,.sale-sheet-body,.board-sheet-body) > .form-section').last();
     assert.equal(await lastSection.evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px','Only one separator before the actions: '+scene);
     const footer=page.locator('.modal-overlay:not(.hidden) .modal-edit-actions');
     await footer.locator('[data-modal-action="save"]').scrollIntoViewIfNeeded();
