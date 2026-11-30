@@ -79,7 +79,7 @@
 .topnav .profile-menu { color:var(--text); }
 .topnav :is(.nav-tab,.topnav-search-btn,.profile-menu-btn):focus-visible { outline-color:var(--ui-accent); }
 .topnav .profile-menu :focus-visible { outline-color:var(--ui-accent); }
-.login-brand .eyebrow,.auth-loading .eyebrow { display:block; width:210px; height:68px; color:transparent; background:url('brand-header.svg?v=rgl-drive-1') center/contain no-repeat; }
+.login-brand .eyebrow,.auth-loading .eyebrow { display:block; width:210px; height:68px; color:transparent; background:url('brand-header.svg?v=red-colon') center/contain no-repeat; }
 @media(max-width:820px) {
   .topnav .brand-word.regal-logo { width:80px; height:39px; }
 }
