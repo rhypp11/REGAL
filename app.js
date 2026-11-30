@@ -2132,21 +2132,35 @@ function calendarGroupHtml(label, year, color, loose = false){
   </div>`;
 }
 
+function setBoardSheetViewing(prefix, viewing){
+  const back = document.getElementById(prefix+'-back-btn');
+  const overlay = back.closest('.sheet-dialog');
+  overlay.classList.toggle('board-sheet-viewing', viewing);
+  back.classList.toggle('hidden', !viewing);
+  document.getElementById(prefix+'-sheet-actions').classList.toggle('hidden', !viewing);
+  overlay.querySelector('.board-sheet-body').scrollTop = 0;
+}
+function isBoardSheetViewing(prefix){
+  return document.getElementById(prefix+'-back-btn').closest('.sheet-dialog').classList.contains('board-sheet-viewing');
+}
 function openBoardSheetFields(prefix){
-  document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.click();
-  document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.click();
-  document.getElementById(prefix+'-game-heading').classList.add('hidden');
+  window.JTDDialogs.clearErrors(document.getElementById(prefix+'-back-btn').closest('.sheet-dialog'));
+  setIdentityEditor(prefix,null,false);
+  setContextEditor(prefix,null,prefix==='a' ? 'arrival' : 'wishlist',false);
+  setBoardSheetViewing(prefix,false);
+  document.getElementById(prefix+'-nom').focus();
 }
 function boardSheetActions(prefix, item){
   const slot = document.getElementById(prefix+'-sheet-actions');
   slot.replaceChildren();
-  document.getElementById(prefix+'-game-heading').classList.toggle('hidden',!item);
+  setBoardSheetViewing(prefix,!!item);
   if(!item) return;
-  const arrival = prefix==='a';
+  document.getElementById(prefix+'-identity-summary').innerHTML = identitySummaryHtml(item);
+  document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.remove();
+  document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.remove();
   slot.append(sheetActions([
     ['Modifier la fiche', () => openBoardSheetFields(prefix), prefix+'-edit-sheet', 'edit'],
-    [arrival?'Réceptionner':'Commander', () => document.getElementById(arrival?'a-received-btn':'w-order-btn').click(), null, 'transfer'],
-    ['Supprimer', () => document.getElementById(prefix+'-delete-btn').click(), null, 'delete']
+    ['Supprimer', prefix==='a' ? deleteArrival : deleteWishlist, null, 'delete']
   ]));
 }
 
@@ -2166,7 +2180,7 @@ function mountBoardRowActions(row, id, label, kind){
       openBoardSheetFields(prefix);
     }, null, 'edit'],
     [arrival ? 'Réceptionner' : 'Commander', () => run(arrival ? '#a-received-btn' : '#w-order-btn'), null, 'transfer'],
-    ['Supprimer', () => run('#'+prefix+'-delete-btn'), null, 'delete']
+    ['Supprimer', () => {open(); (arrival ? deleteArrival : deleteWishlist)();}, null, 'delete']
   ]);
   menu.classList.add('board-row-actions');
   menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label.replace(/^Modifier (?:l’arrivage : )?/, ''));
@@ -2530,20 +2544,17 @@ function openArrivalModal(id){
   fillIdentityFields('a', identityItem || {});
   document.getElementById('a-save-btn').textContent = editingArrivalId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('arrival-modal-title');
-  const deleteBtn = document.getElementById('a-delete-btn');
   const receivedBtn = document.getElementById('a-received-btn');
 
   if(editingArrivalId){
     const item = ARRIVALS.find(x => x.id === editingArrivalId);
     title.textContent = 'Arrivage';
-    deleteBtn.classList.remove('hidden');
     receivedBtn.classList.remove('hidden');
     document.getElementById('a-date').value = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? item.date : '';
     document.getElementById('a-prix').value = item.prix != null ? String(item.prix).replace('.',',') : '';
     document.getElementById('a-source').value = item.source || '';
   } else {
     title.textContent = 'Ajouter un arrivage';
-    deleteBtn.classList.add('hidden');
     receivedBtn.classList.add('hidden');
     document.getElementById('a-date').value = '';
     document.getElementById('a-prix').value = '';
@@ -2552,8 +2563,13 @@ function openArrivalModal(id){
   setIdentityEditor('a', identityItem, !!editingArrivalId);
   setContextEditor('a', identityItem, 'arrival', !!editingArrivalId);
   boardSheetActions('a',identityItem);
-  openBoardEditor('arrival-modal-overlay', 'a', closeArrivalModal);
-  if(!editingArrivalId) document.getElementById('a-nom').focus();
+  openBoardEditor('arrival-modal-overlay', 'a', dismissArrivalModal);
+  document.getElementById(editingArrivalId ? 'a-back-btn' : 'a-nom').focus();
+}
+
+function dismissArrivalModal(){
+  if(editingArrivalId && !isBoardSheetViewing('a')) openArrivalModal(editingArrivalId);
+  else closeArrivalModal();
 }
 
 function closeArrivalModal(){
@@ -2569,7 +2585,9 @@ function saveArrivalModal(){
   if(!nom){ window.JTDDialogs.error('a-nom','Indique le nom du jeu.'); return; }
   if(!plateforme){ window.JTDDialogs.error('a-plateforme','Choisis une plateforme.'); return; }
 
-  const date = document.getElementById('a-date').value || null;
+  const originalDate = ARRIVALS.find(item=>item.id===editingArrivalId)?.date;
+  const legacyDate = originalDate && !/^\d{4}-\d{2}-\d{2}$/.test(originalDate) ? originalDate : null;
+  const date = document.getElementById('a-date').value || legacyDate;
   const prix = parsePriceInput(document.getElementById('a-prix').value);
   const source = document.getElementById('a-source').value.trim() || null;
 
@@ -2579,16 +2597,20 @@ function saveArrivalModal(){
     if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, fields)) return;
     renderWishlist();
   } else {
-    if(editingArrivalId) Object.assign(ARRIVALS.find(x => x.id === editingArrivalId), fields);
-    else ARRIVALS.push({id:crypto.randomUUID(), ...fields});
-    saveArrivals();
+    const previous = ARRIVALS;
+    ARRIVALS = editingArrivalId ? previous.map(item=>item.id===editingArrivalId ? {...item,...fields} : item)
+      : [...previous,{id:crypto.randomUUID(),...fields}];
+    if(!saveArrivals()){ ARRIVALS = previous; return; }
   }
 
   ensurePlatformMeta(plateforme);
   savePlatformMeta();
-  closeArrivalModal();
   buildPlatformList();
   renderArrivals();
+  if(editingArrivalId){
+    openArrivalModal(editingArrivalId);
+    showToast('Modifications enregistrées.');
+  } else closeArrivalModal();
   if(ordered){ setHomeBoard('arrivals'); goToPage('home'); showToast(`« ${nom} » ajouté aux arrivages.`); }
 }
 
@@ -2684,19 +2706,16 @@ function openWishlistModal(id){
   fillIdentityFields('w', identityItem || {});
   document.getElementById('w-save-btn').textContent = editingWishlistId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('wishlist-modal-title');
-  const deleteBtn = document.getElementById('w-delete-btn');
   const orderBtn = document.getElementById('w-order-btn');
 
   if(editingWishlistId){
     const item = WISHLIST.find(x => x.id === editingWishlistId);
     title.textContent = 'Wishlist';
-    deleteBtn.classList.remove('hidden');
     orderBtn.classList.remove('hidden');
     setFlexibleDate('w', item.date);
     document.getElementById('w-lien').value = item.lien || '';
   } else {
     title.textContent = 'Ajouter à la wishlist';
-    deleteBtn.classList.add('hidden');
     orderBtn.classList.add('hidden');
     setFlexibleDate('w', '');
     document.getElementById('w-lien').value = '';
@@ -2704,8 +2723,13 @@ function openWishlistModal(id){
   setIdentityEditor('w', identityItem, !!editingWishlistId);
   setContextEditor('w', identityItem, 'wishlist', !!editingWishlistId);
   boardSheetActions('w',identityItem);
-  openBoardEditor('wishlist-modal-overlay', 'w', closeWishlistModal);
-  if(!editingWishlistId) document.getElementById('w-nom').focus();
+  openBoardEditor('wishlist-modal-overlay', 'w', dismissWishlistModal);
+  document.getElementById(editingWishlistId ? 'w-back-btn' : 'w-nom').focus();
+}
+
+function dismissWishlistModal(){
+  if(editingWishlistId && !isBoardSheetViewing('w')) openWishlistModal(editingWishlistId);
+  else closeWishlistModal();
 }
 
 function closeWishlistModal(){
@@ -2730,18 +2754,24 @@ function saveWishlistModal(){
     if(!commitBoardTransfer('arrivals', 'wishlist', convertingArrivalToWishlistId, fields)) return;
     renderArrivals();
   } else {
-    if(editingWishlistId){
-      const item = WISHLIST.find(x => x.id === editingWishlistId);
-      Object.assign(item, fields); delete item.prix;
-    } else WISHLIST.push({id:crypto.randomUUID(), ...fields});
-    saveWishlist();
+    const previous = WISHLIST;
+    WISHLIST = editingWishlistId ? previous.map(item=>{
+      if(item.id!==editingWishlistId) return item;
+      const updated = {...item,...fields};
+      delete updated.prix;
+      return updated;
+    }) : [...previous,{id:crypto.randomUUID(),...fields}];
+    if(!saveWishlist()){ WISHLIST = previous; return; }
   }
 
   ensurePlatformMeta(plateforme);
   savePlatformMeta();
-  closeWishlistModal();
   buildPlatformList();
   renderWishlist();
+  if(editingWishlistId){
+    openWishlistModal(editingWishlistId);
+    showToast('Modifications enregistrées.');
+  } else closeWishlistModal();
 }
 
 function deleteWishlist(){
@@ -2772,7 +2802,6 @@ function moveWishlistToArrivals(id, draft){
 
   document.getElementById('arrival-modal-title').textContent = 'Confirmer la commande';
   boardSheetActions('a',null);
-  document.getElementById('a-delete-btn').classList.add('hidden');
   document.getElementById('a-received-btn').classList.add('hidden');
   document.getElementById('a-save-btn').textContent = 'Confirmer la commande';
   document.getElementById('a-date').value = '';
@@ -2795,7 +2824,6 @@ function moveArrivalToWishlist(id){
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);
   document.getElementById('w-save-btn').textContent = 'Remettre en wishlist';
-  document.getElementById('w-delete-btn').classList.add('hidden');
   document.getElementById('w-order-btn').classList.add('hidden');
   setFlexibleDate('w', '');
   document.getElementById('w-lien').value = '';
@@ -2823,9 +2851,9 @@ for(const prefix of ['f','a','w']){
 }
 
 document.getElementById('add-arrival-btn').addEventListener('click', () => openArrivalModal(null));
-document.getElementById('a-cancel-btn').addEventListener('click', () => withBoardEditorChanges('arrival-modal-overlay', 'a', closeArrivalModal));
+document.getElementById('a-cancel-btn').addEventListener('click', () => withBoardEditorChanges('arrival-modal-overlay', 'a', dismissArrivalModal));
 document.getElementById('a-save-btn').addEventListener('click', saveArrivalModal);
-document.getElementById('a-delete-btn').addEventListener('click', deleteArrival);
+document.getElementById('a-back-btn').addEventListener('click', closeArrivalModal);
 document.getElementById('a-image').addEventListener('input', () => updateImagePreviewFor('a-image','a-image-preview'));
 document.getElementById('a-received-btn').addEventListener('click', () => {
   if(!editingArrivalId) return;
@@ -2841,9 +2869,9 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 /* Un clic en dehors de la fenêtre d'édition d'un arrivage ne la ferme plus (évite les pertes accidentelles) */
 
 document.getElementById('add-wishlist-btn').addEventListener('click', () => openWishlistModal(null));
-document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', closeWishlistModal));
+document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));
 document.getElementById('w-save-btn').addEventListener('click', saveWishlistModal);
-document.getElementById('w-delete-btn').addEventListener('click', deleteWishlist);
+document.getElementById('w-back-btn').addEventListener('click', closeWishlistModal);
 document.getElementById('w-order-btn').addEventListener('click', () => {
   if(!editingWishlistId) return;
   const id = editingWishlistId;

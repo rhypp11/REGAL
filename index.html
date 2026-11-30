@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_30.11.26-9">
+<meta name="regal-version" content="3_30.11.26-10">
 <meta name="regal-pull-request" content="129">
-<meta name="regal-build" content="98c2ce2ba09f6b6db1609084">
+<meta name="regal-build" content="116ce6b7c5bc7c92cfa6d8ed">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -222,10 +222,14 @@
 
 <div class="modal-overlay sheet-dialog hidden" id="arrival-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="arrival-modal-title">
   <div class="modal">
-    <div class="sheet-dialog-heading"><h2 id="arrival-modal-title">Ajouter un arrivage</h2><div id="a-sheet-actions"></div></div>
+    <header class="sheet-dialog-heading">
+      <button type="button" class="board-sheet-back hidden" id="a-back-btn" aria-label="Retour">←</button>
+      <h2 id="arrival-modal-title">Ajouter un arrivage</h2>
+      <div class="board-sheet-menu hidden" id="a-sheet-actions"></div>
+    </header>
+    <div class="board-sheet-body">
 
     <div class="form-section">
-      <h3 class="sheet-section-title hidden" id="a-game-heading">Jeu</h3>
       <div class="game-identity-summary sheet-identity-card hidden" id="a-identity-summary"></div>
       <div class="game-identity-editor" id="a-identity-editor">
       <div class="field">
@@ -277,12 +281,12 @@
     <div class="field"><label for="a-source">Enseigne / source</label><input type="text" id="a-source" placeholder="ex. Fnac"></div>
       </div>
     </div>
+    </div>
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
       <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Réceptionner</span></button>
       </div>
       <div class="modal-primary-actions">
-      <button class="btn btn-danger hidden" data-modal-action="delete" id="a-delete-btn">Supprimer</button>
       <button class="btn btn-ghost" data-modal-action="cancel" id="a-cancel-btn">Annuler</button>
       <button class="btn btn-primary" data-modal-action="save" id="a-save-btn">Enregistrer</button>
       </div>
@@ -292,7 +296,12 @@
 
 <div class="modal-overlay sheet-dialog hidden" id="wishlist-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wishlist-modal-title">
   <div class="modal">
-    <div class="sheet-dialog-heading"><h2 id="wishlist-modal-title">Ajouter à la wishlist</h2><div id="w-sheet-actions"></div></div>
+    <header class="sheet-dialog-heading">
+      <button type="button" class="board-sheet-back hidden" id="w-back-btn" aria-label="Retour">←</button>
+      <h2 id="wishlist-modal-title">Ajouter à la wishlist</h2>
+      <div class="board-sheet-menu hidden" id="w-sheet-actions"></div>
+    </header>
+    <div class="board-sheet-body">
 
     <div id="w-origin-picker" class="form-section hidden">
       <fieldset class="journal-source-choice"><legend>Origine du jeu</legend>
@@ -306,7 +315,6 @@
     </div>
 
     <div class="form-section">
-      <h3 class="sheet-section-title hidden" id="w-game-heading">Jeu</h3>
       <div class="game-identity-summary sheet-identity-card hidden" id="w-identity-summary"></div>
       <div class="game-identity-editor" id="w-identity-editor">
       <div class="field">
@@ -360,12 +368,12 @@
     <div class="field"><label for="w-lien">Lien</label><input type="url" id="w-lien" placeholder="Bon plan, fiche du jeu…"></div>
       </div>
     </div>
+    </div>
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
       <button class="btn btn-ghost hidden" data-modal-action="context" id="w-order-btn" title="Jeu commandé : préparer son passage dans les arrivages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Commander</span></button>
       </div>
       <div class="modal-primary-actions">
-      <button class="btn btn-danger hidden" data-modal-action="delete" id="w-delete-btn">Supprimer</button>
       <button class="btn btn-ghost" data-modal-action="cancel" id="w-cancel-btn">Annuler</button>
       <button class="btn btn-primary" data-modal-action="save" id="w-save-btn">Enregistrer</button>
       </div>
