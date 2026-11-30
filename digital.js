@@ -46,7 +46,7 @@ function collectionPurchases(cards, {ignorePlatform = false, search = state.sear
   for(const game of cards){
     if(state.media === 'physical') continue;
     for(const child of gameContents(game)){
-      const platform = JTDData.effectivePlatform(child,GAMES);
+      const platform = collectionDisplayPlatform(child);
       if(!matchesCollectionVersion(child)) continue;
       if(!ignorePlatform && state.platform && platform !== state.platform) continue;
       if(types.length && !types.includes(child.contentType)) continue;
@@ -67,8 +67,12 @@ function collectionScope(){
 function collectionCardsForFilters(search = ''){
   const types=selectedContentTypes();
   const source = types.length ? GAMES.filter(g=>types.includes(g.contentType || 'game')) : GAMES;
-  return JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!types.length)
-    .map(game => ({...game,plateforme:JTDData.effectivePlatform(game,GAMES)}));
+  const platform = window.RGLGallery?.active ? state.platform : null;
+  return JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!types.length,platform)
+    .map(game => ({...game,plateforme:collectionDisplayPlatform(game)}));
+}
+function collectionDisplayPlatform(game){
+  return window.RGLGallery?.active ? game.plateforme : JTDData.effectivePlatform(game,GAMES);
 }
 function contentKind(game){ return game?.contentType === 'upgrade' ? 'Mise à niveau' : 'DLC'; }
 function contentIcon(game){ return MEDIA_ICONS[game?.contentType === 'upgrade' ? 'upgrade' : 'dlc']; }
@@ -329,42 +333,37 @@ function renderContentDetails(game){
   const section = document.createElement('section');
   section.className = 'content-purchases';
   if(game.dekuNote){const note=document.createElement('p');note.className='content-parent-note';note.textContent='Note Deku Deals : '+game.dekuNote;section.appendChild(note);}
+  if(window.RGLGallery?.active){
+    if(section.childNodes.length) container.append(section);
+    return;
+  }
   if(parent){
     const title = document.createElement('h3');title.className='form-section-title';title.textContent='Fait partie de';section.appendChild(title);
     const button = document.createElement('button');button.type='button';button.className='content-purchase-link content-base-link';
     button.innerHTML = '<span class="content-related-identity">'+relatedGameHtml(parent)+'</span>';
     button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(parent.id));section.appendChild(button);
   }
-  const gallery=window.RGLGallery?.active;
   if(children.length){
-    const groups=gallery
-      ? [['DLC',children.filter(JTDData.isDLC),'dlc'],['Mises à niveau',children.filter(child=>child.contentType==='upgrade'),'upgrade']]
-      : [['DLC et mises à niveau',children]];
-    for(const [label,items,kind] of groups){
-      if(!items.length) continue;
-      const group=document.createElement('div');
-      group.className='content-sheet-group';
-      const title=document.createElement('h3');
-      title.className='form-section-title';
-      title.textContent=label;
-      (kind ? group : section).append(title);
-      for(const child of items){
-        const button = document.createElement('button');button.type='button';button.className='content-purchase-link content-addon-link content-type-'+child.contentType;
-        const status=JTDData.isDLC(child)?STATUS_OPTIONS.find(s=>s.key===getEffectiveStatus(child)):null;
-        const art=purchaseArtwork(child,true);
-        const thumb='<span class="content-related-thumb'+gameImageClass(art)+'">'+(art.image?gameImageHtml(art):'<span>'+escapeHTML(child.plateforme.slice(0,2).toUpperCase())+'</span>')+'</span>';
-        button.innerHTML=thumb+
-          '<span class="content-related-copy"><strong>'+escapeHTML(child.nom)+'</strong>'+
-          '<span class="content-related-meta"><span class="content-kind-label"><span class="content-kind-icon" aria-hidden="true">'+contentIcon(child)+'</span>'+contentKind(child)+'</span>'+
-          '<span>'+escapeHTML(child.plateforme)+'</span>'+
-          (status?'<span class="content-dlc-status">'+escapeHTML(status.label)+'</span>':'')+'</span></span>'+
-          (child.prix != null?'<span class="content-related-price">'+escapeHTML(purchaseMoney(child))+'</span>':'')+
-          '<svg class="content-row-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
-        button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(child.id));
-        (kind ? group : section).append(button);
-      }
-      if(kind) section.append(group);
+    const title=document.createElement('h3');
+    title.className='form-section-title';
+    title.textContent='DLC et mises à niveau';
+    section.append(title);
+    for(const child of children){
+      const button = document.createElement('button');button.type='button';button.className='content-purchase-link content-addon-link content-type-'+child.contentType;
+      const status=JTDData.isDLC(child)?STATUS_OPTIONS.find(s=>s.key===getEffectiveStatus(child)):null;
+      const art=purchaseArtwork(child,true);
+      const thumb='<span class="content-related-thumb'+gameImageClass(art)+'">'+(art.image?gameImageHtml(art):'<span>'+escapeHTML(child.plateforme.slice(0,2).toUpperCase())+'</span>')+'</span>';
+      button.innerHTML=thumb+
+        '<span class="content-related-copy"><strong>'+escapeHTML(child.nom)+'</strong>'+
+        '<span class="content-related-meta"><span class="content-kind-label"><span class="content-kind-icon" aria-hidden="true">'+contentIcon(child)+'</span>'+contentKind(child)+'</span>'+
+        '<span>'+escapeHTML(child.plateforme)+'</span>'+
+        (status?'<span class="content-dlc-status">'+escapeHTML(status.label)+'</span>':'')+'</span></span>'+
+        (child.prix != null?'<span class="content-related-price">'+escapeHTML(purchaseMoney(child))+'</span>':'')+
+        '<svg class="content-row-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
+      button.onclick=()=>withBoardEditorChanges('modal-overlay','f',()=>openModal(child.id));
+      section.append(button);
     }
+
     const sums = new Map();
     for(const purchase of [...versions,...children]) if(purchase.prix != null) sums.set(purchase.currency || 'EUR',(sums.get(purchase.currency || 'EUR') || 0)+purchase.prix);
     const total = document.createElement('div');total.className='content-purchase-total';

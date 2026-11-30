@@ -1324,7 +1324,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(g.id));
+  const onOpen = options.onOpen || (() => openModal(window.RGLGallery?.sheetId(g.id) || g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);
@@ -1571,14 +1571,19 @@ function setLastUsed(key, value){
 }
 
 function collectionSquareArtwork(item){
-  const image = safeURL(item?.squareImage,true);
-  return {...item,image,imageFit:item?.squareImageFit,alternateImage:null};
+  if(JTDData.isAddon(item)){
+    const art=purchaseArtwork(item);
+    return {...art,imageFit:'contain',formatFallback:!!art.image};
+  }
+  return purchaseArtwork(item,true);
 }
 
 function purchaseArtwork(item, preferSquare = false){
   const banner = safeURL(item?.image,true), square = safeURL(item?.squareImage,true);
   const useSquare = square && (preferSquare || !banner);
-  return {...item,image:useSquare ? square : banner,imageFit:useSquare ? item?.squareImageFit : item?.imageFit,
+  const formatFallback = preferSquare ? !square && !!banner : !banner && !!square;
+  return {...item,image:useSquare ? square : banner, formatFallback,
+    imageFit:formatFallback ? 'contain' : useSquare ? item?.squareImageFit : item?.imageFit,
     alternateImage:useSquare ? banner : square};
 }
 
@@ -1591,7 +1596,9 @@ function gameImageHtml(item, alt = '', board = false, loading = 'eager'){
   const load = loading === 'lazy' ? 'lazy' : 'eager';
   return `<img class="game-art-backdrop" loading="${load}" src="${src}" alt="" aria-hidden="true" decoding="async"><img class="game-art-image" loading="${load}" ${board ? 'data-board-art' : ''} src="${src}" alt="${escapeHTML(alt)}"${item.alternateImage && item.alternateImage !== url ? ` data-art-fallback="${escapeHTML(item.alternateImage)}"` : ''} decoding="async">`;
 }
-function gameImageClass(item){ return ' game-art-frame image-fit-' + (item?.imageFit === 'cover' ? 'cover' : 'contain'); }
+function gameImageClass(item){
+  return ' game-art-frame image-fit-' + (item?.imageFit === 'cover' ? 'cover' : 'contain') + (item?.formatFallback ? ' artwork-format-fallback' : '');
+}
 
 function sheetArtworkHtml(item, square, className){
   const art = purchaseArtwork(item,square);
@@ -2031,7 +2038,7 @@ function revealCollectionPurchase(id){
   if(!game) return;
   // An explicit content filter keeps a newly saved DLC visible independently of its parent.
   applyNavigation({page:'collection',media:JTDData.isDigital(game) ? 'digital' : 'physical',
-    platform:JTDData.effectivePlatform(game,GAMES),contentType:JTDData.isAddon(game) ? game.contentType : null,
+    platform:collectionDisplayPlatform(game),contentType:JTDData.isAddon(game) ? game.contentType : null,
     search:game.nom,sort:state.sort,board:navigationBoard});
   const card = [...document.querySelectorAll('#grid .card')].find(card => card.dataset.dialogTrigger === 'game:'+id);
   card?.scrollIntoView({block:'center'});
@@ -3534,6 +3541,14 @@ document.addEventListener('error', event => {
     if(image.dataset.artFallback){
       const fallback = image.dataset.artFallback;
       delete image.dataset.artFallback;
+      parent.classList.remove('image-fit-cover');
+      parent.classList.add('image-fit-contain','artwork-format-fallback');
+      const backdrop=document.createElement('img');
+      backdrop.className='game-art-backdrop';
+      backdrop.alt='';
+      backdrop.setAttribute('aria-hidden','true');
+      backdrop.src=fallback;
+      image.before(backdrop);
       image.src = fallback;
       return;
     }

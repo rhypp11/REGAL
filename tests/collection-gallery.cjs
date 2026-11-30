@@ -19,12 +19,15 @@ const server=createSandboxServer({journal:false,gallery:true});
         applyRestoredData(JTDData.normalizeData({games:[
           {id:'switch',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Physique',squareImage:icon,image:banner,status:'termine',prix:12},
           {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
-          {id:'other',nom:'Phares du nord',plateforme:'Switch',squareImage:icon},
+          {id:'other',nom:'Phares du nord',plateforme:'Switch',image:banner},
           {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer',prix:2800,currency:'JPY'}
         ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
+      const bannerOnly=page.locator('[data-dialog-trigger="game:other"] .card-banner');
+      assert.match(await bannerOnly.locator('.game-art-image').getAttribute('src'),/lighthouse\.svg$/);
+      assert.equal(await bannerOnly.locator('.game-art-image').evaluate(img=>getComputedStyle(img).objectFit),'contain');
       assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .gallery-platform-icon').count(),1);
       const filters=page.locator('.collection-filter-summary #global-filter-toggle');
       const sidebar=page.locator('#collection-sidebar');
@@ -217,7 +220,8 @@ const server=createSandboxServer({journal:false,gallery:true});
         render();
       });
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
-      assert.equal(await page.locator('#f-content-details .content-sheet-group').count(),0);
+      const groups=page.locator('.gallery-purchase-group');
+      assert.equal(await groups.count(),1);
       await page.locator('#gallery-sheet-actions summary').click();
       await page.getByRole('button',{name:'Ajouter ou rattacher un DLC',exact:true}).click();
       const content=page.locator('#collection-content-overlay');
@@ -225,24 +229,36 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await content.getByRole('button',{name:/Extension 3DS/}).count(),0);
       await content.getByRole('button',{name:/Extension de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'switch');
-      assert.equal(await page.locator('#f-content-details .content-sheet-group').count(),1);
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC']);
       await page.locator('#gallery-sheet-actions summary').click();
       await page.getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
-      assert.equal(await page.locator('#f-content-details .content-addon-link').count(),2);
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
       const completion=page.locator('#f-sheet-status .gallery-completion-row');
       assert.deepEqual(await completion.locator(':scope > span').allTextContents(),['Jeu de base','Extension de test']);
       await completion.last().locator('summary').click();
       await completion.last().getByRole('button',{name:'Terminé',exact:true}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='addon').status),'termine');
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='switch').status),'abandonne');
-      await page.locator('#f-content-details .content-type-dlc').click();
-      assert.deepEqual(await completion.locator(':scope > span').allTextContents(),['Jeu de base','Extension de test']);
-      assert.equal(await page.locator('.gallery-purchase-menu').count(),1);
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');
       assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['1 DLC','1 mise à niveau']);
+      for(const [media,platform,type,id] of [
+        ['all','Nintendo Switch','dlc','addon'],
+        ['digital','Switch 2',null,'upgrade']
+      ]){
+        await page.evaluate(([media,platform,contentType])=>applyNavigation({page:'collection',media,platform,contentType}),[media,platform,type]);
+        await page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
+        assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
+        assert.equal(await groups.first().locator('.gallery-purchase-row').count(),2);
+        assert.equal(await page.locator('.content-base-link').count(),0);
+        await page.getByRole('button',{name:'Retour',exact:true}).click();
+      }
+      for(const [platform,count] of [['Switch',1],['Switch 2',0]]){
+        await page.evaluate(platform=>applyNavigation({page:'collection',media:'physical',platform}),platform);
+        assert.equal(await page.locator('[data-dialog-trigger="game:switch"]').count(),count);
+      }
       assert.deepEqual(errors,[]);
       await context.close();
     }

@@ -91,7 +91,8 @@
   .rgl-preview-row { display:flex; align-items:center; width:100%; min-width:0; gap:var(--ui-space-3); padding:var(--ui-space-2) 0; border:0; border-bottom:1px solid var(--ui-border); background:none; color:var(--ui-text); text-align:left; }
   .rgl-preview-row .board-thumb { position:relative; display:grid; place-items:center; width:94px; height:auto; aspect-ratio:16/9; flex:0 0 94px; border-radius:var(--ui-radius-sm); overflow:hidden; background:var(--ui-surface-raised); }
   .rgl-preview-row .game-art-backdrop { display:none; }
-  .rgl-preview-row .game-art-image { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; }
+  .rgl-preview-row .artwork-format-fallback .game-art-backdrop { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(8px) brightness(.7); transform:scale(1.15); }
+  .rgl-preview-row .game-art-image { position:absolute; z-index:1; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; }
   .rgl-preview-copy { display:grid; min-width:0; gap:3px; }
   .rgl-preview-copy :is(span,small) { color:var(--ui-text-muted); font-size:var(--ui-text-xs); }
   .rgl-preview-copy small { display:flex; align-items:center; gap:5px; }

@@ -207,7 +207,7 @@
   function searchKey(value){
     return String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr');
   }
-  function collectionCards(games, mode = 'physical', accountId = null, search = '', groupAddons = true){
+  function collectionCards(games, mode = 'physical', accountId = null, search = '', groupAddons = true, platform = null){
     const query = searchKey(search.trim());
     return games.filter(game => {
       if(mode === 'physical' && isDigital(game)) return false;
@@ -215,7 +215,7 @@
       if(accountId && game.accountId !== accountId) return false;
       const parent = contentParent(game,games);
       // Keep a child discoverable by its account or its own name when its parent is filtered out.
-      if(groupAddons && isAddon(game) && parent && (mode !== 'digital' || isDigital(parent)) && (!accountId || parent.accountId === accountId) &&
+      if(groupAddons && isAddon(game) && parent && (!platform || parent.plateforme === platform) && (mode !== 'digital' || isDigital(parent)) && (!accountId || parent.accountId === accountId) &&
         (!query || searchKey(parent.nom).includes(query))) return false;
       return !query || searchKey(game.nom).includes(query);
     });

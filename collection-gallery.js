@@ -14,7 +14,7 @@ function collectionGameVersions(game){
   const overlay = byId('modal-overlay');
   const sheetGame = () => GAMES.find(game => game.id === editingId);
   const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? JSON.stringify([game.gameGroup,game.plateforme]) : 'purchase:'+game.id;
-  const platformOf = game => JTDData.effectivePlatform(game,GAMES);
+  const platformOf = game => game.plateforme;
   const formatOf = game => JTDData.isAddon(game) ? contentKind(game) : JTDData.isDigital(game) ? 'Numérique' : 'Physique';
   const shortPlatform = name => name.replace(/^PlayStation\s*(\d+)$/i,'PS$1').replace(/^Nintendo /i,'');
   const densityChoices = controls.querySelectorAll('input[name="gallery-density"]');
@@ -169,6 +169,7 @@ function collectionGameVersions(game){
   function resetEditor(){
     editor=null;
     delete overlay.dataset.galleryEditor;
+    overlay.classList.remove('gallery-addon-editor');
   }
   function edit(scope, game){
     const returnId=editingId;
@@ -176,6 +177,7 @@ function collectionGameVersions(game){
     if(target.id!==editingId) openModal(target.id);
     editor={scope,returnId};
     overlay.dataset.galleryEditor=scope;
+    overlay.classList.toggle('gallery-addon-editor',JTDData.isAddon(target));
     byId('modal-title').textContent=editorTitles[scope];
     editCollectionSheet({identity:'f-nom',purchase:'f-prix',link:'f-parent-enabled'}[scope]);
   }
@@ -294,6 +296,10 @@ function collectionGameVersions(game){
   function purchaseActions(copy, canDetach){
     const actions=[['Modifier cet achat',()=>edit('purchase',copy),null,'edit']];
     if(canDetach) actions.push(['Dissocier cet exemplaire',()=>detach(copy),null,'link']);
+    if(JTDData.isAddon(copy)){
+      actions.push(['Modifier le contenu',()=>edit('identity',copy),null,'edit']);
+      actions.push(['Modifier le rattachement',()=>edit('link',copy),null,'link']);
+    }
     if(!JTDData.isDigital(copy)) actions.push(['Mettre en vente',()=>openSaleModal(copy.id,'new'),null,'sale']);
     actions.push(['Supprimer cet achat',()=>{
       if(editingId!==copy.id) openModal(copy.id);
@@ -316,7 +322,7 @@ function collectionGameVersions(game){
     if(existingMenu) actionSlot.append(existingMenu);
     const copies=collectionGameVersions(game);
     const canonical=copies[0];
-    const art=copies.find(copy=>copy.image) || canonical;
+    const art=copies.find(copy=>copy.image) || copies.find(copy=>copy.squareImage) || canonical;
     const identity=byId('f-identity-summary');
     identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical)});
     identity.querySelector('.identity-edit-btn')?.remove();
@@ -330,52 +336,50 @@ function collectionGameVersions(game){
       icon.alt='';
       fallback.replaceWith(icon);
     }
-    const heading=document.createElement('h3');
-    heading.className='form-section-title';
-    heading.textContent=JTDData.isAddon(game) ? 'Achat' : 'Jeu';
-    purchaseSection.append(heading);
-    if(!JTDData.isAddon(game)) purchaseSection.append(groupingPanel(game));
-    for(const digital of [false,true]){
-      const purchases=copies.filter(copy=>JTDData.isDigital(copy)===digital);
-      if(!purchases.length) continue;
-      for(const copy of purchases){
-        const row=document.createElement('div');
-        row.className='gallery-purchase-row';
-        const info=document.createElement('div');
-        info.className='gallery-purchase-info';
-        const format=formatOf(copy);
-        const title=document.createElement('h4');
-        title.className='gallery-format-heading';
-        title.innerHTML=(JTDData.isAddon(copy) ? contentIcon(copy) : MEDIA_ICONS[digital?'digital':'physical'])+escapeHTML(format);
-        info.append(title);
-        if(copy.nom!==canonical.nom || purchases.length>1){
-          const name=document.createElement('strong');
-          name.className='gallery-purchase-title';
-          name.textContent=copy.nom;
-          info.append(name);
-        }
-        const fields=[
-          ['Prix',copy.prix!=null?purchaseMoney(copy):''],
-          ['Date d’achat',copy.date?dateFR(copy.date):''],
-          ['Enseigne',copy.source]
-        ].filter(([,value])=>value);
-        if(fields.length){
-          const details=document.createElement('dl');
-          details.className='gallery-purchase-details';
-          details.innerHTML=fields.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(value)+'</dd></div>').join('');
-          info.append(details);
-        }
-        const art=collectionSquareArtwork(copy);
-        const thumb=document.createElement('div');
-        thumb.className='gallery-purchase-thumb'+gameImageClass(art);
-        thumb.innerHTML=art.image ? gameImageHtml(art) : platformMark(copy.plateforme);
-        row.append(thumb,info,purchaseActions(copy,copies.length>1));
-        purchaseSection.append(row);
-      }
-    }
+    const addon=JTDData.isAddon(game);
+    const children=addon ? [] : copies.flatMap(gameContents);
+    const sorted=[...copies].sort((a,b)=>Number(JTDData.isDigital(a))-Number(JTDData.isDigital(b)));
+    if(!addon) purchaseSection.append(groupingPanel(game));
+    appendPurchaseGroup(addon ? 'Achat' : 'Jeu',sorted,copies.length>1);
+    appendPurchaseGroup('Édition Nintendo Switch 2',children.filter(child=>child.contentType==='upgrade'));
+    appendPurchaseGroup('DLC',children.filter(JTDData.isDLC));
     purchaseSection.classList.remove('hidden');
     overlay.classList.add('gallery-sheet-purchases-visible');
     renderCompletion(game,copies);
+  }
+  function appendPurchaseGroup(label,purchases,canDetach=false){
+    if(!purchases.length) return;
+    const group=document.createElement('section');
+    group.className='gallery-purchase-group';
+    const heading=document.createElement('h3');
+    heading.textContent=label;
+    group.append(heading);
+    for(const copy of purchases){
+      const row=document.createElement('div');
+      row.className='gallery-purchase-row';
+      const info=document.createElement('div');
+      info.className='gallery-purchase-info';
+      const name=document.createElement('strong');
+      name.className='gallery-purchase-title';
+      name.textContent=copy.nom;
+      const kind=document.createElement('span');
+      kind.className='gallery-format-heading';
+      const digital=JTDData.isDigital(copy);
+      kind.innerHTML=(JTDData.isAddon(copy) ? contentIcon(copy) : MEDIA_ICONS[digital?'digital':'physical'])+
+        escapeHTML(copy.contentType==='upgrade' ? 'Édition Nintendo Switch 2' : formatOf(copy));
+      const details=document.createElement('div');
+      details.className='gallery-purchase-details';
+      details.textContent=[copy.prix!=null ? purchaseMoney(copy) : '',copy.date ? dateFR(copy.date) : '',!digital && copy.source].filter(Boolean).join(' · ');
+      const art=collectionSquareArtwork(copy);
+      const thumb=document.createElement('div');
+      thumb.className='gallery-purchase-thumb'+gameImageClass(art);
+      thumb.innerHTML=art.image ? gameImageHtml(art) : platformMark(copy.plateforme);
+      info.append(name,kind);
+      if(details.textContent) info.append(details);
+      row.append(thumb,info,purchaseActions(copy,canDetach));
+      group.append(row);
+    }
+    purchaseSection.append(group);
   }
   function renderCompletion(game,copies){
     const statusSection=byId('f-sheet-status');
@@ -436,6 +440,10 @@ function collectionGameVersions(game){
     return menu;
   }
   window.RGLGallery={active:true,render:renderGallery,sheet:renderSheet,clearSheet,
+    sheetId(id){
+      const item=GAMES.find(game=>game.id===id);
+      return JTDData.contentParent(item,GAMES)?.id || id;
+    },
     edit,resetEditor,returnFromEditor,saveEditor,
     refreshCompletion(){
       const game=sheetGame();
