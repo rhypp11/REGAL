@@ -76,6 +76,7 @@ const server=createSandboxServer();
    assert.equal(await page.locator('#w-nom').isVisible(),true);
    assert.equal(await page.locator('#w-context-editor').isVisible(),true);
    await page.keyboard.press('Escape');
+   await page.locator('#w-back-btn').click();
    await page.evaluate(()=>goToPage('cemetery'));
    const before=await page.evaluate(()=>JSON.stringify(CEMETERY));
    for(const view of ['pending','sold']){
