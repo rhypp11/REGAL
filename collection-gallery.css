@@ -49,7 +49,7 @@
 #modal-overlay.gallery-sheet.gallery-sheet-purchases-visible #f-media-section { display:none; }
 .gallery-completion-menu { justify-self:start; }
 .gallery-completion-menu > summary { cursor:pointer; }
-.gallery-completion-menu .sheet-actions-list { inset: auto auto calc(100% + 5px) 0; }
+.gallery-completion-menu .sheet-actions-list { inset:auto 0 calc(100% + 5px) auto; }
 .gallery-completion-menu .sheet-actions-list [aria-pressed="true"] { background:var(--ui-surface); }
 #gallery-sheet-purchases:not(.hidden) { display:grid; gap:0; }
 #gallery-sheet-purchases > #gallery-link-panel:not(.hidden) { margin-block:8px 12px; }
@@ -105,6 +105,22 @@
 }
 .gallery-purchase-edit svg { width:17px; height:17px; }
 .gallery-purchase-edit:is(:hover,:focus-visible) { color:var(--ui-text); background:var(--ui-surface); }
+.gallery-purchase-menu[open] { z-index:4; }
+.gallery-completion-row {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:8px 12px; padding:8px 12px; border-radius:var(--ui-radius-sm); background:var(--ui-surface-raised);
+}
+.gallery-completion-row > span { flex:1 1 120px; min-width:0; overflow-wrap:anywhere; }
+.gallery-completion-row details { margin-inline-start:auto; }
+
+#modal-overlay[data-gallery-editor="identity"] #f-quick-hide-fields,
+#modal-overlay[data-gallery-editor="identity"] .switch-square-field,
+#modal-overlay[data-gallery-editor="purchase"] :is(#f-edit-hero,.collection-identity-fields,.switch-banner-field,#f-media-field,#f-digital-fields),
+#modal-overlay[data-gallery-editor="link"] :is(#f-identity-editor,.purchase-format-heading,#f-edit-purchase-art,.purchase-price-row,#f-source-field,#f-edition-options,#f-digital-version-options,#f-content-status-field,#f-context-editor > .field) {
+  display:none;
+}
+#modal-overlay[data-gallery-editor] #f-identity-editor .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
+#modal-overlay[data-gallery-editor="purchase"] #f-image-options { margin:0; }
 
 #page-collection #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) { background:none; border:0; box-shadow:none; }
 #grid[data-view="rgl"] .card:is(.dlc-card,.upgrade-card) .card-body { padding:7px 3px 0; }

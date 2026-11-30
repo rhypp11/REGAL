@@ -815,6 +815,7 @@ function setStatus(id, statusKey){
   const cards = [...document.querySelectorAll('#grid .card')];
   const index = cards.findIndex(card=>card.dataset.dialogTrigger==='game:'+id);
   render();
+  window.RGLGallery?.refreshCompletion();
   const updated = [...document.querySelectorAll('#grid .card')];
   const same = updated.find(card=>card.dataset.dialogTrigger==='game:'+id);
   const target = same?.querySelector('.card-status-badge') || updated[Math.min(index,updated.length-1)]?.querySelector('.card-open-control') || document.getElementById('search-input');
@@ -826,6 +827,7 @@ function setStatus(id, statusKey){
     if(!current || current.status !== nextStatus) return;
     if(!commitCollection(GAMES.map(game => previousStatuses.has(game.id) && game.status === nextStatus ? {...game,status:previousStatuses.get(game.id)} : game))) return;
     render();
+    window.RGLGallery?.refreshCompletion();
     const card = [...document.querySelectorAll('#grid .card')].find(card => card.dataset.dialogTrigger === 'game:'+id);
     card?.querySelector('.card-status-badge')?.focus({preventScroll:true});
   });
@@ -1645,18 +1647,19 @@ function setIdentityEditor(prefix, item, compact){
   const editBtn = summary.querySelector('.identity-edit-btn');
   if(editBtn && prefix === 'f' && editingCollection === 'games' && !convertingArrivalId && item){
     const game = GAMES.find(game => game.id === editingId);
-    const actions = [['Modifier la fiche', () => editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
+    const gallery = window.RGLGallery;
+    const actions = [['Modifier la fiche', () => gallery ? gallery.edit('identity',game) : editCollectionSheet('f-nom'), 'f-edit-game', 'edit']];
     if(JTDData.isAddon(game)){
-      actions.push(['Modifier le rattachement', () => editCollectionSheet('f-parent-enabled'), null, 'link']);
+      actions.push(['Modifier le rattachement', () => gallery ? gallery.edit('link',game) : editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
       actions.push(['Ajouter ou rattacher un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
       if(isSwitchUpgradeParent(game)){
         actions.push(['Ajouter ou rattacher une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);
       }
-      if(!JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
+      if(!gallery && !JTDData.isDigital(game)) actions.push(['Mettre en vente', () => openSaleModal(game.id, 'new'), 'f-sell-btn', 'sale']);
     }
     if(window.RGLGallery?.active && !JTDData.isAddon(game)) actions.push(['Associer un exemplaire', () => window.RGLGallery.openGrouping(), null, 'link']);
-    actions.push(['Supprimer', () => document.getElementById('delete-btn').click(), null, 'delete']);
+    if(!gallery) actions.push(['Supprimer', () => document.getElementById('delete-btn').click(), null, 'delete']);
     editBtn.replaceWith(sheetActions(actions, 'f-game-actions'));
   }else if(editBtn){
     editBtn.addEventListener('click', () => {
@@ -1881,6 +1884,7 @@ function setPurchaseDate(date = ''){
 }
 
 function openModal(id, collection = 'games', content = null){
+  window.RGLGallery?.resetEditor();
   editingCollection = collection === 'cemetery' ? 'cemetery' : 'games';
   const items = editingCollection === 'cemetery' ? CEMETERY : GAMES;
   editingId = id || null;
@@ -1937,11 +1941,12 @@ function openModal(id, collection = 'games', content = null){
   setGameSheetViewing(!!editingId && editingCollection === 'games');
   window.RGLGallery?.sheet(editingCollection === 'games' ? identityItem : null);
   document.getElementById('save-btn').textContent = editingId ? 'Enregistrer' : 'Ajouter';
-  openBoardEditor('modal-overlay', 'f', closeModal);
+  openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
   if(!editingId) document.getElementById('f-nom').focus();
 }
 
 function closeModal(){
+  window.RGLGallery?.resetEditor();
   document.getElementById('receipt-status-note').classList.add('hidden');
   document.getElementById('modal-overlay').classList.remove('collection-quick-add');
   document.getElementById('save-btn').textContent = 'Enregistrer';
@@ -1959,7 +1964,12 @@ function updateImagePreview(){
   updateImagePreviewFor('f-image', 'image-preview');
 }
 
+function dismissCollectionEditor(){
+  if(!window.RGLGallery?.returnFromEditor()) closeModal();
+}
+
 function saveModal(){
+  if(window.RGLGallery?.saveEditor()) return;
   const {nom, plateforme, collector, japanese, image, imageFit, ...artwork} = readIdentityFields('f');
   window.JTDDialogs.clearErrors(document.getElementById('modal-overlay'));
   if(!nom){ window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
@@ -3154,7 +3164,7 @@ document.getElementById('profile-avatar-input').addEventListener('change', async
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
-document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', closeModal));
+document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
 document.getElementById('f-image').addEventListener('input', updateImagePreview);
