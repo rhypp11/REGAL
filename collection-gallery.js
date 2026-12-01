@@ -232,7 +232,7 @@ function collectionGameVersions(game){
     if(editor.scope==='purchase' || editor.scope==='addon'){
       const digital=JTDData.isDigital(game);
       try {
-        fields={...fields,...readPurchaseFields(digital,game),...readArtworkFields('f'),
+        fields={...fields,...readPurchaseFields(digital),...readArtworkFields('f'),
           ...(digital ? {} : {collector:byId('f-collector').checked,japanese:byId('f-japanese').checked})};
       } catch(error){ return fail(error.field,error.message); }
     }

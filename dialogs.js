@@ -181,6 +181,7 @@
       root.toggleAttribute('data-dialog-keyboard',!!keyboard);
       if(keyboard){
         root.style.setProperty('--dialog-keyboard-bottom',bottom+'px');
+        root.style.setProperty('--dialog-keyboard-top',viewport.offsetTop+'px');
         root.style.setProperty('--dialog-keyboard-height',viewport.height+'px');
         requestAnimationFrame(()=>{
           if(editing && field===document.activeElement && field.getBoundingClientRect().bottom>viewport.offsetTop+viewport.height-12){
@@ -189,6 +190,7 @@
         });
       }else{
         root.style.removeProperty('--dialog-keyboard-bottom');
+        root.style.removeProperty('--dialog-keyboard-top');
         root.style.removeProperty('--dialog-keyboard-height');
       }
     };
