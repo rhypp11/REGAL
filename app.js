@@ -1712,7 +1712,11 @@ function sheetActionIcon(kind){
 
 function editCollectionSheet(field){
   setGameSheetViewing(false);
-  document.getElementById(field).focus();
+  const overlay = document.getElementById('modal-overlay');
+  if(overlay.dataset.galleryEditor && matchMedia('(max-width:820px)').matches){
+    overlay.querySelector('.collection-sheet-body').scrollTop = 0;
+    document.getElementById('modal-title').focus({preventScroll:true});
+  }else document.getElementById(field).focus();
 }
 
 function contextEditIcon(){
@@ -1978,7 +1982,7 @@ function saveModal(){
   const fields = {nom, plateforme, collector, japanese, image, imageFit, ...artwork};
   try {
     Object.assign(fields, readDigitalFields());
-    Object.assign(fields, readPurchaseFields(JTDData.isDigital(fields),owned));
+    Object.assign(fields, readPurchaseFields(JTDData.isDigital(fields)));
   } catch(error){
     window.JTDDialogs.error(error.field || 'f-parent',error.message);
     return;

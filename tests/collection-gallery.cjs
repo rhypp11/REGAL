@@ -141,6 +141,12 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#gallery-link-panel select').first().selectOption('digital');
       await page.locator('#gallery-link-panel select').nth(1).selectOption('termine');
       await page.locator('#gallery-link-panel').getByRole('button',{name:'Associer',exact:true}).click();
+      if(width===390){
+        assert.equal(await page.locator('.topnav').evaluate(el=>getComputedStyle(el).backdropFilter),'none');
+        const sheet=await page.locator('#modal-overlay > .modal').boundingBox();
+        assert.equal(sheet.y,0);
+        assert.equal(sheet.height,900);
+      }
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
       assert.equal(await page.locator('#f-media-section').isVisible(),false);
       assert.equal(await page.locator('#f-sheet-status .game-sheet-status').innerText(),'Terminé');
@@ -197,6 +203,12 @@ const server=createSandboxServer({journal:false,gallery:true});
       await digitalMenu.locator('summary').click();
       assert.equal(await digitalMenu.getByRole('button',{name:'Mettre en vente'}).count(),0);
       await digitalMenu.getByRole('button',{name:'Modifier cet achat'}).click();
+      if(width===390){
+        const editor=await page.locator('#modal-overlay > .modal').boundingBox();
+        assert.equal(editor.y,0);
+        assert.equal(editor.height,900);
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'modal-title');
+      }
       assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),true);
       assert.equal(await page.locator('#f-square-image').isVisible(),true);

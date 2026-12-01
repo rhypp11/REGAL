@@ -175,3 +175,6 @@
   border:1px solid var(--ui-border); border-radius:var(--ui-radius-sm);
   background:var(--ui-canvas); padding:8px; margin:6px 0;
 }
+
+.bundle-picker { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.bundle-picker #f-bundle-add { min-width:44px; min-height:44px; padding:0; font-size:22px; }

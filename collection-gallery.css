@@ -80,7 +80,29 @@
   .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px; }
   #collection-gallery-controls select { width:100%; font-size:.8rem; }
   #modal-overlay.gallery-sheet { position:fixed; inset:0; padding:0; align-items:stretch; }
-  #modal-overlay.gallery-sheet > .modal { width:100%; height:100dvh; max-width:none; max-height:100dvh; border:0; border-radius:0; padding:0; margin:0; overflow:hidden; }
+  #modal-overlay:is(.gallery-sheet,[data-gallery-editor]) {
+    background:var(--ui-canvas);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  #modal-overlay:is(.gallery-sheet,[data-gallery-editor]) > .modal {
+    height:100%;
+    max-height:none !important;
+    border:0;
+    border-radius:0 !important;
+    padding:0 !important;
+    background:var(--ui-canvas);
+  }
+  #modal-overlay[data-gallery-editor] .gallery-sheet-header {
+    flex:none;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 8px;
+  }
+  #modal-overlay[data-gallery-editor] .collection-sheet-body { flex:1; padding-inline:14px; }
+  #modal-overlay:is(.gallery-sheet,[data-gallery-editor]) > .modal > .modal-actions { flex:none; }
+  html[data-dialog-keyboard] #modal-overlay[data-gallery-editor] {
+    top:var(--dialog-keyboard-top,0px);
+    box-shadow:0 0 0 100vmax var(--ui-canvas);
+  }
   #modal-overlay.gallery-sheet .gallery-sheet-header { padding:calc(6px + env(safe-area-inset-top)) 12px 6px; margin:0; }
   #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body { padding:12px 14px calc(18px + env(safe-area-inset-bottom)); }
   #modal-overlay.gallery-sheet .collection-sheet-body { min-height:0; flex:1; overflow:auto; }

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_30.11.26-11">
-<meta name="regal-pull-request" content="129">
-<meta name="regal-build" content="bdd4a89f407ae1d68b96345c">
+<meta name="regal-version" content="3_01.12.26-1">
+<meta name="regal-pull-request" content="130">
+<meta name="regal-build" content="c9c79942f1b46090d58804f2">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -460,7 +460,7 @@
   <div class="modal">
     <header class="gallery-sheet-header">
       <button type="button" id="gallery-sheet-back" class="hidden" aria-label="Retour">←</button>
-      <h2 id="modal-title">Ajouter un jeu</h2>
+      <h2 id="modal-title" tabindex="-1">Ajouter un jeu</h2>
       <div id="gallery-sheet-actions"></div>
     </header>
     <div class="collection-sheet-body">
@@ -538,11 +538,20 @@
         <select id="f-purchase-mode"><option value="individual">Achat individuel</option><option value="bundle">Achat en bundle</option></select>
       </div>
       <div id="f-bundle-fields" class="hidden">
-        <div class="field"><label for="f-bundle-select">Bundle</label><select id="f-bundle-select"></select></div>
+        <div class="field">
+          <label for="f-bundle-select">Bundle</label>
+          <div class="bundle-picker">
+            <select id="f-bundle-select"></select>
+            <button type="button" class="btn btn-ghost" id="f-bundle-add" aria-label="Créer un bundle" title="Créer un bundle" aria-controls="f-bundle-details" aria-expanded="false">+</button>
+          </div>
+        </div>
+        <input type="hidden" id="f-bundle-creating">
+        <div id="f-bundle-details" class="hidden">
         <div class="field"><label for="f-bundle-name">Nom du bundle</label><input type="text" id="f-bundle-name" maxlength="150"></div>
         <div class="field"><label for="f-bundle-price">Prix total du bundle</label><div class="input-with-suffix"><input type="text" id="f-bundle-price" inputmode="decimal" placeholder="39,99"><span>€</span></div></div>
         <div class="field"><label for="f-bundle-date">Date d’achat du bundle</label><input type="date" id="f-bundle-date"></div>
         <p id="f-bundle-members" class="content-parent-note hidden"></p>
+        </div>
       </div>
       <div id="f-individual-fields">
       <div class="field"><label for="f-prix">Prix payé</label><div class="input-with-suffix"><input type="text" id="f-prix" inputmode="decimal" placeholder="39,99"><span>€</span></div></div>
