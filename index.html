@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_01.12.26-1">
-<meta name="regal-pull-request" content="130">
-<meta name="regal-build" content="c9c79942f1b46090d58804f2">
+<meta name="regal-version" content="3_03.12.26-1">
+<meta name="regal-pull-request" content="131">
+<meta name="regal-build" content="6a21302fe59992020e258019">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
 <link rel="stylesheet" href="rgl-home.css?v=shared-sheet-128">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
+<link rel="stylesheet" href="releases.css?v=1">
 </head>
 <body>
 
@@ -192,6 +193,13 @@
         <div class="rgl-stat-pagination" role="group" aria-label="Choisir les statistiques"></div>
       </section>
       <div class="rgl-home-previews"></div>
+      <section id="home-releases" class="hidden" aria-labelledby="home-releases-title">
+        <header class="releases-heading">
+          <h2 id="home-releases-title">Prochaines sorties</h2>
+          <button type="button" class="btn btn-ghost" id="home-releases-open" aria-label="Voir toutes les sorties">Voir tout</button>
+        </header>
+        <div id="home-releases-list" class="releases-rows"></div>
+      </section>
     </div>
     <div class="home-boards show-arrivals" id="home-boards">
 
@@ -212,6 +220,7 @@
           </div>
           <button class="board-add-btn" id="add-wishlist-btn">+ Ajouter</button>
         </div>
+        <button type="button" class="btn btn-ghost hidden" id="wishlist-releases-open">Prochaines sorties <span aria-hidden="true">›</span></button>
         <div class="board-rows" id="wishlist-rows"></div>
       </section>
 
@@ -735,6 +744,11 @@
   <footer class="dex-attribution">Données et visuels : <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a> · Informations : Poképédia</footer>
 </div>
 </section>
+<main class="page hidden" id="page-releases">
+  <button type="button" class="btn btn-ghost" id="releases-back"></button>
+  <div id="releases-content"></div>
+</main>
+
 <section class="page hidden" id="page-journal">
   <header class="journal-heading"><h1>Journal</h1><div id="journal-heading-actions"></div></header>
   <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select><div class="journal-toolbar-actions"><button type="button" class="btn btn-primary" data-journal-add="completed" aria-label="Ajouter une complétion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="journal-add-label">Ajouter une complétion</span><span class="journal-add-mobile-label">Ajouter</span></button></div></div>
@@ -838,7 +852,7 @@
 <script src="dialogs.js?v=scroll-lock"></script>
 <script src="digital.js?v=shared-sheet-128"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=shared-sheet-128"></script>
+<script src="app.js?v=releases-sandbox-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -850,6 +864,7 @@
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=shared-sheet-128"></script>
 <script src="rgl-home.js?v=content-links-128"></script>
+<script src="releases.js?v=1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

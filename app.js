@@ -3236,10 +3236,11 @@ let restoringNavigation = false;
 let navigationPage = 'home';
 let navigationBoard = 'arrivals';
 let homeBoardView = null;
+let releasesRoute = null;
 let firstNavigation = true;
 
 function navigationSnapshot(){
-  return {page:navigationPage, board:navigationBoard, ...(homeBoardView ? {boardView:homeBoardView} : {}), ...state};
+  return {page:navigationPage, board:navigationBoard, ...(homeBoardView ? {boardView:homeBoardView} : {}), ...(navigationPage === 'releases' ? releasesRoute : {}), ...state};
 }
 function navigationHash(view){
   const params = new URLSearchParams();
@@ -3249,14 +3250,18 @@ function navigationHash(view){
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
   if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
+  if(view.page === 'releases'){
+    for(const key of ['release','releaseFilter','releaseFrom']) if(view[key]) params.set(key, view[key]);
+  }
   return '#' + view.page + (params.size ? '?' + params.toString() : '');
 }
 function availablePage(page){
   if(page === 'journal') return JOURNAL_ENABLED ? page : 'collection';
+  if(page === 'releases') return IS_PREVIEW_MODE ? page : 'home';
   return ['collection','cemetery','pokedex'].includes(page) ? page : 'home';
 }
 function navigationFromHash(){
-  const match = location.hash.match(/^#(home|collection|cemetery|journal|pokedex)(?:\?(.*))?$/);
+  const match = location.hash.match(/^#(home|collection|cemetery|journal|pokedex|releases)(?:\?(.*))?$/);
   if(!match) return null;
   const params = new URLSearchParams(match[2]);
   return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1'};
@@ -3302,6 +3307,7 @@ function applyNavigation(view = {}){
   document.getElementById('search-input').value = state.search;
   document.getElementById('sort-select').value = state.sort;
   homeBoardView=view.page==='home' && ['arrivals','wishlist'].includes(view.boardView) ? view.boardView : null;
+  releasesRoute = navigationPage === 'releases' ? window.RGLReleases?.readRoute(view) : null;
   setHomeBoard(homeBoardView || view.board);
   goToPage(navigationPage, false);
   restoringNavigation = false;
@@ -3348,7 +3354,7 @@ function goToPage(page, push = true){
     if(active) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  document.title = {home:'Accueil',collection:'Mes jeux',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
+  document.title = {home:'Accueil',collection:'Mes jeux',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal',releases:'Sorties'}[navigationPage];
   document.getElementById('page-cemetery').classList.toggle('hidden', navigationPage !== 'cemetery');
   if(navigationPage === 'cemetery') window.renderCemetery?.();
   if(navigationPage === 'cemetery') document.getElementById('cemetery-heading-actions').append(mobileFilterToggle);
@@ -3359,6 +3365,8 @@ function goToPage(page, push = true){
   document.getElementById('page-collection').classList.toggle('hidden', navigationPage !== 'collection');
   document.getElementById('page-journal').classList.toggle('hidden', navigationPage !== 'journal');
   document.getElementById('page-pokedex').classList.toggle('hidden',navigationPage !== 'pokedex');
+  document.getElementById('page-releases').classList.toggle('hidden',navigationPage !== 'releases');
+  if(navigationPage === 'releases') window.RGLReleases?.render(releasesRoute);
   if(navigationPage === 'journal') window.renderJournal?.();
   restoringNavigation = true;
   if(navigationPage === 'collection'){
@@ -3526,7 +3534,11 @@ if(IS_PREVIEW_MODE){
   };
 
   initApp()
-    .then(() => {
+    .then(async () => {
+      // The sandbox restores URLs only after the page modules have registered.
+      if(document.readyState === 'loading'){
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+      }
       migrateImportedPlatformAliases();
       initializeNavigation();
       const loading = document.getElementById('auth-loading');
