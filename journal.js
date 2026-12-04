@@ -28,6 +28,7 @@
   const withPurchaseIdentity = entry => entry && JTDData.journalPurchaseIdentity(entry,linkedPurchase(entry));
   window.getJournalExportEntries=()=>records().map(withPurchaseIdentity);
   if(!JOURNAL_ENABLED) return;
+  const redesign = window.RGL_GALLERY_ENABLED;
 
   let indexedArchive, completionsByPurchase;
   window.getLinkedJournalCompletion = id => {
@@ -261,13 +262,19 @@
       identitySummaryHtml({nom:entry.name,plateforme:entry.platform,image:safeURL(entry.image,true),squareImage:entry.squareImage,imageFit:entry.imageFit},
         entry.group==='release'?'':formats[entry.format]||'',preferSquare)+'</div>';
   }
-  function show(title,html,{editing=false,canComplete=false,canDelete=false}={}){
+  function show(title,html,{editing=false,viewing=false,canComplete=false,canDelete=false}={}){
     editorEvents?.abort();
     hasDraftChanges = null;
     editorEvents = new AbortController();
+    const overlay=$('journal-overlay');
+    const sheetViewing=redesign && viewing;
+    overlay.classList.toggle('board-sheet-viewing',sheetViewing);
+    $('journal-back').classList.toggle('hidden',!sheetViewing);
+    $('journal-actions').classList.toggle('hidden',sheetViewing && !canComplete);
     $('journal-dialog-title').textContent = title;
     $('journal-dialog-actions').replaceChildren();
     $('journal-dialog-body').innerHTML = html;
+    $('journal-dialog-body').scrollTop = 0;
     $('journal-save').classList.toggle('hidden',!editing);
     $('journal-save').textContent='Enregistrer';
     $('journal-save').disabled=false;
@@ -275,7 +282,8 @@
     $('journal-delete').classList.toggle('hidden',!canDelete);
     $('journal-complete').classList.toggle('hidden',!canComplete);
     JTDDialogs.open('journal-overlay',{onDismiss:dismiss});
-    const target = [...$('journal-dialog-body').querySelectorAll('input:not([type="hidden"]),button')].find(element=>element.getClientRects().length);
+    const target = redesign ? $('journal-dialog-title') :
+      [...$('journal-dialog-body').querySelectorAll('input:not([type="hidden"]),button')].find(element=>element.getClientRects().length);
     target?.focus({preventScroll:true});
   }
   function validDay(value){
@@ -549,8 +557,8 @@
     const queued=['playing','backlog'].includes(entry.group);
     const sectionTitle=done?'Complétion':queued?'Suivi':'Sortie';
     show('Journal',
-      '<section class="form-section journal-detail-identity"><h3 class="sheet-section-title">Jeu</h3>'+
-      identityCard(entry)+'</section>'+
+      '<section class="form-section journal-detail-identity">'+(redesign?'':'<h3 class="sheet-section-title">Jeu</h3>')+
+      identityCard(entry,false,!redesign)+'</section>'+
       '<section class="form-section journal-detail-section"><div class="journal-section-heading"><h3 class="sheet-section-title">'+sectionTitle+'</h3>'+
       (done?completionBadge(entry.completion):'')+'</div>'+
       '<dl class="journal-context-fields sheet-summary-card'+(done?' journal-context-fields-completion':'')+'">'+
@@ -565,9 +573,13 @@
       '<div>Ressenti<span class="journal-rating-feeling">'+esc(feelings[entry.feeling]||'–')+'</span></div></div>':'')+
       '</section>'+
       (done && entry.comment?'<section class="form-section journal-detail-section journal-comment-section"><div class="journal-section-heading"><h3 class="form-section-title">Commentaire</h3>'+
-        '</div><p class="journal-comment">'+esc(entry.comment)+'</p></section>':''),{canDelete:true});
+        '</div><p class="journal-comment">'+esc(entry.comment)+'</p></section>':''),{viewing:true,canDelete:true,canComplete:redesign && queued});
     const actions = [['Modifier la fiche', () => edit(entry,false,'full'), 'journal-detail-edit', 'edit']];
-    if(queued) actions.push(['Ajouter une complétion', () => edit({...entry,group:'completed'},true), null, 'transfer']);
+    if(queued){
+      const complete=()=>edit({...entry,group:'completed'},true);
+      if(redesign) $('journal-complete').onclick=complete;
+      else actions.push(['Ajouter une complétion',complete,null,'transfer']);
+    }
     const purchase = linkedPurchase(entry);
     if(purchase){
       actions.push(['Délier de la collection', () => {
@@ -742,6 +754,7 @@
   $('journal-year').addEventListener('change',render);
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
   $('journal-close').addEventListener('click',dismiss);
+  $('journal-back').addEventListener('click',dismiss);
   const journalDragType='application/x-regal-journal-entry';
   let journalDrag=null, suppressJournalClickUntil=0;
   const journalPage=$('page-journal');

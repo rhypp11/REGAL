@@ -2,8 +2,9 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
+const redesigned=createSandboxServer({journal:true,gallery:true});
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ await Promise.all([server,redesigned].map(instance=>new Promise(r=>instance.listen(0,'127.0.0.1',r))));
  const browser=await chromium.launch({headless:true,executablePath:process.env.JTD_CHROME,args:['--no-sandbox']});
  try{for(const width of [821,1440]){
   const context=await sandboxContext(browser,{viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
@@ -49,5 +50,53 @@ const server=createSandboxServer();
   const after=await entries(),moved=after.find(x=>x.id==='drag-playing');assert.equal(moved.group,'completed');assert.equal(moved.date,'2026-11-13');assert.equal(moved.name,before[0].name);assert.equal(moved.precision,before[0].precision);assert.equal(moved.image,before[0].image);assert.equal(after.filter(x=>x.id==='drag-playing').length,1);
   await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});assert.deepEqual(await entries(),after,'Moves and completions survive reload');
   assert.deepEqual(errors,[]);console.log('PASS Journal drag/drop',width,': roundtrip, payload isolation, account change, completion cancel/save, reload');await context.close();
- }}finally{await browser.close();server.close();}
+
+ }
+ for(const width of [320,390,1440]) for(const colorScheme of ['light','dark']){
+  const context=await sandboxContext(browser,{viewport:{width,height:700},colorScheme,reducedMotion:'reduce'});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+redesigned.address().port);
+  const tab=width<=820 ? page.locator('#rgl-mobile-nav').getByRole('button',{name:'Journal'}) :
+    page.locator('.topnav-nav [data-page="journal"]');
+  await tab.click();
+  assert.equal(await tab.getAttribute('aria-current'),'page');
+  if(width<=820) await page.locator('[data-journal-tab="backlog"]').click();
+  else{
+   const cards=await page.locator('#journal-stats > section').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().top));
+   assert.equal(cards.length,4);
+   assert.equal(new Set(cards).size,1,'Statistics align across the top on desktop');
+  }
+  await page.locator('[data-journal-entry="journal-demo-3"]').click();
+  const sheet=page.locator('#journal-overlay');
+  assert.match(await sheet.getAttribute('class'),/board-sheet-viewing/);
+  assert.equal(await sheet.locator('.game-sheet-title > svg').isVisible(),true);
+  assert.equal(await sheet.locator('#journal-complete').isVisible(),true);
+  if(width<=820){
+   const badge=await page.locator('#sandbox-environment-badge').boundingBox();
+   const header=await sheet.locator('.sheet-dialog-heading').boundingBox();
+   assert.ok(badge.y+badge.height<=header.y,'The sandbox label leaves the Journal controls clear');
+  }
+  await sheet.locator('#journal-back').click();
+  assert.equal(await sheet.isVisible(),false);
+  await page.locator('[data-journal-entry="journal-demo-3"]').click();
+  await sheet.locator('#journal-detail-actions summary').click();
+  await sheet.locator('#journal-detail-edit').click();
+  const body=sheet.locator('#journal-dialog-body');
+  assert.equal(await body.locator('.switch-artwork-grid > div').count(),2);
+  assert.equal(await body.evaluate(element=>element.scrollWidth<=element.clientWidth+1),true);
+  const actions=await sheet.locator('#journal-actions').boundingBox();
+  await body.evaluate(element=>{element.scrollTop=element.scrollHeight;});
+  assert.deepEqual(await sheet.locator('#journal-actions').boundingBox(),actions);
+  await sheet.locator('#journal-close').click();
+  await page.locator('#journal-wishlist-link').click();
+  assert.match(page.url(),/#home[?].*board=wishlist/);
+  assert.equal(await page.locator('[data-wishlist-filter="play"]').getAttribute('aria-pressed'),'true');
+  await page.goBack();
+  await page.locator('#page-journal').waitFor();
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }
+ console.log('PASS Journal redesign: navigation, statistics, sheets and Wishlist on mobile and desktop');
+ }finally{await browser.close();server.close();redesigned.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -6,7 +6,7 @@
   const track = overview.querySelector('.rgl-stat-track');
   const pagination = overview.querySelector('.rgl-stat-pagination');
   const previews = overview.querySelector('.rgl-home-previews');
-  const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
+  const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not(.hidden)');
   const listBack = document.getElementById('rgl-home-list-back');
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
@@ -33,6 +33,14 @@
     return [key,button];
   }));
   listBack.onclick=()=>navigate('home');
+  if (JOURNAL_ENABLED){
+    const wishlistLink=document.getElementById('journal-wishlist-link');
+    wishlistLink.classList.remove('hidden');
+    wishlistLink.onclick=()=>{
+      navigate('wishlist');
+      document.querySelector('[data-wishlist-filter="play"]').click();
+    };
+  }
   // A desktop return to Accueil also clears a mobile list opened through its direct link.
   mainTabs[0].addEventListener('click',()=>{ if(homeBoardView) navigate('home'); });
 
