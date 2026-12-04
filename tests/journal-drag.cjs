@@ -72,6 +72,11 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   assert.match(await sheet.getAttribute('class'),/board-sheet-viewing/);
   assert.equal(await sheet.locator('.game-sheet-title > svg').isVisible(),true);
   assert.equal(await sheet.locator('#journal-complete').isVisible(),true);
+  if(width<=820){
+   const badge=await page.locator('#sandbox-environment-badge').boundingBox();
+   const header=await sheet.locator('.sheet-dialog-heading').boundingBox();
+   assert.ok(badge.y+badge.height<=header.y,'The sandbox label leaves the Journal controls clear');
+  }
   await sheet.locator('#journal-back').click();
   assert.equal(await sheet.isVisible(),false);
   await page.locator('[data-journal-entry="journal-demo-3"]').click();
