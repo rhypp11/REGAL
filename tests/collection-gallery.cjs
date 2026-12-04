@@ -21,7 +21,8 @@ const server=createSandboxServer({journal:false,gallery:true});
           {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
           {id:'other',nom:'Phares du nord',plateforme:'Switch',image:banner},
           {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer',prix:2800,currency:'JPY'}
-        ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}]}));
+        ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}],
+          wishlist:[{id:'wish-with-banner',nom:'Jeu souhaité',plateforme:'Switch',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
@@ -96,7 +97,9 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        const previewArt=page.locator('.rgl-preview-row .game-art-image');
+        assert.equal(await page.locator('.rgl-preview-arrivals .rgl-preview-arrival-date').count(),1);
+        assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),0);
+        const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
         assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
         assert.equal(await page.locator('.rgl-preview-row .game-art-backdrop').isVisible(),false);

@@ -213,21 +213,10 @@ async function checkNintendoArtwork(page){
     const game=GAMES.find(game=>game.id===id);
     return [game.image,game.squareImage,game.nintendoTitleId];
   },id),[banner,square,'040074A01BF12000']);
-  await page.evaluate(id=>{
-    const game=GAMES.find(item=>item.id===id);
-    game.image=new URL('preview-assets/garden.svg',location.href).href;
-    game.squareImage=null;
-  },id);
   await page.locator('#cancel-btn').click();
   await page.locator('#profile-menu-btn').click();
-  await page.locator('#switch-artwork-open').click();
-  const row=page.locator('.switch-bulk-row').filter({hasText:'Donkey Kong Bananza'});
-  await row.locator('select').selectOption({label:'Donkey Kong Bananza · 040074A01BF12000'});
-  await page.locator('#switch-artwork-apply').click();
-  assert.deepEqual(await page.evaluate(id=>{
-    const game=GAMES.find(game=>game.id===id);
-    return [new URL(game.image).pathname,game.squareImage];
-  },id),['/preview-assets/garden.svg',square]);
+  assert.equal(await page.locator('#switch-artwork-open,#switch-artwork-overlay').count(),0);
+  await page.locator('#profile-menu-btn').click();
   await page.evaluate(id=>openModal(id),id);
   await page.locator('#f-game-actions summary').click();await page.locator('#f-edit-game').click();
   assert.equal(await page.locator('#f-square-image').isVisible(),true,'The square is available when editing an existing game');

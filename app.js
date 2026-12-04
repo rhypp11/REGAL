@@ -125,6 +125,12 @@ function loadPreviewData(){
   window.JTDMigratePreviewPokedex = !hasPreviewSnapshot();
   const initial = JTDData.normalizeData({...PREVIEW_SEED,
     games:HAS_PREVIEW_COLLECTION_DEMO ? [...PREVIEW_SEED.games,...buildPreviewCollectionDemo(),...digitalPreviewGames()] : PREVIEW_SEED.games,
+    arrivals:HAS_PREVIEW_COLLECTION_DEMO ? [
+      ...PREVIEW_SEED.arrivals,
+      {id:'test-arrival-atelier',nom:'Le Dernier Atelier',plateforme:'Switch 2',prix:49.99,date:'2026-12-11',source:'Boutique démo'},
+      {id:'test-arrival-archipel',nom:'L’Archipel oublié',plateforme:'PlayStation 5',prix:59.99,date:'2026-12-18',source:'Enseigne démo'},
+      {id:'test-arrival-aster',nom:'Les Jardins d’Aster',plateforme:'Switch 2',prix:54.99,date:'2027-01-08',source:'Boutique démo'}
+    ] : PREVIEW_SEED.arrivals,
     digitalAccounts:HAS_PREVIEW_COLLECTION_DEMO ? digitalPreviewAccounts() : [],
     profileName:'Mode test'});
   return previewData = HAS_PREVIEW_COLLECTION_DEMO ? decoratePreviewData(initial) : initial;
@@ -216,7 +222,8 @@ function profileInitials(){
 function renderProfileAvatar(){
   const initials = profileInitials();
   document.querySelectorAll('[data-avatar-img]').forEach(el => {
-    el.src = PROFILE_AVATAR || '';
+    if(PROFILE_AVATAR) el.src = PROFILE_AVATAR;
+    else el.removeAttribute('src');
     el.classList.toggle('hidden', !PROFILE_AVATAR);
   });
   document.querySelectorAll('[data-avatar-initials]').forEach(el => {
@@ -226,23 +233,26 @@ function renderProfileAvatar(){
   document.querySelectorAll('[data-avatar-fallback]').forEach(el => {
     el.classList.toggle('hidden', !!PROFILE_AVATAR || !!initials);
   });
-  const nameInput = document.getElementById('profile-name-input');
-  if(nameInput && document.activeElement !== nameInput) nameInput.value = PROFILE_NAME;
+  document.getElementById('profile-menu-name').textContent = PROFILE_NAME || 'Profil';
 }
 function resizeImageToDataUrl(file, size){
   return new Promise((resolve, reject) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const scale = Math.max(size / img.width, size / img.height);
-      const w = img.width * scale, h = img.height * scale;
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      URL.revokeObjectURL(url);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(size / img.width, size / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch(error){ reject(error); }
     };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+    img.src = url;
   });
 }
 
@@ -3187,44 +3197,105 @@ function downloadCollectionSnapshot(){
 }
 
 document.getElementById('collection-export-btn').addEventListener('click', downloadCollectionSnapshot);
-document.getElementById('profile-menu-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  document.getElementById('profile-menu').classList.toggle('hidden');
+const profileMenu = document.getElementById('profile-menu');
+const profileMenuButton = document.getElementById('profile-menu-btn');
+const profileEditButton = document.getElementById('profile-edit-btn');
+const profileEditor = document.getElementById('profile-editor');
+const profileNameInput = document.getElementById('profile-name-input');
+const profileAvatarInput = document.getElementById('profile-avatar-input');
+const profileAvatarPreview = document.getElementById('profile-avatar-preview');
+const profileSaveButton = document.getElementById('profile-edit-save');
+let profileDraft = null;
+
+function showProfileEditorError(message = ''){
+  const note = document.getElementById('profile-editor-error');
+  note.textContent = message;
+  note.classList.toggle('hidden',!message);
+}
+
+function showProfileAvatarPreview(avatar){
+  if(avatar) profileAvatarPreview.src = avatar;
+  else profileAvatarPreview.removeAttribute('src');
+  profileAvatarPreview.classList.toggle('hidden',!avatar);
+}
+
+function closeProfileEditor(restoreFocus = false){
+  profileDraft = null;
+  profileEditor.classList.add('hidden');
+  profileEditButton.closest('.profile-menu-header').classList.remove('hidden');
+  profileAvatarInput.value = '';
+  showProfileAvatarPreview(null);
+  if(restoreFocus) profileEditButton.focus();
+}
+
+function setProfileMenu(open){
+  closeProfileEditor();
+  profileMenu.classList.toggle('hidden',!open);
+  profileMenuButton.setAttribute('aria-expanded',String(open));
+}
+
+profileMenuButton.addEventListener('click', () => setProfileMenu(profileMenu.classList.contains('hidden')));
+profileMenu.addEventListener('click', event => {
+  if(event.target.closest('.profile-menu-item')) setProfileMenu(false);
 });
-document.getElementById('profile-menu').addEventListener('click', (e) => {
-  if(e.target.closest('.profile-menu-item')) document.getElementById('profile-menu').classList.add('hidden');
+document.addEventListener('click', event => {
+  if(!profileMenu.classList.contains('hidden') && !event.target.closest('.profile-menu-wrap')) setProfileMenu(false);
 });
-document.addEventListener('click', (e) => {
-  const menu = document.getElementById('profile-menu');
-  if(!menu.classList.contains('hidden') && !e.target.closest('.profile-menu-wrap')){
-    menu.classList.add('hidden');
+document.addEventListener('keydown', event => {
+  if(event.key !== 'Escape' || profileMenu.classList.contains('hidden')) return;
+  if(profileDraft) closeProfileEditor(true);
+  else {
+    setProfileMenu(false);
+    profileMenuButton.focus();
   }
-});
-document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape') document.getElementById('profile-menu').classList.add('hidden');
 });
 
-document.getElementById('profile-name-input').addEventListener('click', (e) => e.stopPropagation());
-document.getElementById('profile-name-input').addEventListener('change', (e) => {
-  PROFILE_NAME = e.target.value.trim();
-  saveProfile();
-  renderProfileAvatar();
+profileEditButton.addEventListener('click', () => {
+  profileDraft = {avatar:PROFILE_AVATAR,generation:window.JTDAccountGeneration,file:null};
+  profileNameInput.value = PROFILE_NAME;
+  showProfileAvatarPreview(PROFILE_AVATAR);
+  showProfileEditorError();
+  profileSaveButton.disabled = false;
+  profileEditButton.closest('.profile-menu-header').classList.add('hidden');
+  profileEditor.classList.remove('hidden');
+  profileNameInput.focus();
 });
-document.getElementById('profile-avatar-edit-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  document.getElementById('profile-avatar-input').click();
-});
-document.getElementById('profile-avatar-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  try{
-    PROFILE_AVATAR = await resizeImageToDataUrl(file, 160);
-    saveProfile();
-    renderProfileAvatar();
-  }catch(err){
-    console.error('Impossible de traiter cette image', err);
+document.getElementById('profile-edit-cancel').addEventListener('click', () => closeProfileEditor(true));
+document.getElementById('profile-avatar-edit-btn').addEventListener('click', () => profileAvatarInput.click());
+profileAvatarInput.addEventListener('change', async () => {
+  const draft = profileDraft;
+  const file = profileAvatarInput.files[0];
+  profileAvatarInput.value = '';
+  if(!draft || !file) return;
+  draft.file = file;
+  profileSaveButton.disabled = true;
+  showProfileEditorError();
+  const isCurrent = () => profileDraft === draft && draft.file === file && draft.generation === window.JTDAccountGeneration;
+  try {
+    const avatar = await resizeImageToDataUrl(file,160);
+    if(isCurrent()){
+      draft.avatar = avatar;
+      showProfileAvatarPreview(avatar);
+    }
+  } catch {
+    if(isCurrent()) showProfileEditorError('Impossible de lire cette image.');
+  } finally {
+    if(isCurrent()) profileSaveButton.disabled = false;
   }
-  e.target.value = '';
+});
+profileEditor.addEventListener('submit', event => {
+  event.preventDefault();
+  if(!profileDraft || profileSaveButton.disabled) return;
+  if(profileDraft.generation !== window.JTDAccountGeneration){ setProfileMenu(false); return; }
+  const previous = [PROFILE_NAME,PROFILE_AVATAR];
+  PROFILE_NAME = profileNameInput.value.trim();
+  PROFILE_AVATAR = profileDraft.avatar;
+  if(!saveProfile()){
+    [PROFILE_NAME,PROFILE_AVATAR] = previous;
+    return;
+  }
+  renderProfileAvatar();
+  closeProfileEditor(true);
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
@@ -3591,6 +3662,13 @@ document.addEventListener('error', event => {
   if(!(image instanceof HTMLImageElement)) return;
   const parent = image.parentElement;
   if(!parent) return;
+  if(image.hasAttribute('data-avatar-img')){
+    image.classList.add('hidden');
+    const initials = profileInitials();
+    parent.querySelector('[data-avatar-initials]')?.classList.toggle('hidden',!initials);
+    parent.querySelector('[data-avatar-fallback]')?.classList.toggle('hidden',!!initials);
+    return;
+  }
   if(image.classList.contains('game-art-backdrop')){ image.remove(); return; }
   if(image.classList.contains('game-art-image')){
     parent.querySelector('.game-art-backdrop')?.remove();

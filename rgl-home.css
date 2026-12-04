@@ -52,48 +52,83 @@
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
     display:grid;
     grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    gap:var(--ui-space-5);
+    gap:clamp(20px,2.5vw,36px);
     align-items:start;
   }
-  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board {
-    display:block; padding:16px; border:1px solid var(--ui-border);
-    border-radius:var(--ui-radius-lg); background:var(--ui-surface); box-shadow:none;
-  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board { display:block; }
   .rgl-redesign #page-home #home-boards .board-head h2 { font-size:20px; }
   .rgl-redesign #page-home:not(.rgl-home-list) .home-view-controls { display:none; }
-}
-@media(min-width:1101px){
-  .rgl-redesign #page-home #arrivals-board {
-    --arrival-table-date:48px;
-    --arrival-table-purchase:clamp(95px,10vw,144px);
-    --arrival-table-gap:12px;
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board {
+    --arrival-date-width:68px;
+    --arrival-purchase-width:clamp(74px,10vw,138px);
+    --arrival-gap:clamp(6px,1vw,14px);
+    padding:16px 0 0;
+    border:0;
+    border-top:2px solid color-mix(in srgb,var(--arrival) 62%,var(--ui-border));
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
   }
-  .rgl-redesign #page-home #arrivals-board .arrivals-columns {
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board :is(.board-head,.calendar-group-head) {
+    padding-inline:0;
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .arrivals-columns {
     display:grid;
-    grid-template-columns:var(--arrival-table-date) var(--arrival-thumb-width) minmax(0,1fr) var(--arrival-table-purchase) 44px;
-    gap:var(--arrival-table-gap);
-    padding:0 0 10px;
+    grid-template-columns:var(--arrival-date-width) minmax(0,1fr) var(--arrival-purchase-width) 44px;
+    gap:var(--arrival-gap);
+    padding:8px 0;
+    border-bottom:1px solid var(--ui-border);
     font-size:var(--ui-text-xs);
     font-weight:650;
     color:var(--ui-text-muted);
   }
-  .arrivals-columns span:nth-child(2) { grid-column:3; }
-  .rgl-redesign #page-home #arrivals-board .board-row {
-    grid-template-columns:var(--arrival-table-date) var(--arrival-thumb-width) minmax(0,1fr) var(--arrival-table-purchase) 44px;
-    column-gap:var(--arrival-table-gap);
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-group-head {
+    min-height:0;
+    margin:10px 0 0;
+    background:none;
   }
-  .rgl-redesign #page-home #arrivals-board .board-info { grid-column:3 / 5; grid-row:1;
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-group-title {
+    justify-content:flex-start;
+    gap:6px;
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-group-title span {
+    padding:0;
+    background:none;
+    color:var(--ui-text-muted);
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .board-row {
+    grid-template-columns:var(--arrival-date-width) minmax(0,1fr) var(--arrival-purchase-width) 44px;
+    column-gap:var(--arrival-gap);
+    border-bottom:1px solid var(--ui-border);
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-items .board-row + .board-row { border-top:0; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .board-thumb { display:none; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-day {
+    width:54px;
+    height:58px;
+    border-color:color-mix(in srgb,var(--calendar-day-bg,var(--ui-border)) 38%,var(--ui-border));
+    background:color-mix(in srgb,var(--calendar-day-bg,var(--ui-border)) 16%,var(--ui-canvas));
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-day:not(.calendar-day-loose) strong {
+    color:var(--calendar-day-bg);
+    font-size:24px;
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .calendar-day span {
+    color:var(--ui-text-muted);
+    font-size:10px;
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .board-info {
+    grid-column:2 / 4; grid-row:1;
     display:grid;
-    grid-template-columns:minmax(0,1fr) var(--arrival-table-purchase);
-    column-gap:var(--arrival-table-gap);
+    grid-template-columns:minmax(0,1fr) var(--arrival-purchase-width);
+    column-gap:var(--arrival-gap);
   }
-  .rgl-redesign #page-home #arrivals-board .board-name,
-  .rgl-redesign #page-home #arrivals-board .board-plat { grid-column:1; }
-  .rgl-redesign #page-home #arrivals-board .arrival-purchase {
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board :is(.board-name,.board-plat) { grid-column:1; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .arrival-purchase {
     grid-column:2; grid-row:1 / 3; align-self:center;
     display:grid; justify-items:start; gap:3px; white-space:normal;
   }
-  .rgl-redesign #page-home #arrivals-board .arrival-meta-sep { display:none; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board :is(.arrival-meta-sep,.arrival-mobile-source) { display:none; }
 }
 @media(max-width:820px){
   .rgl-redesign #app-shell { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
@@ -119,9 +154,28 @@
   .rgl-stat-pagination button { width:32px; height:32px; display:grid; place-items:center; border:0; background:none; }
   .rgl-stat-pagination button::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--ui-text-muted); }
   .rgl-stat-pagination button[aria-pressed=true]::before { background:var(--ui-accent); }
-  .rgl-home-previews { display:grid; gap:var(--ui-space-6); }
+  .rgl-home-previews { display:grid; gap:32px; }
   .rgl-home-previews h2 { margin:0 0 var(--ui-space-2); }
-  .rgl-preview-arrivals { --preview-color:var(--arrival); }
+  .rgl-preview-arrivals {
+    --preview-color:var(--arrival);
+    padding:10px 14px 6px;
+    border:1px solid color-mix(in srgb,var(--arrival) 24%,var(--ui-border));
+    border-radius:var(--ui-radius-lg);
+    background:color-mix(in srgb,var(--arrival) 9%,var(--ui-canvas));
+  }
+  .rgl-preview-arrivals .rgl-preview-row:last-child { border-bottom:0; }
+  .rgl-preview-arrivals .rgl-preview-empty { margin:4px 0 8px; }
+  .rgl-preview-arrival-date {
+    flex:0 0 52px;
+    display:grid; place-items:center;
+    min-height:42px; padding:4px 3px;
+    border:1px solid color-mix(in srgb,var(--arrival) 28%,var(--ui-border));
+    border-radius:var(--ui-radius-sm);
+    color:var(--arrival);
+    font-size:var(--ui-text-xs);
+    font-weight:700;
+    text-align:center;
+  }
   .rgl-preview-wishlist { --preview-color:var(--wishlist); }
   .rgl-preview-heading { width:100%; display:flex; align-items:center; gap:9px; min-height:44px; padding:0; border:0; background:none; color:var(--ui-text); font:700 20px/1.3 var(--ui-font-sans); text-align:left; }
   .rgl-preview-heading svg { width:20px; height:20px; color:var(--preview-color); }

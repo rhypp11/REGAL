@@ -165,6 +165,29 @@ async function restore(page, value, confirm=true){
       await page.waitForTimeout(100);
       assert.equal(await page.evaluate(()=>buildBackupPayload().data.games.length),1);
       assert.equal(await page.locator('#confirm-modal-overlay').isVisible(),false);
+      const profile = page.locator('#profile-menu');
+      await page.locator('#profile-menu-btn').click();
+      const nickname = profile.getByRole('textbox',{name:'Pseudo'});
+      const pencil = profile.getByRole('button',{name:'Modifier le profil'});
+      assert.equal(await nickname.isVisible(),false);
+      await pencil.click();
+      await nickname.fill('Brouillon');
+      await profile.getByRole('button',{name:'Annuler'}).click();
+      assert.equal(await profile.getByText('Brouillon',{exact:true}).isVisible(),false);
+      await pencil.click();
+      await nickname.fill('Profil démo');
+      await profile.locator('#profile-avatar-input').setInputFiles({
+        name:'profile.png',mimeType:'image/png',
+        buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGO8YxLAQApgIkn1qIZRDUNKAwBoGAGAXNt+UgAAAABJRU5ErkJggg==','base64')
+      });
+      await profile.getByRole('img',{name:'Aperçu de la photo'}).waitFor();
+      await profile.getByRole('button',{name:'Enregistrer'}).click();
+      await page.reload();await page.locator('#app-shell').waitFor();
+      await page.locator('#profile-menu-btn').click();
+      assert.equal(await profile.getByText('Profil démo',{exact:true}).isVisible(),true);
+      assert.equal(await profile.locator('[data-avatar-img]').isVisible(),true);
+      assert.equal(await nickname.isVisible(),false);
+      await page.locator('#profile-menu-btn').click();
       assert.equal(firebaseRequests.length,0,'sandbox must not load production Firebase');
       assert.deepEqual(errors,[]);
       await page.screenshot({path:'jtd-step1-'+width+'.png',fullPage:true});
