@@ -6,7 +6,8 @@
   const track = overview.querySelector('.rgl-stat-track');
   const pagination = overview.querySelector('.rgl-stat-pagination');
   const previews = overview.querySelector('.rgl-home-previews');
-  const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
+  const mainTabs = [...document.querySelectorAll('.topnav-nav .nav-tab')]
+    .filter(tab => tab.dataset.page !== 'journal' || window.RGL_RELEASES_JOURNAL && JOURNAL_ENABLED);
   const listBack = document.getElementById('rgl-home-list-back');
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
@@ -46,6 +47,7 @@
     home.classList.toggle('rgl-home-list',!!homeBoardView);
     listBack.classList.toggle('hidden',!homeBoardView);
     if(homeBoardView && navigationPage==='home') document.title=homeBoardView==='arrivals' ? 'Arrivages' : 'Wishlist';
+    window.RGLReleases?.placeWishlistReminder();
   }
 
   const labels=['Collection','Achats','Statuts'];
@@ -127,6 +129,7 @@
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
       renderPreview('Wishlist','wishlist',WISHLIST,openWishlistModal)
     );
+    window.RGLReleases?.placeWishlistReminder();
   }
   function renderPreview(title,key,items,open){
     const section=document.createElement('section');
