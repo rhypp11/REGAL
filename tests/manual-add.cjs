@@ -117,7 +117,10 @@ async function checkJournalSources(page){
   assert.equal(await results.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   if(group==='backlog') await page.screenshot({path:`/tmp/jtd-journal-sources-${page.viewportSize().width}-${await page.evaluate(()=>document.documentElement.dataset.theme||'theme')}.png`});
   await results.locator('[data-journal-source="source-1"]').click();
-  assert.match(await page.locator('#journal-game-summary').innerText(),/Numérique/);
+  if(group==='completed'){
+   assert.equal(await page.locator('#journal-platform').inputValue(),'');
+   assert.equal(await page.locator('#journal-form [name=format]').inputValue(),'');
+  }else assert.match(await page.locator('#journal-game-summary').innerText(),/Numérique/);
   await page.locator('#journal-close').click();
   await page.locator('#confirm-modal-cancel-btn').click();
   assert.equal(await page.locator('#journal-form [name="name"]').inputValue(),'Source fictive');
