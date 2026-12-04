@@ -63,7 +63,7 @@ const server=createSandboxServer();
    assert.equal(await page.locator('#arrival-modal-title').innerText(),'Confirmer la commande');
    await page.keyboard.press('Escape');
    await page.evaluate(()=>openArrivalModal(ARRIVALS[0].id));
-   assert.equal(await page.locator('#a-received-btn').innerText(),'Réceptionner');
+   assert.equal(await page.locator('#a-received-btn').innerText(),'Ajouter à la collection');
    await page.locator('#a-received-btn').click();
    assert.equal(await page.locator('#modal-title').innerText(),'Confirmer la réception');
    await page.keyboard.press('Escape');

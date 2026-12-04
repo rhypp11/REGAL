@@ -2122,6 +2122,11 @@ function boardThumb(item, preferSquare = false){
   return `<div class="board-thumb${gameImageClass(item)}"><span class="board-image-fallback${image ? ' hidden' : ''}">${fallback}</span>${image ? gameImageHtml(item, '', true, 'lazy') : ''}</div>`;
 }
 
+document.querySelectorAll('[data-sheet-icon]').forEach(heading=>{
+  const icon = document.querySelector(heading.dataset.sheetIcon);
+  if(icon) heading.prepend(icon.cloneNode(true));
+});
+
 function calendarDayHtml(date, opts = {}){
   const raw = String(date || '').trim();
   const exact = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -2226,7 +2231,6 @@ function arrivalRowHtml(item, showSource){
         <div class="board-info">
           <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
           <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
-          <div class="arrival-inline-date">${escapeHTML(arrivalDateLabel(item.date))}</div>
           ${purchaseHtml}
         </div>
       </div>

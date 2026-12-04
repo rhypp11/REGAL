@@ -80,53 +80,56 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
   if(!editor || !name || !platform || !image) return;
   const id=document.createElement('input');
   id.type='hidden'; id.id=prefix+'-nintendo-id'; id.name='nintendoTitleId';
-  const field=document.createElement('div');
-  field.className='field switch-square-field';
-  field.innerHTML='<label for="'+prefix+'-square-image">Icône carrée</label><input type="url" id="'+prefix+'-square-image" name="squareImage" placeholder="https://…"><div class="switch-square-preview">Aperçu de l’icône</div>';
-  const square=field.querySelector('input'), squarePreview=field.lastElementChild;
-  const squareFit = prefix==='f' ? document.createElement('label') : null;
-  if(squareFit){
-    squareFit.textContent='Affichage de l’icône';
-    squareFit.innerHTML+='<select id="f-square-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select>';
-    squarePreview.after(squareFit);
-    squareFit.addEventListener('change',previewSquare);
-  }
+  const squareField=document.createElement('div');
+  squareField.className='field';
+  squareField.innerHTML='<label for="'+prefix+'-square-image">Icône carrée <span class="optional-label">optionnel</span></label>'+
+    '<input type="url" id="'+prefix+'-square-image" name="squareImage" placeholder="https://…">';
+  const square=squareField.querySelector('input');
+  const squarePreview=document.createElement('div');
+  squarePreview.className='switch-square-preview';
+  const squareFitField=document.createElement('div');
+  squareFitField.className='field image-fit-field';
+  squareFitField.innerHTML='<label for="'+prefix+'-square-image-fit">Affichage de l’icône</label>'+
+    '<select id="'+prefix+'-square-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select>';
+  const squareFit=squareFitField.querySelector('select');
   function previewSquare(){
     const url=safeURL(square.value.trim(),true);
     squarePreview.textContent='Aperçu de l’icône';
     if(!url) return;
     const preview=new Image();
     preview.alt='Aperçu de l’icône'; preview.src=url;
-    preview.style.objectFit=squareFit?.firstElementChild.value==='cover'?'cover':'contain';
+    preview.style.objectFit=squareFit.value;
     preview.onerror=()=>{if(preview.isConnected) squarePreview.textContent='Image introuvable';};
     squarePreview.replaceChildren(preview);
   }
   square.addEventListener('input',previewSquare);
+  squareFit.addEventListener('change',previewSquare);
+  squarePreview.textContent='Aperçu de l’icône';
   image.labels[0].firstChild.textContent='Bannière 16:9 ';
   const banner=image.closest('.image-url-row');
   const fit=banner.nextElementSibling;
   const artwork=document.createElement('div');
   artwork.className='switch-artwork-grid';
-  const bannerPanel=document.createElement('div');
-  bannerPanel.className='switch-banner-field';
-  banner.before(artwork);
-  artwork.append(bannerPanel,field);
-  bannerPanel.append(banner);
-  if(fit?.classList.contains('image-fit-field')) bannerPanel.append(fit);
-  if(prefix==='f'){
-    for(const preview of [banner.querySelector('.image-preview'),squarePreview]){
-      const stage=document.createElement('div');
-      stage.className='collection-artwork-preview';
-      preview.before(stage);
-      stage.append(preview);
-    }
-  }
+  const [bannerPanel,squarePanel]=[
+    ['switch-banner-field',image.closest('.field'),banner.querySelector('.image-preview'),fit],
+    ['switch-square-field',squareField,squarePreview,squareFitField]
+  ].map(([className,urlField,preview,fitField])=>{
+    const panel=document.createElement('div');
+    panel.className=className;
+    const stage=document.createElement('div');
+    stage.className='collection-artwork-preview';
+    stage.append(preview);
+    panel.append(urlField,stage,fitField);
+    return panel;
+  });
+  artwork.append(bannerPanel,squarePanel);
+  banner.replaceWith(artwork);
   artwork.after(id);
   const home=document.createElement('button');
   home.type='button'; home.className='manage-link hidden'; home.textContent='Essayer l’icône HOME';
   const homeStatus=document.createElement('small');
   homeStatus.setAttribute('role','status');
-  field.append(home,homeStatus);
+  squarePanel.append(home,homeStatus);
   id.addEventListener('change',()=>{
     home.classList.toggle('hidden',!/^01[0-9A-F]{14}$/.test(id.value));
     homeStatus.textContent='';
@@ -139,7 +142,7 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
     const picture=new Image();
     homeStatus.textContent='Vérification de l’icône HOME…';
     const stillCurrent=()=>id.value===selected && generation===window.JTDAccountGeneration &&
-      square.value===priorSquare && !!field.closest('.modal-overlay:not(.hidden)');
+      square.value===priorSquare && !!squarePanel.closest('.modal-overlay:not(.hidden)');
     picture.onload=()=>{
       if(!stillCurrent()) return;
       square.value=url;

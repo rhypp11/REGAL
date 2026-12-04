@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_04.12.26-4">
+<meta name="regal-version" content="3_04.12.26-5">
 <meta name="regal-pull-request" content="132">
-<meta name="regal-build" content="9f1be53425807edb0383301f">
+<meta name="regal-build" content="4f76755704e60c8ccadd1e11">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -24,14 +24,14 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
 <link rel="stylesheet" href="regal.css?v=arrival-cards-1">
-<link rel="stylesheet" href="collection-gallery.css?v=collection-editors-1">
-<link rel="stylesheet" href="game-sheet.css?v=collection-editors-1">
+<link rel="stylesheet" href="collection-gallery.css?v=shared-game-sheets-1">
+<link rel="stylesheet" href="game-sheet.css?v=shared-game-sheets-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=arrival-cards-1">
+<link rel="stylesheet" href="rgl-home.css?v=shared-game-sheets-1">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -241,7 +241,7 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="a-back-btn" aria-label="Retour">←</button>
-      <h2 id="arrival-modal-title">Ajouter un arrivage</h2>
+      <div class="game-sheet-title" data-sheet-icon="#arrivals-board .board-head-icon"><h2 id="arrival-modal-title">Ajouter un arrivage</h2></div>
       <div class="board-sheet-menu hidden" id="a-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
@@ -301,7 +301,7 @@
     </div>
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
-      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Réceptionner</span></button>
+      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Ajouter à la collection</span></button>
       </div>
       <div class="modal-primary-actions">
       <button class="btn btn-ghost" data-modal-action="cancel" id="a-cancel-btn">Annuler</button>
@@ -315,7 +315,7 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="w-back-btn" aria-label="Retour">←</button>
-      <h2 id="wishlist-modal-title">Ajouter à la wishlist</h2>
+      <div class="game-sheet-title" data-sheet-icon="#home-boards .wishlist .board-head-icon"><h2 id="wishlist-modal-title">Ajouter à la wishlist</h2></div>
       <div class="board-sheet-menu hidden" id="w-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
@@ -482,7 +482,7 @@
   <div class="modal">
     <header class="gallery-sheet-header">
       <button type="button" id="gallery-sheet-back" class="hidden" aria-label="Retour">←</button>
-      <h2 id="modal-title" tabindex="-1">Ajouter un jeu</h2>
+      <div class="game-sheet-title" data-sheet-icon=".topnav-nav [data-page=collection] .nav-tab-icon"><h2 id="modal-title" tabindex="-1">Ajouter un jeu</h2></div>
       <div id="gallery-sheet-actions"></div>
     </header>
     <div class="collection-sheet-body">
@@ -843,8 +843,8 @@
 <script src="jtd-data.js?v=home-wishlist-1"></script>
 <script src="dialogs.js?v=scroll-lock"></script>
 <script src="digital.js?v=collection-editors-1"></script>
-<script src="switch-artwork.js?v=collection-editors-1"></script>
-<script src="app.js?v=collection-editors-1"></script>
+<script src="switch-artwork.js?v=shared-game-sheets-1"></script>
+<script src="app.js?v=shared-game-sheets-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>

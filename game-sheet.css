@@ -54,14 +54,17 @@
 }
 .sheet-dialog .modal-edit-actions .modal-secondary-actions { flex:1; }
 .sheet-dialog .modal-edit-actions .modal-secondary-actions [data-modal-action="context"] {
-  color:var(--sheet-accent);
-  background:color-mix(in srgb,var(--sheet-accent) 8%,var(--ui-surface));
-  border:1px solid color-mix(in srgb,var(--sheet-accent) 24%,var(--ui-border));
+  width:100%;
+  min-height:44px;
+  justify-content:center;
+  color:var(--ink);
+  background:var(--sheet-accent);
+  border:0;
   border-radius:10px;
   padding:8px 10px;
 }
 .sheet-dialog .modal-edit-actions .modal-secondary-actions [data-modal-action="context"]:hover {
-  background:color-mix(in srgb,var(--sheet-accent) 15%,var(--ui-surface));
+  background:color-mix(in srgb,var(--sheet-accent) 92%,white);
 }
 .sheet-dialog .modal-edit-actions [data-modal-action="delete"] {
   margin-left:auto;
@@ -274,51 +277,43 @@
 .switch-art-choice small .icon-select-icon { width:17px; height:17px; object-fit:contain; }
 .switch-square-field [role="status"] { display:block; color:var(--ui-text-muted); }
 
-/* The image controls are paired horizontally in wide editors. */
-.switch-artwork-grid { display:grid; gap:12px; margin-top:10px; }
-.switch-banner-field,.switch-square-field {
-  min-width:0; padding:12px; border:1px solid var(--ui-border);
-  border-radius:var(--ui-radius-md); background:var(--ui-canvas);
-}
-.sheet-dialog > .modal .switch-artwork-grid .image-url-row {
-  grid-template-columns:minmax(0,1fr); border:0; padding:0; align-items:start;
-}
-.sheet-dialog > .modal .switch-artwork-grid .image-preview-compact {
-  width:min(100%,242px); height:auto; aspect-ratio:16/9;
-}
-.switch-square-preview {
-  width:min(100%,136px); aspect-ratio:1; display:grid; place-items:center;
-  overflow:hidden; background:var(--ui-surface-raised); border-radius:12px;
-  color:var(--ui-text-muted); font-size:12px; text-align:center;
-}
-.switch-square-preview img { display:block; width:100%; height:100%; object-fit:contain; }
-#f-image-options .switch-artwork-grid {
-  gap:0;
+/* Both artwork formats use the same field and preview layout. */
+.sheet-dialog .switch-artwork-grid {
+  display:grid;
   align-items:stretch;
+  margin-top:10px;
   border:1px solid var(--ui-border);
   border-radius:var(--ui-radius-md);
   background:var(--ui-canvas);
 }
-#f-image-options .switch-artwork-grid > div { padding:14px; border:0; border-radius:0; background:none; }
-#f-image-options .switch-square-field { border-block-start:1px solid var(--ui-border); }
-#f-image-options .collection-artwork-preview {
+.sheet-dialog .switch-artwork-grid > div {
+  display:grid;
+  align-content:start;
+  gap:8px;
+  min-width:0;
+  padding:12px;
+}
+.sheet-dialog .switch-artwork-grid .field { display:grid; gap:6px; min-width:0; margin:0; }
+.sheet-dialog .switch-artwork-grid .switch-square-field { box-shadow:inset 0 1px var(--ui-border); }
+.sheet-dialog .collection-artwork-preview {
   display:grid; place-items:center;
   height:142px; width:100%;
   background:var(--ui-surface);
   border-radius:var(--ui-radius-sm);
 }
-#f-image-options .collection-artwork-preview .switch-square-preview {
-  width:126px;
-  max-width:100%;
+.sheet-dialog > .modal .game-identity-editor .collection-artwork-preview .image-preview-compact {
+  width:min(100%,224px); height:auto; aspect-ratio:16/9;
 }
-#f-image-options .collection-artwork-preview .image-preview-compact {
-  width:min(100%,224px);
+.switch-square-preview {
+  width:min(100%,126px); aspect-ratio:1; display:grid; place-items:center;
+  overflow:hidden; background:var(--ui-surface-raised); border-radius:12px;
+  color:var(--ui-text-muted); font-size:12px; text-align:center;
 }
+.switch-square-preview img { display:block; width:100%; height:100%; object-fit:contain; }
 @media(min-width:700px){
-  #f-image-options .switch-artwork-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #f-image-options .switch-square-field { border-block-start:0; border-inline-start:1px solid var(--ui-border); }
+  .sheet-dialog .switch-artwork-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sheet-dialog .switch-artwork-grid .switch-square-field { box-shadow:inset 1px 0 var(--ui-border); }
 }
-
 .collection-purchase-heading { margin:0 0 7px; }
 .sheet-dialog .sheet-identity-card .identity-thumb {
   --sheet-thumb:clamp(54px,13vw,80px);
@@ -368,7 +363,6 @@
 @media(min-width:821px){
   #modal-overlay:not(.game-sheet-viewing):not(.cemetery-game-editor) > .modal,
   #journal-overlay:has(#journal-form) > .modal { width:min(900px,94vw); max-width:900px; }
-  .switch-artwork-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
   .collection-identity-fields { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
 }
 @media(max-width:820px){
@@ -438,6 +432,10 @@
   flex:none;
 }
 .board-sheet-viewing .sheet-dialog-heading:has(.sheet-actions-menu) { margin:0; }
+.game-sheet-title { display:flex; align-items:center; gap:8px; min-width:0; }
+.game-sheet-title > h2 { margin:0; min-width:0; overflow-wrap:anywhere; }
+.game-sheet-title > svg { width:17px; height:17px; flex:none; color:var(--sheet-accent); }
+.board-sheet-viewing .game-sheet-title { justify-content:center; }
 .board-sheet-viewing .sheet-dialog-heading h2 {
   text-align:center;
   font-size:var(--ui-text-md);
@@ -490,14 +488,18 @@
 :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .modal-secondary-actions {
   display:none;
 }
-.board-sheet-viewing .modal-actions { flex:none; }
+.board-sheet-viewing .modal-actions { flex:none; align-self:stretch; }
+.board-sheet-viewing .modal-secondary-actions { width:100%; }
+.board-sheet-viewing .modal-secondary-actions [data-modal-action="context"] {
+  flex:1 1 100%;
+  min-height:44px !important;
+}
 @media(min-width:821px) {
   :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing > .modal { padding-top:16px; }
   .board-sheet-viewing .board-sheet-body { margin-inline-end:-18px; padding-inline-end:21px; }
 }
 
 #f-context-editor .edition-options { margin-top:10px; }
-.switch-square-field > label:has(select) { display:grid; gap:6px; }
 .purchase-format-options label { min-height:44px; }
 
 .purchase-bundle-name {
