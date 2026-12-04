@@ -97,12 +97,12 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        assert.equal(await page.locator('.rgl-preview-arrivals .rgl-preview-arrival-date').count(),1);
-        assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),0);
+        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small').textContent(),/10\/12\/2026/);
+        assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),1);
         const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
         assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-        assert.equal(await page.locator('.rgl-preview-row .game-art-backdrop').isVisible(),false);
+        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),false);
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
           await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);

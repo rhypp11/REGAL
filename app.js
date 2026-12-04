@@ -2110,8 +2110,8 @@ function renderHomeStats(){
 /* ---------- Accueil : Arrivages & Wishlist ---------- */
 
 
-function boardThumb(item){
-  item = purchaseArtwork(item);
+function boardThumb(item, preferSquare = false){
+  item = purchaseArtwork(item,preferSquare);
   const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
   const logo = getPlatformLogo(item.plateforme);
   const color = getPlatformColor(item.plateforme);
@@ -2179,30 +2179,29 @@ function boardSheetActions(prefix, item){
   ]));
 }
 
-function mountBoardRowActions(row, id, label, kind){
-  const arrival = kind === 'arrival';
-  const prefix = arrival ? 'a' : 'w';
-  const open = () => arrival ? openArrivalModal(id) : openWishlistModal(id);
+function mountWishlistRowActions(row, id, label){
+  const open = () => openWishlistModal(id);
   const primary = document.createElement('button');
   primary.type = 'button';
   primary.className = 'board-row-open';
-  primary.setAttribute('aria-label',label);
-  primary.dataset.dialogTrigger = kind+':'+id;
-  const run = selector => {open();document.querySelector(selector).click();};
+  primary.setAttribute('aria-label','Modifier '+label);
+  primary.dataset.dialogTrigger = 'wishlist:'+id;
   const menu = sheetActions([
-    ['Modifier la fiche', () => {
-      open();
-      openBoardSheetFields(prefix);
-    }, null, 'edit'],
-    [arrival ? 'Réceptionner' : 'Commander', () => run(arrival ? '#a-received-btn' : '#w-order-btn'), null, 'transfer'],
-    ['Supprimer', () => {open(); (arrival ? deleteArrival : deleteWishlist)();}, null, 'delete']
+    ['Modifier la fiche', () => {open();openBoardSheetFields('w');}, null, 'edit'],
+    ['Commander', () => {open();document.getElementById('w-order-btn').click();}, null, 'transfer'],
+    ['Supprimer', () => {open();deleteWishlist();}, null, 'delete']
   ]);
   menu.classList.add('board-row-actions');
-  menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label.replace(/^Modifier (?:l’arrivage : )?/, ''));
+  menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label);
   row.append(primary,menu);
   row.addEventListener('click',event=>{
     if(!event.target.closest('.board-row-actions,.board-link')) open();
   });
+}
+
+function arrivalDateLabel(date){
+  const raw = String(date || '').trim();
+  return raw ? parseWishlistDate(raw).label : 'Date à préciser';
 }
 
 function arrivalRowHtml(item, showSource){
@@ -2217,14 +2216,19 @@ function arrivalRowHtml(item, showSource){
   const purchaseHtml = purchaseBits.length
     ? `<div class="arrival-purchase">${purchaseBits.join('<span class="arrival-meta-sep">·</span>')}</div>`
     : '';
+  const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
       ${calendarDayHtml(item.date)}
-      ${boardThumb(item)}
-      <div class="board-info">
-        <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
-        <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
-        ${purchaseHtml}
+      <div class="arrival-card">
+        <button type="button" class="board-row-open" aria-label="${escapeHTML(label)}" data-dialog-trigger="arrival:${escapeHTML(item.id)}"></button>
+        ${boardThumb(item,window.RGL_GALLERY_ENABLED)}
+        <div class="board-info">
+          <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
+          <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
+          <div class="arrival-inline-date">${escapeHTML(arrivalDateLabel(item.date))}</div>
+          ${purchaseHtml}
+        </div>
       </div>
     </div>`;
 }
@@ -2276,10 +2280,9 @@ function renderArrivals(){
     </section>
   `).join('');
 
-  const arrivalNames = new Map(ARRIVALS.map(item=>[item.id,[item.nom,item.plateforme].filter(Boolean).join(' · ')]));
   container.querySelectorAll('.board-row').forEach(row => {
     const id = row.dataset.id;
-    mountBoardRowActions(row,id,'Modifier l’arrivage : '+arrivalNames.get(id),'arrival');
+    row.querySelector('.board-row-open').addEventListener('click', () => openArrivalModal(id));
     row.addEventListener('dragstart', () => {
       homeDragArrivalId = id;
       row.classList.add('dragging');
@@ -2456,7 +2459,7 @@ function renderWishlist(){
       </div>
       ${linkHtml}
     `;
-    mountBoardRowActions(row,item.id,'Modifier '+item.nom,'wishlist');
+    mountWishlistRowActions(row,item.id,item.nom);
     row.addEventListener('dragstart', () => {
       homeDragWishlistId = item.id;
       row.classList.add('dragging');

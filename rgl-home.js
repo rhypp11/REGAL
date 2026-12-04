@@ -9,7 +9,6 @@
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not([data-page="journal"])');
   const listBack = document.getElementById('rgl-home-list-back');
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
-  const compactArrivalDate = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});
   const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
   document.documentElement.classList.add('rgl-redesign');
   nav.classList.remove('hidden');
@@ -161,12 +160,8 @@
       row.className='rgl-preview-row';
       const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
       if(isArrivals){
-        const parsed = parseWishlistDate(item.date);
-        const exact = parsed.priority === 0 ? new Date(parsed.key+'T00:00:00Z') : null;
-        const short = exact && Number.isFinite(exact.getTime()) ? compactArrivalDate.format(exact) : date || 'Sans date';
-        const metadata = [item.plateforme,item.source,item.prix!=null ? purchaseMoney(item) : ''].filter(Boolean).join(' · ');
-        row.innerHTML='<span class="rgl-preview-arrival-date">'+escapeHTML(short)+'</span><span class="rgl-preview-copy"><strong>'+
-          escapeHTML(item.nom)+'</strong><span>'+escapeHTML(metadata)+'</span></span>';
+        row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+
+          escapeHTML(item.plateforme)+'</span><small>'+escapeHTML(arrivalDateLabel(item.date))+'</small></span>';
       } else {
         row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML(item.plateforme)+'</span>'+
           (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+wishlistTagsHtml(item)+'</span>';
