@@ -151,7 +151,7 @@
       const price=key==='arrivals' && item.prix!=null ? purchaseMoney(item) : '';
       const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
       row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML([item.plateforme,price].filter(Boolean).join(' · '))+'</span>'+
-        (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+'</span>';
+        (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+(key==='wishlist'?wishlistTagsHtml(item):'')+'</span>';
       row.onclick=()=>open(item.id);
       section.append(row);
     }

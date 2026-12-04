@@ -23,11 +23,11 @@ const PREVIEW_SEED = {
   ],
   arrivals:[{id:'test-arrival',nom:'Arrivage — Test',plateforme:'Switch 2',prix:49.99,date:'2026-11-20',source:'Test',image:null}],
   wishlist:[
-    {id:'test-wish',nom:'Wishlist — Test 2027',plateforme:'PC',prix:null,date:'2027',source:'Test',image:null},
+    {id:'test-wish',nom:'Wishlist — Test 2027',plateforme:'PC',prix:null,date:'2027',source:'Test',image:null,wishlistTags:['play']},
     {id:'test-wish-nov-12',nom:'Avant dans l’alphabet — Test du 12',plateforme:'Switch 2',date:'2026-11-12',image:null},
     {id:'test-wish-nov-5',nom:'Plus tard dans l’alphabet — Test du 5',plateforme:'Switch 2',date:'2026-11-05',image:null},
     {id:'test-wish-year',nom:'Wishlist — Test 2026',plateforme:'PC',date:'2026',image:null},
-    {id:'test-wish-tbd',nom:'Wishlist — Test TBD',plateforme:'PC',date:'TBD',image:null},
+    {id:'test-wish-tbd',nom:'Wishlist — Test TBD',plateforme:'PC',date:'TBD',image:null,wishlistTags:['collection','play']},
     {id:'test-wish-released',nom:'Déjà sorti — Test',plateforme:'Switch 2',date:'2026-09-17',image:null}
   ]
 };
@@ -1747,6 +1747,7 @@ function contextSummaryHtml(item, type){
   return `<div class="context-summary-values">
     <span><small>Date de sortie</small><strong>${escapeHTML(dateLabel)}</strong></span>
     <span><small>Lien</small><strong>${linkLabel}</strong></span>
+    <span><small>Suivi</small><strong>${JTDData.wishlistTags(item).map(tag=>WISHLIST_TAG_LABELS[tag]).join(' · ')}</strong></span>
   </div><button type="button" class="context-edit-btn" title="Modifier la wishlist" aria-label="Modifier la wishlist">${contextEditIcon()}</button>`;
 }
 
@@ -2383,6 +2384,21 @@ function comparePendingWishlistItems(a, b){
   return da.priority - db.priority || da.key.localeCompare(db.key) || (a.nom || '').localeCompare(b.nom || '');
 }
 
+const WISHLIST_TAG_LABELS = {collection:'Collection',play:'À jouer'};
+let wishlistFilter = 'all';
+const wishlistFilters = document.querySelectorAll('[data-wishlist-filter]');
+wishlistFilters.forEach(button => button.addEventListener('click', () => {
+  wishlistFilter = button.dataset.wishlistFilter;
+  wishlistFilters.forEach(filter => filter.setAttribute('aria-pressed',String(filter === button)));
+  renderWishlist();
+}));
+
+function wishlistTagsHtml(item){
+  return '<span class="wishlist-tags">'+JTDData.wishlistTags(item).map(tag =>
+    '<span data-wishlist-tag="'+tag+'">'+WISHLIST_TAG_LABELS[tag]+'</span>'
+  ).join('')+'</span>';
+}
+
 function renderWishlist(){
   const container = document.getElementById('wishlist-rows');
   if(!container) return;
@@ -2391,8 +2407,11 @@ function renderWishlist(){
   renderHomeStats();
   wireWishlistDropZone();
 
-  if(WISHLIST.length === 0){
-    container.innerHTML = `<div class="board-empty">La wishlist est vide pour l'instant.</div>`;
+  const items = wishlistFilter === 'all' ? WISHLIST : WISHLIST.filter(item => JTDData.wishlistTags(item).includes(wishlistFilter));
+  if(items.length === 0){
+    container.innerHTML = WISHLIST.length
+      ? '<div class="board-empty">Aucun jeu dans cette vue.</div>'
+      : '<div class="board-empty">La wishlist est vide pour l’instant.</div>';
     return;
   }
 
@@ -2423,6 +2442,7 @@ function renderWishlist(){
       <div class="board-info">
         <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
         <div class="board-plat">${platIconHtml}<span>${escapeHTML(item.plateforme)}</span>${releaseDateHtml}</div>
+        ${wishlistTagsHtml(item)}
       </div>
       ${linkHtml}
     `;
@@ -2440,8 +2460,8 @@ function renderWishlist(){
     return row;
   }
 
-  const pending = WISHLIST.filter(w => !wishlistIsReleased(w.date));
-  const released = WISHLIST.filter(w => wishlistIsReleased(w.date));
+  const pending = items.filter(w => !wishlistIsReleased(w.date));
+  const released = items.filter(w => wishlistIsReleased(w.date));
 
   const sortedPending = [...pending].sort(comparePendingWishlistItems);
   const sortedReleased = [...released].sort((a,b) => parseWishlistDate(b.date).key.localeCompare(parseWishlistDate(a.date).key));
@@ -2598,7 +2618,8 @@ function saveArrivalModal(){
   const fields = {nom, plateforme, date, prix, source, collector, japanese, image, imageFit, ...artwork};
   const ordered = !!convertingWishlistId;
   if(ordered){
-    if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, fields)) return;
+    const wishlistItem = WISHLIST.find(item => item.id === convertingWishlistId);
+    if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, {...fields,wishlistTags:JTDData.wishlistTags(wishlistItem)})) return;
     renderWishlist();
   } else {
     const previous = ARRIVALS;
@@ -2701,6 +2722,12 @@ document.getElementById('w-release-results').addEventListener('click',event=>{
   document.getElementById('w-save-btn').focus();
 });
 
+const wishlistTagInputs = [...document.querySelectorAll('.wishlist-tag-fields input')];
+function setWishlistTagFields(item){
+  const tags = JTDData.wishlistTags(item);
+  for(const input of wishlistTagInputs) input.checked = tags.includes(input.value);
+}
+
 function openWishlistModal(id){
   editingWishlistId = id || null;
   convertingArrivalToWishlistId = null; // ouverture normale (pas une bascule depuis les arrivages)
@@ -2708,6 +2735,7 @@ function openWishlistModal(id){
   if(editingWishlistId && !identityItem) return;
   resetWishlistOriginPicker(!editingWishlistId);
   fillIdentityFields('w', identityItem || {});
+  setWishlistTagFields(identityItem);
   document.getElementById('w-save-btn').textContent = editingWishlistId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('wishlist-modal-title');
   const orderBtn = document.getElementById('w-order-btn');
@@ -2752,8 +2780,10 @@ function saveWishlistModal(){
   const date = getFlexibleDate('w');
   if(document.querySelector('[data-date-mode="w"]').dataset.currentMode==='month' && date && !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(date)){window.JTDDialogs.error('w-month','Indique un mois valide.');return;}
   const lien = document.getElementById('w-lien').value.trim() || null;
+  const wishlistTags = wishlistTagInputs.filter(input => input.checked).map(input => input.value);
+  if(!wishlistTags.length){ window.JTDDialogs.error('w-tag-collection','Choisis au moins un suivi.'); return; }
 
-  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, ...artwork};
+  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, wishlistTags, ...artwork};
   if(convertingArrivalToWishlistId){
     if(!commitBoardTransfer('arrivals', 'wishlist', convertingArrivalToWishlistId, fields)) return;
     renderArrivals();
@@ -2824,6 +2854,7 @@ function moveArrivalToWishlist(id){
   editingWishlistId = null;
   resetWishlistOriginPicker(false);
   fillIdentityFields('w', item);
+  setWishlistTagFields(item);
 
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);

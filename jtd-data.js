@@ -74,6 +74,12 @@
       (prix !== null && (typeof prix !== 'number' || !Number.isFinite(prix) || prix < 0))) throw new Error('Bundle invalide');
     return {id,name,prix,date};
   }
+  function wishlistTags(item){
+    const value = item?.wishlistTags;
+    const valid = Array.isArray(value) ? ['collection','play'].filter(tag => value.includes(tag)) : [];
+    return valid.length ? valid : ['collection'];
+  }
+
   function normalizeData(data, defaults = {}){
     if(!isRecord(data) || !Array.isArray(data.games)) throw new Error('Collection invalide');
     const used = new Set();
@@ -96,6 +102,9 @@
         }
         used.add(id);
         const item = {id, nom, plateforme};
+        if((key === 'wishlist' || key === 'arrivals') && value.wishlistTags !== undefined){
+          item.wishlistTags = wishlistTags(value);
+        }
         for(const field of ['date','source','image','lien','format','type','status','saleStatus','saleVenue','saleChannel','saleId','journalPreviousStatus','gameGroup','contentType','parentId','accountId','currency','dekuNote','dekuAddedAt']){
           if(value[field] !== undefined) item[field] = text(value[field], field);
         }
@@ -433,7 +442,7 @@
     },data:{journal}};
   }
 
-  const api = {purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
+  const api = {wishlistTags,purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
   root.JTDData = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

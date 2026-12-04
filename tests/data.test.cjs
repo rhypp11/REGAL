@@ -30,6 +30,18 @@ test('image modes survive backups and transfers, older data stays compatible',()
   assert.equal(D.parseBackup([game()]).games[0].imageFit,undefined);
   assert.equal(D.transferItem(parsed.games,[], 'g', parsed.games[0]).target[0].imageFit,'cover');
 });
+test('wishlist tags stay private and survive backups and a move to arrivals', () => {
+  const legacy = game({id:'legacy'});
+  const tagged = game({id:'tracked',wishlistTags:['play','collection','play','unknown']});
+  const data = D.parseBackup({app:'Jeux Tout Doux',version:5,data:{games:[],wishlist:[legacy,tagged]}});
+  assert.equal(data.wishlist[0].wishlistTags,undefined);
+  assert.deepEqual(D.wishlistTags(data.wishlist[0]),['collection']);
+  assert.deepEqual(data.wishlist[1].wishlistTags,['collection','play']);
+  const {target:arrivals} = D.transferItem(data.wishlist,[],'tracked',data.wishlist[1]);
+  const restored = D.normalizeData({games:[],arrivals});
+  assert.deepEqual(restored.arrivals[0].wishlistTags,['collection','play']);
+  assert.equal(Object.hasOwn(D.createPublicSharePayload(data).wishlist[1],'wishlistTags'),false);
+});
 function memory(){
   const values = new Map();
   return {values,getItem:key=>values.get(key) ?? null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};

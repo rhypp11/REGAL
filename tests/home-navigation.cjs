@@ -71,10 +71,12 @@ const server=createSandboxServer();
     assert.equal(await page.locator('.board.wishlist').isVisible(),true);
     const compact=await page.locator('#wishlist-rows .board-row').first().evaluate(row=>{
       const thumb=row.querySelector('.board-thumb').getBoundingClientRect(),info=row.querySelector('.board-info').getBoundingClientRect(),box=row.getBoundingClientRect();
-      return {start:thumb.left-box.left,gap:info.left-thumb.right,width:thumb.width,height:box.height};
+      const platform=row.querySelector('.board-plat').getBoundingClientRect();
+      const tag=row.querySelector('.wishlist-tags').getBoundingClientRect();
+      return {start:thumb.left-box.left,gap:info.left-thumb.right,width:thumb.width,height:box.height,tagBelowPlatform:tag.top>=platform.bottom};
     });
     assert.ok(compact.start<2 && compact.gap>=0 && compact.gap<12,'No empty calendar column in wishlist');
-    assert.equal(compact.width,60);assert.ok(compact.height<70,'Wishlist rows stay compact');
+    assert.equal(compact.width,60);assert.ok(compact.height<88 && compact.tagBelowPlatform,'Wishlist rows fit the tracking tag below the metadata');
     await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>navigationBoard),'wishlist','Explicit wishlist selection survives reload');
    }
