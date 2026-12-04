@@ -144,9 +144,9 @@
   .journal-side .journal-tabs { margin-bottom:10px; }
 }
 @media(min-width:1240px){
-  #page-journal { grid-template-columns:var(--ui-sidebar-width) minmax(0,2.2fr) minmax(280px,1fr); padding-left:0; min-height:calc(100dvh - var(--topnav-h)); background:linear-gradient(to right,var(--ui-sidebar) 0,var(--ui-sidebar) calc(var(--ui-sidebar-width) - 1px),var(--ui-border) calc(var(--ui-sidebar-width) - 1px),var(--ui-border) var(--ui-sidebar-width),transparent var(--ui-sidebar-width)); grid-template-areas:'stats heading heading' 'stats toolbar side' 'stats completed side'; gap:0 var(--ui-space-6); }
+  html:not(.rgl-redesign) #page-journal { grid-template-columns:var(--ui-sidebar-width) minmax(0,2.2fr) minmax(280px,1fr); padding-left:0; min-height:calc(100dvh - var(--topnav-h)); background:linear-gradient(to right,var(--ui-sidebar) 0,var(--ui-sidebar) calc(var(--ui-sidebar-width) - 1px),var(--ui-border) calc(var(--ui-sidebar-width) - 1px),var(--ui-border) var(--ui-sidebar-width),transparent var(--ui-sidebar-width)); grid-template-areas:'stats heading heading' 'stats toolbar side' 'stats completed side'; gap:0 var(--ui-space-6); }
   #page-journal #global-filter-toggle { display:none; }
-  #page-journal .journal-sidebar { grid-area:stats; position:sticky; top:var(--topnav-h); left:auto; bottom:auto; z-index:auto; width:auto; margin-top:-24px; min-height:calc(100dvh - var(--topnav-h)); max-height:none; overflow:visible; padding:24px 16px; border-right:1px solid var(--ui-border); background:var(--ui-sidebar); transform:none; visibility:visible; }
+  html:not(.rgl-redesign) #page-journal .journal-sidebar { grid-area:stats; position:sticky; top:var(--topnav-h); left:auto; bottom:auto; z-index:auto; width:auto; margin-top:-24px; min-height:calc(100dvh - var(--topnav-h)); max-height:none; overflow:visible; padding:24px 16px; border-right:1px solid var(--ui-border); background:var(--ui-sidebar); transform:none; visibility:visible; }
 }
 @media(max-width:820px){
   .journal-side { display:contents; }
@@ -331,4 +331,67 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
     align-items:center; padding:8px;
   }
   #journal-completed .journal-completion-row > .board-thumb { width:72px; height:auto; aspect-ratio:16/9; }
+}
+
+#journal-heading-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px 8px; }
+.journal-wishlist-link {
+  display:inline-flex; align-items:center; gap:5px; padding:6px 8px; min-height:44px;
+  border:0; border-radius:var(--ui-radius-md); background:none; color:var(--ui-text-muted);
+  font:inherit; font-size:var(--ui-text-sm); text-align:left; cursor:pointer;
+}
+.journal-wishlist-link:hover { background:var(--ui-surface); color:var(--ui-text); }
+.journal-wishlist-link svg { width:16px; height:16px; flex:none; color:var(--wishlist); }
+.journal-heading .game-sheet-title > svg { width:20px; height:20px; }
+.rgl-redesign #journal-overlay > .modal { overflow:hidden !important; }
+.rgl-redesign #journal-dialog-body {
+  display:block; min-height:0; overflow:auto; overscroll-behavior:contain;
+  scrollbar-gutter:stable; padding:2px 3px;
+}
+.rgl-redesign #journal-overlay.board-sheet-viewing #journal-dialog-body { display:flex; }
+.rgl-redesign #journal-overlay.board-sheet-viewing .journal-collection-icon {
+  justify-self:start; width:36px; height:36px;
+}
+.rgl-redesign #journal-overlay .modal-secondary-actions:has(> .hidden) { display:none; }
+.rgl-redesign #journal-overlay #journal-actions.hidden { display:none !important; }
+.rgl-redesign #journal-overlay.board-sheet-viewing #journal-actions .modal-primary-actions { display:none; }
+@media(min-width:821px){
+  .rgl-redesign #journal-overlay #journal-dialog-body { margin-inline-end:-18px; padding-inline-end:21px; }
+}
+@media(min-width:1240px){
+  .rgl-redesign #page-journal {
+    grid-template-areas:'heading heading' 'stats stats' 'toolbar side' 'completed side';
+    grid-template-rows:auto auto auto 1fr;
+  }
+  .rgl-redesign #page-journal .journal-sidebar {
+    grid-area:stats; position:static; z-index:auto; width:auto; padding:0;
+    margin:0 0 24px; overflow:visible; background:transparent; visibility:visible; transform:none;
+  }
+  .rgl-redesign #journal-stats {
+    display:grid; grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)); gap:12px;
+  }
+  .rgl-redesign .journal-stat-section {
+    margin:0; padding:14px; border:1px solid color-mix(in srgb,var(--journal-stat-accent) 30%,var(--ui-border));
+    border-radius:var(--ui-radius-lg); background:color-mix(in srgb,var(--journal-stat-accent) 13%,var(--ui-surface));
+    --journal-stat-accent:var(--teal);
+  }
+  .rgl-redesign .journal-stat-section:nth-child(2) { --journal-stat-accent:var(--status-multi); }
+  .rgl-redesign .journal-stat-section:nth-child(3) { --journal-stat-accent:var(--arrival); }
+  .rgl-redesign .journal-stat-section:nth-child(4) { --journal-stat-accent:var(--wishlist); }
+  .rgl-redesign .journal-sidebar .journal-panel > h2 { margin:0 0 10px; }
+  .rgl-redesign .journal-stat-section:first-child { align-content:start; }
+}
+@media(max-width:820px){
+  .rgl-redesign #journal-overlay > .modal {
+    height:var(--dialog-keyboard-height,100dvh); max-height:var(--dialog-keyboard-height,100dvh) !important;
+    border-radius:0 !important;
+  }
+  .rgl-redesign #journal-dialog-body { flex:1 1 auto; }
+  .rgl-redesign #journal-overlay.board-sheet-viewing #journal-actions { grid-template-columns:minmax(0,1fr) !important; }
+  .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions:has(.modal-secondary-actions > .hidden) {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+@media(max-width:365px){
+  .journal-wishlist-link { max-width:9ch; }
+  .journal-wishlist-separator { display:none; }
 }

@@ -1,8 +1,6 @@
-# Journal archivé
+# Données du Journal
 
-Régal sert en priorité à gérer la Collection. Le suivi des parties se poursuit dans Google Sheets.
-
-Le Journal peut être réactivé en passant `REGAL_JOURNAL_ENABLED` à `true` dans `index.html`. Ses données restent dans les sauvegardes complètes. Les liens existants sont conservés dans les données. Quand le module est en pause, la Collection affiche et laisse modifier son propre statut.
+Le Journal retrouve ses entrées et leurs liens avec la Collection depuis les sauvegardes complètes. Il utilise toujours le même format de données. Le raccourci « Wishlist · À jouer » ouvre la liste de l’Accueil avec le filtre correspondant. Les sorties déjà suivies restent accessibles dans l’onglet « Sorties ».
 
 ## Idée à reprendre plus tard
 
