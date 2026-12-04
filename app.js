@@ -1944,7 +1944,7 @@ function openModal(id, collection = 'games', content = null){
   document.getElementById('f-image-fit').value = editingId && items.find(x => x.id === editingId)?.imageFit === 'cover' ? 'cover' : 'contain';
   updateImagePreview();
   const identityItem = editingId ? items.find(x => x.id === editingId) : null;
-  document.getElementById('f-image-options').open = false;
+  document.getElementById('f-image-options').open = !editingId;
   fillArtworkFields('f',identityItem);
   openDigitalFields(identityItem, content);
   const quickAdd = !editingId && editingCollection === 'games' && document.getElementById('f-content-type').value === 'game';

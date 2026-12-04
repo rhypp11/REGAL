@@ -74,7 +74,8 @@ function collectionGameVersions(game){
       marks.append(label);
       marks.insertAdjacentHTML('beforeend',editions);
     }
-    const formats=new Set(copies.map(copy=>JTDData.isAddon(copy) ? copy.contentType : JTDData.isDigital(copy) ? 'digital' : 'physical'));
+    const formats=new Set(copies.map(copy=>JTDData.isAddon(copy) ? copy.contentType : JTDData.isDigital(copy) ? 'digital'
+      : copy.collector || copy.japanese ? null : 'physical').filter(Boolean));
     for(const key of formats){
         const format=document.createElement('span');
         const label={digital:'Numérique',physical:'Physique',dlc:'DLC',upgrade:'Mise à niveau'}[key];
@@ -205,12 +206,12 @@ function collectionGameVersions(game){
     let fields={};
     let copies=[game];
     if(editor.scope==='identity' || editor.scope==='addon'){
-      const {nom,plateforme,image,imageFit}=readIdentityFields('f');
+      const {nom,plateforme,image,imageFit,...artwork}=readIdentityFields('f');
       if(!nom) return fail('f-nom','Indique le nom du jeu.');
       if(!plateforme) return fail('f-plateforme','Choisis une plateforme.');
       // Only changes to the shared fields should overwrite another copy's data.
-      fields=Object.fromEntries(Object.entries({nom,plateforme,image,imageFit}).filter(([key,value])=>
-        value!==(game[key] ?? (key==='imageFit' ? 'contain' : null))));
+      fields=Object.fromEntries(Object.entries({nom,plateforme,image,imageFit,...artwork}).filter(([key,value])=>
+        value!==(game[key] ?? (['imageFit','squareImageFit'].includes(key) ? 'contain' : null))));
       copies=collectionGameVersions(game);
       if(fields.plateforme && copies.some(copy=>hasIncompatibleContent(copy,fields) ||
         (JTDData.contentParent(copy,GAMES) && !JTDData.canAttachContent({...copy,...fields},JTDData.contentParent(copy,GAMES))))){
@@ -225,14 +226,14 @@ function collectionGameVersions(game){
       fields={parentId};
     }
     if(editor.scope==='purchase'){
-      const nom=byId('f-nom').value.trim();
+      const {nom,image,imageFit}=readIdentityFields('f');
       if(!nom) return fail('f-nom','Indique le nom de cet exemplaire.');
-      fields={nom};
+      fields={nom,image,imageFit};
     }
     if(editor.scope==='purchase' || editor.scope==='addon'){
       const digital=JTDData.isDigital(game);
       try {
-        fields={...fields,...readPurchaseFields(digital),...readArtworkFields('f'),
+        fields={...fields,...readPurchaseFields(digital),...(editor.scope==='purchase' ? readArtworkFields('f') : {}),
           ...(digital ? {} : {collector:byId('f-collector').checked,japanese:byId('f-japanese').checked})};
       } catch(error){ return fail(error.field,error.message); }
     }

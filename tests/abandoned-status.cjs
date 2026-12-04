@@ -37,7 +37,7 @@ const server=createSandboxServer();
   assert.equal(await page.locator('[data-stat="a_jouer"] strong').innerText(),'0');
   await page.evaluate(()=>openModal('dlc'));
   assert.match(await page.locator('#f-sheet-status .game-sheet-status').innerText(),/Abandonné/);
-  assert.equal(await page.locator('#f-content-status').inputValue(),'abandonne');await page.locator('#cancel-btn').click();
+  assert.equal(await page.locator('#f-content-status').count(),0);await page.locator('#cancel-btn').click();
   await page.evaluate(()=>goToPage('home'));
   const physical=page.locator('[data-home-progress="physical"]');
   assert.equal(await physical.locator('.completion-dot.abandoned').locator('..').locator('strong').textContent(),'1');

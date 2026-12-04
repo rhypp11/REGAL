@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_04.12.26-3">
+<meta name="regal-version" content="3_04.12.26-4">
 <meta name="regal-pull-request" content="132">
-<meta name="regal-build" content="11b3dc8357b92bf1084f460b">
+<meta name="regal-build" content="9f1be53425807edb0383301f">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -24,10 +24,10 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
 <link rel="stylesheet" href="regal.css?v=arrival-cards-1">
-<link rel="stylesheet" href="collection-gallery.css?v=shared-sheet-128">
-<link rel="stylesheet" href="game-sheet.css?v=agenda-profile-1">
+<link rel="stylesheet" href="collection-gallery.css?v=collection-editors-1">
+<link rel="stylesheet" href="game-sheet.css?v=collection-editors-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
-<link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
+<link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
@@ -532,29 +532,6 @@
       <div class="context-editor" id="f-context-editor">
         <div id="f-edit-purchase-art"></div>
         <input type="hidden" id="f-content-type" value="game">
-      <div id="f-digital-fields" class="hidden">
-        <div class="field hidden" id="f-content-status-field"><label for="f-content-status">Statut du DLC</label><select id="f-content-status"></select></div>
-        <div id="f-parent-field" class="hidden">
-          <label class="content-link-toggle" for="f-parent-enabled">
-            <span>Rattacher à un jeu de base</span>
-            <input type="checkbox" role="switch" id="f-parent-enabled" aria-controls="f-parent-editor" aria-expanded="false">
-            <span class="content-link-switch" aria-hidden="true"></span>
-          </label>
-          <input type="hidden" id="f-parent">
-          <div id="f-parent-editor" class="hidden">
-            <div id="f-parent-preview"></div>
-            <button type="button" class="manage-link hidden" id="f-parent-clear">Choisir un autre jeu</button>
-            <div class="field">
-              <label for="f-parent-search">Rechercher le jeu de base</label>
-              <input type="search" id="f-parent-search" placeholder="Titre du jeu…" aria-controls="f-parent-results" autocomplete="off">
-            </div>
-            <div id="f-parent-results" class="parent-search-results" aria-label="Résultats de recherche du jeu de base"></div>
-            <p id="f-parent-search-status" class="content-parent-note" role="status"></p>
-          </div>
-        </div>
-      </div>
-
-
       <div class="field hidden" id="f-purchase-mode-field">
         <label for="f-purchase-mode">Type d’achat</label>
         <select id="f-purchase-mode"><option value="individual">Achat individuel</option><option value="bundle">Achat en bundle</option></select>
@@ -600,6 +577,26 @@
         </div>
       </div>
       <p id="f-purchase-change-note" class="content-parent-note hidden" role="status"></p>
+      <div id="f-digital-fields" class="hidden">
+        <div id="f-parent-field" class="hidden">
+          <label class="content-link-toggle" for="f-parent-enabled">
+            <span>Rattacher à un jeu de base</span>
+            <input type="checkbox" role="switch" id="f-parent-enabled" aria-controls="f-parent-editor" aria-expanded="false">
+            <span class="content-link-switch" aria-hidden="true"></span>
+          </label>
+          <input type="hidden" id="f-parent">
+          <div id="f-parent-editor" class="hidden">
+            <div id="f-parent-preview"></div>
+            <button type="button" class="manage-link hidden" id="f-parent-clear">Choisir un autre jeu</button>
+            <div class="field">
+              <label for="f-parent-search">Rechercher le jeu de base</label>
+              <input type="search" id="f-parent-search" placeholder="Titre du jeu…" aria-controls="f-parent-results" autocomplete="off">
+            </div>
+            <div id="f-parent-results" class="parent-search-results" aria-label="Résultats de recherche du jeu de base"></div>
+            <p id="f-parent-search-status" class="content-parent-note" role="status"></p>
+          </div>
+        </div>
+      </div>
  </div>
       </div>
     </section>
@@ -845,9 +842,9 @@
 </div>
 <script src="jtd-data.js?v=home-wishlist-1"></script>
 <script src="dialogs.js?v=scroll-lock"></script>
-<script src="digital.js?v=shared-sheet-128"></script>
-<script src="switch-artwork.js?v=agenda-profile-1"></script>
-<script src="app.js?v=arrival-cards-1"></script>
+<script src="digital.js?v=collection-editors-1"></script>
+<script src="switch-artwork.js?v=collection-editors-1"></script>
+<script src="app.js?v=collection-editors-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -857,7 +854,7 @@
 <script src="journal.js?v=journal-archive-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=shared-sheet-128"></script>
+<script src="collection-gallery.js?v=collection-editors-1"></script>
 <script src="rgl-home.js?v=arrival-cards-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

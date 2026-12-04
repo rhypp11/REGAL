@@ -113,6 +113,14 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
   artwork.append(bannerPanel,field);
   bannerPanel.append(banner);
   if(fit?.classList.contains('image-fit-field')) bannerPanel.append(fit);
+  if(prefix==='f'){
+    for(const preview of [banner.querySelector('.image-preview'),squarePreview]){
+      const stage=document.createElement('div');
+      stage.className='collection-artwork-preview';
+      preview.before(stage);
+      stage.append(preview);
+    }
+  }
   artwork.after(id);
   const home=document.createElement('button');
   home.type='button'; home.className='manage-link hidden'; home.textContent='Essayer l’icône HOME';
