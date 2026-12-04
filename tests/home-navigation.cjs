@@ -184,7 +184,7 @@ const server=createSandboxServer();
    assert.equal(await page.locator('#journal-form [name="name"]').inputValue(),'Étoile de test');
    const platformPicker=page.locator('.icon-select-wrap').filter({has:page.locator('#journal-platform')});
    await platformPicker.locator('.icon-select-trigger').click();
-   await platformPicker.getByText('PC',{exact:true}).click();
+   await platformPicker.locator('.icon-select-list').getByText('PC',{exact:true}).click();
    await page.locator('#journal-form [name=format]').selectOption('digital');
    await page.locator('#journal-apply-identity').click();
    assert.equal(await page.locator('#journal-form .journal-game-section [name="precision"]').count(),0);
