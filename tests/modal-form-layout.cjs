@@ -37,6 +37,13 @@ const longTitle='Une aventure au titre extrêmement long — édition complète 
     const boxes=await controls.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {y:r.y,height:r.height};}));
     assert.ok(Math.abs(boxes[0].y-boxes[1].y)<1,'Optional edition choices share a compact row');
     assert.ok(boxes.every(r=>r.height>=44),'Edition labels keep touch targets');
+    const stages=await editor.locator('.collection-artwork-preview').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
+    assert.equal(stages.length,2);
+    assert.equal(stages[0],stages[1],'Banner and icon share equally sized preview areas');
+    if(width>820){
+     const selects=await editor.locator('.switch-artwork-grid .image-fit-field select').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().top));
+     assert.ok(Math.abs(selects[0]-selects[1])<1,'Bannière et icône have aligned display controls');
+    }
     const preview=editor.locator('.image-preview-compact');
     await preview.scrollIntoViewIfNeeded();
     const box=await preview.boundingBox();
@@ -59,7 +66,7 @@ const longTitle='Une aventure au titre extrêmement long — édition complète 
    await page.evaluate(()=>openModal(null,'games',{kind:'dlc',platform:'Switch'}));
    await page.locator('#f-parent-enabled').check();
    const sheet=page.locator('#modal-overlay .collection-sheet-body');
-   await page.locator('#f-image-options summary').click();
+   assert.equal(await page.locator('#f-image-options').getAttribute('open'),'');
    await page.locator('#f-parent-search').scrollIntoViewIfNeeded();
    assert.ok(await sheet.evaluate(el=>el.scrollHeight>el.clientHeight),'Long DLC editor has a scrollable body');
    const title=page.locator('#modal-title'), actions=page.locator('#modal-overlay .modal-actions');

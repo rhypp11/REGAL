@@ -1,7 +1,7 @@
 {
-  "version": "3_01.12.26-1",
+  "version": "3_04.12.26-5",
   "major": 3,
-  "date": "2026-12-01",
-  "sequence": 1,
-  "build": "c9c79942f1b46090d58804f2"
+  "date": "2026-12-04",
+  "sequence": 5,
+  "build": "4f76755704e60c8ccadd1e11"
 }

@@ -253,7 +253,6 @@ function updateDigitalFields(){
   document.getElementById('f-source-field').classList.toggle('hidden',digital);
   updateBundleVisibility(digital);
   document.getElementById('f-parent-field').classList.toggle('hidden',!dlc);
-  document.getElementById('f-content-status-field').classList.toggle('hidden',!digital || upgrade || !dlc);
   populateParentGames();
 }
 function findBundleGames(id){
@@ -340,9 +339,6 @@ function openDigitalFields(game, content){
   document.getElementById('f-content-type').value = game ? (JTDData.isAddon(game) ? game.contentType : 'game') : content?.kind || newContentType;
   document.getElementById('f-media-field').classList.toggle('hidden',physicalOnly);
   openBundleFields(game);
-  document.getElementById('f-content-status').innerHTML='<option value="">Non défini</option>'+STATUS_OPTIONS.map(s=>'<option value="'+s.key+'">'+s.label+'</option>').join('');
-  document.getElementById('f-content-status').value=game ? (game.status==='en_cours'?'a_jouer':game.status) || '' : '';
-  document.getElementById('f-content-status').disabled=!!window.getLinkedJournalCompletion?.(game?.id);
   document.getElementById('f-parent-search').value = '';
   document.getElementById('f-parent-enabled').checked=!!(content?.parentId || JTDData.contentParent(game,GAMES));
   updateParentAttachment();
@@ -365,7 +361,7 @@ function readDigitalFields(){
   if(parentId && !JTDData.canAttachContent({id:editingId,format:'Numérique',contentType:kind,plateforme:document.getElementById('f-plateforme').value},parent)){
     throw {field:'f-parent-search',message:'Choisis un jeu sur la même plateforme, ou un jeu Switch pour sa mise à niveau Switch 2.'};
   }
-  return {format:'Numérique',contentType:dlc?kind:'game',parentId,collector:false,japanese:false,...(kind==='dlc'?{status:document.getElementById('f-content-status').value || null}:kind==='upgrade'?{status:null}:{})};
+  return {format:'Numérique',contentType:dlc?kind:'game',parentId,collector:false,japanese:false,...(kind==='upgrade'?{status:null}:{})};
 }
 function readPurchaseFields(digital){
   const purchaseBundle = digital ? readBundleFields() : null;

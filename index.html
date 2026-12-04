@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_01.12.26-1">
-<meta name="regal-pull-request" content="130">
-<meta name="regal-build" content="c9c79942f1b46090d58804f2">
+<meta name="regal-version" content="3_04.12.26-5">
+<meta name="regal-pull-request" content="132">
+<meta name="regal-build" content="4f76755704e60c8ccadd1e11">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -17,21 +17,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=mobile-121">
+<link rel="stylesheet" href="styles.css?v=agenda-profile-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
-<link rel="stylesheet" href="home-boards-v2.css?v=density-1">
+<link rel="stylesheet" href="home-boards-v2.css?v=home-wishlist-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
-<link rel="stylesheet" href="regal.css?v=rgl-drive-1">
-<link rel="stylesheet" href="collection-gallery.css?v=shared-sheet-128">
-<link rel="stylesheet" href="game-sheet.css?v=home-sheet-1">
+<link rel="stylesheet" href="regal.css?v=arrival-cards-1">
+<link rel="stylesheet" href="collection-gallery.css?v=shared-game-sheets-1">
+<link rel="stylesheet" href="game-sheet.css?v=shared-game-sheets-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
-<link rel="stylesheet" href="digital.css?v=rgl-dark-icons-1">
+<link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=shared-sheet-128">
+<link rel="stylesheet" href="rgl-home.css?v=shared-game-sheets-1">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
 </head>
 <body>
@@ -98,7 +98,7 @@
       <span class="cloud-sync-status hidden" id="cloud-sync-status" role="status" aria-live="polite" aria-atomic="true" title=""></span>
       <button type="button" class="topnav-search-btn" id="global-search-open" title="Rechercher dans les listes" aria-label="Rechercher dans les listes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
       <div class="profile-menu-wrap">
-        <button class="profile-menu-btn" id="profile-menu-btn" title="Menu" aria-label="Menu du profil">
+        <button class="profile-menu-btn" id="profile-menu-btn" title="Menu" aria-label="Menu du profil" aria-controls="profile-menu" aria-expanded="false">
           <img class="hidden" data-avatar-img alt="">
           <span class="profile-avatar-initials hidden" data-avatar-initials></span>
           <svg class="profile-avatar-fallback" data-avatar-fallback viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
@@ -109,18 +109,30 @@
               <img class="hidden" data-avatar-img alt="">
               <span class="profile-avatar-initials hidden" data-avatar-initials></span>
               <svg class="profile-avatar-fallback" data-avatar-fallback viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
-              <button type="button" class="profile-menu-avatar-edit-btn" id="profile-avatar-edit-btn" title="Changer la photo" aria-label="Changer la photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg></button>
             </div>
-            <label class="profile-menu-identity">
-              <span>Pseudo</span>
-              <input type="text" class="profile-menu-name-input" id="profile-name-input" placeholder="Ton pseudo" maxlength="24">
-            </label>
+            <div class="profile-menu-identity">
+              <strong id="profile-menu-name">Profil</strong>
+            </div>
+            <button type="button" class="profile-edit-btn" id="profile-edit-btn" aria-label="Modifier le profil" title="Modifier le profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9m-4.5-16.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
           </div>
+          <form class="profile-editor hidden" id="profile-editor">
+            <label for="profile-name-input">Pseudo</label>
+            <input type="text" class="profile-menu-name-input" id="profile-name-input" placeholder="Ton pseudo" maxlength="24">
+            <div class="profile-editor-avatar">
+              <img id="profile-avatar-preview" class="hidden" alt="Aperçu de la photo">
+              <button type="button" class="btn btn-ghost" id="profile-avatar-edit-btn">Changer la photo</button>
+              <input type="file" id="profile-avatar-input" accept="image/*" hidden>
+            </div>
+            <p class="hidden" id="profile-editor-error" role="alert"></p>
+            <div class="profile-editor-actions">
+              <button type="button" class="btn btn-ghost" id="profile-edit-cancel">Annuler</button>
+              <button type="submit" class="btn btn-primary" id="profile-edit-save">Enregistrer</button>
+            </div>
+          </form>
           <section class="profile-group">
             <h3>Collection</h3>
             <button type="button" class="profile-menu-item" id="profile-sales-btn" data-page="cemetery"><span class="profile-menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 12 21l-9-9V3h9l8 8a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Ventes</span></span></button>
             <button type="button" class="profile-menu-item" id="manage-platforms-btn"><span class="profile-menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8m-4-5v5"/></svg><span>Plateformes</span></span></button>
-            <button type="button" class="profile-menu-item" id="switch-artwork-open"><span class="profile-menu-item-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Compléter les visuels Switch</span></span></button>
           </section>
           <section class="profile-maintenance">
             <h3>Données</h3>
@@ -147,7 +159,6 @@
       <input type="file" id="deku-import-input" accept="application/json,.json" hidden>
       <input type="file" id="restore-input" accept="application/json,.json" style="display:none;">
       <input type="file" id="cemetery-import-input" accept="application/json,.json,.csv,.tsv,text/csv,text/tab-separated-values" style="display:none;">
-      <input type="file" id="profile-avatar-input" accept="image/*" style="display:none;">
     </div>
   </div>
 
@@ -188,6 +199,7 @@
 
     <div id="rgl-home-overview" class="hidden">
       <section aria-label="Statistiques">
+        <h2 class="rgl-stats-heading">Statistiques</h2>
         <div class="rgl-stat-track" tabindex="0" aria-label="Collection, achats et statuts"></div>
         <div class="rgl-stat-pagination" role="group" aria-label="Choisir les statistiques"></div>
       </section>
@@ -212,6 +224,11 @@
           </div>
           <button class="board-add-btn" id="add-wishlist-btn">+ Ajouter</button>
         </div>
+        <div class="wishlist-filters" role="group" aria-label="Filtrer la wishlist">
+          <button type="button" class="btn btn-ghost" data-wishlist-filter="all" aria-pressed="true">Tous</button>
+          <button type="button" class="btn btn-ghost" data-wishlist-filter="collection" aria-pressed="false">Collection</button>
+          <button type="button" class="btn btn-ghost" data-wishlist-filter="play" aria-pressed="false">À jouer</button>
+        </div>
         <div class="board-rows" id="wishlist-rows"></div>
       </section>
 
@@ -224,7 +241,7 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="a-back-btn" aria-label="Retour">←</button>
-      <h2 id="arrival-modal-title">Ajouter un arrivage</h2>
+      <div class="game-sheet-title" data-sheet-icon="#arrivals-board .board-head-icon"><h2 id="arrival-modal-title">Ajouter un arrivage</h2></div>
       <div class="board-sheet-menu hidden" id="a-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
@@ -284,7 +301,7 @@
     </div>
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
-      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Réceptionner</span></button>
+      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Ajouter à la collection</span></button>
       </div>
       <div class="modal-primary-actions">
       <button class="btn btn-ghost" data-modal-action="cancel" id="a-cancel-btn">Annuler</button>
@@ -298,7 +315,7 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="w-back-btn" aria-label="Retour">←</button>
-      <h2 id="wishlist-modal-title">Ajouter à la wishlist</h2>
+      <div class="game-sheet-title" data-sheet-icon="#home-boards .wishlist .board-head-icon"><h2 id="wishlist-modal-title">Ajouter à la wishlist</h2></div>
       <div class="board-sheet-menu hidden" id="w-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
@@ -365,6 +382,11 @@
       <input type="number" id="w-year" class="hidden" min="1970" max="2100" step="1" placeholder="2027">
     </div>
 
+    <fieldset class="wishlist-tag-fields">
+      <legend>Suivi</legend>
+      <label><input type="checkbox" id="w-tag-collection" value="collection"> Collection</label>
+      <label><input type="checkbox" id="w-tag-play" value="play"> À jouer</label>
+    </fieldset>
     <div class="field"><label for="w-lien">Lien</label><input type="url" id="w-lien" placeholder="Bon plan, fiche du jeu…"></div>
       </div>
     </div>
@@ -460,7 +482,7 @@
   <div class="modal">
     <header class="gallery-sheet-header">
       <button type="button" id="gallery-sheet-back" class="hidden" aria-label="Retour">←</button>
-      <h2 id="modal-title" tabindex="-1">Ajouter un jeu</h2>
+      <div class="game-sheet-title" data-sheet-icon=".topnav-nav [data-page=collection] .nav-tab-icon"><h2 id="modal-title" tabindex="-1">Ajouter un jeu</h2></div>
       <div id="gallery-sheet-actions"></div>
     </header>
     <div class="collection-sheet-body">
@@ -510,29 +532,6 @@
       <div class="context-editor" id="f-context-editor">
         <div id="f-edit-purchase-art"></div>
         <input type="hidden" id="f-content-type" value="game">
-      <div id="f-digital-fields" class="hidden">
-        <div class="field hidden" id="f-content-status-field"><label for="f-content-status">Statut du DLC</label><select id="f-content-status"></select></div>
-        <div id="f-parent-field" class="hidden">
-          <label class="content-link-toggle" for="f-parent-enabled">
-            <span>Rattacher à un jeu de base</span>
-            <input type="checkbox" role="switch" id="f-parent-enabled" aria-controls="f-parent-editor" aria-expanded="false">
-            <span class="content-link-switch" aria-hidden="true"></span>
-          </label>
-          <input type="hidden" id="f-parent">
-          <div id="f-parent-editor" class="hidden">
-            <div id="f-parent-preview"></div>
-            <button type="button" class="manage-link hidden" id="f-parent-clear">Choisir un autre jeu</button>
-            <div class="field">
-              <label for="f-parent-search">Rechercher le jeu de base</label>
-              <input type="search" id="f-parent-search" placeholder="Titre du jeu…" aria-controls="f-parent-results" autocomplete="off">
-            </div>
-            <div id="f-parent-results" class="parent-search-results" aria-label="Résultats de recherche du jeu de base"></div>
-            <p id="f-parent-search-status" class="content-parent-note" role="status"></p>
-          </div>
-        </div>
-      </div>
-
-
       <div class="field hidden" id="f-purchase-mode-field">
         <label for="f-purchase-mode">Type d’achat</label>
         <select id="f-purchase-mode"><option value="individual">Achat individuel</option><option value="bundle">Achat en bundle</option></select>
@@ -578,6 +577,26 @@
         </div>
       </div>
       <p id="f-purchase-change-note" class="content-parent-note hidden" role="status"></p>
+      <div id="f-digital-fields" class="hidden">
+        <div id="f-parent-field" class="hidden">
+          <label class="content-link-toggle" for="f-parent-enabled">
+            <span>Rattacher à un jeu de base</span>
+            <input type="checkbox" role="switch" id="f-parent-enabled" aria-controls="f-parent-editor" aria-expanded="false">
+            <span class="content-link-switch" aria-hidden="true"></span>
+          </label>
+          <input type="hidden" id="f-parent">
+          <div id="f-parent-editor" class="hidden">
+            <div id="f-parent-preview"></div>
+            <button type="button" class="manage-link hidden" id="f-parent-clear">Choisir un autre jeu</button>
+            <div class="field">
+              <label for="f-parent-search">Rechercher le jeu de base</label>
+              <input type="search" id="f-parent-search" placeholder="Titre du jeu…" aria-controls="f-parent-results" autocomplete="off">
+            </div>
+            <div id="f-parent-results" class="parent-search-results" aria-label="Résultats de recherche du jeu de base"></div>
+            <p id="f-parent-search-status" class="content-parent-note" role="status"></p>
+          </div>
+        </div>
+      </div>
  </div>
       </div>
     </section>
@@ -800,19 +819,6 @@
     </div>
   </div>
 </div>
-<div class="modal-overlay sheet-dialog hidden" id="switch-artwork-overlay" role="dialog" aria-modal="true" aria-labelledby="switch-artwork-title">
-  <div class="modal">
-    <h2 id="switch-artwork-title">Compléter les visuels Switch</h2>
-    <p id="switch-artwork-status" role="status"></p>
-    <label class="journal-checkbox"><input type="checkbox" id="switch-artwork-rename"> Utiliser les titres eShop français</label>
-    <label class="journal-checkbox"><input type="checkbox" id="switch-artwork-replace"> Remplacer aussi les images existantes</label>
-    <div id="switch-artwork-list"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-ghost" id="switch-artwork-close">Annuler</button>
-      <button type="button" class="btn btn-primary" id="switch-artwork-apply" disabled>Appliquer la sélection</button>
-    </div>
-  </div>
-</div>
 <div class="modal-overlay sheet-dialog hidden" id="global-search-overlay" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
   <div class="modal overview-modal">
     <h2 id="global-search-title">Rechercher dans les listes</h2>
@@ -834,11 +840,11 @@
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
-<script src="jtd-data.js?v=shared-sheet-128"></script>
+<script src="jtd-data.js?v=home-wishlist-1"></script>
 <script src="dialogs.js?v=scroll-lock"></script>
-<script src="digital.js?v=shared-sheet-128"></script>
-<script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=shared-sheet-128"></script>
+<script src="digital.js?v=collection-editors-1"></script>
+<script src="switch-artwork.js?v=shared-game-sheets-1"></script>
+<script src="app.js?v=shared-game-sheets-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
@@ -848,8 +854,8 @@
 <script src="journal.js?v=journal-archive-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=shared-sheet-128"></script>
-<script src="rgl-home.js?v=content-links-128"></script>
+<script src="collection-gallery.js?v=collection-editors-1"></script>
+<script src="rgl-home.js?v=arrival-cards-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

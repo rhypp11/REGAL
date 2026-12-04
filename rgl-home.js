@@ -143,15 +143,29 @@
     link.onclick=()=>navigate(key);
     heading.append(link);
     section.append(heading);
-    const sorted=[...items].sort((a,b)=>(a.date && a.date!=='TBD'?a.date:'9999').localeCompare(b.date && b.date!=='TBD'?b.date:'9999'));
-    for(const item of sorted.slice(0,3)){
+    const isArrivals = key === 'arrivals';
+    const dateKey = item => parseWishlistDate(item.date).key;
+    const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
+    const dateOrder = item => {
+      const parsed = parseWishlistDate(item.date);
+      if(parsed.priority > 0) return 2;
+      return parsed.key >= today ? 0 : 1;
+    };
+    const sorted = [...items].sort((a,b) => isArrivals
+      ? dateOrder(a)-dateOrder(b) || (dateOrder(a) === 1 ? dateKey(b).localeCompare(dateKey(a)) : dateKey(a).localeCompare(dateKey(b)))
+      : (a.date && a.date !== 'TBD' ? a.date : '9999').localeCompare(b.date && b.date !== 'TBD' ? b.date : '9999'));
+    for(const item of sorted.slice(0,isArrivals ? 2 : 3)){
       const row=document.createElement('button');
       row.type='button';
       row.className='rgl-preview-row';
-      const price=key==='arrivals' && item.prix!=null ? purchaseMoney(item) : '';
       const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
-      row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML([item.plateforme,price].filter(Boolean).join(' · '))+'</span>'+
-        (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+'</span>';
+      if(isArrivals){
+        row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+
+          escapeHTML(item.plateforme)+'</span><small>'+escapeHTML(arrivalDateLabel(item.date))+'</small></span>';
+      } else {
+        row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML(item.plateforme)+'</span>'+
+          (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+wishlistTagsHtml(item)+'</span>';
+      }
       row.onclick=()=>open(item.id);
       section.append(row);
     }
