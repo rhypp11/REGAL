@@ -19,8 +19,11 @@
   const content = document.getElementById('releases-content');
   const back = document.getElementById('releases-back');
   const home = document.getElementById('home-releases');
-  const homeList = document.getElementById('home-releases-list');
-  const wishlist = document.getElementById('wishlist-releases-open');
+  const wishlistRows = document.getElementById('wishlist-rows');
+  const homeLayout = matchMedia('(max-width:820px)');
+  const journal = document.getElementById('journal-releases');
+  const showJournal = window.RGL_RELEASES_JOURNAL && JOURNAL_ENABLED;
+  const entryFilters = {home:'collection',wishlist:'collection',journal:'play'};
   const dayFormat = new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:'UTC'});
   const precisions = {unknown:'À préciser', date:'Date', month:'Mois', year:'Année'};
   let route;
@@ -56,7 +59,7 @@
     return {
       release:examples.some(game => game.id === view.release) ? view.release : '',
       releaseFilter:Object.hasOwn(filters,view.releaseFilter) ? view.releaseFilter : 'all',
-      releaseFrom:view.releaseFrom === 'wishlist' ? 'wishlist' : 'home'
+      releaseFrom:view.releaseFrom === 'journal' && showJournal ? 'journal' : view.releaseFrom === 'wishlist' ? 'wishlist' : 'home'
     };
   }
 
@@ -70,7 +73,7 @@
   }
 
   function open(source, release = ''){
-    navigate({release,releaseFilter:source === 'wishlist' ? 'collection' : 'all',releaseFrom:source});
+    navigate({release,releaseFilter:entryFilters[source],releaseFrom:source});
   }
 
   function dateLabel(date){
@@ -103,10 +106,33 @@
     return button;
   }
 
-  function renderHome(){
-    const games = sortedReleases('all',true).slice(0,3);
-    homeList.replaceChildren(...games.map(row));
-    if (!games.length) homeList.innerHTML = '<p class="releases-muted">Aucune sortie à venir.</p>';
+  function renderReminder(panel,filter,limit){
+    const games = sortedReleases(filter,true).slice(0,limit);
+    const list = panel.querySelector('.releases-rows');
+    list.replaceChildren(...games.map(row));
+    if (!games.length) list.innerHTML = '<p class="releases-muted">Aucune sortie à venir.</p>';
+  }
+
+  function renderReminders(){
+    renderReminder(home,'collection',3);
+    if (showJournal) renderReminder(journal,'play',2);
+  }
+
+  function placeWishlistReminder(){
+    const mobileWishlist = document.querySelector('.rgl-preview-wishlist');
+    if (homeLayout.matches && !homeBoardView && mobileWishlist){
+      if (home.parentElement !== mobileWishlist) mobileWishlist.append(home);
+    } else if (home.nextElementSibling !== wishlistRows){
+      wishlistRows.before(home);
+    }
+  }
+
+  function bindReminder(panel,getSource){
+    panel.addEventListener('click',event => {
+      const row = event.target.closest('[data-release]');
+      if (row || event.target.closest('header button')) open(getSource(),row?.dataset.release);
+    });
+    panel.classList.remove('hidden');
   }
 
   function renderList(){
@@ -214,7 +240,7 @@
         form.querySelector('[role="alert"]').textContent = 'Le suivi n’a pas pu être enregistré sur cet appareil.';
         return;
       }
-      renderHome();
+      renderReminders();
       renderDetail(readReleases().find(item => item.id === game.id));
       content.querySelector('#releases-edit').focus();
       showToast('Suivi enregistré');
@@ -225,7 +251,8 @@
     route = readRoute(view || {});
     const game = readReleases().find(item => item.id === route.release);
     page.classList.toggle('releases-detail',!!game);
-    back.textContent = game ? '← Sorties' : route.releaseFrom === 'wishlist' ? '← Wishlist' : '← Accueil';
+    const originLabel = {home:'Accueil',wishlist:'Wishlist',journal:'Journal'}[route.releaseFrom];
+    back.textContent = game ? '← Sorties' : '← '+originLabel;
     if (game){
       document.title = game.name;
       renderDetail(game);
@@ -241,9 +268,9 @@
       const id = route.release;
       navigate({release:''},() => content.querySelector('[data-release="'+id+'"]'));
     } else {
-      const fromWishlist = route.releaseFrom === 'wishlist';
-      navigate({page:'home',boardView:fromWishlist ? 'wishlist' : null},() =>
-        document.getElementById(fromWishlist ? 'wishlist-releases-open' : 'home-releases-open'));
+      const source = route.releaseFrom;
+      navigate({page:source === 'journal' ? 'journal' : 'home',boardView:source === 'wishlist' ? 'wishlist' : null},() =>
+        document.getElementById(source === 'journal' ? 'journal-releases-open' : 'home-releases-open'));
     }
   };
   content.addEventListener('click',event => {
@@ -253,14 +280,14 @@
     if (filter) navigate({releaseFilter:filter.dataset.releaseFilter},() =>
       content.querySelector('[aria-pressed="true"]'));
   });
-  document.getElementById('home-releases-open').onclick = () => open('home');
-  homeList.addEventListener('click',event => {
-    const row = event.target.closest('[data-release]');
-    if (row) open('home',row.dataset.release);
-  });
-  wishlist.onclick = () => open('wishlist');
-  home.classList.remove('hidden');
-  wishlist.classList.remove('hidden');
-  renderHome();
-  window.RGLReleases = {readRoute,render};
+  bindReminder(home,() => homeBoardView === 'wishlist' ? 'wishlist' : 'home');
+  if (showJournal){
+    bindReminder(journal,() => 'journal');
+    document.querySelector('[data-journal-tab="release"]').classList.add('hidden');
+    document.querySelector('[data-journal-panel="release"]').classList.add('hidden');
+  }
+  homeLayout.addEventListener('change',placeWishlistReminder);
+  placeWishlistReminder();
+  renderReminders();
+  window.RGLReleases = {readRoute,render,placeWishlistReminder};
 })();

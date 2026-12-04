@@ -2666,7 +2666,7 @@ function addArrivalToCollection(id, draft){
 
 function resetWishlistOriginPicker(visible){
   const picker=document.getElementById('w-origin-picker');
-  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED);
+  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED || window.RGL_RELEASES_JOURNAL);
   picker.querySelector('[value="manual"]').checked=true;
   document.getElementById('w-release-picker').classList.add('hidden');
   document.getElementById('w-release-search').value='';

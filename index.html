@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_03.12.26-1">
+<meta name="regal-version" content="3_04.12.26-1">
 <meta name="regal-pull-request" content="131">
-<meta name="regal-build" content="6a21302fe59992020e258019">
+<meta name="regal-build" content="51f37ca60f3ccf7ad82de13e">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
 <link rel="stylesheet" href="rgl-home.css?v=shared-sheet-128">
 <link rel="stylesheet" href="journal.css?v=mobile-121">
-<link rel="stylesheet" href="releases.css?v=1">
+<link rel="stylesheet" href="releases.css?v=2">
 </head>
 <body>
 
@@ -193,13 +193,6 @@
         <div class="rgl-stat-pagination" role="group" aria-label="Choisir les statistiques"></div>
       </section>
       <div class="rgl-home-previews"></div>
-      <section id="home-releases" class="hidden" aria-labelledby="home-releases-title">
-        <header class="releases-heading">
-          <h2 id="home-releases-title">Prochaines sorties</h2>
-          <button type="button" class="btn btn-ghost" id="home-releases-open" aria-label="Voir toutes les sorties">Voir tout</button>
-        </header>
-        <div id="home-releases-list" class="releases-rows"></div>
-      </section>
     </div>
     <div class="home-boards show-arrivals" id="home-boards">
 
@@ -220,7 +213,13 @@
           </div>
           <button class="board-add-btn" id="add-wishlist-btn">+ Ajouter</button>
         </div>
-        <button type="button" class="btn btn-ghost hidden" id="wishlist-releases-open">Prochaines sorties <span aria-hidden="true">›</span></button>
+        <section id="home-releases" class="hidden" aria-labelledby="home-releases-title">
+          <header class="releases-heading">
+            <h2 id="home-releases-title">Prochaines sorties</h2>
+            <button type="button" class="btn btn-ghost" id="home-releases-open" aria-label="Voir les sorties de la collection">Voir tout</button>
+          </header>
+          <div id="home-releases-list" class="releases-rows"></div>
+        </section>
         <div class="board-rows" id="wishlist-rows"></div>
       </section>
 
@@ -757,6 +756,13 @@
   </aside>
   <div class="journal-layout" id="journal-layout" data-tab="completed" data-side="backlog">
     <section class="journal-panel" data-journal-panel="completed" data-journal-drop="completed">
+      <section id="journal-releases" class="hidden" aria-labelledby="journal-releases-title">
+        <header class="releases-heading">
+          <h2 id="journal-releases-title">À venir · Pour jouer</h2>
+          <button type="button" class="btn btn-ghost" id="journal-releases-open" aria-label="Voir les sorties pour jouer">Voir tout</button>
+        </header>
+        <div id="journal-releases-list" class="releases-rows"></div>
+      </section>
       <div id="journal-completed"></div>
     </section>
     <aside class="journal-side" aria-label="Backlog et sorties">
@@ -782,11 +788,12 @@
 </div>
 
 <script>
-  window.REGAL_JOURNAL_ENABLED = false;
   window.RGL_GALLERY_ENABLED = true;
   window.JTD_PREVIEW_MODE =
     (location.hostname === 'jtd-preview-rhypp11.web.app' || location.hostname === 'jtd-sandbox-rhypp11.web.app') ||
     (location.hostname.includes('--') && location.hostname.endsWith('.web.app'));
+  window.RGL_RELEASES_JOURNAL = window.JTD_PREVIEW_MODE;
+  window.REGAL_JOURNAL_ENABLED = window.RGL_RELEASES_JOURNAL;
 </script>
 <div class="modal-overlay sheet-dialog hidden" id="deku-import-overlay" role="dialog" aria-modal="true" aria-labelledby="deku-import-title"><div class="modal deku-import-modal">
 <h2 id="deku-import-title">Importer Deku Deals</h2>
@@ -852,19 +859,19 @@
 <script src="dialogs.js?v=scroll-lock"></script>
 <script src="digital.js?v=shared-sheet-128"></script>
 <script src="switch-artwork.js?v=home-sheet-1"></script>
-<script src="app.js?v=releases-sandbox-1"></script>
+<script src="app.js?v=releases-sandbox-2"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=sale-cards-37"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-archive-1"></script>
+<script src="journal.js?v=releases-journal-2"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=shared-sheet-128"></script>
-<script src="rgl-home.js?v=content-links-128"></script>
-<script src="releases.js?v=1"></script>
+<script src="rgl-home.js?v=releases-journal-2"></script>
+<script src="releases.js?v=2"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

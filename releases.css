@@ -7,10 +7,19 @@
 }
 #page-releases.releases-detail { max-width:776px; }
 #page-releases h1 { margin:12px 0 16px; font-size:clamp(28px,4vw,48px); line-height:1.12; }
-#page-releases h2, #home-releases h2 { margin:0; }
-#page-releases .btn, #home-releases-open, #wishlist-releases-open { min-height:44px; }
-#home-releases { margin-top:var(--ui-space-5); min-width:0; }
-#wishlist-releases-open { margin-block:0 var(--ui-space-2); }
+#page-releases h2, #home-releases h2, #journal-releases h2 { margin:0; }
+#page-releases .btn, .releases-heading .btn { min-height:44px; }
+#home-releases, #journal-releases {
+  min-width:0;
+  margin-bottom:var(--ui-space-4);
+  padding-bottom:var(--ui-space-4);
+  border-bottom:1px solid var(--ui-border);
+}
+.rgl-preview-wishlist #home-releases {
+  margin:var(--ui-space-3) 0 0;
+  padding:0;
+  border-bottom:0;
+}
 .releases-heading, .releases-filters, .releases-actions, .releases-tags {
   display:flex;
   align-items:center;
@@ -18,7 +27,7 @@
   gap:8px;
 }
 .releases-heading { justify-content:space-between; margin-block-end:8px; }
-#home-releases h2 { font-size:16px; }
+#home-releases h2, #journal-releases h2 { font-size:16px; }
 .releases-filters button[aria-pressed="true"] {
   background:color-mix(in srgb,var(--teal) 18%,var(--ui-surface));
   border-color:var(--teal);

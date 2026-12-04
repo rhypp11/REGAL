@@ -12,9 +12,9 @@
   const criteria = ['Histoire','Gameplay','Visuel','Durée de vie','Musique'];
   const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
   const previewEntries = [
-    {id:'journal-demo-1',group:'completed',name:'Les Jardins d’Aster',platform:'Switch 2',date:'2026-03-21',format:'physical',mode:'solo',completion:'finished',notes:['A','S','S','A','S+'],feeling:'gem',comment:'La musique du dernier chapitre.'},
+    {id:'journal-demo-1',group:'completed',name:window.RGL_RELEASES_JOURNAL ? 'Les Vergers d’Opale' : 'Les Jardins d’Aster',platform:'Switch 2',date:'2026-03-21',format:'physical',mode:'solo',completion:'finished',notes:['A','S','S','A','S+'],feeling:'gem',comment:'La musique du dernier chapitre.'},
     {id:'journal-demo-2',group:'completed',name:'Chroniques du phare',platform:'PC',date:'2022-08-15',estimated:true,format:'digital',mode:'online',completion:'hundred',notes:['','A','S','B','A'],feeling:'love'},
-    {id:'journal-demo-3',group:'playing',name:'Échos de cristal',platform:'PC',format:'digital'},
+    {id:'journal-demo-3',group:'playing',name:window.RGL_RELEASES_JOURNAL ? 'L’Atelier des brumes' : 'Échos de cristal',platform:'PC',format:'digital'},
     {id:'journal-demo-4',group:'backlog',name:'Les Montagnes d’Ambre',platform:'Switch 2',precision:'Suggéré par Camille',format:'physical'},
     {id:'journal-demo-5',group:'release',name:'La Traversée de Solaria',platform:'PC',date:'2027-02-12',format:'digital'}
   ].map((entry,index)=>({...entry,image:new URL('preview-assets/'+['garden','lighthouse','mountains'][index%3]+'.svg',location.href).href}));
@@ -44,7 +44,8 @@
     return entry && {id:entry.id,date:dateLabel(entry),result:completions[entry.completion] || completions.finished};
   };
   window.getJournalReleases=()=>records().filter(entry=>entry?.group==='release').map(entry=>({id:entry.id,nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit,date:entry.date}));
-  const searchLocations={completed:'Terminé',playing:'En cours',backlog:'À faire',release:'Sorties'};
+  const searchLocations={completed:'Terminé',playing:'En cours',backlog:'À faire'};
+  if(!window.RGL_RELEASES_JOURNAL) searchLocations.release='Sorties';
   window.getJournalSearchEntries=()=>records().filter(entry=>entry && Object.hasOwn(searchLocations,entry.group)).map(withPurchaseIdentity).map(entry=>({
     id:entry.id,nom:entry.name,plateforme:entry.platform,searchSupport:formats[entry.format]||'',location:searchLocations[entry.group]
   }));
