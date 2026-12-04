@@ -56,7 +56,16 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
         const stats=await page.locator('#rgl-home-overview').boundingBox();
         const boards=await page.locator('#home-boards').boundingBox();
-        assert.ok(stats.x+stats.width < boards.x);
+        const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
+          y:card.getBoundingClientRect().y,
+          background:getComputedStyle(card).backgroundImage
+        })));
+        assert.ok(stats.y+stats.height <= boards.y && stats.x===boards.x && stats.width===boards.width);
+        assert.equal(new Set(cards.map(card=>card.y)).size,1);
+        assert.equal(new Set(cards.map(card=>card.background)).size,3);
+        const arrivals=await page.locator('#arrivals-board').boundingBox();
+        const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
+        assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
