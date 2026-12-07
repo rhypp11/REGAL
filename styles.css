@@ -296,25 +296,9 @@ a {
   position: relative;
 }
 
-.profile-menu-avatar-edit-btn {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-
-.profile-menu-avatar-edit-btn:hover {
-  color: var(--teal);
-  border-color: var(--teal);
-}
-
 .profile-menu-name-input {
-  flex: 1;
+  width: 100%;
+  min-height: 44px;
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -3069,16 +3053,6 @@ input[type="date"] {
   height: 22px;
 }
 
-.profile-menu-avatar-edit-btn {
-  width: 24px;
-  height: 24px;
-  right: -4px;
-  bottom: -4px;
-  font-size: 13px;
-  border: 0;
-  box-shadow: 0 3px 10px rgba(0,0,0,.35);
-}
-
 .search-wrap svg {
   stroke-width: 2;
 }
@@ -3182,11 +3156,6 @@ input[type="date"] {
   width: 20px;
   height: 20px;
   display: block;
-}
-
-.profile-menu-avatar-edit-btn svg {
-  width: 14px;
-  height: 14px;
 }
 
 .profile-menu-item-label {

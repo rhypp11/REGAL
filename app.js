@@ -23,11 +23,11 @@ const PREVIEW_SEED = {
   ],
   arrivals:[{id:'test-arrival',nom:'Arrivage — Test',plateforme:'Switch 2',prix:49.99,date:'2026-11-20',source:'Test',image:null}],
   wishlist:[
-    {id:'test-wish',nom:'Wishlist — Test 2027',plateforme:'PC',prix:null,date:'2027',source:'Test',image:null},
+    {id:'test-wish',nom:'Wishlist — Test 2027',plateforme:'PC',prix:null,date:'2027',source:'Test',image:null,wishlistTags:['play']},
     {id:'test-wish-nov-12',nom:'Avant dans l’alphabet — Test du 12',plateforme:'Switch 2',date:'2026-11-12',image:null},
     {id:'test-wish-nov-5',nom:'Plus tard dans l’alphabet — Test du 5',plateforme:'Switch 2',date:'2026-11-05',image:null},
     {id:'test-wish-year',nom:'Wishlist — Test 2026',plateforme:'PC',date:'2026',image:null},
-    {id:'test-wish-tbd',nom:'Wishlist — Test TBD',plateforme:'PC',date:'TBD',image:null},
+    {id:'test-wish-tbd',nom:'Wishlist — Test TBD',plateforme:'PC',date:'TBD',image:null,wishlistTags:['collection','play']},
     {id:'test-wish-released',nom:'Déjà sorti — Test',plateforme:'Switch 2',date:'2026-09-17',image:null}
   ]
 };
@@ -125,6 +125,12 @@ function loadPreviewData(){
   window.JTDMigratePreviewPokedex = !hasPreviewSnapshot();
   const initial = JTDData.normalizeData({...PREVIEW_SEED,
     games:HAS_PREVIEW_COLLECTION_DEMO ? [...PREVIEW_SEED.games,...buildPreviewCollectionDemo(),...digitalPreviewGames()] : PREVIEW_SEED.games,
+    arrivals:HAS_PREVIEW_COLLECTION_DEMO ? [
+      ...PREVIEW_SEED.arrivals,
+      {id:'test-arrival-atelier',nom:'Le Dernier Atelier',plateforme:'Switch 2',prix:49.99,date:'2026-12-11',source:'Boutique démo'},
+      {id:'test-arrival-archipel',nom:'L’Archipel oublié',plateforme:'PlayStation 5',prix:59.99,date:'2026-12-18',source:'Enseigne démo'},
+      {id:'test-arrival-aster',nom:'Les Jardins d’Aster',plateforme:'Switch 2',prix:54.99,date:'2027-01-08',source:'Boutique démo'}
+    ] : PREVIEW_SEED.arrivals,
     digitalAccounts:HAS_PREVIEW_COLLECTION_DEMO ? digitalPreviewAccounts() : [],
     profileName:'Mode test'});
   return previewData = HAS_PREVIEW_COLLECTION_DEMO ? decoratePreviewData(initial) : initial;
@@ -216,7 +222,8 @@ function profileInitials(){
 function renderProfileAvatar(){
   const initials = profileInitials();
   document.querySelectorAll('[data-avatar-img]').forEach(el => {
-    el.src = PROFILE_AVATAR || '';
+    if(PROFILE_AVATAR) el.src = PROFILE_AVATAR;
+    else el.removeAttribute('src');
     el.classList.toggle('hidden', !PROFILE_AVATAR);
   });
   document.querySelectorAll('[data-avatar-initials]').forEach(el => {
@@ -226,23 +233,26 @@ function renderProfileAvatar(){
   document.querySelectorAll('[data-avatar-fallback]').forEach(el => {
     el.classList.toggle('hidden', !!PROFILE_AVATAR || !!initials);
   });
-  const nameInput = document.getElementById('profile-name-input');
-  if(nameInput && document.activeElement !== nameInput) nameInput.value = PROFILE_NAME;
+  document.getElementById('profile-menu-name').textContent = PROFILE_NAME || 'Profil';
 }
 function resizeImageToDataUrl(file, size){
   return new Promise((resolve, reject) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const scale = Math.max(size / img.width, size / img.height);
-      const w = img.width * scale, h = img.height * scale;
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      URL.revokeObjectURL(url);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(size / img.width, size / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch(error){ reject(error); }
     };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+    img.src = url;
   });
 }
 
@@ -1747,6 +1757,7 @@ function contextSummaryHtml(item, type){
   return `<div class="context-summary-values">
     <span><small>Date de sortie</small><strong>${escapeHTML(dateLabel)}</strong></span>
     <span><small>Lien</small><strong>${linkLabel}</strong></span>
+    <span><small>Suivi</small><strong>${JTDData.wishlistTags(item).map(tag=>WISHLIST_TAG_LABELS[tag]).join(' · ')}</strong></span>
   </div><button type="button" class="context-edit-btn" title="Modifier la wishlist" aria-label="Modifier la wishlist">${contextEditIcon()}</button>`;
 }
 
@@ -1834,7 +1845,7 @@ function setGameSheetViewing(viewing){
     setContextEditor('f',null,'purchase',false);
     if(editingCollection==='games' && editingId && !convertingArrivalId){
       setIdentityEditor('f',null,false);
-      document.getElementById('f-image-options').open=true;
+      document.getElementById('f-image-options').open = !window.RGL_GALLERY_ENABLED;
     }
   }
   document.getElementById('modal-overlay').classList.toggle('game-sheet-viewing', viewing);
@@ -1933,7 +1944,7 @@ function openModal(id, collection = 'games', content = null){
   document.getElementById('f-image-fit').value = editingId && items.find(x => x.id === editingId)?.imageFit === 'cover' ? 'cover' : 'contain';
   updateImagePreview();
   const identityItem = editingId ? items.find(x => x.id === editingId) : null;
-  document.getElementById('f-image-options').open = false;
+  document.getElementById('f-image-options').open = !window.RGL_GALLERY_ENABLED && !editingId;
   fillArtworkFields('f',identityItem);
   openDigitalFields(identityItem, content);
   const quickAdd = !editingId && editingCollection === 'games' && document.getElementById('f-content-type').value === 'game';
@@ -1946,7 +1957,7 @@ function openModal(id, collection = 'games', content = null){
   window.RGLGallery?.sheet(editingCollection === 'games' ? identityItem : null);
   document.getElementById('save-btn').textContent = editingId ? 'Enregistrer' : 'Ajouter';
   openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
-  if(!editingId) document.getElementById('f-nom').focus();
+  if(!editingId) document.getElementById(window.RGL_GALLERY_ENABLED?'modal-title':'f-nom').focus({preventScroll:true});
 }
 
 function closeModal(){
@@ -2099,8 +2110,8 @@ function renderHomeStats(){
 /* ---------- Accueil : Arrivages & Wishlist ---------- */
 
 
-function boardThumb(item){
-  item = purchaseArtwork(item);
+function boardThumb(item, preferSquare = false){
+  item = purchaseArtwork(item,preferSquare);
   const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
   const logo = getPlatformLogo(item.plateforme);
   const color = getPlatformColor(item.plateforme);
@@ -2110,6 +2121,11 @@ function boardThumb(item){
   const image = safeURL(item.image, true);
   return `<div class="board-thumb${gameImageClass(item)}"><span class="board-image-fallback${image ? ' hidden' : ''}">${fallback}</span>${image ? gameImageHtml(item, '', true, 'lazy') : ''}</div>`;
 }
+
+document.querySelectorAll('[data-sheet-icon]').forEach(heading=>{
+  const icon = document.querySelector(heading.dataset.sheetIcon);
+  if(icon) heading.prepend(icon.cloneNode(true));
+});
 
 function calendarDayHtml(date, opts = {}){
   const raw = String(date || '').trim();
@@ -2148,11 +2164,12 @@ function isBoardSheetViewing(prefix){
   return document.getElementById(prefix+'-back-btn').closest('.sheet-dialog').classList.contains('board-sheet-viewing');
 }
 function openBoardSheetFields(prefix){
+  document.getElementById(prefix+'-image-options').open=false;
   window.JTDDialogs.clearErrors(document.getElementById(prefix+'-back-btn').closest('.sheet-dialog'));
   setIdentityEditor(prefix,null,false);
   setContextEditor(prefix,null,prefix==='a' ? 'arrival' : 'wishlist',false);
   setBoardSheetViewing(prefix,false);
-  document.getElementById(prefix+'-nom').focus();
+  document.getElementById(prefix==='a'?'arrival-modal-title':'wishlist-modal-title').focus({preventScroll:true});
 }
 function boardSheetActions(prefix, item){
   const slot = document.getElementById(prefix+'-sheet-actions');
@@ -2168,30 +2185,29 @@ function boardSheetActions(prefix, item){
   ]));
 }
 
-function mountBoardRowActions(row, id, label, kind){
-  const arrival = kind === 'arrival';
-  const prefix = arrival ? 'a' : 'w';
-  const open = () => arrival ? openArrivalModal(id) : openWishlistModal(id);
+function mountWishlistRowActions(row, id, label, catalogue){
+  const open = () => openWishlistModal(id);
   const primary = document.createElement('button');
   primary.type = 'button';
   primary.className = 'board-row-open';
-  primary.setAttribute('aria-label',label);
-  primary.dataset.dialogTrigger = kind+':'+id;
-  const run = selector => {open();document.querySelector(selector).click();};
+  primary.setAttribute('aria-label','Modifier '+label);
+  primary.dataset.dialogTrigger = (catalogue?'catalogue:':'wishlist:')+id;
   const menu = sheetActions([
-    ['Modifier la fiche', () => {
-      open();
-      openBoardSheetFields(prefix);
-    }, null, 'edit'],
-    [arrival ? 'Réceptionner' : 'Commander', () => run(arrival ? '#a-received-btn' : '#w-order-btn'), null, 'transfer'],
-    ['Supprimer', () => {open(); (arrival ? deleteArrival : deleteWishlist)();}, null, 'delete']
+    ['Modifier la fiche', () => {open();openBoardSheetFields('w');}, null, 'edit'],
+    ['Commander', () => {open();document.getElementById('w-order-btn').click();}, null, 'transfer'],
+    ['Supprimer', () => {open();deleteWishlist();}, null, 'delete']
   ]);
   menu.classList.add('board-row-actions');
-  menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label.replace(/^Modifier (?:l’arrivage : )?/, ''));
+  menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label);
   row.append(primary,menu);
   row.addEventListener('click',event=>{
     if(!event.target.closest('.board-row-actions,.board-link')) open();
   });
+}
+
+function arrivalDateLabel(date){
+  const raw = String(date || '').trim();
+  return raw ? parseWishlistDate(raw).label : 'Date à préciser';
 }
 
 function arrivalRowHtml(item, showSource){
@@ -2206,14 +2222,18 @@ function arrivalRowHtml(item, showSource){
   const purchaseHtml = purchaseBits.length
     ? `<div class="arrival-purchase">${purchaseBits.join('<span class="arrival-meta-sep">·</span>')}</div>`
     : '';
+  const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
       ${calendarDayHtml(item.date)}
-      ${boardThumb(item)}
-      <div class="board-info">
-        <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
-        <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
-        ${purchaseHtml}
+      <div class="arrival-card">
+        <button type="button" class="board-row-open" aria-label="${escapeHTML(label)}" data-dialog-trigger="arrival:${escapeHTML(item.id)}"></button>
+        ${boardThumb(item,window.RGL_GALLERY_ENABLED)}
+        <div class="board-info">
+          <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
+          <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
+          ${purchaseHtml}
+        </div>
       </div>
     </div>`;
 }
@@ -2265,10 +2285,9 @@ function renderArrivals(){
     </section>
   `).join('');
 
-  const arrivalNames = new Map(ARRIVALS.map(item=>[item.id,[item.nom,item.plateforme].filter(Boolean).join(' · ')]));
   container.querySelectorAll('.board-row').forEach(row => {
     const id = row.dataset.id;
-    mountBoardRowActions(row,id,'Modifier l’arrivage : '+arrivalNames.get(id),'arrival');
+    row.querySelector('.board-row-open').addEventListener('click', () => openArrivalModal(id));
     row.addEventListener('dragstart', () => {
       homeDragArrivalId = id;
       row.classList.add('dragging');
@@ -2383,16 +2402,40 @@ function comparePendingWishlistItems(a, b){
   return da.priority - db.priority || da.key.localeCompare(db.key) || (a.nom || '').localeCompare(b.nom || '');
 }
 
-function renderWishlist(){
-  const container = document.getElementById('wishlist-rows');
-  if(!container) return;
-  container.innerHTML = "";
+const WISHLIST_TAG_LABELS = {collection:'Collection',play:'À jouer'};
+const wishlistViews = [
+  {rows:document.getElementById('wishlist-rows'),filter:'all',catalogue:false},
+  ...(JOURNAL_ENABLED && window.RGL_GALLERY_ENABLED
+    ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'play',catalogue:true}] : [])
+];
+for(const view of wishlistViews){
+  const filters=view.rows.previousElementSibling.querySelectorAll('button');
+  for(const button of filters) button.addEventListener('click', () => {
+    view.filter = button.dataset.wishlistFilter || button.dataset.catalogueFilter;
+    filters.forEach(filter => filter.setAttribute('aria-pressed',String(filter === button)));
+    renderWishlistView(view);
+  });
+}
 
+function wishlistTagsHtml(item){
+  return '<span class="wishlist-tags">'+JTDData.wishlistTags(item).map(tag =>
+    '<span data-wishlist-tag="'+tag+'">'+WISHLIST_TAG_LABELS[tag]+'</span>'
+  ).join('')+'</span>';
+}
+
+function renderWishlist(){
   renderHomeStats();
   wireWishlistDropZone();
+  wishlistViews.forEach(renderWishlistView);
+}
 
-  if(WISHLIST.length === 0){
-    container.innerHTML = `<div class="board-empty">La wishlist est vide pour l'instant.</div>`;
+function renderWishlistView({rows:container,filter,catalogue}){
+  container.replaceChildren();
+  const items = filter === 'all' ? WISHLIST : WISHLIST.filter(item => JTDData.wishlistTags(item).includes(filter));
+  if(items.length === 0){
+    container.innerHTML = WISHLIST.length
+      ? '<div class="board-empty">Aucun jeu dans cette vue.</div>'
+      : '<div class="board-empty">La wishlist est vide pour l’instant.</div>';
     return;
   }
 
@@ -2406,8 +2449,8 @@ function renderWishlist(){
     row.className = 'board-row' + (released ? ' wishlist-row-released' : '');
     row.dataset.id = item.id;
     row.style.setProperty('--spine', color);
-    row.draggable = true;
-    row.title = 'Glisse ce jeu vers les Arrivages pour le basculer';
+    row.draggable = !catalogue;
+    if(!catalogue) row.title = 'Glisse ce jeu vers les Arrivages pour le basculer';
     const linkHtml = safeURL(item.lien)
       ? `<a class="board-link" href="${escapeHTML(safeURL(item.lien))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(item.lien)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5"></path><path d="m10 14 10-10"></path><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"></path></svg><span>Voir le lien</span></a>`
       : '';
@@ -2423,10 +2466,12 @@ function renderWishlist(){
       <div class="board-info">
         <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
         <div class="board-plat">${platIconHtml}<span>${escapeHTML(item.plateforme)}</span>${releaseDateHtml}</div>
+        ${wishlistTagsHtml(item)}
       </div>
       ${linkHtml}
     `;
-    mountBoardRowActions(row,item.id,'Modifier '+item.nom,'wishlist');
+    mountWishlistRowActions(row,item.id,item.nom,catalogue);
+    if(catalogue) return row;
     row.addEventListener('dragstart', () => {
       homeDragWishlistId = item.id;
       row.classList.add('dragging');
@@ -2440,8 +2485,8 @@ function renderWishlist(){
     return row;
   }
 
-  const pending = WISHLIST.filter(w => !wishlistIsReleased(w.date));
-  const released = WISHLIST.filter(w => wishlistIsReleased(w.date));
+  const pending = items.filter(w => !wishlistIsReleased(w.date));
+  const released = items.filter(w => wishlistIsReleased(w.date));
 
   const sortedPending = [...pending].sort(comparePendingWishlistItems);
   const sortedReleased = [...released].sort((a,b) => parseWishlistDate(b.date).key.localeCompare(parseWishlistDate(a.date).key));
@@ -2541,6 +2586,7 @@ document.querySelectorAll('.date-mode').forEach(group => {
 /* ----- Modal Arrivage ----- */
 
 function openArrivalModal(id){
+  document.getElementById('a-image-options').open=false;
   editingArrivalId = id || null;
   convertingWishlistId = null; // ouverture normale (pas une bascule depuis la wishlist)
   const identityItem = editingArrivalId ? ARRIVALS.find(x => x.id === editingArrivalId) : null;
@@ -2568,7 +2614,7 @@ function openArrivalModal(id){
   setContextEditor('a', identityItem, 'arrival', !!editingArrivalId);
   boardSheetActions('a',identityItem);
   openBoardEditor('arrival-modal-overlay', 'a', dismissArrivalModal);
-  document.getElementById(editingArrivalId ? 'a-back-btn' : 'a-nom').focus();
+  (editingArrivalId ? document.getElementById('a-back-btn') : title).focus({preventScroll:true});
 }
 
 function dismissArrivalModal(){
@@ -2598,7 +2644,8 @@ function saveArrivalModal(){
   const fields = {nom, plateforme, date, prix, source, collector, japanese, image, imageFit, ...artwork};
   const ordered = !!convertingWishlistId;
   if(ordered){
-    if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, fields)) return;
+    const wishlistItem = WISHLIST.find(item => item.id === convertingWishlistId);
+    if(!commitBoardTransfer('wishlist', 'arrivals', convertingWishlistId, {...fields,wishlistTags:JTDData.wishlistTags(wishlistItem)})) return;
     renderWishlist();
   } else {
     const previous = ARRIVALS;
@@ -2615,7 +2662,12 @@ function saveArrivalModal(){
     openArrivalModal(editingArrivalId);
     showToast('Modifications enregistrées.');
   } else closeArrivalModal();
-  if(ordered){ setHomeBoard('arrivals'); goToPage('home'); showToast(`« ${nom} » ajouté aux arrivages.`); }
+  if(ordered){
+    if(navigationPage==='journal' && window.RGL_GALLERY_ENABLED) homeBoardView='arrivals';
+    setHomeBoard('arrivals');
+    goToPage('home');
+    showToast(`« ${nom} » ajouté aux arrivages.`);
+  }
 }
 
 function deleteArrival(){
@@ -2666,7 +2718,8 @@ function addArrivalToCollection(id, draft){
 
 function resetWishlistOriginPicker(visible){
   const picker=document.getElementById('w-origin-picker');
-  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED);
+  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED || !window.getJournalReleases?.().length);
+  picker.open=false;
   picker.querySelector('[value="manual"]').checked=true;
   document.getElementById('w-release-picker').classList.add('hidden');
   document.getElementById('w-release-search').value='';
@@ -2701,13 +2754,21 @@ document.getElementById('w-release-results').addEventListener('click',event=>{
   document.getElementById('w-save-btn').focus();
 });
 
-function openWishlistModal(id){
+const wishlistTagInputs = [...document.querySelectorAll('.wishlist-tag-fields input')];
+function setWishlistTagFields(item){
+  const tags = JTDData.wishlistTags(item);
+  for(const input of wishlistTagInputs) input.checked = tags.includes(input.value);
+}
+
+function openWishlistModal(id, defaultTag){
+  document.getElementById('w-image-options').open=false;
   editingWishlistId = id || null;
   convertingArrivalToWishlistId = null; // ouverture normale (pas une bascule depuis les arrivages)
   const identityItem = editingWishlistId ? WISHLIST.find(x => x.id === editingWishlistId) : null;
   if(editingWishlistId && !identityItem) return;
   resetWishlistOriginPicker(!editingWishlistId);
   fillIdentityFields('w', identityItem || {});
+  setWishlistTagFields(identityItem || (defaultTag ? {wishlistTags:[defaultTag]} : null));
   document.getElementById('w-save-btn').textContent = editingWishlistId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('wishlist-modal-title');
   const orderBtn = document.getElementById('w-order-btn');
@@ -2728,7 +2789,7 @@ function openWishlistModal(id){
   setContextEditor('w', identityItem, 'wishlist', !!editingWishlistId);
   boardSheetActions('w',identityItem);
   openBoardEditor('wishlist-modal-overlay', 'w', dismissWishlistModal);
-  document.getElementById(editingWishlistId ? 'w-back-btn' : 'w-nom').focus();
+  (editingWishlistId ? document.getElementById('w-back-btn') : title).focus({preventScroll:true});
 }
 
 function dismissWishlistModal(){
@@ -2752,8 +2813,10 @@ function saveWishlistModal(){
   const date = getFlexibleDate('w');
   if(document.querySelector('[data-date-mode="w"]').dataset.currentMode==='month' && date && !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(date)){window.JTDDialogs.error('w-month','Indique un mois valide.');return;}
   const lien = document.getElementById('w-lien').value.trim() || null;
+  const wishlistTags = wishlistTagInputs.filter(input => input.checked).map(input => input.value);
+  if(!wishlistTags.length){ window.JTDDialogs.error('w-tag-collection','Choisis au moins un suivi.'); return; }
 
-  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, ...artwork};
+  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, wishlistTags, ...artwork};
   if(convertingArrivalToWishlistId){
     if(!commitBoardTransfer('arrivals', 'wishlist', convertingArrivalToWishlistId, fields)) return;
     renderArrivals();
@@ -2797,6 +2860,7 @@ function deleteWishlist(){
 }
 
 function moveWishlistToArrivals(id, draft){
+  document.getElementById('a-image-options').open=false;
   const item = draft || WISHLIST.find(x => x.id === id);
   if(!item) return;
 
@@ -2817,6 +2881,7 @@ function moveWishlistToArrivals(id, draft){
 }
 
 function moveArrivalToWishlist(id){
+  document.getElementById('w-image-options').open=false;
   const item = ARRIVALS.find(x => x.id === id);
   if(!item) return;
 
@@ -2824,6 +2889,7 @@ function moveArrivalToWishlist(id){
   editingWishlistId = null;
   resetWishlistOriginPicker(false);
   fillIdentityFields('w', item);
+  setWishlistTagFields(item);
 
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);
@@ -2873,6 +2939,9 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 /* Un clic en dehors de la fenêtre d'édition d'un arrivage ne la ferme plus (évite les pertes accidentelles) */
 
 document.getElementById('add-wishlist-btn').addEventListener('click', () => openWishlistModal(null));
+document.getElementById('add-journal-wishlist').addEventListener('click', () => {
+  openWishlistModal(null,wishlistViews.find(view=>view.catalogue).filter === 'collection' ? 'collection' : 'play');
+});
 document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));
 document.getElementById('w-save-btn').addEventListener('click', saveWishlistModal);
 document.getElementById('w-back-btn').addEventListener('click', closeWishlistModal);
@@ -3156,44 +3225,105 @@ function downloadCollectionSnapshot(){
 }
 
 document.getElementById('collection-export-btn').addEventListener('click', downloadCollectionSnapshot);
-document.getElementById('profile-menu-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  document.getElementById('profile-menu').classList.toggle('hidden');
+const profileMenu = document.getElementById('profile-menu');
+const profileMenuButton = document.getElementById('profile-menu-btn');
+const profileEditButton = document.getElementById('profile-edit-btn');
+const profileEditor = document.getElementById('profile-editor');
+const profileNameInput = document.getElementById('profile-name-input');
+const profileAvatarInput = document.getElementById('profile-avatar-input');
+const profileAvatarPreview = document.getElementById('profile-avatar-preview');
+const profileSaveButton = document.getElementById('profile-edit-save');
+let profileDraft = null;
+
+function showProfileEditorError(message = ''){
+  const note = document.getElementById('profile-editor-error');
+  note.textContent = message;
+  note.classList.toggle('hidden',!message);
+}
+
+function showProfileAvatarPreview(avatar){
+  if(avatar) profileAvatarPreview.src = avatar;
+  else profileAvatarPreview.removeAttribute('src');
+  profileAvatarPreview.classList.toggle('hidden',!avatar);
+}
+
+function closeProfileEditor(restoreFocus = false){
+  profileDraft = null;
+  profileEditor.classList.add('hidden');
+  profileEditButton.closest('.profile-menu-header').classList.remove('hidden');
+  profileAvatarInput.value = '';
+  showProfileAvatarPreview(null);
+  if(restoreFocus) profileEditButton.focus();
+}
+
+function setProfileMenu(open){
+  closeProfileEditor();
+  profileMenu.classList.toggle('hidden',!open);
+  profileMenuButton.setAttribute('aria-expanded',String(open));
+}
+
+profileMenuButton.addEventListener('click', () => setProfileMenu(profileMenu.classList.contains('hidden')));
+profileMenu.addEventListener('click', event => {
+  if(event.target.closest('.profile-menu-item')) setProfileMenu(false);
 });
-document.getElementById('profile-menu').addEventListener('click', (e) => {
-  if(e.target.closest('.profile-menu-item')) document.getElementById('profile-menu').classList.add('hidden');
+document.addEventListener('click', event => {
+  if(!profileMenu.classList.contains('hidden') && !event.target.closest('.profile-menu-wrap')) setProfileMenu(false);
 });
-document.addEventListener('click', (e) => {
-  const menu = document.getElementById('profile-menu');
-  if(!menu.classList.contains('hidden') && !e.target.closest('.profile-menu-wrap')){
-    menu.classList.add('hidden');
+document.addEventListener('keydown', event => {
+  if(event.key !== 'Escape' || profileMenu.classList.contains('hidden')) return;
+  if(profileDraft) closeProfileEditor(true);
+  else {
+    setProfileMenu(false);
+    profileMenuButton.focus();
   }
-});
-document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape') document.getElementById('profile-menu').classList.add('hidden');
 });
 
-document.getElementById('profile-name-input').addEventListener('click', (e) => e.stopPropagation());
-document.getElementById('profile-name-input').addEventListener('change', (e) => {
-  PROFILE_NAME = e.target.value.trim();
-  saveProfile();
-  renderProfileAvatar();
+profileEditButton.addEventListener('click', () => {
+  profileDraft = {avatar:PROFILE_AVATAR,generation:window.JTDAccountGeneration,file:null};
+  profileNameInput.value = PROFILE_NAME;
+  showProfileAvatarPreview(PROFILE_AVATAR);
+  showProfileEditorError();
+  profileSaveButton.disabled = false;
+  profileEditButton.closest('.profile-menu-header').classList.add('hidden');
+  profileEditor.classList.remove('hidden');
+  profileNameInput.focus();
 });
-document.getElementById('profile-avatar-edit-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  document.getElementById('profile-avatar-input').click();
-});
-document.getElementById('profile-avatar-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  try{
-    PROFILE_AVATAR = await resizeImageToDataUrl(file, 160);
-    saveProfile();
-    renderProfileAvatar();
-  }catch(err){
-    console.error('Impossible de traiter cette image', err);
+document.getElementById('profile-edit-cancel').addEventListener('click', () => closeProfileEditor(true));
+document.getElementById('profile-avatar-edit-btn').addEventListener('click', () => profileAvatarInput.click());
+profileAvatarInput.addEventListener('change', async () => {
+  const draft = profileDraft;
+  const file = profileAvatarInput.files[0];
+  profileAvatarInput.value = '';
+  if(!draft || !file) return;
+  draft.file = file;
+  profileSaveButton.disabled = true;
+  showProfileEditorError();
+  const isCurrent = () => profileDraft === draft && draft.file === file && draft.generation === window.JTDAccountGeneration;
+  try {
+    const avatar = await resizeImageToDataUrl(file,160);
+    if(isCurrent()){
+      draft.avatar = avatar;
+      showProfileAvatarPreview(avatar);
+    }
+  } catch {
+    if(isCurrent()) showProfileEditorError('Impossible de lire cette image.');
+  } finally {
+    if(isCurrent()) profileSaveButton.disabled = false;
   }
-  e.target.value = '';
+});
+profileEditor.addEventListener('submit', event => {
+  event.preventDefault();
+  if(!profileDraft || profileSaveButton.disabled) return;
+  if(profileDraft.generation !== window.JTDAccountGeneration){ setProfileMenu(false); return; }
+  const previous = [PROFILE_NAME,PROFILE_AVATAR];
+  PROFILE_NAME = profileNameInput.value.trim();
+  PROFILE_AVATAR = profileDraft.avatar;
+  if(!saveProfile()){
+    [PROFILE_NAME,PROFILE_AVATAR] = previous;
+    return;
+  }
+  renderProfileAvatar();
+  closeProfileEditor(true);
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
@@ -3326,9 +3456,13 @@ function placeJournalControls(){
   const page = document.getElementById('page-journal');
   const toolbar = document.getElementById('journal-toolbar');
   const views = document.getElementById('journal-view-controls');
-  if(journalMobileControls.matches) views.after(toolbar);
+  if(!window.RGL_GALLERY_ENABLED && journalMobileControls.matches) views.after(toolbar);
   else page.querySelector('.journal-heading').after(toolbar);
-  if(navigationPage === 'journal') document.getElementById('journal-heading-actions').append(mobileFilterToggle);
+  if(navigationPage === 'journal'){
+    const target=window.RGL_GALLERY_ENABLED ? toolbar : document.getElementById('journal-heading-actions');
+    target.append(mobileFilterToggle);
+    if(window.RGL_GALLERY_ENABLED) mobileFilterToggle.querySelector('span').textContent='Stats';
+  }
 }
 journalMobileControls.addEventListener('change',placeJournalControls);
 
@@ -3348,7 +3482,7 @@ function goToPage(page, push = true){
     if(active) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  document.title = {home:'Accueil',collection:'Mes jeux',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
+  document.title = {home:'Accueil',collection:'Collection',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
   document.getElementById('page-cemetery').classList.toggle('hidden', navigationPage !== 'cemetery');
   if(navigationPage === 'cemetery') window.renderCemetery?.();
   if(navigationPage === 'cemetery') document.getElementById('cemetery-heading-actions').append(mobileFilterToggle);
@@ -3395,7 +3529,8 @@ function closeMobileDrawers(){
   const drawers = [...document.querySelectorAll('.sidebar.mobile-open')];
   document.querySelector('.collection-context-filters')?.setAttribute('aria-expanded','false');
   mobileFilterToggle.setAttribute('aria-expanded', 'false');
-  document.querySelectorAll('.sidebar.mobile-open').forEach(el => el.classList.remove('mobile-open'));
+  document.getElementById('journal-side-toggle').setAttribute('aria-expanded','false');
+  drawers.forEach(el => el.classList.remove('mobile-open'));
   document.getElementById('mobile-backdrop').classList.remove('visible');
   document.body.classList.remove('mobile-drawer-open');
   drawers.forEach(el=>{
@@ -3410,19 +3545,21 @@ function openMobileDrawer(el){
   closeMobileDrawers();
   el.classList.add('mobile-open');
   document.querySelector('.collection-context-filters')?.setAttribute('aria-expanded','true');
-  mobileFilterToggle.setAttribute('aria-expanded', 'true');
-  mobileFilterToggle.setAttribute('aria-controls', el.id);
+  const journalSide=el.id==='journal-side';
+  const toggle=journalSide ? document.getElementById('journal-side-toggle') : mobileFilterToggle;
+  toggle.setAttribute('aria-expanded', 'true');
+  toggle.setAttribute('aria-controls', el.id);
   document.getElementById('mobile-backdrop').classList.add('visible');
   document.body.classList.add('mobile-drawer-open');
   el.setAttribute('role','dialog');
   el.setAttribute('aria-modal','true');
-  el.setAttribute('aria-label',el.id==='collection-sidebar' ? 'Filtres de collection' : el.id==='cemetery-sidebar' ? 'Filtres des ventes' : 'Statistiques');
+  el.setAttribute('aria-label',el.id==='collection-sidebar' ? 'Filtres de collection' : el.id==='cemetery-sidebar' ? 'Filtres des ventes' : journalSide ? 'Backlog et sorties' : 'Statistiques');
   window.JTDDialogs.open(el.id,{
     trigger,
     manageVisibility:false,
     isOpen:()=>el.classList.contains('mobile-open'),
     excludeInert:[document.getElementById('mobile-backdrop')],
-    fallbackFocus:()=>document.getElementById('global-filter-toggle'),
+    fallbackFocus:()=>toggle,
     onDismiss:closeMobileDrawers
   });
 }
@@ -3432,6 +3569,8 @@ function toggleMobileDrawer(el){
   else openMobileDrawer(el);
 }
 document.getElementById('mobile-backdrop').addEventListener('click', closeMobileDrawers);
+document.getElementById('journal-side-toggle').addEventListener('click', () => toggleMobileDrawer(document.getElementById('journal-side')));
+document.getElementById('journal-side-close').addEventListener('click', closeMobileDrawers);
 
 const PAGE_SIDEBAR_IDS = { home:'home-sidebar', collection: 'collection-sidebar', cemetery: 'cemetery-sidebar', journal:'journal-sidebar' };
 document.getElementById('global-filter-toggle')?.addEventListener('click', () => {
@@ -3560,6 +3699,13 @@ document.addEventListener('error', event => {
   if(!(image instanceof HTMLImageElement)) return;
   const parent = image.parentElement;
   if(!parent) return;
+  if(image.hasAttribute('data-avatar-img')){
+    image.classList.add('hidden');
+    const initials = profileInitials();
+    parent.querySelector('[data-avatar-initials]')?.classList.toggle('hidden',!initials);
+    parent.querySelector('[data-avatar-fallback]')?.classList.toggle('hidden',!!initials);
+    return;
+  }
   if(image.classList.contains('game-art-backdrop')){ image.remove(); return; }
   if(image.classList.contains('game-art-image')){
     parent.querySelector('.game-art-backdrop')?.remove();

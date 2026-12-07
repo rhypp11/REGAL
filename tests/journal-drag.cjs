@@ -2,8 +2,9 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
+const redesigned=createSandboxServer({journal:true,gallery:true});
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ await Promise.all([server,redesigned].map(instance=>new Promise(r=>instance.listen(0,'127.0.0.1',r))));
  const browser=await chromium.launch({headless:true,executablePath:process.env.JTD_CHROME,args:['--no-sandbox']});
  try{for(const width of [821,1440]){
   const context=await sandboxContext(browser,{viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
@@ -49,5 +50,108 @@ const server=createSandboxServer();
   const after=await entries(),moved=after.find(x=>x.id==='drag-playing');assert.equal(moved.group,'completed');assert.equal(moved.date,'2026-11-13');assert.equal(moved.name,before[0].name);assert.equal(moved.precision,before[0].precision);assert.equal(moved.image,before[0].image);assert.equal(after.filter(x=>x.id==='drag-playing').length,1);
   await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});assert.deepEqual(await entries(),after,'Moves and completions survive reload');
   assert.deepEqual(errors,[]);console.log('PASS Journal drag/drop',width,': roundtrip, payload isolation, account change, completion cancel/save, reload');await context.close();
- }}finally{await browser.close();server.close();}
+
+ }
+ for(const width of [320,390,1440]) for(const colorScheme of ['light','dark']){
+  const context=await sandboxContext(browser,{viewport:{width,height:700},colorScheme,reducedMotion:'reduce'});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+redesigned.address().port);
+  const tab=width<=820 ? page.locator('#rgl-mobile-nav').getByRole('button',{name:'Journal'}) :
+    page.locator('.topnav-nav [data-page="journal"]');
+  await tab.click();
+  assert.equal(await tab.getAttribute('aria-current'),'page');
+  const toolbar=page.locator('#journal-toolbar');
+  const drawer=page.locator('#journal-side');
+  const sideToggle=page.locator('#journal-side-toggle');
+  const completion=page.locator('#journal-completed .journal-completion-row').first();
+  await completion.waitFor();
+  await toolbar.locator('[data-journal-add="completed"]').click();
+  const editor=page.locator('#journal-form');
+  assert.equal(await editor.locator('.journal-visual-options').getAttribute('open'),null);
+  const date=await editor.locator('[name="date"]').boundingBox();
+  const visuals=await editor.locator('.journal-visual-options').boundingBox();
+  assert.ok(date.y<visuals.y,'Completion fields precede optional artwork');
+  await page.locator('#journal-close').click();
+  const geometry=await completion.evaluate(row=>{
+   const box=selector=>row.querySelector(selector).getBoundingClientRect();
+   return {titleX:box('.journal-title').x,platformX:box('.journal-row-platform').x,tagX:box('.journal-tags').x,
+    titleBottom:box('.journal-title').bottom,platformY:box('.journal-row-platform').y,artWidth:box('.board-thumb').width,artHeight:box('.board-thumb').height};
+  });
+  assert.equal(geometry.artWidth,geometry.artHeight);
+  assert.equal(geometry.platformX,geometry.titleX);
+  assert.equal(geometry.tagX,geometry.titleX);
+  assert.ok(geometry.platformY>=geometry.titleBottom);
+  if(width<=820){
+   const year=await toolbar.locator('#journal-year').boundingBox();
+   const statsToggle=toolbar.locator('#global-filter-toggle');
+   const stats=await statsToggle.boundingBox();
+   assert.ok(Math.abs(year.y-stats.y)<2,'Statistics sit alongside the year selector');
+   await statsToggle.click();
+   assert.ok(await page.locator('#journal-sidebar.mobile-open').isVisible());
+   await page.keyboard.press('Escape');
+   assert.equal(await drawer.isVisible(),false);
+   await sideToggle.click();
+   assert.equal(await sideToggle.getAttribute('aria-expanded'),'true');
+   const bounds=await drawer.boundingBox();
+   assert.ok(Math.abs(bounds.x+bounds.width-width)<2,'The auxiliary panel opens from the right');
+  }else{
+   const stats=await page.locator('#journal-sidebar').boundingBox();
+   const controls=await toolbar.boundingBox();
+   assert.ok(stats.x+stats.width<controls.x && stats.y===controls.y,'Statistics sit beside completions');
+  }
+  await page.locator('[data-journal-entry="journal-demo-3"]').click();
+  const sheet=page.locator('#journal-overlay');
+  assert.match(await sheet.getAttribute('class'),/board-sheet-viewing/);
+  assert.equal(await sheet.locator('.game-sheet-title > svg').isVisible(),true);
+  assert.equal(await sheet.locator('#journal-complete').isVisible(),true);
+  if(width<=820){
+   const badge=await page.locator('#sandbox-environment-badge').boundingBox();
+   const header=await sheet.locator('.sheet-dialog-heading').boundingBox();
+   assert.ok(badge.y+badge.height<=header.y,'The sandbox label leaves the Journal controls clear');
+  }
+  await sheet.locator('#journal-back').click();
+  assert.equal(await sheet.isVisible(),false);
+  await page.locator('[data-journal-entry="journal-demo-3"]').click();
+  await sheet.locator('#journal-detail-actions summary').click();
+  await sheet.locator('#journal-detail-edit').click();
+  const body=sheet.locator('#journal-dialog-body');
+  assert.equal(await body.locator('.switch-artwork-grid > div').count(),2);
+  assert.equal(await body.evaluate(element=>element.scrollWidth<=element.clientWidth+1),true);
+  const actions=await sheet.locator('#journal-actions').boundingBox();
+  await body.evaluate(element=>{element.scrollTop=element.scrollHeight;});
+  assert.deepEqual(await sheet.locator('#journal-actions').boundingBox(),actions);
+  await sheet.locator('#journal-close').click();
+  await page.evaluate(()=>{
+   WISHLIST=[
+    {id:'catalogue-play',nom:'Jeu à jouer fictif',plateforme:'Switch 2',date:'2027',wishlistTags:['play']},
+    {id:'catalogue-collection',nom:'Jeu à collectionner fictif',plateforme:'PC',date:'2027',wishlistTags:['collection']}
+   ];
+   renderWishlist();
+  });
+  await drawer.locator('[data-journal-tab="release"]').click();
+  const catalogue=drawer.locator('#journal-catalogue');
+  assert.match(page.url(),/#journal/);
+  assert.equal(await catalogue.locator('[data-catalogue-filter="play"]').getAttribute('aria-pressed'),'true');
+  await catalogue.locator('[data-id="catalogue-play"]').waitFor();
+  assert.equal(await catalogue.locator('[data-id="catalogue-collection"]').count(),0);
+  await catalogue.locator('[data-catalogue-filter="all"]').click();
+  await catalogue.locator('[data-id="catalogue-collection"] .board-row-open').click();
+  assert.equal(await page.locator('#wishlist-modal-overlay').isVisible(),true);
+  await page.locator('#w-back-btn').click();
+  await catalogue.locator('#add-journal-wishlist').click();
+  assert.ok(await page.locator('#w-tag-play').isChecked());
+  await page.locator('#w-nom').fill('Ajout commun fictif');
+  await page.locator('#w-plateforme').selectOption('Switch 2');
+  await page.locator('#w-save-btn').click();
+  await catalogue.getByText('Ajout commun fictif',{exact:true}).waitFor();
+  assert.equal(await page.locator('#wishlist-rows').getByText('Ajout commun fictif',{exact:true}).count(),1);
+  if(width<=820) await drawer.locator('#journal-side-close').click();
+  assert.equal(await page.locator('#home-boards [data-wishlist-filter="all"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#wishlist-rows [data-id="catalogue-collection"]').count(),1);
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }
+ console.log('PASS Journal redesign: navigation, statistics, sheets and Wishlist on mobile and desktop');
+ }finally{await browser.close();server.close();redesigned.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

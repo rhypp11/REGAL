@@ -308,8 +308,11 @@ function openSaleModal(id, mode){
   saleEl('sale-estimate').value = item.estimatedPrice ?? '';
   saleEl('sale-price').value = item.salePrice ?? '';
   saleEl('sale-error').textContent = '';
-  saleEl('sale-rollback').textContent = sold ? 'Repasser à vendre' : 'Remettre en collection';
-  saleEl('sale-rollback').classList.toggle('hidden',saleMode !== 'pending' && !sold);
+  const actions=saleEl('sale-sheet-actions');
+  actions.replaceChildren();
+  if(saleMode==='pending' || sold) actions.append(sheetActions([
+    [sold?'Repasser à vendre':'Remettre en collection', rollbackSale, 'sale-rollback', 'transfer']
+  ],'sale-more-actions'));
   saleEl('sale-complete').classList.toggle('hidden',saleMode !== 'pending');
   saleEl('sale-price-field').classList.toggle('hidden',saleMode !== 'complete' && !sold);
   saleEl('sale-estimate-field').classList.toggle('hidden',saleMode === 'complete');
@@ -427,7 +430,7 @@ function restoreFromCemetery(id){
     closeSaleModal(); buildPlatformList(); render(); renderCemetery(); showToast('Jeu remis dans la collection.');
   }
 }
-saleEl('sale-rollback').addEventListener('click', () => {
+function rollbackSale(){
   const item = CEMETERY.find(g => g.id === saleEditingId);
   if(!item) return;
   if(item.saleStatus === 'pending'){
@@ -444,7 +447,7 @@ saleEl('sale-rollback').addEventListener('click', () => {
     });
     if(commitCemetery(next)){ closeSaleModal(); setSaleView('pending'); }
   }, {title:'Repasser à vendre ?',confirmLabel:'Repasser à vendre'});
-});
+}
 function updateSaleLot(){
   const item = CEMETERY.find(g=>g.id === saleEditingId);
   const count = saleMode === 'sold' && item ? saleGroup(item).length : 1 + selectedSaleLot().length;

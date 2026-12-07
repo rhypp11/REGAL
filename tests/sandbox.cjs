@@ -13,7 +13,7 @@ function createSandboxServer({journal=true,gallery=false}={}){
       let content = fs.readFileSync(file);
       if(file.endsWith('index.html')) content = Buffer.from(content.toString().replace('window.JTD_PREVIEW_MODE =', 'window.JTD_PREVIEW_MODE = true ||')
         .replace('window.RGL_GALLERY_ENABLED = true;', 'window.RGL_GALLERY_ENABLED = '+gallery+';')
-        .replace('window.REGAL_JOURNAL_ENABLED = false;', journal ? 'window.REGAL_JOURNAL_ENABLED = true;' : 'window.REGAL_JOURNAL_ENABLED = false;'));
+        .replace(/window\.REGAL_JOURNAL_ENABLED = (?:true|false);/, 'window.REGAL_JOURNAL_ENABLED = '+journal+';'));
       response.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
       response.setHeader('ETag', '"' + crypto.createHash('sha256').update(content).digest('hex') + '"');
       response.end(request.method === 'HEAD' ? undefined : content);

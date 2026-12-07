@@ -40,7 +40,8 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
       for(const [contentType,expected] of [['dlc','dlc'],['upgrade','upgrade'],['game','game'],['game,dlc','game']]){
         await page.evaluate(contentType=>{state.contentType=contentType;openModal();},contentType);
         assert.equal(await page.locator('#f-content-type').inputValue(),expected,'New entry follows a single content filter');
-        assert.equal(await page.locator('#f-content-status-field').isVisible(),expected==='dlc');
+        assert.equal(await page.locator('#f-content-status-field').count(),0);
+        assert.equal(await page.locator('#f-parent-field').isVisible(),['dlc','upgrade'].includes(expected));
         await page.locator('#cancel-btn').click();
       }
       await page.evaluate(()=>{state.contentType='upgrade';openModal('base');});

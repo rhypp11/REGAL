@@ -21,7 +21,8 @@ const server=createSandboxServer({journal:false,gallery:true});
           {id:'ps4',gameGroup:'legacy-cross-platform',nom:'Chroniques d’Aster',plateforme:'PlayStation 4',format:'Numérique',squareImage:icon,image:banner,status:'a_jouer'},
           {id:'other',nom:'Phares du nord',plateforme:'Switch',image:banner},
           {id:'digital',nom:'Chroniques d’Aster',plateforme:'Switch',format:'Numérique',squareImage:icon,status:'a_jouer',prix:2800,currency:'JPY'}
-        ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}]}));
+        ],arrivals:[{id:'arrival-with-banner',nom:'Prochain jeu',plateforme:'Switch',date:'2026-12-10',image:banner}],
+          wishlist:[{id:'wish-with-banner',nom:'Jeu souhaité',plateforme:'Switch',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
@@ -56,7 +57,16 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
         const stats=await page.locator('#rgl-home-overview').boundingBox();
         const boards=await page.locator('#home-boards').boundingBox();
-        assert.ok(stats.x+stats.width < boards.x);
+        const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
+          y:card.getBoundingClientRect().y,
+          background:getComputedStyle(card).backgroundImage
+        })));
+        assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
+        assert.equal(new Set(cards.map(card=>card.y)).size,3);
+        assert.equal(new Set(cards.map(card=>card.background)).size,3);
+        const arrivals=await page.locator('#arrivals-board').boundingBox();
+        const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
+        assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
@@ -71,8 +81,13 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===390){
         const columns=()=>page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
         assert.equal(await columns(),2);
+        await page.locator('#gallery-appearance summary').click();
         await page.getByRole('radio',{name:'4 colonnes'}).check();
         assert.equal(await columns(),4);
+        assert.equal(await cards.first().locator('.card-name-text').isVisible(),false);
+        assert.equal(await cards.first().locator('.gallery-marks').isVisible(),false);
+        await cards.first().getByRole('button',{name:/Ouvrir la fiche de/}).press('Enter');
+        await page.locator('#gallery-sheet-back').click();
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
         assert.equal(await page.locator('.rgl-stat-card').count(),3);
         assert.equal(await page.locator('.rgl-spending-total > span').count(),1);
@@ -87,10 +102,12 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        const previewArt=page.locator('.rgl-preview-row .game-art-image');
+        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small').textContent(),/10\/12\/2026/);
+        assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),1);
+        const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
         assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-        assert.equal(await page.locator('.rgl-preview-row .game-art-backdrop').isVisible(),false);
+        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),false);
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
           await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
@@ -153,6 +170,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       assert.equal(await cards.count(),3);
       assert.equal(await page.locator('#gallery-display').count(),0);
+      if(width===390) await page.locator('#gallery-appearance summary').click();
       await page.locator('#gallery-group').selectOption('media');
       assert.deepEqual(await page.locator('.gallery-group h2').allTextContents(),['Physique','Numérique']);
       assert.equal(await cards.count(),4);
@@ -190,6 +208,9 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),false);
       assert.equal(await page.locator('#f-square-image').isVisible(),false);
+      await page.locator('#f-image-options summary').click();
+      assert.equal(await page.locator('#f-square-image').isVisible(),true);
+      assert.equal(await page.locator('#f-image').isVisible(),true);
       await page.locator('#f-nom').fill('Chroniques d’Aster — édition');
       await page.locator('#save-btn').click();
       assert.equal(await page.evaluate(()=>GAMES.filter(g=>['switch','digital'].includes(g.id)).every(g=>g.nom==='Chroniques d’Aster — édition')),true);
@@ -211,6 +232,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       }
       assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),true);
+      assert.equal(await page.locator('#f-square-image').isVisible(),false);
+      await page.locator('#f-image-options summary').click();
       assert.equal(await page.locator('#f-square-image').isVisible(),true);
       assert.equal(await page.locator('#f-edit-purchase-art').isVisible(),false);
       await page.locator('#f-nom').fill('Chroniques d’Aster — numérique');
@@ -271,6 +294,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#f-edit-purchase-art').isVisible(),false);
       const iconField=page.locator('#f-square-image');
       const bannerField=page.locator('#f-image');
+      await page.locator('#f-image-options summary').click();
       assert.equal(await iconField.isVisible(),true);
       assert.equal(await bannerField.isVisible(),true);
       if(width===1440){
@@ -332,6 +356,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       const grouped = page.locator('[data-dialog-trigger="game:jp-copy"]');
       assert.equal(await grouped.locator('.gallery-marks .japanese-flag').count(),1);
       assert.equal(await grouped.locator('.gallery-marks .star-icon').count(),1);
+      assert.equal(await grouped.locator('.gallery-format[aria-label="Physique"]').count(),0);
+      assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-format[aria-label="Numérique"]').count(),1);
       assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
       await grouped.locator('.card-name').click();
       assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique · Japonais','Physique · Collector']);

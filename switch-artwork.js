@@ -56,15 +56,7 @@ const switchArtworkMarket = (() => {
     }
     return ranked.flat().slice(0,limit);
   }
-  function patch(game,row,{rename=false,replace=false}={}){
-    return {
-      ...(rename ? {nom:row.name} : {}),
-      ...((replace || !game.image) && row.banner ? {image:row.banner} : {}),
-      ...((replace || !game.squareImage) && row.square ? {squareImage:row.square} : {}),
-      ...(row.id ? {nintendoTitleId:row.id} : {})
-    };
-  }
-  return {load,search,platformOf,patch};
+  return {load,search,platformOf};
 })();
 
 function fillArtworkFields(prefix,item){
@@ -88,45 +80,56 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
   if(!editor || !name || !platform || !image) return;
   const id=document.createElement('input');
   id.type='hidden'; id.id=prefix+'-nintendo-id'; id.name='nintendoTitleId';
-  const field=document.createElement('div');
-  field.className='field switch-square-field';
-  field.innerHTML='<label for="'+prefix+'-square-image">Icône carrée</label><input type="url" id="'+prefix+'-square-image" name="squareImage" placeholder="https://…"><div class="switch-square-preview">Aperçu de l’icône</div>';
-  const square=field.querySelector('input'), squarePreview=field.lastElementChild;
-  const squareFit = prefix==='f' ? document.createElement('label') : null;
-  if(squareFit){
-    squareFit.textContent='Affichage de l’icône';
-    squareFit.innerHTML+='<select id="f-square-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select>';
-    squarePreview.after(squareFit);
-    squareFit.addEventListener('change',previewSquare);
-  }
+  const squareField=document.createElement('div');
+  squareField.className='field';
+  squareField.innerHTML='<label for="'+prefix+'-square-image">Icône carrée <span class="optional-label">optionnel</span></label>'+
+    '<input type="url" id="'+prefix+'-square-image" name="squareImage" placeholder="https://…">';
+  const square=squareField.querySelector('input');
+  const squarePreview=document.createElement('div');
+  squarePreview.className='switch-square-preview';
+  const squareFitField=document.createElement('div');
+  squareFitField.className='field image-fit-field';
+  squareFitField.innerHTML='<label for="'+prefix+'-square-image-fit">Affichage de l’icône</label>'+
+    '<select id="'+prefix+'-square-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select>';
+  const squareFit=squareFitField.querySelector('select');
   function previewSquare(){
     const url=safeURL(square.value.trim(),true);
     squarePreview.textContent='Aperçu de l’icône';
     if(!url) return;
     const preview=new Image();
     preview.alt='Aperçu de l’icône'; preview.src=url;
-    preview.style.objectFit=squareFit?.firstElementChild.value==='cover'?'cover':'contain';
+    preview.style.objectFit=squareFit.value;
     preview.onerror=()=>{if(preview.isConnected) squarePreview.textContent='Image introuvable';};
     squarePreview.replaceChildren(preview);
   }
   square.addEventListener('input',previewSquare);
+  squareFit.addEventListener('change',previewSquare);
+  squarePreview.textContent='Aperçu de l’icône';
   image.labels[0].firstChild.textContent='Bannière 16:9 ';
   const banner=image.closest('.image-url-row');
   const fit=banner.nextElementSibling;
   const artwork=document.createElement('div');
   artwork.className='switch-artwork-grid';
-  const bannerPanel=document.createElement('div');
-  bannerPanel.className='switch-banner-field';
-  banner.before(artwork);
-  artwork.append(bannerPanel,field);
-  bannerPanel.append(banner);
-  if(fit?.classList.contains('image-fit-field')) bannerPanel.append(fit);
+  const [bannerPanel,squarePanel]=[
+    ['switch-banner-field',image.closest('.field'),banner.querySelector('.image-preview'),fit],
+    ['switch-square-field',squareField,squarePreview,squareFitField]
+  ].map(([className,urlField,preview,fitField])=>{
+    const panel=document.createElement('div');
+    panel.className=className;
+    const stage=document.createElement('div');
+    stage.className='collection-artwork-preview';
+    stage.append(preview);
+    panel.append(urlField,stage,fitField);
+    return panel;
+  });
+  artwork.append(bannerPanel,squarePanel);
+  banner.replaceWith(artwork);
   artwork.after(id);
   const home=document.createElement('button');
   home.type='button'; home.className='manage-link hidden'; home.textContent='Essayer l’icône HOME';
   const homeStatus=document.createElement('small');
   homeStatus.setAttribute('role','status');
-  field.append(home,homeStatus);
+  squarePanel.append(home,homeStatus);
   id.addEventListener('change',()=>{
     home.classList.toggle('hidden',!/^01[0-9A-F]{14}$/.test(id.value));
     homeStatus.textContent='';
@@ -139,7 +142,7 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
     const picture=new Image();
     homeStatus.textContent='Vérification de l’icône HOME…';
     const stillCurrent=()=>id.value===selected && generation===window.JTDAccountGeneration &&
-      square.value===priorSquare && !!field.closest('.modal-overlay:not(.hidden)');
+      square.value===priorSquare && !!squarePanel.closest('.modal-overlay:not(.hidden)');
     picture.onload=()=>{
       if(!stillCurrent()) return;
       square.value=url;
@@ -251,92 +254,3 @@ for(const prefix of ['f','a','w']){
   const bySuffix=suffix=>document.getElementById(prefix+'-'+suffix);
   mountSwitchArtwork(bySuffix('identity-editor'),{prefix,name:bySuffix('nom'),platform:bySuffix('plateforme'),image:bySuffix('image')});
 }
-
-(() => {
-  const $=id=>document.getElementById(id);
-  const dialog=$('switch-artwork-overlay'), list=$('switch-artwork-list'), status=$('switch-artwork-status');
-  const save=$('switch-artwork-apply'), rename=$('switch-artwork-rename'), replace=$('switch-artwork-replace');
-  const close=()=>JTDDialogs.close(dialog.id);
-  let generation, candidates=[], request=0;
-  $('switch-artwork-close').onclick=()=>{request++;close();};
-  $('switch-artwork-open').onclick=async()=>{
-    const current=++request;
-    generation=window.JTDAccountGeneration;
-    candidates=[];
-    list.replaceChildren();save.disabled=true;
-    rename.checked=false;replace.checked=false;
-    status.textContent='Chargement du catalogue français…';
-    JTDDialogs.open(dialog.id,{onDismiss:()=>{request++;close();}});
-    try{
-      const index=await switchArtworkMarket.load();
-      if(current!==request || generation!==window.JTDAccountGeneration) return;
-      const boards=[['games','Collection',GAMES],['wishlist','Wishlist',WISHLIST],['arrivals','Arrivages',ARRIVALS]];
-      let unmatched=0;
-      const fragment=document.createDocumentFragment();
-      for(const [key,label,games] of boards){
-        for(const game of games){
-          const platform=switchArtworkMarket.platformOf(game.plateforme);
-          if(!platform || (game.contentType && game.contentType!=='game')) continue;
-          const titleKey=JTDData.foldImport(game.nom);
-          const choices=switchArtworkMarket.search(index,game.nom,platform,12);
-          const exact=index.filter(row=>row.platform===platform && row.key===titleKey);
-          const identified=exact.length===1 ? exact[0] :
-            choices.filter(row=>row.id===game.nintendoTitleId && row.key===titleKey).length===1
-              ? choices.find(row=>row.id===game.nintendoTitleId && row.key===titleKey) : null;
-          if(!choices.length){unmatched++;continue;}
-          const row=document.createElement('div');row.className='switch-bulk-row';
-          const identity=document.createElement('label');
-          const include=document.createElement('input');include.type='checkbox';
-          include.checked=!!identified && (!game.image || !game.squareImage);
-          identity.append(include,' '+game.nom+' · '+label+' · '+platform);
-          const select=document.createElement('select');
-          select.setAttribute('aria-label','Édition eShop pour '+game.nom);
-          select.append(new Option('Choisir une édition',''),...choices.map((choice,i)=>new Option(choice.name+' · '+choice.id,String(i))));
-          select.value=identified && choices.includes(identified)?String(choices.indexOf(identified)):'';
-          const preview=document.createElement('div');
-          preview.className='switch-bulk-preview';
-          function showPreview(){
-            preview.replaceChildren();
-            const choice=choices[Number(select.value)];
-            if(!select.value || !choice) return;
-            for(const [label,url] of [['Icône',choice.square],['Bannière',choice.banner]]){
-              if(!url) continue;
-              const picture=document.createElement('img');
-              picture.alt=label+' de '+choice.name; picture.loading='lazy'; picture.src=url;
-              preview.appendChild(picture);
-            }
-          }
-          select.onchange=()=>{include.checked=select.value!=='';showPreview();};
-          showPreview();
-          row.append(identity,select,preview);
-          fragment.appendChild(row);
-          candidates.push({key,id:game.id,game,choices,include,select});
-        }
-      }
-      list.appendChild(fragment);
-      status.textContent=candidates.length+' fiche(s) à vérifier. '+unmatched+' sans correspondance, modifiables dans leur fiche.';
-      save.disabled=!candidates.length;
-    }catch(error){if(current===request) status.textContent=error.message;}
-  };
-  save.onclick=()=>{
-    if(generation!==window.JTDAccountGeneration){close();return;}
-    const backup=buildBackupPayload();
-    let count=0;
-    for(const key of ['games','wishlist','arrivals']){
-      const selected=new Map(candidates.filter(candidate=>candidate.key===key && candidate.include.checked && candidate.select.value!=='').map(candidate=>[candidate.id,candidate]));
-      backup.data[key]=backup.data[key].map(game=>{
-        const candidate=selected.get(game.id);
-        if(!candidate || candidate.game!==game) return game;
-        const updated={...game,...switchArtworkMarket.patch(game,candidate.choices[Number(candidate.select.value)],{rename:rename.checked,replace:replace.checked})};
-        if(JSON.stringify(updated)!==JSON.stringify(game)) count++;
-        return updated;
-      });
-    }
-    if(!count){status.textContent='Aucune modification à enregistrer.';return;}
-    try{
-      applyRestoredData(cleanBackupData(backup));
-      close();
-      showToast(count+' fiche(s) mises à jour.');
-    }catch(error){status.textContent=error.message;}
-  };
-})();

@@ -62,9 +62,9 @@ const server=createSandboxServer();
     assert.equal(padding,(width<=820?16:24),'Shared top spacing '+view);
     if(view==='home')assert.equal(await page.locator('#home-boards').evaluate(el=>getComputedStyle(el).paddingLeft),'0px','No duplicated page gutters');
     if(view==='home'&&width>820){
-     assert.equal(await page.locator('.board.wishlist').isVisible(),true);
+     assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
      assert.equal(await page.locator('#arrivals-board').isVisible(),true);
-     const left=await page.locator('#arrivals-board').boundingBox(),right=await page.locator('.board.wishlist').boundingBox();
+     const left=await page.locator('#arrivals-board').boundingBox(),right=await page.locator('#home-boards .board.wishlist').boundingBox();
      if(width>1200||width<=1100)assert.ok(left.x+left.width<=right.x && Math.abs(left.y-right.y)<1,'Arrivals lead the desktop layout');
      else assert.ok(left.y+left.height<=right.y,'Arrivals precede wishlist on narrow desktop');
     }

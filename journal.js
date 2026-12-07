@@ -28,6 +28,15 @@
   const withPurchaseIdentity = entry => entry && JTDData.journalPurchaseIdentity(entry,linkedPurchase(entry));
   window.getJournalExportEntries=()=>records().map(withPurchaseIdentity);
   if(!JOURNAL_ENABLED) return;
+  const redesign = window.RGL_GALLERY_ENABLED;
+  if(redesign){
+    $('journal-side').classList.add('sidebar');
+    const legacyCalendar=document.querySelector('[data-journal-panel="release"]');
+    legacyCalendar.classList.add('hidden');
+    const catalogue=$('journal-catalogue');
+    catalogue.classList.remove('hidden');
+    catalogue.dataset.journalPanel='release';
+  }
 
   let indexedArchive, completionsByPurchase;
   window.getLinkedJournalCompletion = id => {
@@ -88,8 +97,8 @@
     const key=Object.hasOwn(completions,value)?value:'finished';
     return '<span class="journal-completion-badge" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+completions[key]+'</span>';
   }
-  function gameThumb(entry){
-    return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit});
+  function gameThumb(entry,preferSquare=false){
+    return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,squareImageFit:entry.squareImageFit,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit},preferSquare);
   }
   function day(entry){
     if(entry.estimated) return '<span class="calendar-day calendar-day-loose" title="Date approximative" aria-label="Date approximative"><strong>≈</strong></span>';
@@ -118,7 +127,7 @@
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span>':'';
     return '<button type="button" class="journal-row'+(done?' journal-completion-row':tracked?' journal-release-row':'')+'" data-journal-entry="'+esc(entry.id)+'"'+(['playing','backlog'].includes(entry.group)?' draggable="true" title="Glisser pour déplacer le jeu"':'')+'>'+
       (scheduled?day(entry):'')+
-      gameThumb(entry)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
+      gameThumb(entry,redesign && done)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
       (!done&&linkedPurchase(entry)?'<small class="journal-tag">Collection</small>':'')+
       (tracked&&!scheduled?'<small class="journal-release-date">'+esc(dateLabel(entry))+'</small>':'')+'</span>'+
       (done?'<span class="journal-row-meta">'+platform+status+'</span>'+rowTags(entry):'')+'</button>';
@@ -214,7 +223,7 @@
     const selected = completed.filter(entry=>entry.date.startsWith(year.value)).sort((a,b)=>direction*a.date.localeCompare(b.date));
     $('journal-stats').innerHTML = stats(selected);
     $('journal-completed').innerHTML = calendar(selected,completedGroup) || '<p class="journal-empty">Aucune complétion cette année.</p>';
-    for(const group of ['playing','backlog','release']){
+    for(const group of redesign ? ['playing','backlog'] : ['playing','backlog','release']){
       const list = entries.filter(entry=>entry?.group===group);
       if(group==='release') list.sort((a,b)=>releaseSortKey(a).localeCompare(releaseSortKey(b)));
       $('journal-'+group).innerHTML = (group==='release'?calendar(list,releaseGroup):list.map(row).join('')) || '<p class="journal-empty">Aucun jeu.</p>';
@@ -261,13 +270,19 @@
       identitySummaryHtml({nom:entry.name,plateforme:entry.platform,image:safeURL(entry.image,true),squareImage:entry.squareImage,imageFit:entry.imageFit},
         entry.group==='release'?'':formats[entry.format]||'',preferSquare)+'</div>';
   }
-  function show(title,html,{editing=false,canComplete=false,canDelete=false}={}){
+  function show(title,html,{editing=false,viewing=false,canComplete=false,canDelete=false}={}){
     editorEvents?.abort();
     hasDraftChanges = null;
     editorEvents = new AbortController();
+    const overlay=$('journal-overlay');
+    const sheetViewing=redesign && viewing;
+    overlay.classList.toggle('board-sheet-viewing',sheetViewing);
+    $('journal-back').classList.toggle('hidden',!sheetViewing);
+    $('journal-actions').classList.toggle('hidden',sheetViewing && !canComplete);
     $('journal-dialog-title').textContent = title;
     $('journal-dialog-actions').replaceChildren();
     $('journal-dialog-body').innerHTML = html;
+    $('journal-dialog-body').scrollTop = 0;
     $('journal-save').classList.toggle('hidden',!editing);
     $('journal-save').textContent='Enregistrer';
     $('journal-save').disabled=false;
@@ -275,7 +290,8 @@
     $('journal-delete').classList.toggle('hidden',!canDelete);
     $('journal-complete').classList.toggle('hidden',!canComplete);
     JTDDialogs.open('journal-overlay',{onDismiss:dismiss});
-    const target = [...$('journal-dialog-body').querySelectorAll('input:not([type="hidden"]),button')].find(element=>element.getClientRects().length);
+    const target = redesign ? $('journal-dialog-title') :
+      [...$('journal-dialog-body').querySelectorAll('input:not([type="hidden"]),button')].find(element=>element.getClientRects().length);
     target?.focus({preventScroll:true});
   }
   function validDay(value){
@@ -307,10 +323,10 @@
     const precisionField=field('Précision',input('precision',entry.precision,'maxlength="250" placeholder="Version 1.0, suggéré par…"'));
     show(linkOnly?'Relier à la collection':identityOnly?'Modifier le jeu':commentOnly?'Modifier le commentaire':section==='release'?'Modifier la sortie':completionOnly?'Modifier la complétion':existing&&!fromBacklog?'Modifier l’entrée':done?'Ajouter une complétion':release?'Ajouter une sortie':'Ajouter un jeu',
       '<form id="journal-form">'+
-      '<section class="form-section journal-game-section"><h3 class="form-section-title">Jeu</h3>'+
+      '<section class="form-section journal-game-section">'+(chooseSource?'':'<h3 class="form-section-title">Jeu</h3>')+
       '<div id="journal-game-summary"'+(!existing||identityOnly||fullEdit?' class="hidden"':'')+'>'+identityCard(entry,!fromBacklog&&!completionOnly&&!commentOnly)+'</div>'+
       '<div id="journal-game-editor"'+(existing&&!identityOnly&&!fullEdit?' class="hidden"':'')+'>'+
-      (chooseSource?'<fieldset class="journal-source-choice"><legend>Source de la fiche</legend>'+
+      (chooseSource?'<fieldset class="journal-source-choice"><legend>Choisir le jeu</legend>'+
         '<label><input type="radio" name="origin" value="manual" checked> Saisie manuelle</label>'+
         '<label><input type="radio" name="origin" value="collection"> Depuis la '+(release?'wishlist':'collection')+'</label></fieldset>'+
         '<div id="journal-source-picker" class="hidden">'+field('Rechercher un jeu',input('lookup','','type="search" placeholder="Titre ou plateforme" autocomplete="off"'))+
@@ -321,10 +337,10 @@
         '<option value="'+customPlatform+'">Autre plateforme…</option></select>')+
       (release?'<input type="hidden" name="format" value="">':field('Support',select('format',{'':'Non renseigné',...formats},entry.format??'digital')))+'</div>'+
       '<div id="journal-custom-platform" class="hidden">'+field('Nom de la plateforme',input('platformCustom','','maxlength="120"'))+'</div>'+
-      '<div class="image-url-row">'+field('Image du jeu',input('image',entry.image,'id="j-image" maxlength="200000" placeholder="https://…"'))+
+      '<details class="purchase-options"><summary>Visuels du jeu</summary><div class="image-url-row">'+field('Image du jeu',input('image',entry.image,'id="j-image" maxlength="200000" placeholder="https://…"'))+
       '<div id="j-image-preview" class="image-preview image-preview-compact"><span>Aperçu de l’image</span></div></div>'+
-      '<div class="image-fit-field">'+field('Affichage de l’image',select('imageFit',{contain:'Image entière',cover:'Remplir le cadre'},entry.imageFit==='cover'?'cover':'contain'))+'</div>'+
-      '<button type="button" class="btn btn-ghost'+(identityOnly||fullEdit?' hidden':'')+'" id="journal-apply-identity">Réduire les détails</button></div></div></section>'+
+      '<div class="image-fit-field">'+field('Affichage de l’image',select('imageFit',{contain:'Image entière',cover:'Remplir le cadre'},entry.imageFit==='cover'?'cover':'contain'))+'</div></details>'+
+      '</div></div></section>'+
       '<section class="form-section'+(identityOnly||commentOnly?' hidden':'')+'">'+
       (done?'<div class="form-section-title">Complétion</div>'+
         '<div class="journal-form-grid journal-date-fields">'+
@@ -355,6 +371,11 @@
     const form=$('journal-form'), elements=form.elements;
     const summary=$('journal-game-summary'), editor=$('journal-game-editor');
     mountSwitchArtwork(editor,{prefix:'j',name:elements.name,platform:$('journal-platform'),image:$('j-image')});
+    const visuals=editor.querySelector('.purchase-options');
+    if(redesign){
+      visuals.classList.add('journal-visual-options');
+      $('journal-error').before(visuals);
+    }
     fillArtworkFields('j',entry);
     const platformValue=()=>elements.platform.value===customPlatform?elements.platformCustom.value.trim():elements.platform.value;
     const updatePlatform=()=> $('journal-custom-platform').classList.toggle('hidden',elements.platform.value!==customPlatform);
@@ -384,7 +405,6 @@
       editor.classList.add('hidden');
       (identityOnly?$('journal-save'):elements.estimated||elements.group||$('journal-save')).focus();
     };
-    $('journal-apply-identity').onclick=compactIdentity;
     summary.addEventListener('click',event=>{
       if(!event.target.closest('.identity-edit-btn') || fromBacklog || completionOnly || commentOnly) return;
       editor.classList.remove('hidden');
@@ -392,8 +412,10 @@
       elements.name.focus();
     });
     form.addEventListener('invalid',event=>{
-      if(!fromBacklog && editor.contains(event.target)){
+      if(!fromBacklog && (editor.contains(event.target) || visuals.contains(event.target))){
         editor.classList.remove('hidden');
+        const details=event.target.closest('details');
+        if(details) details.open=true;
         summary.classList.add('hidden');
       }
     },true);
@@ -549,8 +571,8 @@
     const queued=['playing','backlog'].includes(entry.group);
     const sectionTitle=done?'Complétion':queued?'Suivi':'Sortie';
     show('Journal',
-      '<section class="form-section journal-detail-identity"><h3 class="sheet-section-title">Jeu</h3>'+
-      identityCard(entry)+'</section>'+
+      '<section class="form-section journal-detail-identity">'+(redesign?'':'<h3 class="sheet-section-title">Jeu</h3>')+
+      identityCard(entry,false,!redesign)+'</section>'+
       '<section class="form-section journal-detail-section"><div class="journal-section-heading"><h3 class="sheet-section-title">'+sectionTitle+'</h3>'+
       (done?completionBadge(entry.completion):'')+'</div>'+
       '<dl class="journal-context-fields sheet-summary-card'+(done?' journal-context-fields-completion':'')+'">'+
@@ -565,9 +587,13 @@
       '<div>Ressenti<span class="journal-rating-feeling">'+esc(feelings[entry.feeling]||'–')+'</span></div></div>':'')+
       '</section>'+
       (done && entry.comment?'<section class="form-section journal-detail-section journal-comment-section"><div class="journal-section-heading"><h3 class="form-section-title">Commentaire</h3>'+
-        '</div><p class="journal-comment">'+esc(entry.comment)+'</p></section>':''),{canDelete:true});
+        '</div><p class="journal-comment">'+esc(entry.comment)+'</p></section>':''),{viewing:true,canDelete:true,canComplete:redesign && queued});
     const actions = [['Modifier la fiche', () => edit(entry,false,'full'), 'journal-detail-edit', 'edit']];
-    if(queued) actions.push(['Ajouter une complétion', () => edit({...entry,group:'completed'},true), null, 'transfer']);
+    if(queued){
+      const complete=()=>edit({...entry,group:'completed'},true);
+      if(redesign) $('journal-complete').onclick=complete;
+      else actions.push(['Ajouter une complétion',complete,null,'transfer']);
+    }
     const purchase = linkedPurchase(entry);
     if(purchase){
       actions.push(['Délier de la collection', () => {
@@ -734,7 +760,7 @@
   const mobileJournal=matchMedia('(max-width:820px)');
   function syncTabs(){
     const layout=$('journal-layout');
-    const selected=mobileJournal.matches ? layout.dataset.tab : layout.dataset.side;
+    const selected=!redesign && mobileJournal.matches ? layout.dataset.tab : layout.dataset.side;
     document.querySelectorAll('[data-journal-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.journalTab===selected)));
   }
   mobileJournal.addEventListener('change',syncTabs);
@@ -742,6 +768,7 @@
   $('journal-year').addEventListener('change',render);
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
   $('journal-close').addEventListener('click',dismiss);
+  $('journal-back').addEventListener('click',dismiss);
   const journalDragType='application/x-regal-journal-entry';
   let journalDrag=null, suppressJournalClickUntil=0;
   const journalPage=$('page-journal');
@@ -807,7 +834,7 @@
     const tab=event.target.closest('[data-journal-tab]');
     if(tab){
       const layout=$('journal-layout'), target=tab.dataset.journalTab;
-      layout.dataset.tab=target;
+      if(!redesign) layout.dataset.tab=target;
       if(target!=='completed') layout.dataset.side=target;
       syncTabs();
     }
