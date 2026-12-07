@@ -335,7 +335,7 @@
       '<div class="field-row identity-core-row">'+field('Plateforme','<select id="journal-platform" name="platform">'+
         '<option value="">Choisir une plateforme…</option>'+platforms.map(name=>'<option value="'+esc(name)+'"'+(name===entry.platform?' selected':'')+'>'+esc(name)+'</option>').join('')+
         '<option value="'+customPlatform+'">Autre plateforme…</option></select>')+
-      (release?'<input type="hidden" name="format" value="">':field('Support',select('format',{'':'Non renseigné',...formats},entry.format??'digital')))+'</div>'+
+      (release?'<input type="hidden" name="format" value="">':field('Support',select('format',{'':'Non renseigné',...formats},entry.format??(done?'':'digital'))))+'</div>'+
       '<div id="journal-custom-platform" class="hidden">'+field('Nom de la plateforme',input('platformCustom','','maxlength="120"'))+'</div>'+
       '<details class="purchase-options"><summary>Visuels du jeu</summary><div class="image-url-row">'+field('Image du jeu',input('image',entry.image,'id="j-image" maxlength="200000" placeholder="https://…"'))+
       '<div id="j-image-preview" class="image-preview image-preview-compact"><span>Aperçu de l’image</span></div></div>'+
@@ -455,18 +455,24 @@
         sourcePending=false;
         if(!release) collectionId=item.id;
         const identity=release ? {name:item.nom,platform:item.plateforme,image:item.image,squareImage:item.squareImage,nintendoTitleId:item.nintendoTitleId,imageFit:item.imageFit,format:''}
-          : JTDData.journalPurchaseIdentity(linkOnly ? entry : {},item);
+          : JTDData.journalPurchaseIdentity(done || linkOnly ? entry : {},item);
         elements.name.value=identity.name;
-        if(![...elements.platform.options].some(option=>option.value===item.plateforme)) elements.platform.add(new Option(item.plateforme,item.plateforme));
-        setSelectValueAndSync('journal-platform',item.plateforme);
+        if(!done){
+          if(![...elements.platform.options].some(option=>option.value===item.plateforme)) elements.platform.add(new Option(item.plateforme,item.plateforme));
+          setSelectValueAndSync('journal-platform',item.plateforme);
+          elements.format.value=identity.format;
+        }
         updatePlatform();
         elements.image.value=identity.image||'';
         fillArtworkFields('j',identity);
         elements.imageFit.value=identity.imageFit==='cover'?'cover':'contain';
-        elements.format.value=identity.format;
         if(release){setFlexibleDate('journal-release',item.date||'TBD');setReleaseDateInputs();releaseDateChanged=true;}
         updatePreview();
-        compactIdentity();
+        if(done){
+          picker.classList.add('hidden');
+          manual.classList.remove('hidden');
+        }
+        if(!done || (linkOnly && platformValue())) compactIdentity();
         if(release && !identityOnly) form.querySelector('[data-date-mode="journal-release"] .active')?.focus();
       });
       if(linkOnly){
@@ -521,7 +527,8 @@
     hasDraftChanges=()=>snapshot()!==initial;
     const value=name=>elements[name]?.value.trim()||'';
     const readGame=()=>{
-      if(!value('name')||!platformValue()) throw Error('Renseigne le titre et la plateforme.');
+      const allowUnknownPlatform=done && existing && !entry.platform;
+      if(!value('name')||(!platformValue() && !allowUnknownPlatform)) throw Error('Renseigne le titre et la plateforme.');
       const art=safeURL(value('image'),true);
       if(value('image')&&!art) throw Error('L’adresse de l’image est invalide.');
       return {name:value('name'),platform:platformValue(),precision:value('precision'),image:art,...readArtworkFields('j'),imageFit:value('imageFit'),format:value('format')};
