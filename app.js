@@ -2114,7 +2114,7 @@ function boardThumb(item, preferSquare = false){
   item = purchaseArtwork(item,preferSquare);
   const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
   const logo = getPlatformLogo(item.plateforme);
-  const color = getPlatformColor(item.plateforme);
+  const color = item.plateforme ? getPlatformColor(item.plateforme) : 'var(--muted)';
   const fallback = logo
     ? `<img src="${escapeHTML(logo)}" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:8px;">`
     : `<span style="color:${color};font-weight:700;">${escapeHTML(initials)}</span>`;
