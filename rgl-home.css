@@ -94,6 +94,17 @@
 .rgl-redesign #page-home #arrivals-board .arrival-card .arrival-mobile-source { display:none; }
 @media(min-width:821px){
   .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(20px,2vw,36px); }
+  .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
+    display:grid; grid-template-columns:clamp(170px,18vw,246px) minmax(0,1fr);
+    grid-template-areas:'heading heading' 'stats boards';
+    grid-template-rows:auto 1fr; align-items:start; gap:12px clamp(14px,2vw,28px);
+  }
+  .rgl-redesign #page-home .home-heading { grid-area:heading; }
+  .rgl-redesign #page-home #home-boards { grid-area:boards; min-width:0; }
+  .rgl-redesign #rgl-home-overview { grid-area:stats; margin:0; min-width:0; }
+  .rgl-redesign .rgl-stat-track { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .rgl-redesign .rgl-stat-card { padding:12px; }
+  .rgl-redesign .rgl-stat-total { font-size:24px; }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
     display:grid;
     grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);

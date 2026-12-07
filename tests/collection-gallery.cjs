@@ -61,8 +61,8 @@ const server=createSandboxServer({journal:false,gallery:true});
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage
         })));
-        assert.ok(stats.y+stats.height <= boards.y && stats.x===boards.x && stats.width===boards.width);
-        assert.equal(new Set(cards.map(card=>card.y)).size,1);
+        assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
+        assert.equal(new Set(cards.map(card=>card.y)).size,3);
         assert.equal(new Set(cards.map(card=>card.background)).size,3);
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();

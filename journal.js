@@ -29,6 +29,14 @@
   window.getJournalExportEntries=()=>records().map(withPurchaseIdentity);
   if(!JOURNAL_ENABLED) return;
   const redesign = window.RGL_GALLERY_ENABLED;
+  if(redesign){
+    $('journal-side').classList.add('sidebar');
+    const legacyCalendar=document.querySelector('[data-journal-panel="release"]');
+    legacyCalendar.classList.add('hidden');
+    const catalogue=$('journal-catalogue');
+    catalogue.classList.remove('hidden');
+    catalogue.dataset.journalPanel='release';
+  }
 
   let indexedArchive, completionsByPurchase;
   window.getLinkedJournalCompletion = id => {
@@ -89,8 +97,8 @@
     const key=Object.hasOwn(completions,value)?value:'finished';
     return '<span class="journal-completion-badge" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+completions[key]+'</span>';
   }
-  function gameThumb(entry){
-    return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit});
+  function gameThumb(entry,preferSquare=false){
+    return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,squareImageFit:entry.squareImageFit,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit},preferSquare);
   }
   function day(entry){
     if(entry.estimated) return '<span class="calendar-day calendar-day-loose" title="Date approximative" aria-label="Date approximative"><strong>≈</strong></span>';
@@ -119,7 +127,7 @@
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span>':'';
     return '<button type="button" class="journal-row'+(done?' journal-completion-row':tracked?' journal-release-row':'')+'" data-journal-entry="'+esc(entry.id)+'"'+(['playing','backlog'].includes(entry.group)?' draggable="true" title="Glisser pour déplacer le jeu"':'')+'>'+
       (scheduled?day(entry):'')+
-      gameThumb(entry)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
+      gameThumb(entry,redesign && done)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
       (!done&&linkedPurchase(entry)?'<small class="journal-tag">Collection</small>':'')+
       (tracked&&!scheduled?'<small class="journal-release-date">'+esc(dateLabel(entry))+'</small>':'')+'</span>'+
       (done?'<span class="journal-row-meta">'+platform+status+'</span>'+rowTags(entry):'')+'</button>';
@@ -215,7 +223,7 @@
     const selected = completed.filter(entry=>entry.date.startsWith(year.value)).sort((a,b)=>direction*a.date.localeCompare(b.date));
     $('journal-stats').innerHTML = stats(selected);
     $('journal-completed').innerHTML = calendar(selected,completedGroup) || '<p class="journal-empty">Aucune complétion cette année.</p>';
-    for(const group of ['playing','backlog','release']){
+    for(const group of redesign ? ['playing','backlog'] : ['playing','backlog','release']){
       const list = entries.filter(entry=>entry?.group===group);
       if(group==='release') list.sort((a,b)=>releaseSortKey(a).localeCompare(releaseSortKey(b)));
       $('journal-'+group).innerHTML = (group==='release'?calendar(list,releaseGroup):list.map(row).join('')) || '<p class="journal-empty">Aucun jeu.</p>';
@@ -746,7 +754,7 @@
   const mobileJournal=matchMedia('(max-width:820px)');
   function syncTabs(){
     const layout=$('journal-layout');
-    const selected=mobileJournal.matches ? layout.dataset.tab : layout.dataset.side;
+    const selected=!redesign && mobileJournal.matches ? layout.dataset.tab : layout.dataset.side;
     document.querySelectorAll('[data-journal-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.journalTab===selected)));
   }
   mobileJournal.addEventListener('change',syncTabs);
@@ -820,7 +828,7 @@
     const tab=event.target.closest('[data-journal-tab]');
     if(tab){
       const layout=$('journal-layout'), target=tab.dataset.journalTab;
-      layout.dataset.tab=target;
+      if(!redesign) layout.dataset.tab=target;
       if(target!=='completed') layout.dataset.side=target;
       syncTabs();
     }

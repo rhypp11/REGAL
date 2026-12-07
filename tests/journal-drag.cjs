@@ -61,11 +61,37 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
     page.locator('.topnav-nav [data-page="journal"]');
   await tab.click();
   assert.equal(await tab.getAttribute('aria-current'),'page');
-  if(width<=820) await page.locator('[data-journal-tab="backlog"]').click();
-  else{
-   const cards=await page.locator('#journal-stats > section').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().top));
-   assert.equal(cards.length,4);
-   assert.equal(new Set(cards).size,1,'Statistics align across the top on desktop');
+  const toolbar=page.locator('#journal-toolbar');
+  const drawer=page.locator('#journal-side');
+  const sideToggle=page.locator('#journal-side-toggle');
+  const completion=page.locator('#journal-completed .journal-completion-row').first();
+  await completion.waitFor();
+  const geometry=await completion.evaluate(row=>{
+   const box=selector=>row.querySelector(selector).getBoundingClientRect();
+   return {titleX:box('.journal-title').x,platformX:box('.journal-row-platform').x,tagX:box('.journal-tags').x,
+    titleBottom:box('.journal-title').bottom,platformY:box('.journal-row-platform').y,artWidth:box('.board-thumb').width,artHeight:box('.board-thumb').height};
+  });
+  assert.equal(geometry.artWidth,geometry.artHeight);
+  assert.equal(geometry.platformX,geometry.titleX);
+  assert.equal(geometry.tagX,geometry.titleX);
+  assert.ok(geometry.platformY>=geometry.titleBottom);
+  if(width<=820){
+   const year=await toolbar.locator('#journal-year').boundingBox();
+   const statsToggle=toolbar.locator('#global-filter-toggle');
+   const stats=await statsToggle.boundingBox();
+   assert.ok(Math.abs(year.y-stats.y)<2,'Statistics sit alongside the year selector');
+   await statsToggle.click();
+   assert.ok(await page.locator('#journal-sidebar.mobile-open').isVisible());
+   await page.keyboard.press('Escape');
+   assert.equal(await drawer.isVisible(),false);
+   await sideToggle.click();
+   assert.equal(await sideToggle.getAttribute('aria-expanded'),'true');
+   const bounds=await drawer.boundingBox();
+   assert.ok(Math.abs(bounds.x+bounds.width-width)<2,'The auxiliary panel opens from the right');
+  }else{
+   const stats=await page.locator('#journal-sidebar').boundingBox();
+   const controls=await toolbar.boundingBox();
+   assert.ok(stats.x+stats.width<controls.x && stats.y===controls.y,'Statistics sit beside completions');
   }
   await page.locator('[data-journal-entry="journal-demo-3"]').click();
   const sheet=page.locator('#journal-overlay');
@@ -89,11 +115,33 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await body.evaluate(element=>{element.scrollTop=element.scrollHeight;});
   assert.deepEqual(await sheet.locator('#journal-actions').boundingBox(),actions);
   await sheet.locator('#journal-close').click();
-  await page.locator('#journal-wishlist-link').click();
-  assert.match(page.url(),/#home[?].*board=wishlist/);
-  assert.equal(await page.locator('[data-wishlist-filter="play"]').getAttribute('aria-pressed'),'true');
-  await page.goBack();
-  await page.locator('#page-journal').waitFor();
+  await page.evaluate(()=>{
+   WISHLIST=[
+    {id:'catalogue-play',nom:'Jeu à jouer fictif',plateforme:'Switch 2',date:'2027',wishlistTags:['play']},
+    {id:'catalogue-collection',nom:'Jeu à collectionner fictif',plateforme:'PC',date:'2027',wishlistTags:['collection']}
+   ];
+   renderWishlist();
+  });
+  await drawer.locator('[data-journal-tab="release"]').click();
+  const catalogue=drawer.locator('#journal-catalogue');
+  assert.match(page.url(),/#journal/);
+  assert.equal(await catalogue.locator('[data-catalogue-filter="play"]').getAttribute('aria-pressed'),'true');
+  await catalogue.locator('[data-id="catalogue-play"]').waitFor();
+  assert.equal(await catalogue.locator('[data-id="catalogue-collection"]').count(),0);
+  await catalogue.locator('[data-catalogue-filter="all"]').click();
+  await catalogue.locator('[data-id="catalogue-collection"] .board-row-open').click();
+  assert.equal(await page.locator('#wishlist-modal-overlay').isVisible(),true);
+  await page.locator('#w-back-btn').click();
+  await catalogue.locator('#add-journal-wishlist').click();
+  assert.ok(await page.locator('#w-tag-play').isChecked());
+  await page.locator('#w-nom').fill('Ajout commun fictif');
+  await page.locator('#w-plateforme').selectOption('Switch 2');
+  await page.locator('#w-save-btn').click();
+  await catalogue.getByText('Ajout commun fictif',{exact:true}).waitFor();
+  assert.equal(await page.locator('#wishlist-rows').getByText('Ajout commun fictif',{exact:true}).count(),1);
+  if(width<=820) await drawer.locator('#journal-side-close').click();
+  assert.equal(await page.locator('#home-boards [data-wishlist-filter="all"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#wishlist-rows [data-id="catalogue-collection"]').count(),1);
   assert.deepEqual(errors,[]);
   await context.close();
  }

@@ -33,14 +33,6 @@
     return [key,button];
   }));
   listBack.onclick=()=>navigate('home');
-  if (JOURNAL_ENABLED){
-    const wishlistLink=document.getElementById('journal-wishlist-link');
-    wishlistLink.classList.remove('hidden');
-    wishlistLink.onclick=()=>{
-      navigate('wishlist');
-      document.querySelector('[data-wishlist-filter="play"]').click();
-    };
-  }
   // A desktop return to Accueil also clears a mobile list opened through its direct link.
   mainTabs[0].addEventListener('click',()=>{ if(homeBoardView) navigate('home'); });
 

@@ -1,6 +1,6 @@
 # Données du Journal
 
-Le Journal retrouve ses entrées et leurs liens avec la Collection depuis les sauvegardes complètes. Il utilise toujours le même format de données. Le raccourci « Wishlist · À jouer » ouvre la liste de l’Accueil avec le filtre correspondant. Les sorties déjà suivies restent accessibles dans l’onglet « Sorties ».
+Le Journal retrouve ses entrées et leurs liens avec la Collection depuis les sauvegardes complètes. Le catalogue des sorties affiche la Wishlist avec le filtre « À jouer » par défaut. Les anciennes sorties suivies restent dans les sauvegardes et sont accessibles depuis la recherche.
 
 ## Idée à reprendre plus tard
 

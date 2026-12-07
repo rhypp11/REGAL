@@ -49,8 +49,8 @@ const server=createSandboxServer();
    await page.locator('[data-page="journal"]').click();
    await page.locator('[data-page="home"]').click();
    assert.equal(await page.locator('#home-boards-switcher').isVisible(),width<=820);
-   if(width<=820){await page.locator('[data-target="arrivals"]').click();assert.equal(await page.locator('.board.wishlist').isVisible(),false)}
-   else {assert.equal(await page.locator('.board.wishlist').isVisible(),true);const left=await page.locator('#arrivals-board').boundingBox(),right=await page.locator('.board.wishlist').boundingBox();assert.ok(left.x+left.width<=right.x);assert.ok(left.width>right.width*1.4)}
+   if(width<=820){await page.locator('[data-target="arrivals"]').click();assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),false)}
+   else {assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);const left=await page.locator('#arrivals-board').boundingBox(),right=await page.locator('#home-boards .board.wishlist').boundingBox();assert.ok(left.x+left.width<=right.x);assert.ok(left.width>right.width*1.4)}
    assert.equal(await page.locator('#arrivals-board').isVisible(),true);
    if(width>820){
     for(const [selector,minWidth,minFont] of [['#arrivals-rows',140,16],['#wishlist-rows',96,14]]){
@@ -68,7 +68,7 @@ const server=createSandboxServer();
    assert.equal(await page.evaluate(()=>navigationBoard),'arrivals');
    if(width<=820){
     await page.locator('[data-target="wishlist"]').click();
-    assert.equal(await page.locator('.board.wishlist').isVisible(),true);
+    assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
     const compact=await page.locator('#wishlist-rows .board-row').first().evaluate(row=>{
       const thumb=row.querySelector('.board-thumb').getBoundingClientRect(),info=row.querySelector('.board-info').getBoundingClientRect(),box=row.getBoundingClientRect();
       const platform=row.querySelector('.board-plat').getBoundingClientRect();
