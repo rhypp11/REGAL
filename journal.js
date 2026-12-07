@@ -18,6 +18,12 @@
     {id:'journal-demo-4',group:'backlog',name:'Les Montagnes d’Ambre',platform:'Switch 2',precision:'Suggéré par Camille',format:'physical'},
     {id:'journal-demo-5',group:'release',name:'La Traversée de Solaria',platform:'PC',date:'2027-02-12',format:'digital'}
   ].map((entry,index)=>({...entry,image:new URL('preview-assets/'+['garden','lighthouse','mountains'][index%3]+'.svg',location.href).href}));
+  if(HAS_PREVIEW_COLLECTION_DEMO){
+    previewEntries.push(
+      {id:'journal-demo-galaxy-1',group:'completed',name:'Super Mario Galaxy',platform:'Switch',date:'2025-11-02',format:'physical',completion:'finished'},
+      {id:'journal-demo-galaxy-2',group:'playing',name:'Super Mario Galaxy 2',platform:'Switch',format:'physical'}
+    );
+  }
 
   function records(){
     const active = LEGACY_JOURNAL.find(marker);

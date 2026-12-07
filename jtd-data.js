@@ -251,7 +251,7 @@
   }
   function effectivePlatform(game, games){
     const base = isDLC(game) ? contentParent(game,games) : game;
-    if(!base || importPlatform(base.plateforme) !== 'Nintendo Switch') return game.plateforme;
+    if(!isDigital(base) || importPlatform(base.plateforme) !== 'Nintendo Switch') return game.plateforme;
     const upgrade = games.find(child => child.contentType === 'upgrade' && child.parentId === base.id && canAttachContent(child,base));
     return upgrade ? upgrade.plateforme : game.plateforme;
   }
@@ -266,7 +266,7 @@
       if(accountId && game.accountId !== accountId) return false;
       const parent = contentParent(game,games);
       // Keep a child discoverable by its account or its own name when its parent is filtered out.
-      if(groupAddons && isAddon(game) && parent && (!platform || parent.plateforme === platform) && (mode !== 'digital' || isDigital(parent)) && (!accountId || parent.accountId === accountId) &&
+      if(groupAddons && isAddon(game) && parent && (!platform || effectivePlatform(parent,games) === platform) && (mode !== 'digital' || isDigital(parent)) && (!accountId || parent.accountId === accountId) &&
         (!query || searchKey(parent.nom).includes(query))) return false;
       return !query || searchKey(game.nom).includes(query);
     });

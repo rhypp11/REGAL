@@ -89,6 +89,20 @@ function buildPreviewCollectionDemo(){
     const bundle={id:'demo-bundle-aster',name:'Collection Aster',prix:39.99,date:'2026-10-15'};
     games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',japanese:false,prix:null,purchaseBundle:bundle});
     games.push({...games[1],id:'demo-collection-aster-bundle',nom:'Les Archives d’Aster',format:'Numérique',japanese:false,collector:false,prix:null,purchaseBundle:bundle});
+    const galaxy={
+      id:'demo-collection-galaxy-physical', gameGroup:'demo-galaxy-compilation',
+      nom:'Super Mario Galaxy + Super Mario Galaxy 2', plateforme:'Switch',
+      format:'Physique', prix:59.99, date:'2025-10-02', source:'Boutique démo',
+      image:new URL('preview-assets/mountains.svg',location.href).href
+    };
+    const digitalId='demo-collection-galaxy-digital';
+    games.unshift(galaxy,
+      {...galaxy,id:digitalId,format:'Numérique',source:'Nintendo eShop',date:'2025-10-12'},
+      {id:'demo-collection-galaxy-dlc',nom:'Super Mario Galaxy Univers (fictif)',plateforme:'Switch',
+        format:'Numérique',contentType:'dlc',parentId:digitalId,prix:14.99,date:'2025-11-15',source:'Nintendo eShop',
+        status:'a_jouer',image:new URL('preview-assets/lighthouse.svg',location.href).href},
+      {id:'demo-collection-galaxy-upgrade',nom:'Pack de mise à niveau (fictif)',plateforme:'Switch 2',
+        format:'Numérique',contentType:'upgrade',parentId:galaxy.id,prix:9.99,date:'2025-11-20',source:'Nintendo eShop'});
   }
   return games;
 }
@@ -1324,7 +1338,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(window.RGLGallery?.sheetId(g.id) || g.id));
+  const onOpen = options.onOpen || (() => openModal(g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);

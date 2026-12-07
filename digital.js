@@ -72,7 +72,7 @@ function collectionCardsForFilters(search = ''){
     .map(game => ({...game,plateforme:collectionDisplayPlatform(game)}));
 }
 function collectionDisplayPlatform(game){
-  return window.RGLGallery?.active ? game.plateforme : JTDData.effectivePlatform(game,GAMES);
+  return JTDData.effectivePlatform(game,GAMES);
 }
 function contentKind(game){ return game?.contentType === 'upgrade' ? 'Mise à niveau' : 'DLC'; }
 function contentIcon(game){ return MEDIA_ICONS[game?.contentType === 'upgrade' ? 'upgrade' : 'dlc']; }
