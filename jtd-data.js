@@ -203,8 +203,10 @@
     return {
       ...entry,
       name:game.nom,
-      platform:game.plateforme,
-      format:isAddon(game)?'extension':isDigital(game)?'digital':'physical',
+      ...(entry.group==='completed' ? {} : {
+        platform:game.plateforme,
+        format:isAddon(game)?'extension':isDigital(game)?'digital':'physical'
+      }),
       ...artwork,
       nintendoTitleId:game.nintendoTitleId || null
     };

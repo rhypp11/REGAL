@@ -376,3 +376,15 @@ test('abandoned games and DLC preserve their status in backups and public snapsh
  assert.deepEqual(saved.games.map(g=>g.status),['abandonne','abandonne']);
  assert.deepEqual(D.createPublicSharePayload(saved).games.map(g=>g.status),['abandonne','abandonne']);
 });
+
+test('detaching a completed game preserves recorded and unknown play details',()=>{
+  const purchase=game({plateforme:'Switch 2'});
+  for(const details of [{},{platform:'PC',format:'digital'},{platform:'Switch 2',format:'physical'}]){
+    const entry={id:'run',collectionId:purchase.id,group:'completed',date:'2022-10-18',comment:'Avis fictif',...details};
+    const linked=D.journalPurchaseIdentity(entry,purchase);
+    assert.deepEqual(linked,{...entry,name:purchase.nom,nintendoTitleId:null});
+    const [archive]=D.detachJournalPurchases([{regalJournal:2,entries:[entry]}],[],[purchase]);
+    const {collectionId,...expected}=linked;
+    assert.deepEqual(archive.entries,[expected]);
+  }
+});
