@@ -301,7 +301,7 @@
   background:var(--ui-surface);
   border-radius:var(--ui-radius-sm);
 }
-.sheet-dialog > .modal .game-identity-editor .collection-artwork-preview .image-preview-compact {
+.sheet-dialog > .modal .switch-artwork-grid .collection-artwork-preview .image-preview-compact {
   width:min(100%,224px); height:auto; aspect-ratio:16/9;
 }
 .switch-square-preview {
