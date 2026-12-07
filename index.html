@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_07.12.26-1">
+<meta name="regal-version" content="3_07.12.26-2">
 <meta name="regal-pull-request" content="133">
-<meta name="regal-build" content="9466f00e162a1ecf251756d9">
+<meta name="regal-build" content="452fdca3ee793a9d84f93945">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -24,14 +24,14 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
 <link rel="stylesheet" href="regal.css?v=arrival-cards-1">
-<link rel="stylesheet" href="collection-gallery.css?v=shared-game-sheets-1">
-<link rel="stylesheet" href="game-sheet.css?v=shared-game-sheets-1">
+<link rel="stylesheet" href="collection-gallery.css?v=ux-audit-1">
+<link rel="stylesheet" href="game-sheet.css?v=ux-audit-1">
 <link rel="stylesheet" href="collection.css?v=home-sheet-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=journal-layout-2">
+<link rel="stylesheet" href="rgl-home.css?v=ux-audit-1">
 <link rel="stylesheet" href="journal.css?v=journal-layout-2">
 </head>
 <body>
@@ -89,7 +89,7 @@
 
     <div class="topnav-nav" aria-label="Navigation principale">
       <button type="button" class="nav-tab active" data-page="home" aria-current="page"><svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="nav-tab-label">Accueil</span></button>
-      <button type="button" class="nav-tab" data-page="collection"><svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m18 4 3 15-4 1-3-15"/></svg><span class="nav-tab-label">Mes jeux</span></button>
+      <button type="button" class="nav-tab" data-page="collection"><svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m18 4 3 15-4 1-3-15"/></svg><span class="nav-tab-label">Collection</span></button>
       <button type="button" class="nav-tab hidden" data-page="journal" title="Journal"><svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3Z"/></svg><span class="nav-tab-label">Journal</span></button>
       <button type="button" class="nav-tab" id="pokedex-nav" data-page="pokedex"><svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M3 12h6m6 0h6"/></svg><span class="nav-tab-label">Pokédex</span></button>
     </div>
@@ -241,7 +241,7 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="a-back-btn" aria-label="Retour">←</button>
-      <div class="game-sheet-title" data-sheet-icon="#arrivals-board .board-head-icon"><h2 id="arrival-modal-title">Ajouter un arrivage</h2></div>
+      <div class="game-sheet-title" data-sheet-icon="#arrivals-board .board-head-icon"><h2 id="arrival-modal-title" tabindex="-1">Ajouter un arrivage</h2></div>
       <div class="board-sheet-menu hidden" id="a-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
@@ -274,9 +274,7 @@
         </div>
       </div>
 
-      <div class="image-url-row"><div class="field"><label for="a-image">Image du jeu <span class="optional-label">optionnel</span></label><input type="url" id="a-image" placeholder="https://…"></div><div class="image-preview image-preview-compact" id="a-image-preview"><span>Aperçu</span></div>
-      </div>
-      <div class="field image-fit-field"><label for="a-image-fit">Affichage de l’image</label><select id="a-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select></div>
+
       </div>
       </div>
 
@@ -290,18 +288,23 @@
         <input type="date" id="a-date">
       </div>
       <div class="field">
-        <label for="a-prix">Prix (€)</label>
-        <input type="text" id="a-prix" inputmode="decimal" placeholder="ex. 59,99">
+        <label for="a-prix">Prix payé</label>
+        <div class="input-with-suffix"><input type="text" id="a-prix" inputmode="decimal" placeholder="ex. 59,99"><span>€</span></div>
       </div>
     </div>
 
     <div class="field"><label for="a-source">Enseigne / source</label><input type="text" id="a-source" placeholder="ex. Fnac"></div>
+      <details class="purchase-options" id="a-image-options"><summary>Visuels du jeu</summary>
+      <div class="image-url-row"><div class="field"><label for="a-image">Image du jeu <span class="optional-label">optionnel</span></label><input type="url" id="a-image" placeholder="https://…"></div><div class="image-preview image-preview-compact" id="a-image-preview"><span>Aperçu</span></div>
+      </div>
+      <div class="field image-fit-field"><label for="a-image-fit">Affichage de l’image</label><select id="a-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select></div>
+      </details>
       </div>
     </div>
     </div>
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
-      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Ajouter à la collection</span></button>
+      <button class="btn btn-ghost hidden" data-modal-action="context" id="a-received-btn" title="Jeu reçu : préparer son entrée dans la collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg><span>Réceptionner</span></button>
       </div>
       <div class="modal-primary-actions">
       <button class="btn btn-ghost" data-modal-action="cancel" id="a-cancel-btn">Annuler</button>
@@ -315,21 +318,12 @@
   <div class="modal">
     <header class="sheet-dialog-heading">
       <button type="button" class="board-sheet-back hidden" id="w-back-btn" aria-label="Retour">←</button>
-      <div class="game-sheet-title" data-sheet-icon="#home-boards .wishlist .board-head-icon"><h2 id="wishlist-modal-title">Ajouter à la wishlist</h2></div>
+      <div class="game-sheet-title" data-sheet-icon="#home-boards .wishlist .board-head-icon"><h2 id="wishlist-modal-title" tabindex="-1">Ajouter à la wishlist</h2></div>
       <div class="board-sheet-menu hidden" id="w-sheet-actions"></div>
     </header>
     <div class="board-sheet-body">
 
-    <div id="w-origin-picker" class="form-section hidden">
-      <fieldset class="journal-source-choice"><legend>Origine du jeu</legend>
-        <label><input type="radio" name="w-origin" value="manual" checked> Saisie manuelle</label>
-        <label><input type="radio" name="w-origin" value="release"> Depuis les sorties à surveiller</label>
-      </fieldset>
-      <div id="w-release-picker" class="hidden">
-        <div class="field"><label for="w-release-search">Rechercher un jeu</label><input id="w-release-search" type="search" autocomplete="off" placeholder="Titre ou plateforme"></div>
-        <div id="w-release-results" class="journal-source-results" aria-label="Sorties à surveiller"></div>
-      </div>
-    </div>
+
 
     <div class="form-section">
       <div class="game-identity-summary sheet-identity-card hidden" id="w-identity-summary"></div>
@@ -359,9 +353,7 @@
         </div>
       </div>
 
-      <div class="image-url-row"><div class="field"><label for="w-image">Image du jeu <span class="optional-label">optionnel</span></label><input type="url" id="w-image" placeholder="https://…"></div><div class="image-preview image-preview-compact" id="w-image-preview"><span>Aperçu</span></div>
-      </div>
-      <div class="field image-fit-field"><label for="w-image-fit">Affichage de l’image</label><select id="w-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select></div>
+
       </div>
       </div>
 
@@ -369,6 +361,11 @@
       <h3 class="sheet-section-title">Sortie</h3>
       <div class="context-summary sheet-summary-card hidden" id="w-context-summary"></div>
       <div class="context-editor" id="w-context-editor">
+    <fieldset class="wishlist-tag-fields">
+      <legend>Suivi</legend>
+      <label><input type="checkbox" id="w-tag-collection" value="collection"> Collection</label>
+      <label><input type="checkbox" id="w-tag-play" value="play"> À jouer</label>
+    </fieldset>
     <div class="field flexible-date-field">
       <label>Date de sortie</label>
       <div class="date-mode" data-date-mode="w" role="group" aria-label="Précision de la date de sortie">
@@ -382,12 +379,23 @@
       <input type="number" id="w-year" class="hidden" min="1970" max="2100" step="1" placeholder="2027">
     </div>
 
-    <fieldset class="wishlist-tag-fields">
-      <legend>Suivi</legend>
-      <label><input type="checkbox" id="w-tag-collection" value="collection"> Collection</label>
-      <label><input type="checkbox" id="w-tag-play" value="play"> À jouer</label>
-    </fieldset>
     <div class="field"><label for="w-lien">Lien</label><input type="url" id="w-lien" placeholder="Bon plan, fiche du jeu…"></div>
+      <details class="purchase-options" id="w-image-options"><summary>Visuels du jeu</summary>
+      <div class="image-url-row"><div class="field"><label for="w-image">Image du jeu <span class="optional-label">optionnel</span></label><input type="url" id="w-image" placeholder="https://…"></div><div class="image-preview image-preview-compact" id="w-image-preview"><span>Aperçu</span></div>
+      </div>
+      <div class="field image-fit-field"><label for="w-image-fit">Affichage de l’image</label><select id="w-image-fit"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select></div>
+      </details>
+    <details id="w-origin-picker" class="purchase-options hidden">
+      <summary>Importer une ancienne sortie</summary>
+      <fieldset class="journal-source-choice"><legend>Origine du jeu</legend>
+        <label><input type="radio" name="w-origin" value="manual" checked> Saisie manuelle</label>
+        <label><input type="radio" name="w-origin" value="release"> Depuis les anciennes sorties</label>
+      </fieldset>
+      <div id="w-release-picker" class="hidden">
+        <div class="field"><label for="w-release-search">Rechercher un jeu</label><input id="w-release-search" type="search" autocomplete="off" placeholder="Titre ou plateforme"></div>
+        <div id="w-release-results" class="journal-source-results" aria-label="Sorties à surveiller"></div>
+      </div>
+    </details>
       </div>
     </div>
     </div>
@@ -448,6 +456,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input type="text" id="search-input" placeholder="Chercher un jeu..." aria-label="Rechercher un jeu">
       </div>
+      <details id="gallery-appearance" class="hidden"><summary>Affichage</summary><div id="gallery-appearance-fields"></div></details>
       <label class="collection-sort-field"><span>Trier par</span><select class="sort-select" id="sort-select" aria-label="Trier la collection">
         <option value="name-asc">Nom (A → Z)</option>
         <option value="name-desc">Nom (Z → A)</option>
@@ -676,7 +685,7 @@
 </div>
 <div class="modal-overlay sheet-dialog hidden" id="sale-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sale-modal-title">
   <div class="modal">
-    <h2 id="sale-modal-title">Mettre en vente</h2>
+    <header class="sheet-dialog-heading"><h2 id="sale-modal-title">Mettre en vente</h2><div id="sale-sheet-actions"></div></header>
     <div class="sale-sheet-body">
     <div id="sale-identity" class="game-sheet-hero"></div>
     <div id="sale-lot-section">
@@ -696,7 +705,7 @@
     <div class="modal-actions modal-edit-actions">
       <div class="modal-secondary-actions">
       <button type="button" class="btn btn-ghost hidden" data-modal-action="context" id="sale-complete">Marquer vendu</button>
-      <button type="button" class="btn btn-ghost" data-modal-action="context" id="sale-rollback">Remettre en collection</button>
+
       </div>
       <div class="modal-primary-actions">
       <button type="button" class="btn btn-ghost" data-modal-action="cancel" id="sale-cancel">Annuler</button>
@@ -827,7 +836,7 @@
 <p id="deku-import-summary" role="status"></p>
 <div class="modal-actions"><button type="button" class="btn btn-ghost" id="deku-import-cancel">Annuler</button><button type="button" class="btn btn-primary" id="deku-import-apply">Ajouter les achats sélectionnés</button></div>
 </div></div>
-<div class="modal-overlay sheet-dialog hidden" id="dex-editor-overlay" role="dialog" aria-modal="true" aria-labelledby="dex-editor-title"><div class="modal dex-editor-modal"><h2 id="dex-editor-title">Créer un Pokédex</h2><form id="dex-create"><div id="dex-picker"><div class="field"><label for="dex-choice-search">Choisir un Pokédex</label><input type="search" id="dex-choice-search" placeholder="HOME, Émeraude, Violet…" autocomplete="off"></div><div id="dex-choices" role="group" aria-label="Catalogue du Pokédex"></div></div><div class="field"><label for="dex-name">Nom du Pokédex</label><input id="dex-name" required maxlength="100" autocomplete="off"></div><p id="dex-editor-error" role="alert"></p><div class="modal-actions modal-edit-actions"><button type="button" id="dex-delete" data-modal-action="delete" class="btn btn-danger hidden">Supprimer</button><button type="button" id="dex-create-cancel" data-modal-action="cancel" class="btn btn-ghost">Annuler</button><button type="submit" id="dex-editor-save" data-modal-action="save" class="btn btn-primary">Créer</button></div></form></div></div>
+<div class="modal-overlay sheet-dialog hidden" id="dex-editor-overlay" role="dialog" aria-modal="true" aria-labelledby="dex-editor-title"><div class="modal dex-editor-modal"><header class="sheet-dialog-heading"><h2 id="dex-editor-title">Créer un Pokédex</h2></header><form id="dex-create"><div id="dex-picker"><div class="field"><label for="dex-choice-search">Choisir un Pokédex</label><input type="search" id="dex-choice-search" placeholder="HOME, Émeraude, Violet…" autocomplete="off"></div><div id="dex-choices" role="group" aria-label="Catalogue du Pokédex"></div></div><div class="field"><label for="dex-name">Nom du Pokédex</label><input id="dex-name" required maxlength="100" autocomplete="off"></div><p id="dex-editor-error" role="alert"></p><div class="modal-actions modal-edit-actions"><button type="button" id="dex-delete" data-modal-action="delete" class="btn btn-danger hidden">Supprimer</button><button type="button" id="dex-create-cancel" data-modal-action="cancel" class="btn btn-ghost">Annuler</button><button type="submit" id="dex-editor-save" data-modal-action="save" class="btn btn-primary">Créer</button></div></form></div></div>
 <div class="modal-overlay sheet-dialog hidden" id="journal-overlay" role="dialog" aria-modal="true" aria-labelledby="journal-dialog-title">
   <div class="modal journal-modal">
     <header class="sheet-dialog-heading">
@@ -870,20 +879,20 @@
   </div>
 </div>
 <script src="jtd-data.js?v=home-wishlist-1"></script>
-<script src="dialogs.js?v=scroll-lock"></script>
+<script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-editors-1"></script>
 <script src="switch-artwork.js?v=shared-game-sheets-1"></script>
-<script src="app.js?v=journal-layout-2"></script>
+<script src="app.js?v=ux-audit-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
-<script src="cemetery.js?v=sale-cards-37"></script>
+<script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-layout-2"></script>
+<script src="journal.js?v=ux-audit-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=collection-editors-1"></script>
+<script src="collection-gallery.js?v=ux-audit-1"></script>
 <script src="rgl-home.js?v=journal-layout-2"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

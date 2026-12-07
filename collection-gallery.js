@@ -33,6 +33,32 @@ function collectionGameVersions(game){
   });
   controls.classList.remove('hidden');
   byId('collection-view-switch').classList.add('hidden');
+  const appearance = byId('gallery-appearance');
+  const appearanceFields = byId('gallery-appearance-fields');
+  const sort = byId('sort-select').closest('label');
+  const topRow = appearance.parentElement;
+  const mobile = matchMedia('(max-width:820px)');
+  function placeAppearance(){
+    appearance.classList.toggle('hidden',!mobile.matches);
+    if(mobile.matches){
+      document.querySelector('.collection-filter-summary').append(appearance);
+      appearanceFields.append(sort,controls);
+    }else{
+      appearance.open=false;
+      topRow.insertBefore(appearance,byId('add-btn'));
+      appearance.after(sort,controls);
+    }
+  }
+  mobile.addEventListener('change',placeAppearance);
+  placeAppearance();
+  document.addEventListener('pointerdown',event=>{
+    if(appearance.open && !appearance.contains(event.target)) appearance.open=false;
+  });
+  appearance.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || !appearance.open) return;
+    appearance.open=false;
+    appearance.querySelector('summary').focus();
+  });
   back.addEventListener('click',closeModal);
 
   function platformLogo(platform){

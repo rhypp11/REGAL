@@ -66,6 +66,13 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   const sideToggle=page.locator('#journal-side-toggle');
   const completion=page.locator('#journal-completed .journal-completion-row').first();
   await completion.waitFor();
+  await toolbar.locator('[data-journal-add="completed"]').click();
+  const editor=page.locator('#journal-form');
+  assert.equal(await editor.locator('.journal-visual-options').getAttribute('open'),null);
+  const date=await editor.locator('[name="date"]').boundingBox();
+  const visuals=await editor.locator('.journal-visual-options').boundingBox();
+  assert.ok(date.y<visuals.y,'Completion fields precede optional artwork');
+  await page.locator('#journal-close').click();
   const geometry=await completion.evaluate(row=>{
    const box=selector=>row.querySelector(selector).getBoundingClientRect();
    return {titleX:box('.journal-title').x,platformX:box('.journal-row-platform').x,tagX:box('.journal-tags').x,

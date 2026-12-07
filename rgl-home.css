@@ -279,3 +279,14 @@
 .wishlist-tag-fields label { display:flex; flex-wrap:wrap; align-items:center; gap:7px; min-height:44px; }
 .wishlist-tag-fields .field-error { flex-basis:100%; }
 .wishlist-tag-fields input { accent-color:var(--teal); }
+
+@media(min-width:821px){
+  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board > .board-head { padding-top:16px; }
+}
+@media(max-width:820px){
+  #rgl-home-overview .rgl-stat-card { padding:12px; }
+  #rgl-home-overview .rgl-stat-card h3 { margin-top:8px; }
+  #rgl-home-overview .rgl-stat-bar { margin-block:6px; }
+  #rgl-home-overview .rgl-stat-legend { gap:2px; }
+  #rgl-home-overview .rgl-spending-support > div { margin-top:4px; padding-top:4px; }
+}

@@ -1845,7 +1845,7 @@ function setGameSheetViewing(viewing){
     setContextEditor('f',null,'purchase',false);
     if(editingCollection==='games' && editingId && !convertingArrivalId){
       setIdentityEditor('f',null,false);
-      document.getElementById('f-image-options').open=true;
+      document.getElementById('f-image-options').open = !window.RGL_GALLERY_ENABLED;
     }
   }
   document.getElementById('modal-overlay').classList.toggle('game-sheet-viewing', viewing);
@@ -1944,7 +1944,7 @@ function openModal(id, collection = 'games', content = null){
   document.getElementById('f-image-fit').value = editingId && items.find(x => x.id === editingId)?.imageFit === 'cover' ? 'cover' : 'contain';
   updateImagePreview();
   const identityItem = editingId ? items.find(x => x.id === editingId) : null;
-  document.getElementById('f-image-options').open = !editingId;
+  document.getElementById('f-image-options').open = !window.RGL_GALLERY_ENABLED && !editingId;
   fillArtworkFields('f',identityItem);
   openDigitalFields(identityItem, content);
   const quickAdd = !editingId && editingCollection === 'games' && document.getElementById('f-content-type').value === 'game';
@@ -1957,7 +1957,7 @@ function openModal(id, collection = 'games', content = null){
   window.RGLGallery?.sheet(editingCollection === 'games' ? identityItem : null);
   document.getElementById('save-btn').textContent = editingId ? 'Enregistrer' : 'Ajouter';
   openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
-  if(!editingId) document.getElementById('f-nom').focus();
+  if(!editingId) document.getElementById(window.RGL_GALLERY_ENABLED?'modal-title':'f-nom').focus({preventScroll:true});
 }
 
 function closeModal(){
@@ -2164,11 +2164,12 @@ function isBoardSheetViewing(prefix){
   return document.getElementById(prefix+'-back-btn').closest('.sheet-dialog').classList.contains('board-sheet-viewing');
 }
 function openBoardSheetFields(prefix){
+  document.getElementById(prefix+'-image-options').open=false;
   window.JTDDialogs.clearErrors(document.getElementById(prefix+'-back-btn').closest('.sheet-dialog'));
   setIdentityEditor(prefix,null,false);
   setContextEditor(prefix,null,prefix==='a' ? 'arrival' : 'wishlist',false);
   setBoardSheetViewing(prefix,false);
-  document.getElementById(prefix+'-nom').focus();
+  document.getElementById(prefix==='a'?'arrival-modal-title':'wishlist-modal-title').focus({preventScroll:true});
 }
 function boardSheetActions(prefix, item){
   const slot = document.getElementById(prefix+'-sheet-actions');
@@ -2585,6 +2586,7 @@ document.querySelectorAll('.date-mode').forEach(group => {
 /* ----- Modal Arrivage ----- */
 
 function openArrivalModal(id){
+  document.getElementById('a-image-options').open=false;
   editingArrivalId = id || null;
   convertingWishlistId = null; // ouverture normale (pas une bascule depuis la wishlist)
   const identityItem = editingArrivalId ? ARRIVALS.find(x => x.id === editingArrivalId) : null;
@@ -2612,7 +2614,7 @@ function openArrivalModal(id){
   setContextEditor('a', identityItem, 'arrival', !!editingArrivalId);
   boardSheetActions('a',identityItem);
   openBoardEditor('arrival-modal-overlay', 'a', dismissArrivalModal);
-  document.getElementById(editingArrivalId ? 'a-back-btn' : 'a-nom').focus();
+  (editingArrivalId ? document.getElementById('a-back-btn') : title).focus({preventScroll:true});
 }
 
 function dismissArrivalModal(){
@@ -2716,7 +2718,8 @@ function addArrivalToCollection(id, draft){
 
 function resetWishlistOriginPicker(visible){
   const picker=document.getElementById('w-origin-picker');
-  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED);
+  picker.classList.toggle('hidden',!visible || !JOURNAL_ENABLED || !window.getJournalReleases?.().length);
+  picker.open=false;
   picker.querySelector('[value="manual"]').checked=true;
   document.getElementById('w-release-picker').classList.add('hidden');
   document.getElementById('w-release-search').value='';
@@ -2758,6 +2761,7 @@ function setWishlistTagFields(item){
 }
 
 function openWishlistModal(id, defaultTag){
+  document.getElementById('w-image-options').open=false;
   editingWishlistId = id || null;
   convertingArrivalToWishlistId = null; // ouverture normale (pas une bascule depuis les arrivages)
   const identityItem = editingWishlistId ? WISHLIST.find(x => x.id === editingWishlistId) : null;
@@ -2785,7 +2789,7 @@ function openWishlistModal(id, defaultTag){
   setContextEditor('w', identityItem, 'wishlist', !!editingWishlistId);
   boardSheetActions('w',identityItem);
   openBoardEditor('wishlist-modal-overlay', 'w', dismissWishlistModal);
-  document.getElementById(editingWishlistId ? 'w-back-btn' : 'w-nom').focus();
+  (editingWishlistId ? document.getElementById('w-back-btn') : title).focus({preventScroll:true});
 }
 
 function dismissWishlistModal(){
@@ -2856,6 +2860,7 @@ function deleteWishlist(){
 }
 
 function moveWishlistToArrivals(id, draft){
+  document.getElementById('a-image-options').open=false;
   const item = draft || WISHLIST.find(x => x.id === id);
   if(!item) return;
 
@@ -2876,6 +2881,7 @@ function moveWishlistToArrivals(id, draft){
 }
 
 function moveArrivalToWishlist(id){
+  document.getElementById('w-image-options').open=false;
   const item = ARRIVALS.find(x => x.id === id);
   if(!item) return;
 
@@ -3476,7 +3482,7 @@ function goToPage(page, push = true){
     if(active) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  document.title = {home:'Accueil',collection:'Mes jeux',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
+  document.title = {home:'Accueil',collection:'Collection',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
   document.getElementById('page-cemetery').classList.toggle('hidden', navigationPage !== 'cemetery');
   if(navigationPage === 'cemetery') window.renderCemetery?.();
   if(navigationPage === 'cemetery') document.getElementById('cemetery-heading-actions').append(mobileFilterToggle);

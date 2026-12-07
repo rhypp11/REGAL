@@ -323,10 +323,10 @@
     const precisionField=field('Précision',input('precision',entry.precision,'maxlength="250" placeholder="Version 1.0, suggéré par…"'));
     show(linkOnly?'Relier à la collection':identityOnly?'Modifier le jeu':commentOnly?'Modifier le commentaire':section==='release'?'Modifier la sortie':completionOnly?'Modifier la complétion':existing&&!fromBacklog?'Modifier l’entrée':done?'Ajouter une complétion':release?'Ajouter une sortie':'Ajouter un jeu',
       '<form id="journal-form">'+
-      '<section class="form-section journal-game-section"><h3 class="form-section-title">Jeu</h3>'+
+      '<section class="form-section journal-game-section">'+(chooseSource?'':'<h3 class="form-section-title">Jeu</h3>')+
       '<div id="journal-game-summary"'+(!existing||identityOnly||fullEdit?' class="hidden"':'')+'>'+identityCard(entry,!fromBacklog&&!completionOnly&&!commentOnly)+'</div>'+
       '<div id="journal-game-editor"'+(existing&&!identityOnly&&!fullEdit?' class="hidden"':'')+'>'+
-      (chooseSource?'<fieldset class="journal-source-choice"><legend>Source de la fiche</legend>'+
+      (chooseSource?'<fieldset class="journal-source-choice"><legend>Choisir le jeu</legend>'+
         '<label><input type="radio" name="origin" value="manual" checked> Saisie manuelle</label>'+
         '<label><input type="radio" name="origin" value="collection"> Depuis la '+(release?'wishlist':'collection')+'</label></fieldset>'+
         '<div id="journal-source-picker" class="hidden">'+field('Rechercher un jeu',input('lookup','','type="search" placeholder="Titre ou plateforme" autocomplete="off"'))+
@@ -337,10 +337,10 @@
         '<option value="'+customPlatform+'">Autre plateforme…</option></select>')+
       (release?'<input type="hidden" name="format" value="">':field('Support',select('format',{'':'Non renseigné',...formats},entry.format??'digital')))+'</div>'+
       '<div id="journal-custom-platform" class="hidden">'+field('Nom de la plateforme',input('platformCustom','','maxlength="120"'))+'</div>'+
-      '<div class="image-url-row">'+field('Image du jeu',input('image',entry.image,'id="j-image" maxlength="200000" placeholder="https://…"'))+
+      '<details class="purchase-options"><summary>Visuels du jeu</summary><div class="image-url-row">'+field('Image du jeu',input('image',entry.image,'id="j-image" maxlength="200000" placeholder="https://…"'))+
       '<div id="j-image-preview" class="image-preview image-preview-compact"><span>Aperçu de l’image</span></div></div>'+
-      '<div class="image-fit-field">'+field('Affichage de l’image',select('imageFit',{contain:'Image entière',cover:'Remplir le cadre'},entry.imageFit==='cover'?'cover':'contain'))+'</div>'+
-      '<button type="button" class="btn btn-ghost'+(identityOnly||fullEdit?' hidden':'')+'" id="journal-apply-identity">Réduire les détails</button></div></div></section>'+
+      '<div class="image-fit-field">'+field('Affichage de l’image',select('imageFit',{contain:'Image entière',cover:'Remplir le cadre'},entry.imageFit==='cover'?'cover':'contain'))+'</div></details>'+
+      '</div></div></section>'+
       '<section class="form-section'+(identityOnly||commentOnly?' hidden':'')+'">'+
       (done?'<div class="form-section-title">Complétion</div>'+
         '<div class="journal-form-grid journal-date-fields">'+
@@ -371,6 +371,11 @@
     const form=$('journal-form'), elements=form.elements;
     const summary=$('journal-game-summary'), editor=$('journal-game-editor');
     mountSwitchArtwork(editor,{prefix:'j',name:elements.name,platform:$('journal-platform'),image:$('j-image')});
+    const visuals=editor.querySelector('.purchase-options');
+    if(redesign){
+      visuals.classList.add('journal-visual-options');
+      $('journal-error').before(visuals);
+    }
     fillArtworkFields('j',entry);
     const platformValue=()=>elements.platform.value===customPlatform?elements.platformCustom.value.trim():elements.platform.value;
     const updatePlatform=()=> $('journal-custom-platform').classList.toggle('hidden',elements.platform.value!==customPlatform);
@@ -400,7 +405,6 @@
       editor.classList.add('hidden');
       (identityOnly?$('journal-save'):elements.estimated||elements.group||$('journal-save')).focus();
     };
-    $('journal-apply-identity').onclick=compactIdentity;
     summary.addEventListener('click',event=>{
       if(!event.target.closest('.identity-edit-btn') || fromBacklog || completionOnly || commentOnly) return;
       editor.classList.remove('hidden');
@@ -408,8 +412,10 @@
       elements.name.focus();
     });
     form.addEventListener('invalid',event=>{
-      if(!fromBacklog && editor.contains(event.target)){
+      if(!fromBacklog && (editor.contains(event.target) || visuals.contains(event.target))){
         editor.classList.remove('hidden');
+        const details=event.target.closest('details');
+        if(details) details.open=true;
         summary.classList.add('hidden');
       }
     },true);

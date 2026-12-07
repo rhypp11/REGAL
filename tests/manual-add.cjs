@@ -63,7 +63,7 @@ const server=createSandboxServer();
    assert.equal(await page.locator('#arrival-modal-title').innerText(),'Confirmer la commande');
    await page.keyboard.press('Escape');
    await page.evaluate(()=>openArrivalModal(ARRIVALS[0].id));
-   assert.equal(await page.locator('#a-received-btn').innerText(),'Ajouter à la collection');
+   assert.equal(await page.locator('#a-received-btn').innerText(),'Réceptionner');
    await page.locator('#a-received-btn').click();
    assert.equal(await page.locator('#modal-title').innerText(),'Confirmer la réception');
    await page.keyboard.press('Escape');
@@ -151,7 +151,7 @@ async function checkJournalSources(page){
  assert.equal(original.release.date,'2028-04-12');
  assert.equal(await page.evaluate(()=>JSON.stringify(WISHLIST)),original.wishlist,'Recovery leaves the source wishlist intact');
  await page.evaluate(()=>openWishlistModal(null));
- await page.locator('[name="w-origin"][value="release"]').check();
+ await page.locator('#w-origin-picker summary').click();await page.locator('[name="w-origin"][value="release"]').check();
  await page.locator('#w-release-search').fill('Sortie fictive');
  await page.locator('[data-w-release]').click();
  assert.equal(await page.locator('#w-nom').inputValue(),'Sortie fictive');

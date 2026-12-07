@@ -118,6 +118,7 @@
       editor.classList.remove('hidden');
       editor.parentElement.querySelector('.game-identity-summary,.context-summary')?.classList.add('hidden');
     }
+    for(let section=field.closest('details');section;section=section.parentElement.closest('details')) section.open=true;
     field.focus();
   }
   document.addEventListener('pointerdown',event=>{
