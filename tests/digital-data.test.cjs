@@ -44,8 +44,13 @@ test('Switch 2 upgrades retain their target platform and link to a Switch copy',
   const digitalBase={...box,format:'Numérique'};
   assert.equal(D.normalizeData({games:[box,upgrade]}).games[1].parentId,'box');
   assert.equal(D.effectivePlatform(digitalBase,[digitalBase,upgrade]),'Switch 2');
+  assert.equal(D.effectivePlatform(box,[box,upgrade]),'Switch');
   assert.equal(digitalBase.plateforme,'Switch');
   assert.deepEqual(D.collectionCards([digitalBase,upgrade],'digital').map(g=>g.id),['box']);
+  const switch2Cards=games=>D.collectionCards(games,'all',null,'',true,'Switch 2')
+    .filter(game=>D.effectivePlatform(game,games)==='Switch 2').map(game=>game.id);
+  assert.deepEqual(switch2Cards([digitalBase,upgrade]),['box']);
+  assert.deepEqual(switch2Cards([box,upgrade]),['upgrade']);
 });
 test('account nicknames and avatars round-trip without allowing script URLs',()=>{
   const account={id:'eu',name:'Nintendo',nickname:'Aster',avatar:'data:image/png;base64,AAAA',ecosystem:'Nintendo'};

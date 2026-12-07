@@ -1338,7 +1338,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(window.RGLGallery?.sheetId(g.id) || g.id));
+  const onOpen = options.onOpen || (() => openModal(g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);

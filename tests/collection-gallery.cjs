@@ -190,9 +190,10 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
-      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique','Numérique']);
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Version physique','Version numérique']);
       assert.equal(await page.locator('#f-identity-summary .gallery-sheet-platform').innerText(),'Switch');
-      assert.equal(await page.locator('.gallery-purchase-thumb img.game-art-image').count(),2);
+      assert.equal(await page.locator('.gallery-purchase-thumb svg').count(),2);
+      assert.equal(await page.locator('.gallery-purchase-thumb img.game-art-image').count(),0);
       await page.locator('#f-sheet-status summary').click();
       const abandoned=page.locator('#f-sheet-status').getByRole('button',{name:'Abandonné',exact:true});
       const completed=page.locator('#f-sheet-status').getByRole('button',{name:'Terminé',exact:true});
@@ -274,7 +275,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
-      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC','Édition Nintendo Switch 2']);
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC','Nintendo Switch 2 Edition']);
       const addonMenu=groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})}).locator('.gallery-purchase-menu');
       if(width===1440){
         const modal=await page.locator('#modal-overlay > .modal').boundingBox();
@@ -308,6 +309,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#f-nom').fill('Extension de test révisée');
       await page.locator('#f-prix').fill('19,99');
       await page.locator('#save-btn').click();
+      assert.equal(await groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})})
+        .locator('.gallery-purchase-thumb img').getAttribute('src'),artwork[1]);
       assert.deepEqual(await page.evaluate(()=>{
         const {nom,prix,parentId,squareImage,image}=GAMES.find(item=>item.id==='addon');
         return [nom,prix,parentId,squareImage,image];
@@ -331,14 +334,14 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await cover.locator('.gallery-linked').count(),2);
       assert.equal(await cover.evaluate(node=>getComputedStyle(node).aspectRatio),'264 / 374');
       assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .card-name-text').isVisible(),false);
-      for(const [media,platform,type,id] of [
-        ['all','Nintendo Switch','dlc','addon'],
-        ['digital','Switch 2',null,'upgrade']
+      for(const [media,platform,type,id,heading] of [
+        ['all','Nintendo Switch','dlc','addon','DLC'],
+        ['digital','Switch 2',null,'upgrade','Nintendo Switch 2 Edition']
       ]){
         await page.evaluate(([media,platform,contentType])=>applyNavigation({page:'collection',media,platform,contentType}),[media,platform,type]);
         await page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
-        assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC','Édition Nintendo Switch 2']);
-        assert.equal(await groups.first().locator('.gallery-purchase-row').count(),2);
+        assert.deepEqual(await groups.locator('h3').allTextContents(),[heading]);
+        assert.equal(await groups.first().locator('.gallery-purchase-row').count(),1);
         assert.equal(await page.locator('.content-base-link').count(),0);
         await page.getByRole('button',{name:'Retour',exact:true}).click();
       }
@@ -360,11 +363,11 @@ const server=createSandboxServer({journal:false,gallery:true});
       const grouped = page.locator('[data-dialog-trigger="game:jp-copy"]');
       assert.equal(await grouped.locator('.gallery-marks .japanese-flag').count(),1);
       assert.equal(await grouped.locator('.gallery-marks .star-icon').count(),1);
-      assert.equal(await grouped.locator('.gallery-format[aria-label="Physique"]').count(),0);
-      assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-format[aria-label="Numérique"]').count(),1);
+      assert.equal(await grouped.locator('.gallery-format[aria-label="Physique · 2"]').count(),1);
+      assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-format[aria-label="Numérique · 1"]').count(),1);
       assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
       await grouped.locator('.card-name').click();
-      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique · Japonais','Physique · Collector']);
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Version physique · Japonais','Version physique · Collector']);
       assert.equal(await page.locator('#f-identity-summary .identity-collector,#f-identity-summary .japanese-flag').count(),0);
       await page.locator('#gallery-sheet-back').click();
       await page.locator('[data-dialog-trigger="game:rivage-1"] .card-name').click();
