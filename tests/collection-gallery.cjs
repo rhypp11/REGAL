@@ -274,7 +274,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
-      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC','Édition Nintendo Switch 2']);
       const addonMenu=groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})}).locator('.gallery-purchase-menu');
       if(width===1440){
         const modal=await page.locator('#modal-overlay > .modal').boundingBox();
@@ -327,13 +327,17 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');
       assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['1 DLC','1 mise à niveau']);
+      const cover=page.locator('[data-dialog-trigger="game:switch"] .card-banner');
+      assert.equal(await cover.locator('.gallery-linked').count(),2);
+      assert.equal(await cover.evaluate(node=>getComputedStyle(node).aspectRatio),'264 / 374');
+      assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .card-name-text').isVisible(),false);
       for(const [media,platform,type,id] of [
         ['all','Nintendo Switch','dlc','addon'],
         ['digital','Switch 2',null,'upgrade']
       ]){
         await page.evaluate(([media,platform,contentType])=>applyNavigation({page:'collection',media,platform,contentType}),[media,platform,type]);
         await page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
-        assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
+        assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC','Édition Nintendo Switch 2']);
         assert.equal(await groups.first().locator('.gallery-purchase-row').count(),2);
         assert.equal(await page.locator('.content-base-link').count(),0);
         await page.getByRole('button',{name:'Retour',exact:true}).click();

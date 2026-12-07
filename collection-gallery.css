@@ -12,6 +12,18 @@
 .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr)); gap:22px 16px; }
 #grid[data-view="rgl"] .card { display:block; min-width:0; overflow:visible; border:0; background:none; box-shadow:none; transform:none; }
 #grid[data-view="rgl"] .card-banner { aspect-ratio:1; height:auto; border-radius:9px; border:1px solid var(--ui-border); overflow:hidden; }
+#grid[data-view="rgl"] .card.gallery-cover-only { position:relative; }
+#grid[data-view="rgl"] .gallery-cover-only:not(.dlc-card) .card-banner { aspect-ratio:264 / 374; }
+#grid[data-view="rgl"] .gallery-cover-only .card-body { padding:0; }
+#grid[data-view="rgl"] .gallery-cover-only :is(.card-identity,.card-name-text) { display:none; }
+#grid[data-view="rgl"] .gallery-cover-only .card-open-control {
+  position:absolute; inset:0; border-radius:9px; z-index:1;
+}
+.gallery-content-counts {
+  position:absolute; inset:auto 5px 5px auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px;
+  pointer-events:none; z-index:1;
+}
+.gallery-content-counts .gallery-linked { color:var(--ui-text); background:var(--surface-raised); }
 #grid[data-view="rgl"] .card-body { display:block; min-height:0; padding:7px 0 0; }
 #grid[data-view="rgl"] .card-open-control { display:flex; padding:0; min-height:0; text-align:left; font-size:.9rem; line-height:1.2; }
 #grid[data-view="rgl"] .card-name-text { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; }

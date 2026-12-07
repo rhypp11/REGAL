@@ -74,6 +74,8 @@ function collectionGameVersions(game){
   }
   function renderTile(game, copies, linked, loading){
     const card=renderCard(game,{imageLoading:loading});
+    const cover=card.querySelector('.card-banner');
+    card.classList.toggle('gallery-cover-only',!!cover.querySelector('img'));
     const marks=document.createElement('div');
     marks.className='gallery-marks';
     const platform=platformOf(game);
@@ -112,6 +114,8 @@ function collectionGameVersions(game){
         format.innerHTML=MEDIA_ICONS[key];
         marks.append(format);
     }
+    const contents=document.createElement('div');
+    contents.className='gallery-content-counts';
     for(const [kind,count] of linked || []){
       const badge=document.createElement('span');
       badge.className='gallery-linked gallery-linked-'+kind;
@@ -120,8 +124,9 @@ function collectionGameVersions(game){
       badge.setAttribute('role','img');
       badge.setAttribute('aria-label',badge.title);
       badge.innerHTML=MEDIA_ICONS[kind]+'<span aria-hidden="true">+'+count+'</span>';
-      marks.append(badge);
+      contents.append(badge);
     }
+    if(contents.childElementCount) cover.append(contents);
     card.querySelector('.card-identity').append(marks);
     if(JTDData.isAddon(game)){
       const label=document.createElement('span');
@@ -385,8 +390,8 @@ function collectionGameVersions(game){
     const sorted=[...copies].sort((a,b)=>Number(JTDData.isDigital(a))-Number(JTDData.isDigital(b)));
     if(!addon) purchaseSection.append(groupingPanel(game));
     appendPurchaseGroup(addon ? 'Achat' : 'Jeu',sorted,copies.length>1);
-    appendPurchaseGroup('Édition Nintendo Switch 2',children.filter(child=>child.contentType==='upgrade'));
     appendPurchaseGroup('DLC',children.filter(JTDData.isDLC));
+    appendPurchaseGroup('Édition Nintendo Switch 2',children.filter(child=>child.contentType==='upgrade'));
     purchaseSection.classList.remove('hidden');
     overlay.classList.add('gallery-sheet-purchases-visible');
     renderCompletion(game,copies);
@@ -414,7 +419,7 @@ function collectionGameVersions(game){
       const details=document.createElement('div');
       details.className='gallery-purchase-details';
       const {prix,date}=JTDData.purchaseInfo(copy);
-      details.textContent=[prix!=null ? purchaseMoney(copy) : '',date ? dateFR(date) : '',!digital && copy.source].filter(Boolean).join(' · ');
+      details.textContent=[prix!=null ? purchaseMoney(copy) : '',date ? dateFR(date) : '',copy.source].filter(Boolean).join(' · ');
       const art=collectionSquareArtwork(copy);
       const thumb=document.createElement('div');
       thumb.className='gallery-purchase-thumb'+gameImageClass(art);
@@ -422,6 +427,13 @@ function collectionGameVersions(game){
       info.append(name,kind);
       info.insertAdjacentHTML('beforeend',bundleNameHtml(copy));
       if(details.textContent) info.append(details);
+      const parent=JTDData.contentParent(copy,GAMES);
+      if(parent){
+        const attachment=document.createElement('span');
+        attachment.className='gallery-purchase-details';
+        attachment.textContent='Rattaché à '+parent.nom+' · '+formatOf(parent);
+        info.append(attachment);
+      }
       row.append(thumb,info,purchaseActions(copy,canDetach));
       group.append(row);
     }
@@ -435,9 +447,21 @@ function collectionGameVersions(game){
     const children=JTDData.isAddon(game) ? [] : copies.flatMap(gameContents).filter(JTDData.isDLC);
     const heading=document.createElement('h3');
     heading.className='form-section-title';
-    heading.textContent='Complétion';
+    heading.textContent='Journal';
     statusSection.append(heading);
-    for(const item of [...(parent ? [parent] : []),game,...children]){
+    const included=IS_PREVIEW_MODE && game.gameGroup==='demo-galaxy-compilation'
+      ? [['Super Mario Galaxy','Terminé'],['Super Mario Galaxy 2','En cours']] : [];
+    for(const [name,status] of included){
+      const row=document.createElement('div');
+      row.className='gallery-completion-row';
+      for(const value of [name,status]){
+        const text=document.createElement('span');
+        text.textContent=value;
+        row.append(text);
+      }
+      statusSection.append(row);
+    }
+    for(const item of [...(parent ? [parent] : []),...(included.length ? [] : [game]),...children]){
       const row=document.createElement('div');
       row.className='gallery-completion-row';
       row.dataset.completionId=item.id;
