@@ -310,7 +310,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#f-prix').fill('19,99');
       await page.locator('#save-btn').click();
       assert.equal(await groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})})
-        .locator('.gallery-purchase-thumb img').getAttribute('src'),artwork[1]);
+        .locator('.gallery-purchase-thumb img.game-art-image').getAttribute('src'),artwork[1]);
       assert.deepEqual(await page.evaluate(()=>{
         const {nom,prix,parentId,squareImage,image}=GAMES.find(item=>item.id==='addon');
         return [nom,prix,parentId,squareImage,image];
@@ -390,3 +390,4 @@ const server=createSandboxServer({journal:false,gallery:true});
     }
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
+
