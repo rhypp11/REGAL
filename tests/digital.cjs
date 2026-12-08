@@ -1,7 +1,7 @@
 /* End-to-end purchase and attachment regression, always in an isolated local sandbox. */
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 const fixture={games:[
   {id:'box',nom:'Jeu en boîte',plateforme:'Switch 2',format:'Physique',prix:40},
@@ -52,7 +52,7 @@ async function openFilters(page){
       assert.equal(await page.locator('#f-context-editor #f-account').count(),0);
       assert.equal(await page.locator('#f-sell-btn').isVisible(),false);
       await page.locator('#cancel-btn').click();
-      await page.locator('#add-btn').click();
+      await openGlobalAdd(page, '#add-btn');
       await page.locator('#f-nom').fill('Jeu du bundle');await page.selectOption('#f-plateforme','Switch 2');
       await page.locator('#f-prix').fill('39,80');
       await page.locator('#f-date').fill('2026-10-05');

@@ -28,4 +28,8 @@ async function sandboxContext(browser, options){
   });
   return context;
 }
-module.exports = {createSandboxServer, sandboxContext};
+async function openGlobalAdd(page, selector){
+  await page.locator('#global-add-toggle').click();
+  await page.locator('#global-add '+selector).click();
+}
+module.exports = {createSandboxServer, sandboxContext, openGlobalAdd};

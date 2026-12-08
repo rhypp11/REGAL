@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -147,9 +147,7 @@ const server=createSandboxServer();
     assert.equal(await page.locator('#page-journal h1').innerText(),'Journal');
     assert.equal(await page.locator('#page-journal #global-filter-toggle').innerText(),'Statistiques');
     assert.ok(toolbar.y>=views.y+views.height,'Completion controls are below the selector');
-    const sort=await page.locator('#journal-sort').boundingBox();
-    const add=await page.locator('[data-journal-add=completed]').boundingBox();
-    assert.ok(sort.x+sort.width<=add.x,'Sort is before the add button');
+    assert.equal(await page.locator('#journal-toolbar [data-journal-add]').count(),0);
     assert.equal(await page.locator('#journal-toolbar [data-import-file]').count(),0);
    }
    const journalStats=page.locator('#journal-sidebar');
@@ -176,7 +174,7 @@ const server=createSandboxServer();
    assert.match(await page.locator('#journal-release .calendar-day').getAttribute('aria-label'),/15.*2027/);
    await page.evaluate(saved=>{LEGACY_JOURNAL=saved;renderJournal();},savedJournal);
    await page.locator(width>820?'[data-journal-tab="backlog"]':'[data-journal-tab="completed"]').click();
-   await page.locator('[data-journal-add="completed"]').click();
+   await openGlobalAdd(page, '[data-journal-add="completed"]');
    await page.getByRole('radio',{name:'Depuis la collection'}).check();
    await page.locator('#journal-form [name="lookup"]').fill('etoile');
    assert.equal(await page.locator('#journal-source-results button').count(),1,'The picker excludes sales and cemetery entries');

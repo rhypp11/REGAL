@@ -45,7 +45,7 @@ function collectionGameVersions(game){
       appearanceFields.append(sort,controls);
     }else{
       appearance.open=false;
-      topRow.insertBefore(appearance,byId('add-btn'));
+      topRow.append(appearance);
       appearance.after(sort,controls);
     }
   }

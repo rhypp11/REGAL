@@ -4,35 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_07.12.26-4">
-<meta name="regal-pull-request" content="136">
-<meta name="regal-build" content="e50cafd618c19ea96fc3b20d">
+<meta name="regal-version" content="3_08.12.26-3">
+<meta name="regal-pull-request" content="137">
+<meta name="regal-build" content="7912c194a53d14ec0705ae5d">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101010">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="RGL">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=agenda-profile-1">
+<link rel="stylesheet" href="styles.css?v=global-add-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
 <link rel="stylesheet" href="home-boards-v2.css?v=journal-layout-2">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
-<link rel="stylesheet" href="regal.css?v=arrival-cards-1">
-<link rel="stylesheet" href="collection-gallery.css?v=ux-audit-1">
+<link rel="stylesheet" href="regal.css?v=global-add-1">
+<link rel="stylesheet" href="collection-gallery.css?v=global-add-1">
 <link rel="stylesheet" href="game-sheet.css?v=ux-audit-1">
-<link rel="stylesheet" href="collection.css?v=home-sheet-1">
+<link rel="stylesheet" href="collection.css?v=global-add-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=ux-audit-1">
-<link rel="stylesheet" href="journal.css?v=journal-layout-2">
+<link rel="stylesheet" href="rgl-home.css?v=global-add-1">
+<link rel="stylesheet" href="journal.css?v=global-add-1">
 </head>
 <body>
 
@@ -97,6 +97,18 @@
     <div class="topnav-actions">
       <span class="cloud-sync-status hidden" id="cloud-sync-status" role="status" aria-live="polite" aria-atomic="true" title=""></span>
       <button type="button" class="topnav-search-btn" id="global-search-open" title="Rechercher dans les listes" aria-label="Rechercher dans les listes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
+      <details class="topnav-add" id="global-add">
+        <summary class="topnav-search-btn topnav-add-toggle" id="global-add-toggle" title="Ajouter un jeu" aria-label="Ajouter un jeu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="topnav-add-options" role="group" aria-label="Ajouter un jeu">
+          <button type="button" id="add-btn">Collection</button>
+          <button type="button" id="add-wishlist-btn">Wishlist</button>
+          <button type="button" id="add-arrival-btn">Arrivages</button>
+          <button type="button" data-journal-add="completed">Journal · Complétion</button>
+          <button type="button" data-journal-add="playing">Journal · En cours</button>
+          <button type="button" data-journal-add="backlog">Journal · À faire</button>
+          <button type="button" data-journal-add="release">Journal · Sortie</button>
+        </div>
+      </details>
       <div class="profile-menu-wrap">
         <button class="profile-menu-btn" id="profile-menu-btn" title="Menu" aria-label="Menu du profil" aria-controls="profile-menu" aria-expanded="false">
           <img class="hidden" data-avatar-img alt="">
@@ -212,7 +224,6 @@
           <div>
             <h2><svg class="board-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="7" width="14" height="10"></rect><path d="M15 10h4l3 3v4h-7z"></path><circle cx="6" cy="19" r="2"></circle><circle cx="17.5" cy="19" r="2"></circle></svg>Arrivages</h2>
           </div>
-          <button class="board-add-btn" id="add-arrival-btn">+ Ajouter</button>
         </div>
         <div class="board-rows" id="arrivals-rows"></div>
       </section>
@@ -222,7 +233,6 @@
           <div>
             <h2><svg class="board-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l1.5 3.2L20 8l-3.5 1.8L15 13l-1.5-3.2L10 8l3.5-1.8L15 3z"></path><path d="M4 17l6-6"></path><path d="M3 21l3-1 1-3"></path></svg>Wishlist</h2>
           </div>
-          <button class="board-add-btn" id="add-wishlist-btn">+ Ajouter</button>
         </div>
         <div class="wishlist-filters" role="group" aria-label="Filtrer la wishlist">
           <button type="button" class="btn btn-ghost" data-wishlist-filter="all" aria-pressed="true">Tous</button>
@@ -473,7 +483,6 @@
       </fieldset>
       <label>Grouper par <select id="gallery-group"><option value="none">Aucun</option><option value="platform">Plateforme</option><option value="media">Type de support</option><option value="status">Statut de complétion</option></select></label>
     </div>
-      <button class="add-btn add-btn-inline" id="add-btn" aria-label="Ajouter un jeu" title="Ajouter un jeu"><svg class="collection-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="collection-add-label">Ajouter</span></button>
       <div id="collection-view-switch" class="collection-view-switch" role="group" aria-label="Affichage de la collection">
 <button type="button" data-view="cards" aria-pressed="true" title="Cartes" aria-label="Cartes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg></button>
 <button type="button" data-view="gallery" aria-pressed="false" title="Galerie" aria-label="Galerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
@@ -772,7 +781,7 @@
       </button>
     </div>
   </header>
-  <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select><div class="journal-toolbar-actions"><button type="button" class="btn btn-primary" data-journal-add="completed" aria-label="Ajouter une complétion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="journal-add-label">Ajouter une complétion</span><span class="journal-add-mobile-label">Ajouter</span></button></div></div>
+  <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select></div>
   <aside class="sidebar journal-sidebar" id="journal-sidebar" aria-label="Statistiques du journal">
     <div class="journal-panel"><h2>Statistiques</h2><div id="journal-stats"></div></div>
   </aside>
@@ -793,18 +802,17 @@
     </div>
     </div>
     <section data-journal-panel="backlog">
-      <div class="journal-panel journal-backlog-group" data-journal-drop="playing"><header><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>En cours</h3><button type="button" class="btn btn-ghost journal-add-small" data-journal-add="playing" aria-label="Ajouter un jeu en cours"><svg class="journal-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</button></header><div id="journal-playing"></div></div>
-      <div class="journal-panel journal-backlog-group" data-journal-drop="backlog"><header><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="14" height="9" rx="2"/><path d="M6 16h12M7 20h10"/></svg>À faire</h3><button type="button" class="btn btn-ghost journal-add-small" data-journal-add="backlog" aria-label="Ajouter un jeu à faire"><svg class="journal-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</button></header><div id="journal-backlog"></div></div>
+      <div class="journal-panel journal-backlog-group" data-journal-drop="playing"><header><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>En cours</h3></header><div id="journal-playing"></div></div>
+      <div class="journal-panel journal-backlog-group" data-journal-drop="backlog"><header><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="14" height="9" rx="2"/><path d="M6 16h12M7 20h10"/></svg>À faire</h3></header><div id="journal-backlog"></div></div>
     </section>
     <section class="journal-panel" data-journal-panel="release">
-      <header><h3>Calendrier</h3><button type="button" class="btn btn-ghost journal-add-small" data-journal-add="release" aria-label="Ajouter une sortie"><svg class="journal-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une sortie</button></header>
+      <header><h3>Calendrier</h3></header>
       <div id="journal-release"></div>
     </section>
     <section class="hidden" id="journal-catalogue" aria-label="Catalogue des sorties">
       <div class="board wishlist">
         <div class="board-head">
           <h3>Catalogue des sorties</h3>
-          <button type="button" class="board-add-btn" id="add-journal-wishlist">+ Ajouter</button>
         </div>
         <div class="wishlist-filters" role="group" aria-label="Filtrer le catalogue des sorties">
           <button type="button" class="btn btn-ghost" data-catalogue-filter="all" aria-pressed="false">Tous</button>
@@ -882,17 +890,17 @@
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-editors-1"></script>
 <script src="switch-artwork.js?v=shared-game-sheets-1"></script>
-<script src="app.js?v=ux-audit-1"></script>
+<script src="app.js?v=global-add-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=ux-audit-1"></script>
+<script src="journal.js?v=global-add-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=ux-audit-1"></script>
+<script src="collection-gallery.js?v=global-add-1"></script>
 <script src="rgl-home.js?v=journal-layout-2"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

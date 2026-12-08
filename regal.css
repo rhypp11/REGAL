@@ -138,3 +138,54 @@
 .topnav .nav-tab .nav-tab-icon { display:block; width:18px; height:18px; flex:none; }
 .topnav .nav-tab .nav-tab-label { margin-left:0; }
 .topnav .nav-tab { gap:7px; }
+
+.topnav-add { position:relative; }
+.topnav .topnav-add-toggle {
+  width:44px;
+  height:44px;
+  list-style:none;
+  background:var(--ui-accent);
+  color:var(--ui-canvas);
+}
+.topnav-add-toggle::-webkit-details-marker { display:none; }
+.topnav .topnav-add-toggle:hover { background:color-mix(in srgb,var(--ui-accent) 88%,white); color:var(--ui-canvas); }
+.topnav-add-options {
+  position:absolute;
+  top:calc(100% + 8px);
+  inset-inline-end:0;
+  display:grid;
+  min-width:190px;
+  max-height:calc(100dvh - var(--topnav-h,100px) - 16px);
+  overflow:auto;
+  padding:4px;
+  border:1px solid var(--ui-border);
+  border-radius:var(--ui-radius-md);
+  background:var(--ui-surface);
+  color:var(--ui-text);
+  box-shadow:var(--ui-floating-shadow);
+}
+.topnav-add:not([open]) .topnav-add-options,
+html:not([data-journal-enabled]) .topnav-add-options [data-journal-add] { display:none; }
+.topnav-add-options button {
+  min-height:44px;
+  padding:0 12px;
+  border:0;
+  border-radius:var(--ui-radius-sm);
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  text-align:start;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.topnav-add-options button:hover,
+.topnav-add-options button:focus-visible { background:var(--ui-surface-raised); }
+@media (max-width:820px) {
+  .topnav .topnav-inner { padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right)); }
+  .topnav .cloud-sync-status {
+    max-width:110px;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}

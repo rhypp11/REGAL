@@ -1,7 +1,7 @@
 /* Manual entry and explicit transfer actions; fake sandbox data only. */
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -12,7 +12,7 @@ const server=createSandboxServer();
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/#collection');
    await page.locator('#app-shell').waitFor({state:'visible'});
-   await page.locator('#add-btn').click();
+   await openGlobalAdd(page, '#add-btn');
    await page.locator('#modal-overlay').waitFor({state:'visible'});
    assert.equal(await page.locator('#guided-add-overlay').count(),0,'Add opens manual entry directly');
    assert.equal(await page.locator('#f-nom').isVisible(),true);
@@ -107,7 +107,7 @@ async function checkJournalSources(page){
  });
  await page.locator('.nav-tab[data-page="journal"]').click();
  for(const group of ['playing','backlog','completed']){
-  await page.locator(`[data-journal-add="${group}"]`).evaluate(el=>el.click());
+  await openGlobalAdd(page, `[data-journal-add="${group}"]`);
   await page.locator('[name="origin"][value="collection"]').check();
   await page.locator('[name="lookup"]').fill('Source fictive');
   const results=page.locator('#journal-source-results');
@@ -127,7 +127,7 @@ async function checkJournalSources(page){
   await page.keyboard.press('Escape');
   await page.locator('#confirm-modal-confirm-btn').click();
  }
- await page.locator('[data-journal-add="completed"]').evaluate(el=>el.click());
+ await openGlobalAdd(page, '[data-journal-add="completed"]');
  await page.locator('#journal-form [name="name"]').fill('Complétion à l’année');
  await page.locator('#journal-platform').selectOption('Switch 2');
  await page.locator('#journal-form [name="estimated"]').selectOption('year');
@@ -141,7 +141,7 @@ async function checkJournalSources(page){
  assert.equal(await page.locator('#journal-form [name="completionYear"]').inputValue(),'2012');
  await page.locator('#journal-save').click();
  await page.locator('#journal-close').click();
- await page.locator('[data-journal-add="release"]').evaluate(el=>el.click());
+ await openGlobalAdd(page, '[data-journal-add="release"]');
  assert.match(await page.locator('#journal-form .journal-source-choice').innerText(),/Depuis la wishlist/);
  assert.equal(await page.locator('select[name="format"]').count(),0);
  await page.locator('[name="origin"][value="collection"]').check();

@@ -2562,7 +2562,6 @@ textarea {
 .topnav {
   background: rgba(var(--panel-rgb),.94);
   border-bottom-color: rgba(var(--ui-rgb),.055);
-  backdrop-filter: blur(14px);
   position: relative;
   z-index: 40;
 }
@@ -4804,7 +4803,6 @@ input[type="date"] {
     position: sticky;
     top: 0;
     z-index: 50;
-    backdrop-filter: blur(16px);
   }
   .topnav-inner {
     grid-template-rows: 56px 46px;

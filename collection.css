@@ -2,8 +2,8 @@
 #page-collection .main { min-width:0; padding-top:var(--ui-space-6); gap:var(--ui-space-6); }
 #page-collection .top-row {
   display:grid;
-  grid-template-columns:minmax(160px,1fr) minmax(140px,180px) auto auto;
-  grid-template-areas:'search sort views add';
+  grid-template-columns:minmax(160px,1fr) minmax(140px,180px) auto;
+  grid-template-areas:'search sort views';
   align-items:center;
   gap:var(--ui-space-3);
   padding:var(--ui-space-3);
@@ -13,18 +13,15 @@
 }
 #page-collection .search-wrap { grid-area:search; width:100%; min-width:0; flex-basis:auto; }
 #page-collection .sort-select { grid-area:sort; width:100%; min-width:0; max-width:none; }
-#page-collection .add-btn-inline { grid-area:add; min-width:0; width:auto; }
 #page-collection .collection-view-switch { grid-area:views; }
 #page-collection .results-bar:empty { display:none; }
 #page-collection .results-bar { margin:0; }
 @media(max-width:700px) {
   #page-collection .top-row {
     grid-template-columns:minmax(0,1fr) repeat(3,44px);
-    grid-template-areas:'search search search add' 'sort views views views';
+    grid-template-areas:'search search search search' 'sort views views views';
     gap:var(--ui-space-2);
   }
-  #page-collection .top-row .add-btn-inline { width:44px; padding:0; }
-  #page-collection .collection-add-label { display:none; }
   #page-collection .top-row .search-wrap input { font-size:16px; }
   #page-collection .top-row .sort-select { padding-left:10px; padding-right:24px; font-size:12px; }
   #page-collection .collection-view-switch { justify-self:end; }
@@ -42,20 +39,6 @@
   color:var(--ui-text);
   box-shadow:none;
 }
-#page-collection .add-btn {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:var(--ui-space-2);
-  min-height:var(--ui-control-height-lg);
-  border:1px solid color-mix(in srgb,var(--ui-accent) 32%,var(--ui-border));
-  border-radius:var(--ui-radius-md);
-  background:var(--ui-accent);
-  color:var(--ui-canvas);
-  box-shadow:none;
-}
-#page-collection .add-btn:hover { background:color-mix(in srgb,var(--ui-accent) 88%,white); }
-.collection-add-icon { width:18px; height:18px; flex:none; }
 /* Bandeau de plateforme et synthèse secondaire, dans un panneau discret. */
 #page-collection .platform-banner {
   display:flex;

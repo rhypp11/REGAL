@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const path=require('node:path');
 const os=require('node:os');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -48,7 +48,7 @@ const server=createSandboxServer();
           }
           badge.remove();
         }
-        const add=document.getElementById('add-btn');
+        const add=document.getElementById('global-add-toggle');
         const addInk=luminance(getComputedStyle(add).color),addBackdrop=luminance(background(add));
         result.push({status:'add-game',state:'normal',ratio:(Math.max(addInk,addBackdrop)+.05)/(Math.min(addInk,addBackdrop)+.05)});
         group.remove(); return result;
@@ -60,7 +60,7 @@ const server=createSandboxServer();
     const state=await page.evaluate(()=>({theme:getComputedStyle(document.documentElement).colorScheme,overflow:document.documentElement.scrollWidth>innerWidth,body:getComputedStyle(document.body).backgroundColor,button:document.getElementById('global-search-open').getBoundingClientRect().toJSON(),profile:document.getElementById('profile-menu-btn').getBoundingClientRect().toJSON(),brand:document.querySelector('.brand-word').getBoundingClientRect().toJSON()}));
     if(state.overflow||state.theme!==theme||state.brand.right>state.button.x||state.profile.right>width)throw Error(JSON.stringify({width,name,state}));
    }
-   await page.click('#add-btn');await page.waitForSelector('#modal-overlay:not(.hidden)');await page.screenshot({path:path.join(os.tmpdir(),'jtd-'+width+'-dark-modal.png'),fullPage:true});await page.click('#cancel-btn');
+   await openGlobalAdd(page, '#add-btn');await page.waitForSelector('#modal-overlay:not(.hidden)');await page.screenshot({path:path.join(os.tmpdir(),'jtd-'+width+'-dark-modal.png'),fullPage:true});await page.click('#cancel-btn');
    await page.click('#profile-menu-btn');await page.waitForSelector('#profile-menu:not(.hidden)');await page.click('#profile-menu-btn');
   if(await page.locator('#theme-toggle').count())throw Error('Unexpected theme control');
   for(const colorScheme of ['dark','light']){

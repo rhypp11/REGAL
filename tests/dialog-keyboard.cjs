@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 async function checkTrap(page,id){
   const dialog=page.locator('#'+id);
@@ -31,7 +31,7 @@ async function checkTrap(page,id){
    await page.evaluate(()=>goToPage('collection'));
    for(const [name,id]of [['new','modal-overlay'],['edit','modal-overlay'],['wishlist','wishlist-modal-overlay'],['arrival','arrival-modal-overlay'],['platforms','platform-modal-overlay'],['sale','sale-modal-overlay']]){
     await page.evaluate(name=>{
-     document.getElementById('add-btn').focus();
+     document.getElementById('global-add-toggle').focus();
      if(name==='new')openModal(null);
      if(name==='edit')openModal(GAMES[0].id);
      if(name==='wishlist')openWishlistModal(WISHLIST[0].id);
@@ -44,7 +44,7 @@ async function checkTrap(page,id){
     assert.equal(await page.locator('#'+id).isVisible(),true,'Backdrop keeps '+name+' open');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#'+id).isVisible(),false);
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'add-btn','Return focus '+name);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'global-add-toggle','Return focus '+name);
     assert.equal(await page.locator('.topnav').evaluate(el=>el.inert),false,'Background released');
    }
    // Keyboard entry and restoring a rebuilt card after saving.
@@ -58,7 +58,7 @@ async function checkTrap(page,id){
    await page.locator('#save-btn').click();
    assert.equal(await page.evaluate(()=>document.activeElement.matches('#page-collection .card-open-control')),true,'Rebuilt card opening control receives focus');
    // Required-field error is linked, focused, announced, and cleared after correction.
-   await page.locator('#add-btn').click();await page.locator('#save-btn').click();
+   await openGlobalAdd(page, '#add-btn');await page.locator('#save-btn').click();
    assert.equal(await page.locator('#f-nom').getAttribute('aria-invalid'),'true');
    assert.match(await page.locator('#f-nom').getAttribute('aria-describedby'),/f-nom-error/);
    assert.equal(await page.locator('#f-nom-error').getAttribute('role'),'alert');

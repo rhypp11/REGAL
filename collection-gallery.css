@@ -223,8 +223,8 @@
 .rgl-redesign #collection-sidebar.mobile-open { visibility:visible; transform:none; }
 .rgl-redesign #page-collection .collection-context-filters { display:none; }
 .rgl-redesign #page-collection .top-row {
-  grid-template-columns:minmax(100px,1fr) minmax(142px,184px) minmax(122px,168px) auto;
-  grid-template-areas:'search sort group add'; align-items:end;
+  grid-template-columns:minmax(100px,1fr) minmax(142px,184px) minmax(122px,168px);
+  grid-template-areas:'search sort group'; align-items:end;
   padding:12px; border:1px solid var(--ui-border); background:var(--ui-surface);
 }
 .rgl-redesign .collection-sort-field { grid-area:sort; display:grid; gap:4px; min-width:0; color:var(--ui-text-muted); font-size:.8rem; }
@@ -246,12 +246,10 @@
 .rgl-redesign #collection-stats .library-stat-icon { color:var(--stat-color,var(--teal)); opacity:1; }
 @media(max-width:820px){
   .rgl-redesign #page-collection .top-row {
-    grid-template-columns:minmax(0,1fr) 44px;
-    grid-template-areas:'search add';
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:'search';
     gap:8px;
   }
-  .rgl-redesign #page-collection .top-row .add-btn-inline { width:44px; padding:0; justify-self:end; }
-  .rgl-redesign #page-collection .top-row .collection-add-label { display:none; }
   #collection-gallery-controls .rgl-density { display:flex; grid-area:density; min-width:0; padding:0; margin:0; border:0; }
   .rgl-density legend { margin-bottom:4px; padding:0; color:var(--ui-text-muted); font-size:.8rem; }
   .rgl-density label { position:relative; flex:1; }
