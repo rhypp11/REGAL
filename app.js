@@ -2938,9 +2938,10 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 });
 /* Un clic en dehors de la fenêtre d'édition d'un arrivage ne la ferme plus (évite les pertes accidentelles) */
 
-document.getElementById('add-wishlist-btn').addEventListener('click', () => openWishlistModal(null));
-document.getElementById('add-journal-wishlist').addEventListener('click', () => {
-  openWishlistModal(null,wishlistViews.find(view=>view.catalogue).filter === 'collection' ? 'collection' : 'play');
+document.getElementById('add-wishlist-btn').addEventListener('click', () => {
+  const view = wishlistViews.find(view => view.catalogue);
+  const tag = navigationPage === 'journal' && view ? (view.filter === 'collection' ? 'collection' : 'play') : undefined;
+  openWishlistModal(null, tag);
 });
 document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));
 document.getElementById('w-save-btn').addEventListener('click', saveWishlistModal);
@@ -3324,6 +3325,24 @@ profileEditor.addEventListener('submit', event => {
   }
   renderProfileAvatar();
   closeProfileEditor(true);
+});
+
+const globalAdd = document.getElementById('global-add');
+const globalAddToggle = document.getElementById('global-add-toggle');
+function closeGlobalAdd(restoreFocus = false){
+  globalAdd.open = false;
+  if(restoreFocus) globalAddToggle.focus({preventScroll:true});
+}
+globalAdd.addEventListener('click', event => {
+  if(event.target.closest('button')) closeGlobalAdd(true);
+}, true);
+globalAdd.addEventListener('keydown', event => {
+  if(event.key !== 'Escape' || !globalAdd.open) return;
+  event.preventDefault();
+  closeGlobalAdd(true);
+});
+document.addEventListener('click', event => {
+  if(globalAdd.open && !globalAdd.contains(event.target)) closeGlobalAdd();
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));

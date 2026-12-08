@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs/promises');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer();
 const redesigned=createSandboxServer({journal:true,gallery:true});
 (async()=>{
@@ -67,7 +67,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   const sideToggle=page.locator('#journal-side-toggle');
   const completion=page.locator('#journal-completed .journal-completion-row').first();
   await completion.waitFor();
-  await toolbar.locator('[data-journal-add="completed"]').click();
+  await openGlobalAdd(page, '[data-journal-add="completed"]');
   const editor=page.locator('#journal-form');
   assert.equal(await editor.locator('.journal-visual-options').getAttribute('open'),null);
   const date=await editor.locator('[name="date"]').boundingBox();

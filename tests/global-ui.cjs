@@ -12,12 +12,23 @@ const server=createSandboxServer();
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#app-shell').waitFor({state:'visible'});
    await page.locator('.topnav-nav [data-page="collection"]').press('Enter');
    assert.equal(await page.evaluate(()=>navigationPage),'collection','Keyboard activates a direct tab');
+   const add=page.locator('#global-add-toggle');
+   const options=page.locator('.topnav-add-options');
+   await add.press('Enter');
+   const menu=await options.boundingBox();
+   assert.ok(menu && menu.x>=0 && menu.x+menu.width<=width,'Add options fit within the viewport');
+   await options.locator('#add-btn').focus();
+   await page.keyboard.press('Escape');
+   assert.equal(await options.isVisible(),false);
+   assert.equal(await add.evaluate(el=>document.activeElement===el),true);
+   assert.equal(await page.locator('#page-collection #add-btn, #home-boards .board-add-btn, #page-journal [data-journal-add]').count(),0);
+   if(width<=820) assert.equal(await page.locator('.topnav').evaluate(el=>getComputedStyle(el).backdropFilter),'none');
    let headerGeometry;
    for(const view of ['home','collection','cemetery']){
     if(view==='cemetery') await page.locator('#profile-menu-btn').click();
     await page.locator('[data-page="'+view+'"]').click();
     await page.waitForFunction(route=>navigationPage===route,view);
-    const geometry=await page.locator('.topnav').evaluate(el=>[el,...el.querySelectorAll('.nav-tab,.regal-logo,#global-search-open,#profile-menu-btn')].map(node=>[
+    const geometry=await page.locator('.topnav').evaluate(el=>[el,...el.querySelectorAll('.nav-tab,.regal-logo,#global-search-open,#global-add-toggle,#profile-menu-btn')].map(node=>[
      // Layout coordinates exclude the hover translation on the header buttons.
      node.offsetLeft,node.offsetTop,node.offsetWidth,node.offsetHeight
     ]));
@@ -50,7 +61,7 @@ const server=createSandboxServer();
     const current=page.locator('.topnav-nav [aria-current="page"]');
     if(view==='cemetery') assert.equal(await current.count(),0);
     else assert.equal(await current.getAttribute('data-page'),view);
-    const controls=view==='home'?'.board-add-btn':view==='collection'?'#search-input,#sort-select,#add-btn':'#cemetery-search,#cemetery-platform';
+    const controls='#global-add-toggle,'+(view==='home'?'#home-heading-actions #global-filter-toggle':view==='collection'?'#search-input,#sort-select':'#cemetery-search,#cemetery-platform');
     for(const control of await page.locator(controls).all()){
      if(!await control.isVisible())continue;
      const box=await control.boundingBox();assert.ok(box.height>=44,'Shared action size '+view);

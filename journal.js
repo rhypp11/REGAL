@@ -829,10 +829,12 @@
       }
     }catch(error){showToast(error.message);}
   });
-  $('page-journal').addEventListener('click',event=>{
-    if(performance.now()<suppressJournalClickUntil){event.preventDefault();return;}
+  $('global-add').addEventListener('click',event=>{
     const add=event.target.closest('[data-journal-add]');
     if(add) edit({group:add.dataset.journalAdd});
+  });
+  $('page-journal').addEventListener('click',event=>{
+    if(performance.now()<suppressJournalClickUntil){event.preventDefault();return;}
     const row=event.target.closest('[data-journal-entry]');
     if(row){
       const entry=records().find(item=>item?.id===row.dataset.journalEntry);

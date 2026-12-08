@@ -54,14 +54,14 @@ const server=createSandboxServer();
      goToPage('home');setHomeBoard(board);
      const probe=document.createElement('span');probe.style.color=`var(--${token})`;document.body.appendChild(probe);
      const expected=getComputedStyle(probe).color;probe.remove();
-     const elements=[...document.querySelectorAll(`#home-boards .${board} .board-head-icon, #home-boards .${board} .board-add-btn`)];
+     const elements=[...document.querySelectorAll(`#home-boards .${board} .board-head-icon`)];
      if(innerWidth<=820)elements.push(document.querySelector(`.home-boards-switch-btn[data-target="${board}"]`));
      const actual=elements.map(el=>getComputedStyle(el).color);
      goToPage('cemetery');setSaleView(view);
      actual.push(getComputedStyle(document.querySelector(`.cemetery-tab[data-sale-view="${view}"]`)).color);
      return {actual,expected};
     },{board,token,view});
-    assert.ok(colors.actual.length>=3);assert.ok(colors.actual.every(x=>x===colors.expected),JSON.stringify(colors));
+    assert.ok(colors.actual.length>=(width<=820?3:2));assert.ok(colors.actual.every(x=>x===colors.expected),JSON.stringify(colors));
    }
    await page.evaluate(()=>{
     goToPage('cemetery');

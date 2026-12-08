@@ -4804,7 +4804,6 @@ input[type="date"] {
     position: sticky;
     top: 0;
     z-index: 50;
-    backdrop-filter: blur(16px);
   }
   .topnav-inner {
     grid-template-rows: 56px 46px;

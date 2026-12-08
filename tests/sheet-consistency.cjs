@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {openGlobalAdd, createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 (async()=>{
  const server=createSandboxServer();
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -39,7 +39,7 @@ const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
       renderJournal();
      }
     },scene);
-    if(scene==='journal-new')await page.locator('[data-journal-add="completed"]').click();
+    if(scene==='journal-new')await openGlobalAdd(page, '[data-journal-add="completed"]');
     else if(scene.startsWith('journal-')){
      await page.locator('#journal-completed .journal-row').click();
      assert.equal(await page.locator('#journal-close').innerText(),'Fermer');
