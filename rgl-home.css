@@ -288,9 +288,16 @@
   #rgl-home-overview .rgl-spending-support > div { margin-top:4px; padding-top:4px; }
 }
 
-@media (display-mode:standalone) and (max-width:820px) {
-  /* Keep the controls below the area where iOS draws the status-bar material. */
+@media (max-width:820px) and (display-mode:standalone), (max-width:820px) and (display-mode:fullscreen) {
+  .rgl-redesign #app-shell { padding-top:var(--topnav-h,64px); }
+  .rgl-redesign .topnav {
+    position:fixed;
+    inset:0 0 auto;
+    background:#101010;
+    box-shadow:none;
+  }
+  /* Older Home Screen installs can still extend underneath the status bar. */
   .rgl-redesign .topnav .topnav-inner {
-    padding-top:calc(env(safe-area-inset-top) + 24px);
+    padding-top:calc(env(safe-area-inset-top) + clamp(4px, env(safe-area-inset-top), 24px));
   }
 }
