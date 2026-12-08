@@ -147,7 +147,6 @@
 @media(max-width:820px){
   .rgl-redesign #app-shell { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
   .rgl-redesign #sandbox-environment-badge { bottom:calc(66px + env(safe-area-inset-bottom)) !important; }
-  .rgl-redesign .topnav { -webkit-backdrop-filter:none; backdrop-filter:none; }
   .rgl-redesign .topnav .topnav-nav,.rgl-redesign .topnav .topnav-break { display:none; }
   .rgl-redesign .topnav .topnav-inner { display:flex; flex-wrap:nowrap; justify-content:space-between; padding-top:max(4px, env(safe-area-inset-top)); }
   .rgl-redesign .topnav .topnav-actions { display:flex; align-items:center; gap:8px; }
