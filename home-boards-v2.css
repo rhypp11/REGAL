@@ -23,8 +23,8 @@
 }
 
 #home-boards .board-head {
-  min-height:56px;
-  padding:0 0 14px;
+  min-height:0;
+  padding:0 0 10px;
   border-bottom:0;
   background:transparent;
   color:var(--ui-text);
@@ -408,15 +408,7 @@
   }
 
   /* Le sélecteur fait déjà office de titre sur mobile : pas de répétition. */
-  #home-boards .board-head {
-    display:block;
-    min-height:0;
-    padding:10px;
-  }
-
-  #home-boards .board-head > div {
-    display:none;
-  }
+  #home-boards .board-head { display:none; }
 
   #home-boards .board-add-btn {
     width:100%;
@@ -478,10 +470,6 @@
   #home-boards {
     padding-left:0;
     padding-right:0;
-  }
-
-  #home-boards .board-head {
-    padding:8px;
   }
 
   #home-boards .board.arrivals .board-row {

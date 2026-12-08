@@ -4,22 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_08.12.26-3">
-<meta name="regal-pull-request" content="137">
-<meta name="regal-build" content="7912c194a53d14ec0705ae5d">
+<meta name="regal-version" content="3_09.12.26-2">
+<meta name="regal-pull-request" content="138">
+<meta name="regal-build" content="9cb6428d08970b868abf1706">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101010">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="RGL">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=global-add-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
-<link rel="stylesheet" href="home-boards-v2.css?v=journal-layout-2">
+<link rel="stylesheet" href="home-boards-v2.css?v=compact-headers-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
@@ -31,8 +30,8 @@
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=global-add-1">
-<link rel="stylesheet" href="journal.css?v=global-add-1">
+<link rel="stylesheet" href="rgl-home.css?v=compact-headers-1">
+<link rel="stylesheet" href="journal.css?v=compact-headers-1">
 </head>
 <body>
 
@@ -191,7 +190,7 @@
     </aside>
   <main class="home-main">
     <header class="home-heading">
-      <div class="home-title-row"><button type="button" id="rgl-home-list-back" class="hidden">← Accueil</button><h1>Accueil</h1><div id="home-heading-actions"></div></div>
+      <div class="home-title-row"><button type="button" id="rgl-home-list-back" class="hidden" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h1>Accueil</h1><div id="home-heading-actions"></div></div>
     <div class="home-view-controls" id="home-view-controls">
     <div class="home-boards-switcher" id="home-boards-switcher" role="group" aria-label="Arrivages et wishlist">
       <button type="button" class="home-boards-switch-btn active" data-target="arrivals">
@@ -901,7 +900,7 @@
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=global-add-1"></script>
-<script src="rgl-home.js?v=journal-layout-2"></script>
+<script src="rgl-home.js?v=compact-headers-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){
