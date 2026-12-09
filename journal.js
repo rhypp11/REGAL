@@ -829,6 +829,14 @@
       }
     }catch(error){showToast(error.message);}
   });
+  window.openJournalCatalogueEntry=(group,item,kind)=>{
+    edit({
+      group,name:item.nom,platform:item.plateforme,
+      format:kind==='physical'?'physical':kind==='digital'?'digital':'extension',
+      image:item.image,squareImage:item.squareImage,squareImageFit:item.squareImageFit,
+      nintendoTitleId:item.nintendoTitleId
+    });
+  };
   $('global-add').addEventListener('click',event=>{
     const add=event.target.closest('[data-journal-add]');
     if(add) edit({group:add.dataset.journalAdd});
