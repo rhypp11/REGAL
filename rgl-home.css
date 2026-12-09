@@ -75,9 +75,10 @@
   background:transparent;
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card {
+  --arrival-card-square:clamp(64px,6.1vw,90px);
   position:relative;
   display:grid;
-  grid-template-columns:56px minmax(0,1fr);
+  grid-template-columns:var(--arrival-card-square) minmax(0,1fr);
   align-items:center;
   gap:10px;
   min-width:0;
@@ -89,7 +90,7 @@
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card:hover,
 .rgl-redesign #page-home #arrivals-board .arrival-card:focus-within { border-color:color-mix(in srgb,var(--arrival) 55%,var(--ui-border)); }
-.rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { width:56px; height:56px; aspect-ratio:1; }
+.rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { width:var(--arrival-card-square); height:auto; aspect-ratio:1; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-image-fallback img { width:28px !important; height:28px !important; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-info { min-width:0; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-name { overflow-wrap:anywhere; }
@@ -97,15 +98,19 @@
 @media(min-width:821px){
   .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(20px,2vw,36px); }
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
-    display:grid; grid-template-columns:clamp(170px,18vw,246px) minmax(0,1fr);
+    display:grid; grid-template-columns:clamp(212px,20vw,292px) minmax(0,1fr);
     grid-template-areas:'heading heading' 'stats boards';
     grid-template-rows:auto 1fr; align-items:start; gap:12px clamp(14px,2vw,28px);
   }
   .rgl-redesign #page-home .home-heading { grid-area:heading; }
   .rgl-redesign #page-home #home-boards { grid-area:boards; min-width:0; }
   .rgl-redesign #rgl-home-overview { grid-area:stats; margin:0; min-width:0; }
-  .rgl-redesign .rgl-stat-track { grid-template-columns:minmax(0,1fr); gap:8px; }
-  .rgl-redesign .rgl-stat-card { padding:12px; }
+  .rgl-redesign #rgl-home-overview { align-self:stretch; border-inline-end:1px solid var(--ui-border); padding-inline-end:16px; }
+  .rgl-redesign .rgl-stat-track { grid-template-columns:minmax(0,1fr); gap:0; }
+  .rgl-redesign .rgl-stat-card { padding:14px 0; border:0; border-radius:0; background:none; box-shadow:none; }
+  .rgl-redesign .rgl-stat-card + .rgl-stat-card { border-top:1px solid var(--ui-border); }
+  .rgl-redesign .rgl-stat-card h2 { color:var(--stat-tint); }
+  .rgl-redesign .rgl-stat-legend { font-size:14px; }
   .rgl-redesign .rgl-stat-total { font-size:24px; }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
     display:grid;
@@ -118,7 +123,7 @@
   .rgl-redesign #page-home:not(.rgl-home-list) .home-view-controls { display:none; }
   .rgl-redesign #page-home #arrivals-board {
     --arrival-purchase-width:clamp(70px,9vw,135px);
-    padding:16px 0 0;
+    padding:0;
     border:0;
     border-radius:0;
     background:transparent;
@@ -155,7 +160,7 @@
   .rgl-redesign #cloud-sync-status { display:inline-flex; align-items:center; gap:5px; font-size:10px; padding:4px 6px; }
   .rgl-redesign #cloud-sync-status::before { content:''; flex:none; width:6px; height:6px; border-radius:50%; background:currentColor; }
   .rgl-mobile-nav:not(.hidden) { position:fixed; inset:auto 0 0; z-index:20; display:flex; justify-content:space-around; padding:6px 4px calc(5px + env(safe-area-inset-bottom)); border-top:1px solid var(--ui-border); background:var(--ui-surface); }
-  .rgl-mobile-nav button { flex:1; display:grid; justify-items:center; align-content:center; min-height:48px; gap:3px; padding:3px 1px; border:0; border-radius:var(--ui-radius-sm); background:none; color:var(--ui-text-muted); font-size:clamp(9px,2.6vw,12px); }
+  .rgl-mobile-nav button { flex:1; display:grid; justify-items:center; align-content:center; min-height:48px; gap:3px; padding:3px 1px; border:0; border-radius:var(--ui-radius-sm); background:none; color:var(--ui-text-muted); font-size:clamp(11px,2.8vw,13px); }
   .rgl-mobile-nav button[aria-current] { color:var(--ui-accent); background:var(--ui-surface-raised); }
   .rgl-mobile-nav svg { width:20px; height:20px; }
   .rgl-redesign #page-home:not(.rgl-home-list) :is(.home-view-controls,#home-boards) { display:none !important; }
@@ -187,10 +192,10 @@
     padding:0;
   }
   .rgl-redesign #page-home #arrivals-board .calendar-day { width:38px; height:46px; }
-  .rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { grid-column:1 !important; width:44px; height:44px; }
+  .rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { grid-column:1 !important; width:62px; height:62px; }
   .rgl-redesign #page-home #arrivals-board .arrival-card .board-info { grid-column:2 !important; }
   .rgl-redesign #page-home #arrivals-board .arrival-card {
-    grid-template-columns:44px minmax(0,1fr);
+    grid-template-columns:62px minmax(0,1fr);
     gap:8px;
     padding:7px 8px;
   }
@@ -204,8 +209,7 @@
   .rgl-preview-heading svg { width:20px; height:20px; color:var(--preview-color); }
   .rgl-preview-heading::after { content:'›'; margin-inline-start:auto; color:var(--ui-text-muted); font-size:23px; }
   .rgl-preview-row { display:flex; align-items:center; width:100%; min-width:0; gap:var(--ui-space-3); padding:var(--ui-space-2) 0; border:0; border-bottom:1px solid var(--ui-border); background:none; color:var(--ui-text); text-align:left; }
-  .rgl-preview-row .board-thumb { position:relative; display:grid; place-items:center; width:94px; height:auto; aspect-ratio:16/9; flex:0 0 94px; border-radius:var(--ui-radius-sm); overflow:hidden; background:var(--ui-surface-raised); }
-  .rgl-preview-arrivals .rgl-preview-row .board-thumb { width:56px; flex-basis:56px; aspect-ratio:1; }
+  .rgl-preview-row .board-thumb { position:relative; display:grid; place-items:center; width:68px; height:auto; aspect-ratio:1; flex:0 0 68px; border-radius:var(--ui-radius-sm); overflow:hidden; background:var(--ui-surface-raised); }
   .rgl-preview-row .game-art-backdrop { display:none; }
   .rgl-preview-row .artwork-format-fallback .game-art-backdrop { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(8px) brightness(.7); transform:scale(1.15); }
   .rgl-preview-row .game-art-image { position:absolute; z-index:1; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; }
@@ -213,6 +217,7 @@
   .rgl-preview-copy :is(span,small) { color:var(--ui-text-muted); font-size:var(--ui-text-xs); }
   .rgl-preview-copy small { display:flex; align-items:center; gap:5px; }
   .rgl-preview-copy small svg { width:14px; height:14px; color:var(--preview-color); }
+  .rgl-preview-platform .icon-select-icon { width:16px; height:16px; object-fit:contain; }
   .rgl-redesign .rgl-home-list #home-boards .board { padding:0; background:transparent; border:0; box-shadow:none; }
   .rgl-redesign .rgl-home-list #home-boards .calendar-group { padding:0; background:transparent; border:0; }
   .rgl-redesign .rgl-home-list #home-boards .calendar-group-head { padding:8px 10px; border-radius:var(--ui-radius-sm); }
@@ -278,7 +283,7 @@
 .wishlist-tag-fields input { accent-color:var(--teal); }
 
 @media(min-width:821px){
-  .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board > .board-head { padding-top:16px; }
+
 }
 @media(max-width:820px){
   #rgl-home-overview .rgl-stat-card { padding:12px; }
@@ -301,3 +306,16 @@
     padding-top:calc(env(safe-area-inset-top) + clamp(4px, env(safe-area-inset-top), 24px));
   }
 }
+
+/* Keep page and navigation alignment stable as content starts to scroll. */
+@media(min-width:821px) { html.rgl-redesign { scrollbar-gutter:stable; } }
+@media(max-width:820px) {
+  html.rgl-redesign { scrollbar-width:none; }
+  html.rgl-redesign::-webkit-scrollbar { display:none; }
+}
+@media(min-width:821px) and (max-width:1070px) {
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1fr); }
+}
+
+.wishlist-dlc-field { display:flex; align-items:center; gap:7px; min-height:44px; }
+.wishlist-dlc-tag { align-self:center; font-size:12px; font-weight:650; color:var(--wishlist); }

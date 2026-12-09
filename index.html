@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_09.12.26-5">
+<meta name="regal-version" content="3_09.12.26-9">
 <meta name="regal-pull-request" content="139">
-<meta name="regal-build" content="2372ea95b5a5f9b449b7eec2">
+<meta name="regal-build" content="fab3cc60874995174c91f5be">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -18,21 +18,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=global-add-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
-<link rel="stylesheet" href="home-boards-v2.css?v=compact-headers-1">
+<link rel="stylesheet" href="home-boards-v2.css?v=artwork-ux-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=layout-127">
-<link rel="stylesheet" href="regal.css?v=global-add-1">
-<link rel="stylesheet" href="collection-gallery.css?v=global-add-1">
+<link rel="stylesheet" href="regal.css?v=artwork-ux-1">
+<link rel="stylesheet" href="collection-gallery.css?v=artwork-ux-1">
 <link rel="stylesheet" href="game-sheet.css?v=ux-audit-1">
 <link rel="stylesheet" href="collection.css?v=global-add-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=compact-headers-1">
-<link rel="stylesheet" href="journal.css?v=compact-headers-1">
-<link rel="stylesheet" href="add-catalogue.css?v=1">
+<link rel="stylesheet" href="rgl-home.css?v=artwork-ux-1">
+<link rel="stylesheet" href="journal.css?v=artwork-ux-1">
+<link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
 
@@ -103,10 +103,15 @@
           <button type="button" id="add-btn">Collection</button>
           <button type="button" id="add-wishlist-btn">Wishlist</button>
           <button type="button" id="add-arrival-btn">Arrivages</button>
-          <button type="button" data-journal-add="completed">Journal · Complétion</button>
-          <button type="button" data-journal-add="playing">Journal · En cours</button>
-          <button type="button" data-journal-add="backlog">Journal · À faire</button>
-          <button type="button" data-journal-add="release">Journal · Sortie</button>
+          <details class="topnav-add-journal">
+            <summary>Journal</summary>
+            <div class="topnav-add-journal-options">
+              <button type="button" data-journal-add="completed">Complétion</button>
+              <button type="button" data-journal-add="playing">En cours</button>
+              <button type="button" data-journal-add="backlog">À faire</button>
+              <button type="button" data-journal-add="release">Sortie</button>
+            </div>
+          </details>
         </div>
       </details>
       <div class="profile-menu-wrap">
@@ -371,7 +376,8 @@
       <h3 class="sheet-section-title">Sortie</h3>
       <div class="context-summary sheet-summary-card hidden" id="w-context-summary"></div>
       <div class="context-editor" id="w-context-editor">
-    <fieldset class="wishlist-tag-fields">
+    <label class="wishlist-dlc-field"><input type="checkbox" id="w-dlc"> DLC</label>
+        <fieldset class="wishlist-tag-fields">
       <legend>Suivi</legend>
       <label><input type="checkbox" id="w-tag-collection" value="collection"> Collection</label>
       <label><input type="checkbox" id="w-tag-play" value="play"> À jouer</label>
@@ -886,24 +892,24 @@
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
-<script src="jtd-data.js?v=home-wishlist-1"></script>
+<script src="jtd-data.js?v=artwork-ux-1"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-editors-1"></script>
-<script src="switch-artwork.js?v=shared-game-sheets-1"></script>
-<script src="app.js?v=global-add-1"></script>
+<script src="switch-artwork.js?v=artwork-ux-1"></script>
+<script src="app.js?v=artwork-ux-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=catalogue-saisie-1"></script>
+<script src="journal.js?v=artwork-ux-1"></script>
 <script src="store-catalogue.js?v=1"></script>
-<script src="add-catalogue.js?v=2"></script>
+<script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=global-add-1"></script>
-<script src="rgl-home.js?v=compact-headers-1"></script>
+<script src="rgl-home.js?v=artwork-ux-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

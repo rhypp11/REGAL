@@ -2418,7 +2418,7 @@ for(const view of wishlistViews){
 }
 
 function wishlistTagsHtml(item){
-  return '<span class="wishlist-tags">'+JTDData.wishlistTags(item).map(tag =>
+  return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+JTDData.wishlistTags(item).map(tag =>
     '<span data-wishlist-tag="'+tag+'">'+WISHLIST_TAG_LABELS[tag]+'</span>'
   ).join('')+'</span>';
 }
@@ -2462,7 +2462,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
       : '';
     row.innerHTML = `
       ${showCalendar ? calendarDayHtml(parsedDate.key) : ''}
-      ${boardThumb(item)}
+      ${boardThumb(item,window.RGL_GALLERY_ENABLED)}
       <div class="board-info">
         <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
         <div class="board-plat">${platIconHtml}<span>${escapeHTML(item.plateforme)}</span>${releaseDateHtml}</div>
@@ -2769,6 +2769,7 @@ function openWishlistModal(id, defaultTag){
   resetWishlistOriginPicker(!editingWishlistId);
   fillIdentityFields('w', identityItem || {});
   setWishlistTagFields(identityItem || (defaultTag ? {wishlistTags:[defaultTag]} : null));
+  document.getElementById('w-dlc').checked = !!identityItem?.wishlistDlc;
   document.getElementById('w-save-btn').textContent = editingWishlistId ? 'Enregistrer' : 'Ajouter';
   const title = document.getElementById('wishlist-modal-title');
   const orderBtn = document.getElementById('w-order-btn');
@@ -2816,7 +2817,7 @@ function saveWishlistModal(){
   const wishlistTags = wishlistTagInputs.filter(input => input.checked).map(input => input.value);
   if(!wishlistTags.length){ window.JTDDialogs.error('w-tag-collection','Choisis au moins un suivi.'); return; }
 
-  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, wishlistTags, ...artwork};
+  const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, wishlistTags, wishlistDlc:document.getElementById('w-dlc').checked || undefined, ...artwork};
   if(convertingArrivalToWishlistId){
     if(!commitBoardTransfer('arrivals', 'wishlist', convertingArrivalToWishlistId, fields)) return;
     renderArrivals();
@@ -2886,6 +2887,7 @@ function moveArrivalToWishlist(id){
   if(!item) return;
 
   convertingArrivalToWishlistId = id;
+  document.getElementById('w-dlc').checked = false;
   editingWishlistId = null;
   resetWishlistOriginPicker(false);
   fillIdentityFields('w', item);
@@ -3331,6 +3333,7 @@ const globalAdd = document.getElementById('global-add');
 const globalAddToggle = document.getElementById('global-add-toggle');
 function closeGlobalAdd(restoreFocus = false){
   globalAdd.open = false;
+  globalAdd.querySelector('.topnav-add-journal').open = false;
   if(restoreFocus) globalAddToggle.focus({preventScroll:true});
 }
 globalAdd.addEventListener('click', event => {
@@ -3479,7 +3482,7 @@ function placeJournalControls(){
   else page.querySelector('.journal-heading').after(toolbar);
   if(navigationPage === 'journal'){
     const target=window.RGL_GALLERY_ENABLED ? toolbar : document.getElementById('journal-heading-actions');
-    target.append(mobileFilterToggle);
+    target.prepend(mobileFilterToggle);
     if(window.RGL_GALLERY_ENABLED) mobileFilterToggle.querySelector('span').textContent='Stats';
   }
 }

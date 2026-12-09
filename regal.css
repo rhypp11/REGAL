@@ -189,3 +189,21 @@ html:not([data-journal-enabled]) .topnav-add-options [data-journal-add] { displa
     text-overflow:ellipsis;
   }
 }
+
+.topnav-add-journal > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:var(--ui-radius-sm);
+  list-style:none;
+  cursor:pointer;
+}
+.topnav-add-journal > summary::-webkit-details-marker { display:none; }
+.topnav-add-journal > summary::after { content:'›'; }
+.topnav-add-journal[open] > summary::after { transform:rotate(90deg); }
+.topnav-add-journal > summary:hover,
+.topnav-add-journal[open] > summary { background:var(--ui-surface-raised); }
+.topnav-add-journal-options { display:grid; padding-inline-start:12px; }
+html:not([data-journal-enabled]) .topnav-add-journal { display:none; }

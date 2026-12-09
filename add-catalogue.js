@@ -11,11 +11,14 @@
     plateforme:'PC', provider:'Steam', kind:'dlc', parentTitle:'Digimon Story Time Stranger',
     image:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3524270/c851619352446d7bef34900671801cf39dc69558/header.jpg'
   }];
-  const add = document.createElement('dialog');
-  add.className = 'catalogue-add';
+  const add = document.createElement('div');
+  add.id = 'catalogue-add-overlay';
+  add.className = 'modal-overlay hidden';
+  add.setAttribute('role','dialog');
+  add.setAttribute('aria-modal','true');
   add.setAttribute('aria-labelledby','catalogue-add-title');
   add.innerHTML = `
-    <form>
+    <form class="modal catalogue-add">
       <header class="catalogue-add-heading">
         <h2 id="catalogue-add-title"></h2>
       </header>
@@ -24,11 +27,11 @@
         <select id="catalogue-platform" required></select>
       </div>
       <fieldset class="catalogue-kinds">
-        <legend>Support</legend>
+        <legend id="catalogue-kind-label">Support</legend>
         <div class="purchase-format-options">
           ${Object.entries(types).map(([key,label])=>`
             <label><input type="radio" name="catalogue-kind" value="${key}">
-              <span class="purchase-format-icon" aria-hidden="true">${MEDIA_ICONS[key]}</span>${label}</label>`).join('')}
+              <span class="purchase-format-icon" aria-hidden="true">${MEDIA_ICONS[key]}</span><span>${label}</span></label>`).join('')}
         </div>
       </fieldset>
       <div class="field">
@@ -56,8 +59,16 @@
   const submit = add.querySelector('[type=submit]');
   const choices = [...form.elements['catalogue-kind']];
   const kind = () => form.elements['catalogue-kind'].value;
+  const kinds = add.querySelector('.catalogue-kinds');
+  const kindLabel = kinds.querySelector('legend');
+  const isOpen = () => !add.classList.contains('hidden');
+  function close(){
+    revision++;
+    clearTimeout(timer);
+    JTDDialogs.close(add.id);
+  }
   const platformKey = value => JTDData.searchKey(JTDData.importPlatform(value));
-  let destination, manual, selected, revision = 0, timer;
+  let destination, editorFields, manual, selected, revision = 0, timer;
 
   function setStatus(message = ''){
     status.textContent = message;
@@ -86,7 +97,7 @@
         results.replaceChildren();
         setStatus('Récupération des visuels…');
         const resolved = await storeCatalogue.resolveArtwork(row);
-        if (!add.open || current !== revision) return;
+        if (!isOpen() || current !== revision) return;
         selected = resolved;
         setStatus(row.provider+' · '+(resolved.image && resolved.squareImage && resolved.image !== resolved.squareImage ? 'Deux visuels prêts à importer' :
           resolved.image || resolved.squareImage ? 'Un visuel prêt à importer' : 'Titre sélectionné'));
@@ -113,9 +124,13 @@
       const key = platformKey(platform.value);
       const content = kind();
       const fold = JTDData.searchKey;
-      const local = GAMES.filter(item => platformKey(item.plateforme) === key &&
-        (JTDData.isAddon(item) ? item.contentType : JTDData.isDigital(item) ? 'digital' : 'physical') === content &&
-        fold(item.nom).includes(fold(query))).map(item => ({...item,provider:'Collection'}));
+      const unspecifiedMedia = destination === 'add-wishlist-btn' || destination === 'release';
+      const local = editorFields ? [] : GAMES.filter(item => {
+        const itemKind = JTDData.isAddon(item) ? item.contentType : JTDData.isDigital(item) ? 'digital' : 'physical';
+        const sameKind = unspecifiedMedia && (content === 'physical' || content === 'digital')
+          ? !JTDData.isAddon(item) : itemKind === content;
+        return platformKey(item.plateforme) === key && sameKind && fold(item.nom).includes(fold(query));
+      }).map(item => ({...item,provider:'Collection'}));
       const remote = examples.filter(item => platformKey(item.plateforme) === key &&
         item.kind === content && fold(item.nom).includes(fold(query)));
       const nintendo = switchArtworkMarket.platformOf(platform.value);
@@ -139,7 +154,7 @@
           if (current === revision) setStatus('Catalogues indisponibles. Tu peux saisir le titre manuellement.');
         }
       }
-      if (!add.open || current !== revision) return;
+      if (!isOpen() || current !== revision) return;
       const names = new Set();
       const rows = [...local,...remote].filter(row => {
         const title = fold(row.nom);
@@ -152,24 +167,38 @@
     },160);
   }
 
-  function open(target){
+  function open(target, editedFields=null){
+    editorFields = editedFields;
     destination = target;
     manual = false;
-    name.value = '';
+    name.value = editedFields?.name.value || '';
     mode.textContent = 'Saisir manuellement';
-    add.querySelector('h2').textContent = 'Ajouter · '+destinations[target];
+    add.querySelector('h2').textContent = editorFields ? 'Récupérer le titre et les visuels' : 'Ajouter · '+destinations[target];
     platform.replaceChildren(new Option('Choisir une plateforme…',''));
     const platforms = new Map();
     for (const value of [...allPlatformNames(),'PC','PlayStation 5','Switch','Switch 2']) {
       if (!platforms.has(platformKey(value))) platforms.set(platformKey(value),value);
     }
     for (const value of [...platforms.values()].sort((a,b)=>a.localeCompare(b,'fr'))) platform.add(new Option(value==='PC'?'PC (Steam)':value,value));
-    const physicalOnly = target === 'add-wishlist-btn' || target === 'add-arrival-btn';
-    for (const choice of choices) choice.disabled = physicalOnly && choice.value !== 'physical';
-    choices.find(choice=>choice.value===(target==='add-btn'||physicalOnly?'physical':'digital')).checked = true;
+    if(editorFields){
+      platform.add(new Option(editorFields.platform.value,editorFields.platform.value));
+      platform.value = editorFields.platform.value;
+    }
+    platform.disabled = !!editorFields;
+    const wishlist = target === 'add-wishlist-btn';
+    const arrivals = target === 'add-arrival-btn';
+    const unknownSupport = target === 'release';
+    kinds.hidden = !!editorFields || arrivals || unknownSupport;
+    kindLabel.textContent = wishlist ? 'Contenu' : 'Support';
+    choices[0].closest('label').lastElementChild.textContent = wishlist ? 'Jeu' : 'Physique';
+    for (const choice of choices) {
+      choice.closest('label').hidden = wishlist && choice.value !== 'physical' && choice.value !== 'dlc';
+      choice.disabled = choice.closest('label').hidden;
+    }
+    choices.find(choice=>choice.value===(editorFields?.kind ||
+      (target==='add-btn'||wishlist||arrivals?'physical':'digital'))).checked = true;
     search();
-    add.showModal();
-    platform.focus();
+    JTDDialogs.open(add.id,{onDismiss:close,initialFocus:editorFields ? '#catalogue-name' : '#catalogue-platform'});
   }
 
   platform.addEventListener('change',search);
@@ -187,11 +216,7 @@
     search();
     if (!name.disabled) name.focus();
   });
-  add.querySelector('.catalogue-cancel').addEventListener('click',()=>add.close());
-  add.addEventListener('close',() => {
-    revision++;
-    clearTimeout(timer);
-  });
+  add.querySelector('.catalogue-cancel').addEventListener('click',close);
 
   function applyIdentity(prefix,item){
     const select = document.getElementById(prefix+'-plateforme');
@@ -209,7 +234,24 @@
     if (submit.disabled) return;
     const item = {...selected,nom:name.value.trim(),plateforme:platform.value};
     const content = kind();
-    add.close();
+    close();
+    if (editorFields) {
+      const fields = editorFields;
+      fields.name.value = item.nom;
+      if (item.image) {
+        fields.image.value = item.image;
+        fields.image.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      if (item.squareImage || item.nintendoTitleId) {
+        fillArtworkFields(fields.prefix,{
+          squareImage:item.squareImage || document.getElementById(fields.prefix+'-square-image').value,
+          squareImageFit:item.squareImageFit || document.getElementById(fields.prefix+'-square-image-fit').value,
+          nintendoTitleId:item.nintendoTitleId || document.getElementById(fields.prefix+'-nintendo-id').value
+        });
+      }
+      fields.image.closest('details').open = true;
+      return;
+    }
     if (destination === 'add-btn') {
       const parent = item.parentTitle && GAMES.find(game => !JTDData.isAddon(game) &&
         platformKey(game.plateforme) === platformKey(item.plateforme) &&
@@ -224,6 +266,7 @@
     } else if (destination === 'add-wishlist-btn') {
       document.getElementById(destination).click();
       applyIdentity('w',item);
+      document.getElementById('w-dlc').checked = content === 'dlc';
     } else if (destination === 'add-arrival-btn') {
       document.getElementById(destination).click();
       applyIdentity('a',item);
@@ -231,6 +274,30 @@
       window.openJournalCatalogueEntry(destination,item,content);
     }
   });
+
+  function mount(editor,fields){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='btn btn-ghost catalogue-lookup';
+    button.textContent='Rechercher le titre et les visuels';
+    fields.name.closest('.field').append(button);
+    button.addEventListener('click',()=>{
+      if (!fields.platform.value || fields.platform.value.startsWith('__')) {
+        showToast('Choisis d’abord une plateforme du catalogue.');
+        return;
+      }
+      const format=fields.prefix==='f'
+        ? document.querySelector('[name="f-media-choice"]:checked')?.value
+        : fields.prefix==='j' ? fields.name.form.elements.format?.value
+          : fields.prefix==='w' && document.getElementById('w-dlc').checked ? 'dlc' : 'physical';
+      open(null,{...fields,kind:format==='extension'?'dlc':format || 'digital'});
+    });
+  }
+  window.RGLCatalogue = {mount};
+  for (const prefix of ['f','a','w']) {
+    const field = suffix => document.getElementById(prefix+'-'+suffix);
+    mount(field('identity-editor'),{prefix,name:field('nom'),platform:field('plateforme'),image:field('image')});
+  }
 
   document.getElementById('global-add').addEventListener('click',event=>{
     const button = event.target.closest('button');

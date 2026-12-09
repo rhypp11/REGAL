@@ -603,3 +603,16 @@
   }
   :is(#home-boards,#journal-catalogue) .board.wishlist .board-row { column-gap:4px !important; }
 }
+
+.rgl-redesign :is(#home-boards,#journal-catalogue) .board.wishlist { --wishlist-thumb-width:clamp(60px,6.5vw,88px); }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .wishlist .board-thumb {
+  width:var(--wishlist-thumb-width); height:auto; aspect-ratio:1;
+}
+.rgl-redesign :is(#home-boards,#journal-catalogue) .wishlist .board-name { font-size:clamp(14px,1.18vw,17px); }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .wishlist .board-name > span:last-child { white-space:normal; overflow-wrap:anywhere; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .board-plat :is(.mini-logo-sm,.icon-select-icon) {
+  width:18px; height:18px; object-fit:contain; flex:none;
+}
+@media(min-width:821px) {
+  .rgl-redesign #home-boards .board.wishlist { padding:0; background:none; border:0; box-shadow:none; }
+}

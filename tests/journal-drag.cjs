@@ -87,7 +87,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
    const year=await toolbar.locator('#journal-year').boundingBox();
    const statsToggle=toolbar.locator('#global-filter-toggle');
    const stats=await statsToggle.boundingBox();
-   assert.ok(Math.abs(year.y-stats.y)<2,'Statistics sit alongside the year selector');
+   assert.ok(Math.abs(year.y-stats.y)<2 && stats.x+stats.width<=year.x,'Statistics sit left of the year selector');
    await statsToggle.click();
    assert.ok(await page.locator('#journal-sidebar.mobile-open').isVisible());
    await page.keyboard.press('Escape');

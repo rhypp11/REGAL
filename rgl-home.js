@@ -163,10 +163,10 @@
       row.className='rgl-preview-row';
       const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
       if(isArrivals){
-        row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+
-          escapeHTML(item.plateforme)+'</span><small>'+escapeHTML(arrivalDateLabel(item.date))+'</small></span>';
+        row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><small class="rgl-preview-platform">'+
+          getPlatformOptionIconHtml(item.plateforme)+escapeHTML(item.plateforme)+'</small><small>'+escapeHTML(arrivalDateLabel(item.date))+'</small></span>';
       } else {
-        row.innerHTML=boardThumb(item)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><span>'+escapeHTML(item.plateforme)+'</span>'+
+        row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><small class="rgl-preview-platform">'+getPlatformOptionIconHtml(item.plateforme)+escapeHTML(item.plateforme)+'</small>'+
           (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+wishlistTagsHtml(item)+'</span>';
       }
       row.onclick=()=>open(item.id);
