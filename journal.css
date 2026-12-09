@@ -405,7 +405,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
     align-content:start;
   }
   .rgl-redesign #page-journal .journal-sidebar {
-    grid-area:stats; align-self:start; position:sticky; top:calc(var(--topnav-h) + 10px); z-index:auto; width:auto; padding:0 14px 12px 0;
+    grid-area:stats; align-self:start; position:sticky; inset:auto; top:calc(var(--topnav-h) + 10px); z-index:auto; width:auto; padding:0 14px 12px 0;
     border:0; border-inline-end:1px solid var(--ui-border); border-radius:0;
     max-height:calc(100dvh - var(--topnav-h) - 16px); overflow:auto; background:none; visibility:visible; transform:none;
   }
