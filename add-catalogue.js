@@ -6,18 +6,10 @@
     'add-btn':'Collection', 'add-wishlist-btn':'Wishlist', 'add-arrival-btn':'Arrivages',
     completed:'Complétion', playing:'En cours', backlog:'À faire', release:'Sortie'
   };
-  const steam = 'https://cdn.cloudflare.steamstatic.com/steam/apps/1984270/';
   const examples = [{
-    nom:'Digimon Story Time Stranger', plateforme:'PC', provider:'Steam', kind:'digital',
-    image:steam+'library_hero.jpg', squareImage:steam+'library_600x900.jpg', squareImageFit:'cover'
-  }, {
     nom:'Digimon Story Time Stranger – Additional Digimon & Episode Pack 2: GAKU−RAN',
     plateforme:'PC', provider:'Steam', kind:'dlc', parentTitle:'Digimon Story Time Stranger',
     image:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3524270/c851619352446d7bef34900671801cf39dc69558/header.jpg'
-  }, {
-    nom:'ASTRO BOT', plateforme:'PlayStation 5', provider:'PlayStation Store', kind:'digital',
-    squareImage:'https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/8f15268257b878597757fcc5f2c9545840867bc71fc863b1.png',
-    image:'https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/ae5bd5dc2ab0e6a4f8c1d2510cc50bb642f20980fd53f676.png'
   }];
   const add = document.createElement('dialog');
   add.className = 'catalogue-add';
@@ -81,19 +73,23 @@
       title.textContent = row.nom;
       details.textContent = row.plateforme+' · '+row.provider;
       text.append(title,details);
-      if (row.squareImage) {
+      if (row.squareImage || row.image) {
         const thumbnail = new Image();
         thumbnail.alt = '';
-        thumbnail.src = row.squareImage;
+        thumbnail.src = row.squareImage || row.image;
         button.append(thumbnail);
       }
       button.append(text);
-      button.addEventListener('click',() => {
-        selected = row;
+      button.addEventListener('click',async () => {
+        const current = ++revision;
         name.value = row.nom;
         results.replaceChildren();
-        setStatus(row.provider+' · '+(row.image && row.squareImage ? 'Deux visuels prêts à importer' :
-          row.image || row.squareImage ? 'Un visuel prêt à importer' : 'Titre sélectionné'));
+        setStatus('Récupération des visuels…');
+        const resolved = await storeCatalogue.resolveArtwork(row);
+        if (!add.open || current !== revision) return;
+        selected = resolved;
+        setStatus(row.provider+' · '+(resolved.image && resolved.squareImage && resolved.image !== resolved.squareImage ? 'Deux visuels prêts à importer' :
+          resolved.image || resolved.squareImage ? 'Un visuel prêt à importer' : 'Titre sélectionné'));
         submit.disabled = false;
         name.focus({preventScroll:true});
       });
@@ -134,6 +130,15 @@
           if (current === revision) setStatus('Catalogue Nintendo indisponible.');
         }
       }
+      if (!nintendo && !/nintendo/i.test(key) && (content === 'physical' || content === 'digital')) {
+        try {
+          const stores = await storeCatalogue.search(query,platform.value);
+          remote.push(...stores.rows);
+          if (current === revision && stores.partial) setStatus('Un catalogue est temporairement indisponible.');
+        } catch {
+          if (current === revision) setStatus('Catalogues indisponibles. Tu peux saisir le titre manuellement.');
+        }
+      }
       if (!add.open || current !== revision) return;
       const names = new Set();
       const rows = [...local,...remote].filter(row => {
@@ -143,9 +148,7 @@
         return true;
       }).slice(0,8);
       renderChoices(rows);
-      if (!rows.length && !status.textContent) setStatus(nintendo
-        ? 'Aucun résultat. Tu peux saisir le titre manuellement.'
-        : 'Aucun résultat dans les titres de la preview. Tu peux saisir le titre manuellement.');
+      if (!rows.length && !status.textContent) setStatus('Aucun résultat. Tu peux saisir le titre manuellement.');
     },160);
   }
 
