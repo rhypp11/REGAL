@@ -59,11 +59,13 @@ const server=createSandboxServer({journal:false,gallery:true});
         const boards=await page.locator('#home-boards').boundingBox();
         const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
-          background:getComputedStyle(card).backgroundImage
+          background:getComputedStyle(card).backgroundImage,
+          color:getComputedStyle(card.querySelector('h2')).color
         })));
         assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
         assert.equal(new Set(cards.map(card=>card.y)).size,3);
-        assert.equal(new Set(cards.map(card=>card.background)).size,3);
+        assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
+        assert.equal(new Set(cards.map(card=>card.color)).size,3,'Section headings retain their accent colors');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
@@ -102,12 +104,14 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small').textContent(),/10\/12\/2026/);
+        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small:last-child').textContent(),/10\/12\/2026/);
         assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),1);
         const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
         assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),false);
+        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),true);
+        const wishlistTile=await page.locator('.rgl-preview-wishlist .board-thumb').boundingBox();
+        assert.equal(wishlistTile.width,wishlistTile.height,'Wishlist uses a square even when only a banner is available');
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
           await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
