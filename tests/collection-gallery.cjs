@@ -146,6 +146,21 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       const banner=page.locator('#f-identity-summary .game-art-image');
       assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
+      const frame=page.locator('#f-identity-summary .identity-thumb');
+      const originalBanner=await banner.getAttribute('src');
+      await page.route('**/preview-assets/wide-banner.svg',route=>route.fulfill({
+        contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"><rect width="1200" height="400" fill="#7789ad"/></svg>'
+      }));
+      const standardBox=await frame.boundingBox();
+      assert.ok(Math.abs(standardBox.width / standardBox.height - 16 / 9)<0.02);
+      await banner.evaluate(img=>{img.src=new URL('preview-assets/wide-banner.svg',location.href);});
+      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')==='3');
+      const wideBox=await frame.boundingBox();
+      assert.ok(Math.abs(wideBox.width-standardBox.width)<1,'A wider banner still fills the sheet');
+      assert.ok(Math.abs(wideBox.width/wideBox.height-3)<0.02,'A wider banner reduces the frame height to its own ratio');
+      await banner.evaluate((img,src)=>{img.src=src;},originalBanner);
+      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')!=='3');
       assert.ok((await page.locator('.gallery-sheet-header').boundingBox()).y+(await page.locator('.gallery-sheet-header').boundingBox()).height <= (await banner.boundingBox()).y);
       assert.equal(await page.getByRole('heading',{name:'Jeu',exact:true}).count(),1);
       await page.locator('.gallery-purchase-info').click();

@@ -426,7 +426,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
   .rgl-redesign #page-journal { --journal-square:clamp(60px,19vw,78px); }
   .rgl-redesign #journal-completed .journal-completion-row { column-gap:8px; padding:8px; }
   .rgl-redesign #journal-completed .journal-row-status {
-    display:grid; grid-template-columns:20px 20px; justify-content:end; gap:4px; margin:0; align-self:start;
+    display:grid; grid-template-columns:20px 20px; justify-content:end; gap:4px; margin:0; align-self:center;
   }
   .rgl-redesign #journal-completed .journal-completion-badge { grid-column:1 / -1; justify-self:end; padding:3px 5px; font-size:11px; }
   .rgl-redesign #journal-completed .journal-feeling { grid-column:1; }

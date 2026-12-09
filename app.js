@@ -3716,6 +3716,14 @@ if(IS_PREVIEW_MODE){
 
 
 // Image errors never evaluate code assembled from user data.
+document.addEventListener('load', event => {
+  const image = event.target;
+  if(!(image instanceof HTMLImageElement) || !image.matches('.identity-thumb > .game-art-image') ||
+      !image.naturalHeight) return;
+  const ratio = image.naturalWidth / image.naturalHeight;
+  image.parentElement.style.setProperty('--sheet-banner-ratio', String(Math.max(16 / 9, ratio)));
+}, true);
+
 document.addEventListener('error', event => {
   const image = event.target;
   if(!(image instanceof HTMLImageElement)) return;

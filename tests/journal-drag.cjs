@@ -84,6 +84,9 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   assert.equal(geometry.tagX,geometry.titleX);
   assert.ok(geometry.platformY>=geometry.titleBottom);
   if(width<=820){
+   const row=await completion.boundingBox();
+   const status=await completion.locator('.journal-row-status').boundingBox();
+   assert.ok(Math.abs((row.y+row.height/2)-(status.y+status.height/2))<2,'Completion badges are vertically centered');
    const year=await toolbar.locator('#journal-year').boundingBox();
    const statsToggle=toolbar.locator('#global-filter-toggle');
    const stats=await statsToggle.boundingBox();
