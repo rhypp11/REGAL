@@ -370,6 +370,7 @@
         (commentOnly?'':'</details>')+'</section>':'')+
       '<p id="journal-error" role="alert" class="journal-error"></p></form>',{editing:true,canComplete,canDelete:existing&&!fromBacklog});
     const form=$('journal-form'), elements=form.elements;
+    form.dataset.artworkOverride = entry.artworkOverride ? 'true' : 'false';
     const summary=$('journal-game-summary'), editor=$('journal-game-editor');
     mountSwitchArtwork(editor,{prefix:'j',name:elements.name,platform:$('journal-platform'),image:$('j-image')});
     const visuals=editor.querySelector('.purchase-options');
@@ -455,8 +456,9 @@
         if(!item) return;
         sourcePending=false;
         if(!release) collectionId=item.id;
+        form.dataset.artworkOverride = 'false';
         const identity=release ? {name:item.nom,platform:item.plateforme,image:item.image,squareImage:item.squareImage,nintendoTitleId:item.nintendoTitleId,imageFit:item.imageFit,format:''}
-          : JTDData.journalPurchaseIdentity(done || linkOnly ? entry : {},item);
+          : JTDData.journalPurchaseIdentity(done || linkOnly ? {...entry,artworkOverride:false} : {},item);
         elements.name.value=identity.name;
         if(!done){
           if(![...elements.platform.options].some(option=>option.value===item.plateforme)) elements.platform.add(new Option(item.plateforme,item.plateforme));
@@ -523,7 +525,8 @@
       updateDateFields();
     }
     const snapshot=()=>JSON.stringify([...new FormData(form)].filter(([name])=>!['lookup','origin'].includes(name))
-      .concat(release ? [['releaseDate',getFlexibleDate('journal-release')]] : [['collectionId',collectionId ?? null]]));
+      .concat([['artworkOverride',form.dataset.artworkOverride]],
+        release ? [['releaseDate',getFlexibleDate('journal-release')]] : [['collectionId',collectionId ?? null]]));
     const initial=snapshot();
     hasDraftChanges=()=>snapshot()!==initial;
     const value=name=>elements[name]?.value.trim()||'';
@@ -532,7 +535,8 @@
       if(!value('name')||(!platformValue() && !allowUnknownPlatform)) throw Error('Renseigne le titre et la plateforme.');
       const art=safeURL(value('image'),true);
       if(value('image')&&!art) throw Error('L’adresse de l’image est invalide.');
-      return {name:value('name'),platform:platformValue(),precision:value('precision'),image:art,...readArtworkFields('j'),imageFit:value('imageFit'),format:value('format')};
+      return {name:value('name'),platform:platformValue(),precision:value('precision'),image:art,...readArtworkFields('j'),imageFit:value('imageFit'),format:value('format'),
+        ...(form.dataset.artworkOverride==='true' ? {artworkOverride:true} : {})};
     };
     if(existing&&!fromBacklog) bindDelete(entry,generation);
     if(canComplete) $('journal-complete').onclick=()=>{

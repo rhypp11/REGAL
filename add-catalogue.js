@@ -249,6 +249,7 @@
           nintendoTitleId:item.nintendoTitleId || document.getElementById(fields.prefix+'-nintendo-id').value
         });
       }
+      if(fields.prefix==='j' && (item.image || item.squareImage)) fields.name.form.dataset.artworkOverride = 'true';
       fields.image.closest('details').open = true;
       return;
     }

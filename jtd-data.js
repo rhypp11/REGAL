@@ -208,8 +208,7 @@
         platform:game.plateforme,
         format:isAddon(game)?'extension':isDigital(game)?'digital':'physical'
       }),
-      ...artwork,
-      nintendoTitleId:game.nintendoTitleId || null
+      ...(!entry.artworkOverride && {...artwork,nintendoTitleId:game.nintendoTitleId || null})
     };
   }
   function detachJournalPurchases(journal, games, previousGames = []){
