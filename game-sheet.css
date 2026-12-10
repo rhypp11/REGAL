@@ -398,7 +398,7 @@
   display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px;
 }
 #modal-overlay :is(#f-identity-summary,#f-edit-hero) .identity-thumb {
-  grid-column:1 / -1; width:100%; height:auto; aspect-ratio:16/9; border-radius:12px;
+  grid-column:1 / -1; width:100%; height:auto; aspect-ratio:var(--sheet-banner-ratio,16/9); border-radius:12px;
 }
 #modal-overlay.game-sheet-viewing #f-context-summary:has(.purchase-square) {
   grid-template-columns:auto minmax(0,1fr);
@@ -477,7 +477,7 @@
 .board-sheet-viewing .sheet-identity-card .identity-thumb {
   width:100%;
   height:auto;
-  aspect-ratio:16/9;
+  aspect-ratio:var(--sheet-banner-ratio,16/9);
 }
 .board-sheet-viewing .sheet-identity-card .identity-thumb:not(:has(.game-art-image)) { display:none; }
 .board-sheet-viewing .sheet-identity-card .identity-copy strong {

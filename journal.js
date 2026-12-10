@@ -93,9 +93,10 @@
     hundred:'<path d="M6 18 18 6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
     achievements:'<path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H5v2a3 3 0 0 0 3 3m8-5h3v2a3 3 0 0 1-3 3m-4 3v5m-4 0h8"/>'
   };
-  function completionBadge(value){
+  function completionBadge(value, compact=false){
     const key=Object.hasOwn(completions,value)?value:'finished';
-    return '<span class="journal-completion-badge" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+completions[key]+'</span>';
+    const label=compact ? ({hundred:'100%',achievements:'Succès'})[key] || completions[key] : completions[key];
+    return '<span class="journal-completion-badge" title="'+completions[key]+'" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+label+'</span>';
   }
   function gameThumb(entry,preferSquare=false){
     return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,squareImageFit:entry.squareImageFit,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit},preferSquare);
@@ -123,11 +124,11 @@
     const platform='<small class="journal-row-platform">'+
       (entry.platform?getPlatformOptionIconHtml(entry.platform)+'<span class="journal-platform-name">'+esc(entry.platform)+'</span>':'')+
       (entry.precision?'<span class="journal-row-precision">'+esc(entry.precision)+'</span>':'')+'</small>';
-    const status=done?'<span class="journal-row-status">'+completionBadge(entry.completion)+(entry.feeling?'<span class="journal-feeling">'+esc(feelings[entry.feeling]||'')+'</span>':'')+
+    const status=done?'<span class="journal-row-status">'+completionBadge(entry.completion,redesign)+(entry.feeling?'<span class="journal-feeling">'+esc(feelings[entry.feeling]||'')+'</span>':'')+
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span>':'';
     return '<button type="button" class="journal-row'+(done?' journal-completion-row':tracked?' journal-release-row':'')+'" data-journal-entry="'+esc(entry.id)+'"'+(['playing','backlog'].includes(entry.group)?' draggable="true" title="Glisser pour déplacer le jeu"':'')+'>'+
       (scheduled?day(entry):'')+
-      gameThumb(entry,redesign && done)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
+      gameThumb(entry,redesign)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
       (!done&&linkedPurchase(entry)?'<small class="journal-tag">Collection</small>':'')+
       (tracked&&!scheduled?'<small class="journal-release-date">'+esc(dateLabel(entry))+'</small>':'')+'</span>'+
       (done?'<span class="journal-row-meta">'+platform+status+'</span>'+rowTags(entry):'')+'</button>';
@@ -186,7 +187,7 @@
     const stat=(label,count,graphic='')=>'<div class="journal-stat"><span>'+graphic+esc(label)+'</span><b>'+count+'</b></div>';
     const section=(label,html)=>'<section class="journal-stat-section"><h3>'+label+'</h3>'+html+'</section>';
     const counts=countBy('completion'), total=entries.length;
-    const colors=['var(--status-done)','var(--amber)','#8867bb'];
+    const colors=['var(--status-done)','var(--amber)','var(--status-multi)'];
     let start=0;
     const gradient=Object.keys(completions).map((key,index)=>{
       const end=start+(total?(counts.get(key)||0)/total*100:0);
@@ -369,6 +370,7 @@
         (commentOnly?'':'</details>')+'</section>':'')+
       '<p id="journal-error" role="alert" class="journal-error"></p></form>',{editing:true,canComplete,canDelete:existing&&!fromBacklog});
     const form=$('journal-form'), elements=form.elements;
+    form.dataset.artworkOverride = entry.artworkOverride ? 'true' : 'false';
     const summary=$('journal-game-summary'), editor=$('journal-game-editor');
     mountSwitchArtwork(editor,{prefix:'j',name:elements.name,platform:$('journal-platform'),image:$('j-image')});
     const visuals=editor.querySelector('.purchase-options');
@@ -454,8 +456,9 @@
         if(!item) return;
         sourcePending=false;
         if(!release) collectionId=item.id;
+        form.dataset.artworkOverride = 'false';
         const identity=release ? {name:item.nom,platform:item.plateforme,image:item.image,squareImage:item.squareImage,nintendoTitleId:item.nintendoTitleId,imageFit:item.imageFit,format:''}
-          : JTDData.journalPurchaseIdentity(done || linkOnly ? entry : {},item);
+          : JTDData.journalPurchaseIdentity(done || linkOnly ? {...entry,artworkOverride:false} : {},item);
         elements.name.value=identity.name;
         if(!done){
           if(![...elements.platform.options].some(option=>option.value===item.plateforme)) elements.platform.add(new Option(item.plateforme,item.plateforme));
@@ -522,7 +525,8 @@
       updateDateFields();
     }
     const snapshot=()=>JSON.stringify([...new FormData(form)].filter(([name])=>!['lookup','origin'].includes(name))
-      .concat(release ? [['releaseDate',getFlexibleDate('journal-release')]] : [['collectionId',collectionId ?? null]]));
+      .concat([['artworkOverride',form.dataset.artworkOverride]],
+        release ? [['releaseDate',getFlexibleDate('journal-release')]] : [['collectionId',collectionId ?? null]]));
     const initial=snapshot();
     hasDraftChanges=()=>snapshot()!==initial;
     const value=name=>elements[name]?.value.trim()||'';
@@ -531,7 +535,8 @@
       if(!value('name')||(!platformValue() && !allowUnknownPlatform)) throw Error('Renseigne le titre et la plateforme.');
       const art=safeURL(value('image'),true);
       if(value('image')&&!art) throw Error('L’adresse de l’image est invalide.');
-      return {name:value('name'),platform:platformValue(),precision:value('precision'),image:art,...readArtworkFields('j'),imageFit:value('imageFit'),format:value('format')};
+      return {name:value('name'),platform:platformValue(),precision:value('precision'),image:art,...readArtworkFields('j'),imageFit:value('imageFit'),format:value('format'),
+        ...(form.dataset.artworkOverride==='true' ? {artworkOverride:true} : {})};
     };
     if(existing&&!fromBacklog) bindDelete(entry,generation);
     if(canComplete) $('journal-complete').onclick=()=>{
@@ -829,6 +834,14 @@
       }
     }catch(error){showToast(error.message);}
   });
+  window.openJournalCatalogueEntry=(group,item,kind)=>{
+    edit({
+      group,name:item.nom,platform:item.plateforme,
+      format:kind==='physical'?'physical':kind==='digital'?'digital':'extension',
+      image:item.image,squareImage:item.squareImage,squareImageFit:item.squareImageFit,
+      nintendoTitleId:item.nintendoTitleId
+    });
+  };
   $('global-add').addEventListener('click',event=>{
     const add=event.target.closest('[data-journal-add]');
     if(add) edit({group:add.dataset.journalAdd});

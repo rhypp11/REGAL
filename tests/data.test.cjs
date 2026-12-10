@@ -377,6 +377,17 @@ test('abandoned games and DLC preserve their status in backups and public snapsh
  assert.deepEqual(D.createPublicSharePayload(saved).games.map(g=>g.status),['abandonne','abandonne']);
 });
 
+test('a Journal entry keeps explicitly selected artwork while linked to a purchase',()=>{
+  const purchase=game({plateforme:'Switch 2',image:'https://example.test/switch.jpg'});
+  const entry={id:'run',collectionId:purchase.id,group:'completed',platform:'PC',
+    image:'https://example.test/pc.jpg',squareImage:'https://example.test/pc-square.jpg',artworkOverride:true};
+  const linked=D.journalPurchaseIdentity(entry,purchase);
+  assert.equal(linked.image,entry.image);
+  assert.equal(linked.squareImage,entry.squareImage);
+  assert.equal(linked.platform,'PC');
+  assert.equal(D.journalPurchaseIdentity({...entry,artworkOverride:false},purchase).image,purchase.image);
+});
+
 test('detaching a completed game preserves recorded and unknown play details',()=>{
   const purchase=game({plateforme:'Switch 2'});
   for(const details of [{},{platform:'PC',format:'digital'},{platform:'Switch 2',format:'physical'}]){

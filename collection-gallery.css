@@ -242,7 +242,7 @@
 }
 .rgl-redesign #collection-stats { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto; padding:12px 0 0; }
 .rgl-redesign #collection-stats .library-stat-group { grid-area:auto; background:var(--ui-surface); }
-.rgl-redesign #collection-stats .library-stat-group h3 { font-size:14px; }
+.rgl-redesign #collection-stats .library-stat-group h3 { font-size:15px; color:var(--stat-color,var(--teal)); }
 .rgl-redesign #collection-stats .library-stat-icon { color:var(--stat-color,var(--teal)); opacity:1; }
 @media(max-width:820px){
   .rgl-redesign #page-collection .top-row {

@@ -155,6 +155,8 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
     picture.src=url;
   };
 
+  window.RGLCatalogue?.mount(editor,{prefix,name,platform,image});
+
   const results=document.createElement('div');
   results.id=prefix+'-eshop-results';
   results.className='switch-art-results';

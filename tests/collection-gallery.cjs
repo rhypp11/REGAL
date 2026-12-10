@@ -59,11 +59,13 @@ const server=createSandboxServer({journal:false,gallery:true});
         const boards=await page.locator('#home-boards').boundingBox();
         const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
-          background:getComputedStyle(card).backgroundImage
+          background:getComputedStyle(card).backgroundImage,
+          color:getComputedStyle(card.querySelector('h2')).color
         })));
         assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
         assert.equal(new Set(cards.map(card=>card.y)).size,3);
-        assert.equal(new Set(cards.map(card=>card.background)).size,3);
+        assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
+        assert.equal(new Set(cards.map(card=>card.color)).size,3,'Section headings retain their accent colors');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
@@ -102,12 +104,14 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small').textContent(),/10\/12\/2026/);
+        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small:last-child').textContent(),/10\/12\/2026/);
         assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),1);
         const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
         assert.equal(await previewArt.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),false);
+        assert.equal(await page.locator('.rgl-preview-wishlist .game-art-backdrop').isVisible(),true);
+        const wishlistTile=await page.locator('.rgl-preview-wishlist .board-thumb').boundingBox();
+        assert.equal(wishlistTile.width,wishlistTile.height,'Wishlist uses a square even when only a banner is available');
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
           await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
@@ -142,6 +146,21 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       const banner=page.locator('#f-identity-summary .game-art-image');
       assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
+      const frame=page.locator('#f-identity-summary .identity-thumb');
+      const originalBanner=await banner.getAttribute('src');
+      await page.route('**/preview-assets/wide-banner.svg',route=>route.fulfill({
+        contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"><rect width="1200" height="400" fill="#7789ad"/></svg>'
+      }));
+      const standardBox=await frame.boundingBox();
+      assert.ok(Math.abs(standardBox.width / standardBox.height - 16 / 9)<0.02);
+      await banner.evaluate(img=>{img.src=new URL('preview-assets/wide-banner.svg',location.href);});
+      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')==='3');
+      const wideBox=await frame.boundingBox();
+      assert.ok(Math.abs(wideBox.width-standardBox.width)<1,'A wider banner still fills the sheet');
+      assert.ok(Math.abs(wideBox.width/wideBox.height-3)<0.02,'A wider banner reduces the frame height to its own ratio');
+      await banner.evaluate((img,src)=>{img.src=src;},originalBanner);
+      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')!=='3');
       assert.ok((await page.locator('.gallery-sheet-header').boundingBox()).y+(await page.locator('.gallery-sheet-header').boundingBox()).height <= (await banner.boundingBox()).y);
       assert.equal(await page.getByRole('heading',{name:'Jeu',exact:true}).count(),1);
       await page.locator('.gallery-purchase-info').click();
