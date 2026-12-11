@@ -2,16 +2,17 @@
 
 :root {
   color-scheme: dark;
-  --ink: #151618;
-  --sidebar-bg: #1c1d20;
-  --surface: #242528;
-  --surface-raised: #303236;
-  --text: #eff0f2;
-  --muted: #b0b5be;
-  --amber: #D9BA7C;
+  --ink: #0D1B1E;
+  --canvas: #0B1215;
+  --sidebar-bg: #14282D;
+  --surface: #14282D;
+  --surface-raised: #1C383F;
+  --text: #F0F1C7;
+  --muted: #AECDC7;
+  --amber: #FFD740;
   --orange: #D4A189;
-  --teal: #80c7d7;
-  --accent: #e4939b;
+  --teal: #00ACC1;
+  --accent: #00ACC1;
   --wishlist: #FFB876;
   --wishlist-rgb: 238,151,62;
   --arrival: #78DCC6;
@@ -22,19 +23,23 @@
   --status-multi-fill: #A47AD8;
   --status-done-fill: #6DB653;
   --status-elsewhere-fill: #5A9ED3;
-  --hairline: #393c42;
-  --danger: #EA9199;
+  --hairline: rgba(111,156,151,.25);
+  --danger: #FF6B6B;
   --status-todo: #F1D49F;
   --status-done: #B4D4A3;
   --status-elsewhere: #A8C9EA;
   --status-multi: #CAB7F0;
   --status-cyan: #92C5C1;
   --status-salmon: #D4A189;
-  --ui-rgb: 238,240,242;
-  --panel-rgb: 36,37,40;
-  --canvas-rgb: 21,22,24;
-  --accent-rgb: 228,147,155;
+  --ui-rgb: 240,241,199;
+  --panel-rgb: 20,40,45;
+  --canvas-rgb: 11,18,21;
+  --accent-rgb: 0,172,193;
   --warm-rgb: 212,161,137;
+  --action-primary: #00C853;
+  --text-muted: #6F9C97;
+  --warning: #FFAB40;
+  --gradient-sam: linear-gradient(135deg,#00ACC1,#00C853);
 }
 
 * {
@@ -79,7 +84,7 @@ body {
 }
 
 body {
-  background: var(--ink);
+  background: var(--canvas);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   display: flex;
@@ -1567,7 +1572,7 @@ a {
 .login-gate {
   position: fixed;
   inset: 0;
-  background: var(--ink);
+  background: var(--canvas);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1582,7 +1587,7 @@ a {
 .auth-loading {
   position: fixed;
   inset: 0;
-  background: var(--ink);
+  background: var(--canvas);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2275,7 +2280,7 @@ a {
 }
 
 .btn-primary {
-  background: var(--teal);
+  background: var(--action-primary);
   color: var(--ink);
   border: none;
   font-weight: 600;
@@ -4427,7 +4432,7 @@ input[type="date"] {
 /* ---------- Accueil : vue d'ensemble de la collection ---------- */
 
 .home-app {
-  background: var(--ink);
+  background: var(--canvas);
 }
 
 #home-sidebar {
@@ -5236,7 +5241,7 @@ input[type="date"] {
 
 .card-identity .card-status-badge:hover {
   transform: none;
-  background: color-mix(in srgb,var(--status-fill,var(--status-color)) 36%,var(--surface));
+  background: color-mix(in srgb,var(--status-fill,var(--status-color)) 28%,var(--surface));
 }
 
 .card-identity .card-status-badge .card-status-label {
@@ -6843,7 +6848,7 @@ input[type="date"] {
 
 @media (max-width:820px) {
   .topnav {
-    background: color-mix(in srgb,var(--surface) 97%,var(--ink) 3%);
+    background: color-mix(in srgb,var(--surface) 97%,var(--canvas) 3%);
     border-bottom-color: rgba(var(--ui-rgb),.055);
   }
   .topnav-brand {

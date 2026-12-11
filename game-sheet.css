@@ -58,13 +58,13 @@
   min-height:44px;
   justify-content:center;
   color:var(--ink);
-  background:var(--sheet-accent);
+  background:var(--action-primary);
   border:0;
   border-radius:10px;
   padding:8px 10px;
 }
 .sheet-dialog .modal-edit-actions .modal-secondary-actions [data-modal-action="context"]:hover {
-  background:color-mix(in srgb,var(--sheet-accent) 92%,white);
+  background:color-mix(in srgb,var(--action-primary) 92%,white);
 }
 .sheet-dialog .modal-edit-actions [data-modal-action="delete"] {
   margin-left:auto;
