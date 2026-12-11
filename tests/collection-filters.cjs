@@ -107,15 +107,20 @@ async function stat(page,key){return Number(await page.locator('[data-stat="'+ke
           const rgb=value=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3);};
           const luminance=value=>rgb(value).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
           const card=document.querySelector('[data-dialog-trigger="game:base"]'),background=getComputedStyle(card).backgroundColor;
+          const surfaceProbe=document.createElement('span');
+          surfaceProbe.style.backgroundColor='color-mix(in srgb,var(--ui-surface) 80%,var(--ui-canvas))';
+          card.appendChild(surfaceProbe);
+          const baseSurface=rgb(getComputedStyle(surfaceProbe).backgroundColor);
+          surfaceProbe.remove();
           const bg=luminance(background);
           const contrasts=[...card.querySelectorAll('.card-name,.card-platform,.card-status-badge,.card-list-details dd')].filter(el=>el.getClientRects().length).map(el=>{
             const fg=luminance(getComputedStyle(el).color);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
           });
           const dlc=document.querySelector('[data-dialog-trigger="game:dlc"] .dlc-label'),upgrade=document.querySelector('.upgrade-card .dlc-label');
-          return {physicalShadow:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).boxShadow,digitalShadow:getComputedStyle(card).boxShadow,physicalStyle:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderLeftStyle,radius:getComputedStyle(card).borderTopLeftRadius,physicalBorder:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderLeftWidth,digitalBorder:getComputedStyle(card).borderLeftWidth,physicalRadius:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderTopLeftRadius,borderStyle:getComputedStyle(card).borderTopStyle,background:rgb(background),physical:rgb(getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).backgroundColor),contrasts,dlc:rgb(getComputedStyle(dlc).backgroundColor),upgrade:rgb(getComputedStyle(upgrade).backgroundColor),heights:[dlc,upgrade].map(el=>el.getBoundingClientRect().height)};
+          return {physicalShadow:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).boxShadow,digitalShadow:getComputedStyle(card).boxShadow,physicalStyle:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderLeftStyle,radius:getComputedStyle(card).borderTopLeftRadius,physicalBorder:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderLeftWidth,digitalBorder:getComputedStyle(card).borderLeftWidth,physicalRadius:getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).borderTopLeftRadius,borderStyle:getComputedStyle(card).borderTopStyle,background:rgb(background),baseSurface,physical:rgb(getComputedStyle(document.querySelector('[data-dialog-trigger="game:box"]')).backgroundColor),contrasts,dlc:rgb(getComputedStyle(dlc).backgroundColor),upgrade:rgb(getComputedStyle(upgrade).backgroundColor),heights:[dlc,upgrade].map(el=>el.getBoundingClientRect().height)};
         });
         assert.ok(appearance.contrasts.every(ratio=>ratio>=4.5),JSON.stringify(appearance));
-        if(view==='cards') assert.ok(appearance.physical.every(value=>value<40),'Physical cards retain the base surface');
+        if(view==='cards') assert.deepEqual(appearance.physical,appearance.baseSurface,'Physical cards retain the base surface');
         assert.deepEqual(appearance.background,appearance.physical,'Both formats share the same surface');
         assert.equal(appearance.radius,({cards:'16px',list:'12px',gallery:'0px'})[view]);
         assert.equal(appearance.physicalRadius,appearance.radius);
