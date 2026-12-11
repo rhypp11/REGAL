@@ -1141,9 +1141,10 @@ function renderPlatformBanner(cards){
     </section><section class="library-stat-group" aria-labelledby="completion-stats-title">
     <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games), 'Valeur', 'spent')}</section>`;
 
-  const color = state.platform ? getPlatformColor(state.platform) : 'var(--teal)';
+  const color = state.platform ? getPlatformColor(state.platform) : (window.RGL_GALLERY_ENABLED ? 'var(--muted)' : 'var(--teal)');
   const logo = state.platform ? getPlatformLogo(state.platform) : '';
-  const title = state.platform || 'Tous les jeux';
+  const redesigned = window.RGL_GALLERY_ENABLED;
+  const title = state.platform || (redesigned ? 'Toutes les plateformes' : 'Tous les jeux');
   const logoHtml = state.platform
     ? (logo
       ? `<img class="platform-banner-logo" src="${escapeHTML(safeURL(logo, true))}" alt="">`
@@ -1156,26 +1157,49 @@ function renderPlatformBanner(cards){
   banner.style.setProperty('--platform-accent',color);
   banner.style.setProperty('--platform-band-text',platformBandText(color));
   const countUnit = total > 1 ? 'éléments' : 'élément';
+  const statsToggle = `
+      <button type="button" class="collection-stat-toggle" aria-label="${total} ${countUnit}, statistiques" aria-expanded="${collectionStatsOpen}" aria-controls="collection-stats">
+        <span>${redesigned ? 'Statistiques' : `${total}<span class="collection-stat-unit"> ${countUnit}</span>`}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>`;
+  const statsPanel = `<div class="platform-banner-stats" id="collection-stats"${collectionStatsOpen ? '' : ' hidden'}>${statsHtml}</div>`;
   banner.innerHTML = `
     <div class="platform-banner-head">
       ${logoHtml}
-      <div class="platform-banner-label"><h1 class="platform-banner-title">${escapeHTML(title)}</h1></div>
-      <button type="button" class="collection-stat-toggle" aria-label="${total} ${countUnit}, statistiques" aria-expanded="${collectionStatsOpen}" aria-controls="collection-stats">
-        <span>${total}<span class="collection-stat-unit"> ${countUnit}</span></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+      <div class="platform-banner-label">
+        ${redesigned ? `<h2 class="platform-banner-title">${escapeHTML(title)}</h2><p>Collection de jeux</p>`
+          : `<h1 class="platform-banner-title">${escapeHTML(title)}</h1>`}
+      </div>
+      ${redesigned ? '' : statsToggle}
     </div>
-    <div class="platform-banner-stats" id="collection-stats"${collectionStatsOpen ? '' : ' hidden'}>${statsHtml}</div>
+    ${redesigned ? '' : statsPanel}
   `;
-  const stats = banner.querySelector('#collection-stats');
-  const toggle = banner.querySelector('.collection-stat-toggle');
+  let statsRoot = banner;
+  if(redesigned){
+    const overview = document.getElementById('collection-overview');
+    overview.hidden = false;
+    statsRoot = document.getElementById('collection-overview-stats');
+    const baseGames = GAMES.filter(game => !JTDData.isAddon(game));
+    const physical = baseGames.filter(game => !JTDData.isDigital(game));
+    const entries = [
+      [new Set(baseGames.map(game => JSON.stringify([game.plateforme,game.gameGroup || game.id]))).size,'Jeux'],
+      [physical.length,'Physiques'],
+      [baseGames.length - physical.length,'Numériques'],
+      [physical.filter(game => game.collector).length,'Collectors']
+    ];
+    statsRoot.innerHTML = `<div class="collection-overview-counts">${entries.map(([value,label]) =>
+      `<div class="collection-overview-count"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
+      ${statsToggle}${statsPanel}`;
+  }
+  const stats = statsRoot.querySelector('#collection-stats');
+  const toggle = statsRoot.querySelector('.collection-stat-toggle');
   toggle.addEventListener('click',()=>{
     collectionStatsOpen = !collectionStatsOpen;
     toggle.setAttribute('aria-expanded',String(collectionStatsOpen));
     stats.hidden = !collectionStatsOpen;
     requestCollectionContextUpdate();
   });
-  renderCollectionFilterContext(banner);
+  if(!redesigned) renderCollectionFilterContext(banner);
   if(navigationPage === 'collection'){
     if(window.RGL_GALLERY_ENABLED){
       const summary=document.querySelector('.collection-filter-summary');
@@ -1336,6 +1360,7 @@ function renderResultsBar(){
   if(!bar) return;
 
   const filters = [];
+  if(window.RGL_GALLERY_ENABLED && state.media && state.media !== 'all') filters.push(['media',state.media === 'digital' ? 'Numérique' : 'Physique']);
   if(state.platform) filters.push(['platform',state.platform]);
   for(const type of selectedContentTypes()) filters.push(['contentType',contentFilterLabel([type]),type]);
   if(state.collector) filters.push(['collector','Collector']);
@@ -1375,6 +1400,8 @@ document.getElementById('results-bar').addEventListener('click',event=>{
     state.contentType = selectedContentTypes().filter(type => type !== chip.dataset.filterValue).join(',') || null;
   } else if(key === 'search'){
     state.search = search.value = '';
+  } else if(key === 'media'){
+    state.media = 'all';
   } else {
     state[key] = typeof state[key] === 'boolean' ? false : null;
   }
@@ -3349,6 +3376,8 @@ document.addEventListener('click', event => {
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
+document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
+document.getElementById('collection-overview-add').addEventListener('click', () => openModal(null));
 document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);

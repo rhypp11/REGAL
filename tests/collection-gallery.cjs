@@ -1,5 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const path=require('node:path');
+const os=require('node:os');
 const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer({journal:false,gallery:true});
 (async()=>{
@@ -26,6 +28,13 @@ const server=createSandboxServer({journal:false,gallery:true});
         applyNavigation({page:'collection',media:'all'});
       });
       const cards=page.locator('.gallery-grid .card');
+      const overview=await page.locator('#collection-overview').boundingBox();
+      const contextBanner=await page.locator('#platform-banner').boundingBox();
+      assert.ok(overview.y + overview.height <= contextBanner.y, 'Statistics appear above the platform banner');
+      assert.equal(await page.locator('.collection-overview-count:visible').count(),width===390 ? 2 : 4);
+      assert.equal(await page.locator('#collection-overview-add').isVisible(),true);
+      assert.equal(await page.locator('.gallery-platform-label').first().isVisible(),true);
+      await page.screenshot({path:path.join(os.tmpdir(),`jtd-collection-reference-layout-${width}.png`)});
       const bannerOnly=page.locator('[data-dialog-trigger="game:other"] .card-banner');
       assert.match(await bannerOnly.locator('.game-art-image').getAttribute('src'),/lighthouse\.svg$/);
       assert.equal(await bannerOnly.locator('.game-art-image').evaluate(img=>getComputedStyle(img).objectFit),'contain');
@@ -45,7 +54,8 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('#results-reset-btn').click();
         await filters.click();
         assert.equal(await page.locator('#collection-sidebar.mobile-open').isVisible(),true);
-        await page.keyboard.press('Escape');
+        await page.screenshot({path:path.join(os.tmpdir(),`jtd-collection-filter-drawer-${width}.png`)});
+        await page.getByRole('button',{name:'Fermer les filtres'}).click();
         assert.equal(await sidebar.isVisible(),false);
       }
       if(width===1440){

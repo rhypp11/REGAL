@@ -28,7 +28,9 @@ Fiches mobile plein écran, sans contenu arrière visible ; respecter les safe a
 
 ## Collection — décisions de conception validées
 
-Ces décisions cadrent la prochaine étape de la refonte de la Collection. La conception des fiches détaillées et des formulaires est en cours et leur implémentation est hors du périmètre de cette étape.
+Les [maquettes HTML](.github/design/collection/maquettes.html) font référence pour la composition, la hiérarchie, les proportions et les états desktop et mobile. La [spécification Collection](.github/design/collection/SPECIFICATION.md) décrit les règles métier, les parcours et les décisions encore ouvertes. Le rendu de ReGaL utilise les illustrations et les icônes de plateforme du produit.
+
+La galerie suit la composition de la maquette : titre et action Ajouter, statistiques compactes, puis un volet de filtres et une zone de résultats contenant le bandeau, la recherche, le tri, les filtres actifs et les cartes. La galerie par défaut comporte deux colonnes sur mobile. Les filtres distinguent la nature de la fiche du support et des attributs des possessions. Le dossier détaille les fiches jeu, DLC et mise à niveau, le formulaire adaptatif et les bundles universels.
 
 ### Structure de la Collection
 
