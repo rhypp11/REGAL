@@ -42,7 +42,7 @@ const server=createSandboxServer();
           badge.style.setProperty('--status-fill', `var(--status-${status}-fill)`);
           badge.style.transition = 'none'; badge.textContent = status; group.appendChild(badge);
           for(const state of ['normal','hover']) {
-            if(state === 'hover') badge.style.background = 'color-mix(in srgb,var(--status-fill) 36%,var(--surface))';
+            if(state === 'hover') badge.style.background = 'color-mix(in srgb,var(--status-fill) 28%,var(--surface))';
             const css = getComputedStyle(badge), backdrop=background(badge), a = luminance(css.color), b = luminance(backdrop);
             result.push({status,state,ratio:(Math.max(a,b) + .05)/(Math.min(a,b) + .05)});
           }

@@ -5240,7 +5240,7 @@ input[type="date"] {
 
 .card-identity .card-status-badge:hover {
   transform: none;
-  background: color-mix(in srgb,var(--status-fill,var(--status-color)) 36%,var(--surface));
+  background: color-mix(in srgb,var(--status-fill,var(--status-color)) 28%,var(--surface));
 }
 
 .card-identity .card-status-badge .card-status-label {
