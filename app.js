@@ -501,6 +501,9 @@ let convertingArrivalToWishlistId = null; // id de l'arrivage en cours de bascul
 let state = {
   media: window.RGL_GALLERY_ENABLED ? 'all' : 'physical',
   contentType: null,
+  nature: null,
+  attachedDlc: false,
+  attachedUpgrade: false,
   platform: null,
   collector: false,
   japanese: false,
@@ -1378,6 +1381,8 @@ function renderResultsBar(){
   if(window.RGL_GALLERY_ENABLED && state.media && state.media !== 'all') filters.push(['media',state.media === 'digital' ? 'Numérique' : 'Physique']);
   if(state.platform) filters.push(['platform',state.platform]);
   for(const type of selectedContentTypes()) filters.push(['contentType',contentFilterLabel([type]),type]);
+  for(const type of selectedCollectionKinds()) filters.push(['nature',COLLECTION_CARD_KINDS[type],type]);
+  for(const [key,label] of Object.entries(COLLECTION_POSSESSION_FILTERS)) if(state[key]) filters.push([key,label]);
   if(state.collector) filters.push(['collector','Collector']);
   if(state.japanese) filters.push(['japanese','Japonais']);
   if(state.status){
@@ -1413,6 +1418,8 @@ document.getElementById('results-bar').addEventListener('click',event=>{
   const search = document.getElementById('search-input');
   if(key === 'contentType'){
     state.contentType = selectedContentTypes().filter(type => type !== chip.dataset.filterValue).join(',') || null;
+  } else if(key === 'nature'){
+    state.nature = selectedCollectionKinds().filter(type => type !== chip.dataset.filterValue).join(',') || null;
   } else if(key === 'search'){
     state.search = search.value = '';
   } else if(key === 'media'){
@@ -3423,7 +3430,7 @@ document.getElementById('sort-select').addEventListener('change', (e) => {
 });
 
 document.getElementById('reset-btn').addEventListener('click', () => {
-  state = { media:state.media || 'physical', contentType:null, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
+  state = { media:state.media || 'physical', contentType:null, nature:null, attachedDlc:false, attachedUpgrade:false, platform:null, collector:false, japanese:false, status:null, search:"", sort:"name-asc" };
   document.getElementById('search-input').value = "";
   document.getElementById('sort-select').value = "name-asc";
   buildPlatformList();
@@ -3445,9 +3452,9 @@ function navigationSnapshot(){
 }
 function navigationHash(view){
   const params = new URLSearchParams();
-  for(const key of ['platform','status','search','contentType']) if(view[key]) params.set(key, view[key]);
+  for(const key of ['platform','status','search','contentType','nature']) if(view[key]) params.set(key, view[key]);
   if(view.media && view.media !== (window.RGL_GALLERY_ENABLED ? 'all' : 'physical')) params.set('media',view.media);
-  for(const key of ['collector','japanese']) if(view[key]) params.set(key, '1');
+  for(const key of ['collector','japanese','attachedDlc','attachedUpgrade']) if(view[key]) params.set(key, '1');
   if(view.sort && view.sort !== 'name-asc') params.set('sort', view.sort);
   if(['arrivals','wishlist'].includes(view.board)) params.set('board', view.board);
   if(view.page==='home' && view.boardView) params.set('boardView',view.boardView);
@@ -3461,7 +3468,7 @@ function navigationFromHash(){
   const match = location.hash.match(/^#(home|collection|cemetery|journal|pokedex)(?:\?(.*))?$/);
   if(!match) return null;
   const params = new URLSearchParams(match[2]);
-  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1'};
+  return {page:match[1], ...Object.fromEntries(params), collector:params.get('collector') === '1', japanese:params.get('japanese') === '1', attachedDlc:params.get('attachedDlc') === '1', attachedUpgrade:params.get('attachedUpgrade') === '1'};
 }
 function saveNavigationView(view){
   try {
@@ -3495,6 +3502,9 @@ function applyNavigation(view = {}){
   state = {
     media:['all','physical','digital'].includes(view.media) ? view.media : (window.RGL_GALLERY_ENABLED ? 'all' : 'physical'),
     contentType:(window.RGL_GALLERY_ENABLED || ['all','digital'].includes(view.media)) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
+    nature:window.RGL_GALLERY_ENABLED ? selectedCollectionKinds(view.nature || null).join(',') || null : null,
+    attachedDlc:!!window.RGL_GALLERY_ENABLED && view.attachedDlc === true,
+    attachedUpgrade:!!window.RGL_GALLERY_ENABLED && view.attachedUpgrade === true,
     platform:allPlatformNames().includes(view.platform) ? view.platform : null,
     collector:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.collector === true,
     japanese:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.japanese === true,

@@ -13,7 +13,6 @@ function collectionGameVersions(game){
   const back = byId('gallery-sheet-back');
   const overlay = byId('modal-overlay');
   const sheetGame = () => GAMES.find(game => game.id === editingId);
-  const groupKey = game => game.gameGroup && !JTDData.isAddon(game) ? JSON.stringify([game.gameGroup,game.plateforme]) : 'purchase:'+game.id;
   const platformOf = game => game.plateforme;
   const formatOf = game => JTDData.isAddon(game) ? contentKind(game) : JTDData.isDigital(game) ? 'Numérique' : 'Physique';
   const shortPlatform = name => name.replace(/^PlayStation\s*(\d+)$/i,'PS$1').replace(/^Nintendo /i,'');
@@ -148,7 +147,7 @@ function collectionGameVersions(game){
     for(const child of GAMES){
       const parent=originals.get(child.parentId);
       if(!JTDData.canAttachContent(child,parent)) continue;
-      const key=groupKey(parent);
+      const key=collectionGroupKey(parent);
       if(!linkedByGroup.has(key)) linkedByGroup.set(key,new Map());
       const counts=linkedByGroup.get(key);
       counts.set(child.contentType,(counts.get(child.contentType) || 0)+1);
@@ -161,7 +160,7 @@ function collectionGameVersions(game){
         : group.value==='status' ? statusLabels.get(getEffectiveStatus(game)) || 'Sans statut' : '';
       if(!sections.has(section)) sections.set(section,new Map());
       const tiles=sections.get(section);
-      const key=groupKey(game);
+      const key=collectionGroupKey(game);
       if(!tiles.has(key)) tiles.set(key,[]);
       tiles.get(key).push(game);
     }
@@ -196,7 +195,7 @@ function collectionGameVersions(game){
       row.className='gallery-grid';
       for(const copies of tiles.values()){
         const game=copies.find(copy=>copy.squareImage) || copies[0];
-        row.append(renderTile(game,copies,linkedByGroup.get(groupKey(originals.get(game.id) || game)),
+        row.append(renderTile(game,copies,linkedByGroup.get(collectionGroupKey(originals.get(game.id) || game)),
           navigationPage==='collection' && index++<12?'eager':'lazy'));
       }
       section.append(row);
@@ -319,7 +318,7 @@ function collectionGameVersions(game){
     search.addEventListener('input',()=>{
       const needle=JTDData.searchKey(search.value.trim());
       const choices=needle ? GAMES.filter(candidate=>!JTDData.isAddon(candidate) &&
-        candidate.plateforme===game.plateforme && groupKey(candidate)!==groupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
+        candidate.plateforme===game.plateforme && collectionGroupKey(candidate)!==collectionGroupKey(game) && JTDData.searchKey(candidate.nom+' '+candidate.plateforme).includes(needle)).slice(0,30) : [];
       target.replaceChildren(new Option('Choisir un autre achat',''),...choices.map(candidate=>new Option(candidate.nom+' · '+candidate.plateforme,candidate.id)));
       optionsFor(null);
     });
@@ -327,7 +326,7 @@ function collectionGameVersions(game){
     submit.addEventListener('click',()=>{
       const selected=GAMES.find(item=>item.id===target.value);
       const current=sheetGame();
-      if(!selected || !current || selected.plateforme!==current.plateforme || groupKey(selected)===groupKey(current)) return;
+      if(!selected || !current || selected.plateforme!==current.plateforme || collectionGroupKey(selected)===collectionGroupKey(current)) return;
       const ids=new Set([...collectionGameVersions(current),...collectionGameVersions(selected)].map(copy=>copy.id));
       const gameGroup=crypto.randomUUID();
       saveGroup(GAMES.map(copy=>ids.has(copy.id)?{...copy,gameGroup,status:status.value || null}:copy),current.id);
