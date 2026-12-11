@@ -95,7 +95,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const originalPlatformNames=await platformNames();
         await sidebar.getByRole('button',{name:'Numérique',exact:true}).click();
         assert.deepEqual(await platformNames(),originalPlatformNames,'Changing support keeps the platform rows stable');
-        assert.equal(await sidebar.getByRole('button',{name:'Collector',exact:true}).isVisible(),true);
+        assert.equal(await sidebar.locator('#collector-filter-section').isVisible(),true);
         await sidebar.getByRole('button',{name:'Tout',exact:true}).click();
         await page.keyboard.press('Escape');
         assert.equal(await sidebar.isVisible(),true);
