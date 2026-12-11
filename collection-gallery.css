@@ -67,6 +67,7 @@
 .gallery-completion-menu { justify-self:start; }
 .gallery-completion-menu > summary { cursor:pointer; }
 .gallery-completion-menu .sheet-actions-list { inset:auto 0 calc(100% + 5px) auto; }
+#f-sheet-status .gallery-completion-menu .sheet-actions-list { inset:calc(100% + 5px) auto auto 0; }
 .gallery-completion-menu .sheet-actions-list [aria-pressed="true"] { background:var(--ui-surface); }
 #gallery-sheet-purchases:not(.hidden) { display:grid; gap:20px; }
 #gallery-sheet-purchases > .gallery-purchase-group { display:grid; gap:6px; }
