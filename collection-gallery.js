@@ -61,13 +61,17 @@ function collectionGameVersions(game){
   const sheetTrail = [];
   function openRelatedSheet(id){
     if(id===editingId) return;
-    sheetTrail.push(editingId);
+    const body=overlay.querySelector('.collection-sheet-body');
+    sheetTrail.push({id:editingId,scrollTop:body.scrollTop,target:id});
     openModal(id);
   }
   function backFromSheet(){
-    const id = sheetTrail.pop();
-    if(!id || !GAMES.some(game=>game.id===id)) return false;
-    openModal(id);
+    const origin=sheetTrail.pop();
+    if(!origin || !GAMES.some(game=>game.id===origin.id)) return false;
+    openModal(origin.id);
+    const body=overlay.querySelector('.collection-sheet-body');
+    body.scrollTop=origin.scrollTop;
+    [...body.querySelectorAll('[data-detail-target]')].find(button=>button.dataset.detailTarget===origin.target)?.focus({preventScroll:true});
     return true;
   }
   back.addEventListener('click',()=>{if(!backFromSheet()) closeModal();});
@@ -499,6 +503,7 @@ function collectionGameVersions(game){
     if(content){
       const open=detailButton('Voir '+item.nom,()=>openRelatedSheet(item.id),'detail-chevron-button');
       open.setAttribute('aria-label',open.textContent);
+      open.dataset.detailTarget=item.id;
       open.innerHTML=chevron;
       row.append(open);
     }else if(!addon) row.append(purchaseActions(item,canDetach));
@@ -547,6 +552,7 @@ function collectionGameVersions(game){
     const related=detailSection(game.contentType==='upgrade' ? 'Jeu d’origine' : 'Jeu associé');
     if(parent){
       const open=detailButton(parent.nom,()=>openRelatedSheet(parent.id),'detail-related-game content-base-link');
+      open.dataset.detailTarget=parent.id;
       open.innerHTML=detailArtwork(parent)+'<span><strong>'+escapeHTML(parent.nom)+'</strong><small>'+
         escapeHTML(parent.plateforme)+'</small></span>'+chevron;
       related.append(open);

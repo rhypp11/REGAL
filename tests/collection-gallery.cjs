@@ -396,6 +396,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='switch').status),'abandonne');
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       assert.equal(await page.evaluate(()=>editingId),'switch','Back from a linked DLC restores the parent fiche');
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.detailTarget),'addon');
       assert.match(await page.locator('.detail-content-block').first().innerText(),/Terminé/);
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');

@@ -401,6 +401,9 @@
 
 /* Collection details use the same panels on desktop and in the full-screen mobile sheet. */
 #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body { gap:16px; }
+#modal-overlay.gallery-sheet.game-sheet-viewing > .modal { background:var(--ui-canvas); }
+#modal-overlay.gallery-sheet.game-sheet-viewing > .modal > .modal-actions { display:none; }
+#modal-overlay.gallery-sheet.game-sheet-viewing .gallery-sheet-header { background:var(--ui-canvas); }
 #modal-overlay.gallery-sheet.game-sheet-viewing :is(#f-quick-hide-fields,#f-content-details:empty) { display:none; }
 #modal-overlay.gallery-sheet.game-sheet-viewing .game-sheet-title { justify-content:flex-start; }
 #modal-overlay.gallery-sheet.game-sheet-viewing .game-sheet-title > svg { display:none; }
