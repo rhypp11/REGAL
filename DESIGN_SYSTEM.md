@@ -62,7 +62,7 @@ Journal : bannière en liste, carré en fiche. Wishlist et Arrivages : bannière
 Respecter le ratio des bannières, sans bandes artificielles.
 DLC : carré ; DLC rattaché dans la fiche du jeu, DLC indépendant avec fiche simplifiée.
 En-tête commun : retour, nom du module, menu trois points.
-Fiches détaillées de Collection, en cours de conception : identité, résumé de complétion et lien Journal, éditions et contenus rattachés. Les règles de possession validées figurent dans la section Collection.
+Les fiches détaillées de Collection reprennent les maquettes du dossier. La fiche jeu présente une bannière adaptative, la progression, les éditions et les contenus additionnels dans des encarts distincts. Les fiches DLC et mise à niveau utilisent une illustration carrée, affichent le rattachement et les informations d’achat. La progression est propre au jeu et au DLC. Le bilan d’une fiche compte ses achats individuels et indique les articles inclus dans un bundle sans leur attribuer de prix.
 Journal : identité, plateforme, support, lien Collection si présent, complétion, précision, évaluation, commentaire et action de fin selon statut.
 Évaluation : conserver Histoire, Gameplay, Visuel, Durée de vie, Musique ; sélecteurs directs —, D, C, B, A, S, S+ ; conserver les données existantes.
 Pokédex : harmonisation graphique sans modifier la logique des boîtes et captures.

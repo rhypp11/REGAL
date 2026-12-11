@@ -89,6 +89,14 @@ function buildPreviewCollectionDemo(){
     const bundle={id:'demo-bundle-aster',name:'Collection Aster',prix:39.99,date:'2026-10-15'};
     games.push({...first,id:'demo-collection-aster-digital',format:'Numérique',japanese:false,prix:null,purchaseBundle:bundle});
     games.push({...games[1],id:'demo-collection-aster-bundle',nom:'Les Archives d’Aster',format:'Numérique',japanese:false,collector:false,prix:null,purchaseBundle:bundle});
+    games.push(
+      {id:'demo-collection-aster-dlc',parentId:first.id,nom:'Les Jardins d’Aster — Extension démo',plateforme:first.plateforme,
+        format:'Numérique',contentType:'dlc',date:'2026-10-16',source:'Boutique démo',prix:19.99,status:'a_jouer',
+        squareImage:new URL('preview-assets/garden.svg',location.href).href},
+      {id:'demo-collection-aster-upgrade',parentId:first.id,nom:'Les Jardins d’Aster — Mise à niveau démo',plateforme:first.plateforme,
+        format:'Numérique',contentType:'upgrade',date:'2026-10-17',source:'Boutique démo',prix:9.99,
+        squareImage:new URL('preview-assets/lighthouse.svg',location.href).href}
+    );
   }
   return games;
 }
@@ -1366,7 +1374,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(window.RGLGallery?.sheetId(g.id) || g.id));
+  const onOpen = options.onOpen || (() => openModal(g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);
@@ -2011,6 +2019,7 @@ function openModal(id, collection = 'games', content = null){
 
 function closeModal(){
   window.RGLGallery?.resetEditor();
+  window.RGLGallery?.resetSheetNavigation();
   document.getElementById('receipt-status-note').classList.add('hidden');
   document.getElementById('modal-overlay').classList.remove('collection-quick-add');
   document.getElementById('save-btn').textContent = 'Enregistrer';
@@ -2029,7 +2038,7 @@ function updateImagePreview(){
 }
 
 function dismissCollectionEditor(){
-  if(!window.RGLGallery?.returnFromEditor()) closeModal();
+  if(!window.RGLGallery?.returnFromEditor() && !window.RGLGallery?.backFromSheet()) closeModal();
 }
 
 function saveModal(){
