@@ -33,9 +33,9 @@ const server=createSandboxServer();
      return {preview:window.JTD_PREVIEW_MODE,overflow:document.documentElement.scrollWidth>innerWidth,canvas:getComputedStyle(document.body).backgroundColor,header:getComputedStyle(document.querySelector('.topnav')).backgroundColor,headerImage:getComputedStyle(document.querySelector('.topnav')).backgroundImage,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),logo:logo.complete&&logo.naturalWidth>0,logoSource:logo.currentSrc,logoRight:rect.right,searchButtonLeft:document.getElementById('global-search-open').getBoundingClientRect().left,title:document.title};
     });
     assert.equal(state.preview,true);assert.equal(state.overflow,false,`${width} ${theme} ${name} overflow`);
-    assert.equal(state.canvas,'rgb(21, 22, 24)');
+    assert.equal(state.canvas,'rgb(13, 27, 30)');
     assert.ok(state.logoSource.includes(width<=360?'logo-regal-mark.svg':'brand-header.svg'),'Compact screens keep only the current logo mark');
-    assert.equal(state.header,'rgb(16, 16, 16)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#e4939b');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
+    assert.equal(state.header,'rgb(24, 50, 55)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#00ACC1');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
     await page.screenshot({path:path.join(os.tmpdir(),`jtd-regal-${width}-${theme}-${name}.png`),fullPage:true});
    }
    const branding=await page.evaluate(async()=>{
