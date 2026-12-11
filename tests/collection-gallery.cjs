@@ -486,7 +486,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.getByRole('button',{name:'Retirer Contient une mise à niveau'}).count(),1);
       assert.equal(await page.evaluate(()=>GAMES.find(game=>game.id==='linked-dlc').parentId),'digital-base');
       await page.locator('[data-dialog-trigger="game:base"] .card-open-control').click();
-      await page.getByRole('button',{name:'+ Ajouter',exact:true}).first().click();
+      await page.locator('#gallery-sheet-purchases .gallery-purchase-group').first().getByRole('button',{name:'+ Ajouter',exact:true}).click();
       assert.equal(await page.locator('#f-nom').inputValue(),'Rive nord');
       await page.locator('#f-prix').fill('13,50');
       await page.locator('#save-btn').click();
