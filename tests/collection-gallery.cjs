@@ -443,6 +443,35 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('[data-dialog-trigger="game:rivage-2"] .card-name').click();
       assert.match(await page.locator('.gallery-purchase-row').innerText(),/Collection du Rivage/);
       assert.match(await page.locator('.gallery-purchase-row').innerText(),/32,50\s*€/);
+      await page.evaluate(()=>{
+        closeModal();
+        applyRestoredData(JTDData.normalizeData({games:[
+          {id:'base',gameGroup:'test-editions',nom:'Rive nord',plateforme:'Switch 2',format:'Physique'},
+          {id:'digital-base',gameGroup:'test-editions',nom:'Rive nord',plateforme:'Switch 2',format:'Numérique',japanese:true},
+          {id:'linked-dlc',parentId:'digital-base',nom:'Extension rattachée',plateforme:'Switch 2',format:'Numérique',contentType:'dlc'},
+          {id:'linked-upgrade',parentId:'base',nom:'Mise à niveau rattachée',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'},
+          {id:'standalone',nom:'Extension indépendante',plateforme:'Switch 2',format:'Numérique',contentType:'dlc'},
+          {id:'standalone-upgrade',nom:'Mise à niveau indépendante',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'}
+        ]}));
+        applyNavigation({page:'collection',media:'all'});
+      });
+      if(width===390) await filters.click();
+      const visibleIds=()=>cards.evaluateAll(items=>items.map(item=>item.dataset.dialogTrigger).sort());
+      await sidebar.getByRole('button',{name:'DLC indépendants',exact:true}).click();
+      assert.deepEqual(await visibleIds(),['game:standalone']);
+      await sidebar.getByRole('button',{name:'Mises à niveau indépendantes',exact:true}).click();
+      assert.deepEqual(await visibleIds(),['game:standalone','game:standalone-upgrade']);
+      await sidebar.getByRole('button',{name:'DLC indépendants',exact:true}).click();
+      await sidebar.getByRole('button',{name:'Mises à niveau indépendantes',exact:true}).click();
+      await sidebar.getByRole('button',{name:'Contient des DLC',exact:true}).click();
+      await sidebar.getByRole('button',{name:'Contient une mise à niveau',exact:true}).click();
+      assert.deepEqual(await visibleIds(),['game:base']);
+      if(width===390) await sidebar.getByRole('button',{name:'Fermer les filtres'}).click();
+      await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
+      assert.deepEqual(await visibleIds(),['game:base']);
+      await page.getByRole('button',{name:'Retirer Contient des DLC'}).click();
+      assert.equal(await page.getByRole('button',{name:'Retirer Contient une mise à niveau'}).count(),1);
+      assert.equal(await page.evaluate(()=>GAMES.find(game=>game.id==='linked-dlc').parentId),'digital-base');
       assert.deepEqual(errors,[]);
       await context.close();
     }

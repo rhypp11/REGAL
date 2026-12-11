@@ -26,6 +26,16 @@ const MEDIA_ICONS = {
 function selectedContentTypes(value = state.contentType){
   return [...new Set(String(value || '').split(',').filter(type => ['game','dlc','upgrade'].includes(type)))];
 }
+const COLLECTION_CARD_KINDS = {game:'Jeux',dlc:'DLC indépendants',upgrade:'Mises à niveau indépendantes'};
+const COLLECTION_POSSESSION_FILTERS = {attachedDlc:'Contient des DLC',attachedUpgrade:'Contient une mise à niveau'};
+
+function selectedCollectionKinds(value = state.nature){
+  return selectedContentTypes(value);
+}
+function collectionGroupKey(game){
+  return game.gameGroup && !JTDData.isAddon(game)
+    ? JSON.stringify([game.gameGroup,game.plateforme]) : 'purchase:'+game.id;
+}
 function contentFilterLabel(types = selectedContentTypes()){
   return types.map(type => ({game:'Jeux',dlc:'DLC',upgrade:'Mises à niveau'})[type]).join(', ');
 }
@@ -66,9 +76,41 @@ function collectionScope(){
 }
 function collectionCardsForFilters(search = ''){
   const types=selectedContentTypes();
-  const source = types.length ? GAMES.filter(g=>types.includes(g.contentType || 'game')) : GAMES;
+  let source = types.length ? GAMES.filter(g=>types.includes(g.contentType || 'game')) : GAMES;
+  const kinds = selectedCollectionKinds();
+  if(kinds.length || state.attachedDlc || state.attachedUpgrade){
+    const gamesById = new Map(GAMES.map(game=>[game.id,game]));
+    const attachments = new Map();
+    const linkedParent = game => {
+      const parent = gamesById.get(game.parentId);
+      return JTDData.canAttachContent(game,parent) ? parent : null;
+    };
+    if(state.attachedDlc || state.attachedUpgrade){
+      for(const child of GAMES){
+        const parent = linkedParent(child);
+        if(!parent) continue;
+        const key = collectionGroupKey(parent);
+        if(!attachments.has(key)) attachments.set(key,new Set());
+        attachments.get(key).add(child.contentType);
+      }
+    }
+    source = source.filter(game=>{
+      const addon = JTDData.isAddon(game);
+      if(kinds.length){
+        if(!kinds.includes(addon ? game.contentType : 'game')) return false;
+        if(addon){
+          const parent = linkedParent(game);
+          const separateUpgrade = game.contentType === 'upgrade' && parent && !JTDData.isDigital(parent)
+            && JTDData.importPlatform(game.plateforme) !== JTDData.importPlatform(parent.plateforme);
+          if(parent && !separateUpgrade) return false;
+        }
+      }
+      const linked = attachments.get(collectionGroupKey(game));
+      return (!state.attachedDlc || linked?.has('dlc')) && (!state.attachedUpgrade || linked?.has('upgrade'));
+    });
+  }
   const platform = window.RGLGallery?.active ? state.platform : null;
-  return JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!types.length,platform)
+  return JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!types.length&&!kinds.length,platform)
     .map(game => ({...game,plateforme:collectionDisplayPlatform(game)}));
 }
 function collectionDisplayPlatform(game){
@@ -114,11 +156,18 @@ function renderMediaControls(){
   if(!showContentTypes) state.contentType = null;
   const contentOptions = document.getElementById('content-type-options');
   if(!contentOptions.children.length){
-    contentOptions.innerHTML = [['game','Jeu'],['dlc','DLC'],['upgrade','Mise à niveau']].map(([value,label])=>
+    const labels = redesigned ? COLLECTION_CARD_KINDS : {game:'Jeu',dlc:'DLC',upgrade:'Mise à niveau'};
+    contentOptions.innerHTML = Object.entries(labels).map(([value,label])=>
       '<button type="button" class="toggle-chip" data-content-type="'+value+'">'+MEDIA_ICONS[value]+'<span>'+label+'</span></button>').join('');
   }
-  const types = selectedContentTypes();
+  const types = redesigned ? selectedCollectionKinds() : selectedContentTypes();
   for(const button of contentOptions.children) button.setAttribute('aria-pressed',String(types.includes(button.dataset.contentType)));
+  const possessions = document.getElementById('collection-possessions');
+  if(redesigned && !possessions.children.length){
+    possessions.innerHTML = Object.entries(COLLECTION_POSSESSION_FILTERS).map(([key,label])=>
+      '<button type="button" class="toggle-chip" data-possession="'+key+'">'+MEDIA_ICONS[key==='attachedDlc'?'dlc':'upgrade']+'<span>'+label+'</span></button>').join('');
+  }
+  for(const button of possessions.children) button.setAttribute('aria-pressed',String(!!state[button.dataset.possession]));
 }
 function collectionFilterLabel(){
   const media = state.media || 'physical';
@@ -590,10 +639,22 @@ function initDigitalControls(){
   });
   document.getElementById('content-type-options').onclick=event=>{
     const button=event.target.closest('[data-content-type]');if(!button)return;
-    const types=new Set(selectedContentTypes());
-    const type=button.dataset.contentType;types.has(type) ? types.delete(type) : types.add(type);
-    state.contentType=[...types].join(',') || null;buildPlatformList();render();
+    const redesigned = window.RGL_GALLERY_ENABLED;
+    const field = redesigned ? 'nature' : 'contentType';
+    const types = new Set(redesigned ? selectedCollectionKinds() : selectedContentTypes());
+    const type = button.dataset.contentType;
+    if(types.has(type)) types.delete(type);
+    else types.add(type);
+    state[field] = [...types].join(',') || null;
+    if(redesigned) state.contentType = null;
+    render();
   };
+  document.getElementById('collection-possessions').addEventListener('click',event=>{
+    const possession = event.target.closest('[data-possession]')?.dataset.possession;
+    if(!Object.hasOwn(COLLECTION_POSSESSION_FILTERS,possession)) return;
+    state[possession] = !state[possession];
+    render();
+  });
   document.getElementById('f-media').addEventListener('change',()=>{setGameSheetViewing(false);updateDigitalFields();updatePurchaseChangeNote();});
   document.getElementById('f-purchase-mode').addEventListener('change',()=>updateBundleVisibility());
   document.getElementById('f-bundle-select').addEventListener('change',()=>{
