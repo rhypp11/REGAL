@@ -13,6 +13,21 @@ const server=createSandboxServer();
    const context=await sandboxContext(browser,{viewport:{width,height:900},colorScheme:theme});
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#app-shell').waitFor({state:'visible'});
+   const surfaces=await page.evaluate(()=>{
+    const background=selector=>getComputedStyle(document.querySelector(selector)).backgroundColor;
+    return {
+     stats:background('#home-sidebar'),
+     journal:background('#journal-toolbar'),
+     modal:background('#modal-overlay > .modal'),
+     raised:background('.profile-menu-header'),
+    };
+   });
+   assert.deepEqual(surfaces,{
+    stats:'rgb(20, 40, 45)',
+    journal:'rgb(20, 40, 45)',
+    modal:'rgb(20, 40, 45)',
+    raised:'rgb(28, 56, 63)',
+   });
    for(const name of ['home','collection','cemetery','profile','new','wishlist','arrival','sale','platforms','drawer','import']){
     await page.evaluate(name=>{
      closeModal();closeWishlistModal();closeArrivalModal();closeSaleModal();closePlatformModal();closeMobileDrawers();
@@ -33,16 +48,19 @@ const server=createSandboxServer();
      return {preview:window.JTD_PREVIEW_MODE,overflow:document.documentElement.scrollWidth>innerWidth,canvas:getComputedStyle(document.body).backgroundColor,header:getComputedStyle(document.querySelector('.topnav')).backgroundColor,headerImage:getComputedStyle(document.querySelector('.topnav')).backgroundImage,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),logo:logo.complete&&logo.naturalWidth>0,logoSource:logo.currentSrc,logoRight:rect.right,searchButtonLeft:document.getElementById('global-search-open').getBoundingClientRect().left,title:document.title};
     });
     assert.equal(state.preview,true);assert.equal(state.overflow,false,`${width} ${theme} ${name} overflow`);
-    assert.equal(state.canvas,'rgb(13, 27, 30)');
+    assert.equal(state.canvas,'rgb(11, 18, 21)');
     assert.ok(state.logoSource.includes(width<=360?'logo-regal-mark.svg':'brand-header.svg'),'Compact screens keep only the current logo mark');
-    assert.equal(state.header,'rgb(24, 50, 55)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#00ACC1');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
+    assert.equal(state.header,'rgb(20, 40, 45)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#00ACC1');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
     await page.screenshot({path:path.join(os.tmpdir(),`jtd-regal-${width}-${theme}-${name}.png`),fullPage:true});
    }
    const branding=await page.evaluate(async()=>{
     const manifest=await (await fetch('manifest.json')).json();
     const icons=await Promise.all([...manifest.icons.map(icon=>icon.src),document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')].map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve({src,width:img.naturalWidth,height:img.naturalHeight});img.onerror=()=>reject(Error(src));img.src=src;})));
-    return {icons,loading:getComputedStyle(document.querySelector('.auth-loading .eyebrow')).backgroundImage,login:getComputedStyle(document.querySelector('.login-brand .eyebrow')).backgroundImage};
+    return {icons,themeColor:manifest.theme_color,backgroundColor:manifest.background_color,metaTheme:document.querySelector('meta[name="theme-color"]').content,loading:getComputedStyle(document.querySelector('.auth-loading .eyebrow')).backgroundImage,login:getComputedStyle(document.querySelector('.login-brand .eyebrow')).backgroundImage};
    });
+   assert.equal(branding.themeColor,'#14282D');
+   assert.equal(branding.backgroundColor,'#0B1215');
+   assert.equal(branding.metaTheme,branding.themeColor);
    assert.deepEqual(branding.icons.map(x=>[x.width,x.height]),[[192,192],[512,512],[180,180]]);
    assert.ok(branding.icons.every(x=>x.src.startsWith('logo-regal-')));assert.ok(branding.loading.includes('brand-header.svg'));assert.ok(branding.login.includes('brand-header.svg'));
    assert.deepEqual(errors,[]);console.log(`PASS REGAL ${width}px ${theme}: 11 pages, menus and dialogs; sandbox, palette, logo, overflow, console`);

@@ -3,9 +3,10 @@
 :root {
   color-scheme: dark;
   --ink: #0D1B1E;
-  --sidebar-bg: #183237;
-  --surface: #183237;
-  --surface-raised: #22464D;
+  --canvas: #0B1215;
+  --sidebar-bg: #14282D;
+  --surface: #14282D;
+  --surface-raised: #1C383F;
   --text: #F0F1C7;
   --muted: #AECDC7;
   --amber: #FFD740;
@@ -31,8 +32,8 @@
   --status-cyan: #92C5C1;
   --status-salmon: #D4A189;
   --ui-rgb: 240,241,199;
-  --panel-rgb: 24,50,55;
-  --canvas-rgb: 13,27,30;
+  --panel-rgb: 20,40,45;
+  --canvas-rgb: 11,18,21;
   --accent-rgb: 0,172,193;
   --warm-rgb: 212,161,137;
   --action-primary: #00C853;
@@ -83,7 +84,7 @@ body {
 }
 
 body {
-  background: var(--ink);
+  background: var(--canvas);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   display: flex;
@@ -1571,7 +1572,7 @@ a {
 .login-gate {
   position: fixed;
   inset: 0;
-  background: var(--ink);
+  background: var(--canvas);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1586,7 +1587,7 @@ a {
 .auth-loading {
   position: fixed;
   inset: 0;
-  background: var(--ink);
+  background: var(--canvas);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4431,7 +4432,7 @@ input[type="date"] {
 /* ---------- Accueil : vue d'ensemble de la collection ---------- */
 
 .home-app {
-  background: var(--ink);
+  background: var(--canvas);
 }
 
 #home-sidebar {
@@ -6847,7 +6848,7 @@ input[type="date"] {
 
 @media (max-width:820px) {
   .topnav {
-    background: color-mix(in srgb,var(--surface) 97%,var(--ink) 3%);
+    background: color-mix(in srgb,var(--surface) 97%,var(--canvas) 3%);
     border-bottom-color: rgba(var(--ui-rgb),.055);
   }
   .topnav-brand {

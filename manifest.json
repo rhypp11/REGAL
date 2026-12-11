@@ -3,8 +3,8 @@
   "short_name": "RGL",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#0D1B1E",
-  "theme_color": "#183237",
+  "background_color": "#0B1215",
+  "theme_color": "#14282D",
   "icons": [
     {
       "src": "logo-regal-192.png?v=red-colon",

@@ -2,7 +2,7 @@
 
 ## Identité
 Sombre, bleu pétrole, sobre et dense. Le contenu prime sur les effets.
-Fond #0D1B1E, surface #183237, survol #22464D.
+Fond principal #0B1215, surface des cartes et panneaux #14282D, surface au survol #1C383F.
 Texte principal #F0F1C7, secondaire #AECDC7, atténué #6F9C97.
 Cyan #00ACC1 : navigation, sélection, focus et liens.
 Vert #00C853 : action principale et succès. Texte sombre sur les accents pleins.

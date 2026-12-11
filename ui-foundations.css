@@ -44,7 +44,7 @@
   --ui-transition:180ms ease;
   --ui-focus-width:2px;
   --ui-focus-offset:2px;
-  --ui-canvas:var(--ink);
+  --ui-canvas:var(--canvas);
   --ui-sidebar:var(--sidebar-bg);
   --ui-surface:var(--surface);
   --ui-surface-raised:var(--surface-raised);

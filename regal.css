@@ -83,7 +83,7 @@
 .topnav .topnav-break { display:none; }
 .topnav .topnav-search-btn,.topnav .profile-menu-btn { color:var(--text); border-color:var(--hairline); background:transparent; }
 .topnav .topnav-search-btn:hover,.topnav .profile-menu-btn:hover { background:#ffffff20; border-color:#ffffff70; }
-/* Les états gardent leur sens sur le fond noir de l’en-tête. */
+/* Les états gardent leur sens sur le fond de l’en-tête. */
 .topnav .cloud-sync-status { color:#e5e5e5; border-color:#ffffff38; }
 .topnav .cloud-sync-status.ok { color:#b4d4a3; border-color:#b4d4a366; }
 .topnav .cloud-sync-status.syncing,.topnav .cloud-sync-status.pending { color:#f1d49f; border-color:#f1d49f66; }
@@ -145,10 +145,10 @@
   height:44px;
   list-style:none;
   background:var(--ui-accent);
-  color:var(--ui-canvas);
+  color:var(--ink);
 }
 .topnav-add-toggle::-webkit-details-marker { display:none; }
-.topnav .topnav-add-toggle:hover { background:color-mix(in srgb,var(--ui-accent) 88%,white); color:var(--ui-canvas); }
+.topnav .topnav-add-toggle:hover { background:color-mix(in srgb,var(--ui-accent) 88%,white); color:var(--ink); }
 .topnav-add-options {
   position:absolute;
   top:calc(100% + 8px);
