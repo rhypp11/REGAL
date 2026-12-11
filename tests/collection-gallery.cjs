@@ -43,7 +43,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       const sidebar=page.locator('#collection-sidebar');
       assert.equal(await page.locator('#collection-overview .collection-overview-icon svg:visible').count(),4);
       assert.equal(await page.locator('#page-collection .collection-stat-toggle, #collection-stats').count(),0);
-      assert.equal(await page.locator('#collection-media-tabs [aria-pressed="true"]').innerText(),'Tout');
+      assert.equal(await page.locator('#collection-media-tabs [aria-pressed="true"]').getAttribute('data-media'),'all');
       const statsToggle=page.getByRole('button',{name:'Statistiques',exact:true});
       await statsToggle.click();
       assert.equal(await statsToggle.getAttribute('aria-expanded'),'false');
