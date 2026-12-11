@@ -434,7 +434,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       const grouped = page.locator('[data-dialog-trigger="game:jp-copy"]');
       assert.equal(await grouped.locator('.gallery-marks .japanese-flag').count(),1);
       assert.equal(await grouped.locator('.gallery-marks .star-icon').count(),1);
-      assert.deepEqual(await grouped.locator('.gallery-capsule').evaluateAll(capsules=>capsules.map(capsule=>capsule.getAttribute('aria-label'))),['Édition japonaise','Édition collector']);
+      assert.deepEqual(await grouped.locator('.gallery-capsule').evaluateAll(capsules=>capsules.map(capsule=>capsule.getAttribute('aria-label'))),['Physique · Japonais','Physique · Collector']);
       assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-capsule[aria-label="Numérique"]').count(),1);
       assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
       await grouped.locator('.card-name').click();
