@@ -1159,7 +1159,7 @@ function renderPlatformBanner(cards){
   const countUnit = total > 1 ? 'éléments' : 'élément';
   const statsToggle = `
       <button type="button" class="collection-stat-toggle" aria-label="${total} ${countUnit}, statistiques" aria-expanded="${collectionStatsOpen}" aria-controls="collection-stats">
-        <span>${redesigned ? 'Statistiques' : `${total}<span class="collection-stat-unit"> ${countUnit}</span>`}</span>
+        <span>${total}<span class="collection-stat-unit"> ${countUnit}</span></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>`;
   const statsPanel = `<div class="platform-banner-stats" id="collection-stats"${collectionStatsOpen ? '' : ' hidden'}>${statsHtml}</div>`;
@@ -1174,32 +1174,31 @@ function renderPlatformBanner(cards){
     </div>
     ${redesigned ? '' : statsPanel}
   `;
-  let statsRoot = banner;
   if(redesigned){
     const overview = document.getElementById('collection-overview');
     overview.hidden = false;
-    statsRoot = document.getElementById('collection-overview-stats');
+    const statsRoot = document.getElementById('collection-overview-stats');
     const baseGames = GAMES.filter(game => !JTDData.isAddon(game));
     const physical = baseGames.filter(game => !JTDData.isDigital(game));
     const entries = [
-      [new Set(baseGames.map(game => JSON.stringify([game.plateforme,game.gameGroup || game.id]))).size,'Jeux'],
-      [physical.length,'Physiques'],
-      [baseGames.length - physical.length,'Numériques'],
-      [physical.filter(game => game.collector).length,'Collectors']
+      [new Set(baseGames.map(game => JSON.stringify([game.plateforme,game.gameGroup || game.id]))).size,'Jeux',statIcons.games],
+      [physical.length,'Physiques',statIcons.physical],
+      [baseGames.length - physical.length,'Numériques',statIcons.digital],
+      [physical.filter(game => game.collector).length,'Collectors',statIcons.collectors]
     ];
-    statsRoot.innerHTML = `<div class="collection-overview-counts">${entries.map(([value,label]) =>
-      `<div class="collection-overview-count"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
-      ${statsToggle}${statsPanel}`;
+    statsRoot.innerHTML = `<div class="collection-overview-counts">${entries.map(([value,label,icon]) =>
+      `<div class="collection-overview-count"><strong>${value}</strong><span>${label}</span><span class="collection-overview-icon" aria-hidden="true">${icon}</span></div>`).join('')}</div>`;
+  } else {
+    const stats = banner.querySelector('#collection-stats');
+    const toggle = banner.querySelector('.collection-stat-toggle');
+    toggle.addEventListener('click',()=>{
+      collectionStatsOpen = !collectionStatsOpen;
+      toggle.setAttribute('aria-expanded',String(collectionStatsOpen));
+      stats.hidden = !collectionStatsOpen;
+      requestCollectionContextUpdate();
+    });
+    renderCollectionFilterContext(banner);
   }
-  const stats = statsRoot.querySelector('#collection-stats');
-  const toggle = statsRoot.querySelector('.collection-stat-toggle');
-  toggle.addEventListener('click',()=>{
-    collectionStatsOpen = !collectionStatsOpen;
-    toggle.setAttribute('aria-expanded',String(collectionStatsOpen));
-    stats.hidden = !collectionStatsOpen;
-    requestCollectionContextUpdate();
-  });
-  if(!redesigned) renderCollectionFilterContext(banner);
   if(navigationPage === 'collection'){
     if(window.RGL_GALLERY_ENABLED){
       const summary=document.querySelector('.collection-filter-summary');

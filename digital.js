@@ -103,6 +103,13 @@ function bundleNameHtml(game){
 }
 function renderMediaControls(){
   const controls = document.getElementById('collection-media-tabs');
+  const supportFilters = document.getElementById('collection-support-filters');
+  const redesigned = window.RGL_GALLERY_ENABLED;
+  controls.hidden = redesigned;
+  supportFilters.hidden = !redesigned;
+  for(const field of supportFilters.elements){
+    if(field.type === 'checkbox') field.checked = state.media === 'all' || (state.media || 'physical') === field.value;
+  }
   for(const button of controls.querySelectorAll('[data-media]')){
     const mode = button.dataset.media;
     button.innerHTML = MEDIA_ICONS[mode]+'<span>'+({all:'Tout',physical:'Physique',digital:'Numérique'})[mode]+'</span>';
@@ -566,14 +573,23 @@ function initDigitalControls(){
     const select=document.getElementById('f-media');select.value=input.value==='physical'?'physical':'digital';
     select.dispatchEvent(new Event('change',{bubbles:true}));
   }));
-  document.getElementById('collection-media-tabs').addEventListener('click',event=>{
-    const button = event.target.closest('[data-media]');if(!button)return;
-    if(state.media === button.dataset.media){ closeMobileDrawers(); return; }
-    state.media = button.dataset.media;
+  const setCollectionMedia = media => {
+    state.media = media;
     if(state.media === 'physical') state.contentType = null;
     if(state.media === 'digital') state.collector = state.japanese = false;
     persistNavigation(true);
-    buildPlatformList();buildFormatToggles();buildStatusToggles();render();closeMobileDrawers();
+    buildPlatformList();buildFormatToggles();buildStatusToggles();render();
+  };
+  document.getElementById('collection-media-tabs').addEventListener('click',event=>{
+    const button = event.target.closest('[data-media]');
+    if(!button) return;
+    if(state.media !== button.dataset.media) setCollectionMedia(button.dataset.media);
+    closeMobileDrawers();
+  });
+  document.getElementById('collection-support-filters').addEventListener('change',event=>{
+    if(event.target.type !== 'checkbox') return;
+    const selected = [...event.currentTarget.querySelectorAll('input:checked')];
+    setCollectionMedia(selected.length === 1 ? selected[0].value : 'all');
   });
   document.getElementById('content-type-options').onclick=event=>{
     const button=event.target.closest('[data-content-type]');if(!button)return;
