@@ -26,17 +26,45 @@ Statistiques contextuelles, compactes et accessibles à la demande sur mobile.
 Accueil orienté Arrivages et Wishlist. Conserver les calculs et le bilan annuel.
 Fiches mobile plein écran, sans contenu arrière visible ; respecter les safe areas.
 
+## Collection — décisions de conception validées
+
+Ces décisions cadrent la prochaine étape de la refonte de la Collection. La conception des fiches détaillées et des formulaires est en cours et leur implémentation est hors du périmètre de cette étape.
+
+### Structure de la Collection
+
+- Afficher les statistiques sous une forme compacte en haut de la page.
+- Prévoir un volet de filtres permanent à gauche sur ordinateur et accessible par un bouton sur mobile.
+- Afficher un bandeau contextuel avec l’icône et la couleur de la plateforme sélectionnée. Utiliser une identité neutre lorsque toutes les plateformes sont affichées. Conserver les couleurs et les icônes propres à chaque plateforme.
+- Prévoir une barre de recherche et afficher les filtres actifs sous une forme amovible.
+- Présenter une galerie compacte avec des illustrations carrées, le nom du jeu, la plateforme et les indicateurs de possession.
+
+### Représentation des possessions
+
+- La carte représente la fiche de collection du jeu. Les achats et les éditions s’y lisent à travers les indicateurs de possession.
+- Afficher une capsule distincte pour chaque combinaison d’édition. Regrouper uniquement les éditions strictement identiques et afficher leur nombre sur la capsule.
+- Utiliser des icônes de support neutres pour le physique et le numérique.
+- Signaler une édition collector par une étoile dorée (`#FFD740`). Cet attribut est réservé aux éditions physiques.
+- Signaler une édition japonaise par un pictogramme circulaire blanc avec un disque rouge central, sans libellé « JP ». L’attribut japonais s’applique aux éditions physiques et numériques, sans gestion des comptes ni des boutiques numériques. Il est cumulable avec l’attribut collector sur une édition physique.
+- Signaler les DLC rattachés par une icône verte (`#00C853`) et afficher un compteur lorsque plusieurs DLC sont rattachés à la fiche.
+- Signaler la mise à niveau par une icône bleue (`#448AFF`). Une fiche comporte au maximum une mise à niveau.
+- Réserver les DLC et les mises à niveau au numérique. Pour un DLC ou une mise à niveau indépendant, associer à l’illustration une bordure et un bandeau aux couleurs du type de contenu.
+
+### Filtres
+
+- Distinguer les filtres portant sur la nature de la fiche (jeu, DLC indépendant, mise à niveau indépendante) de ceux portant sur les contenus qu’elle possède (DLC ou mise à niveau rattachés).
+- Conserver une seule carte par jeu, y compris lorsque plusieurs éditions correspondent aux filtres actifs.
+
 ## Visuels et fiches
 Collection : carré en grille, bannière en fiche de jeu principal.
 Journal : bannière en liste, carré en fiche. Wishlist et Arrivages : bannière.
 Respecter le ratio des bannières, sans bandes artificielles.
 DLC : carré ; DLC rattaché dans la fiche du jeu, DLC indépendant avec fiche simplifiée.
 En-tête commun : retour, nom du module, menu trois points.
-Collection : identité, résumé de complétion et lien Journal, éditions physiques/numériques, collector et japonais réservés au physique, DLC avec complétions distinctes, mises à niveau.
+Fiches détaillées de Collection, en cours de conception : identité, résumé de complétion et lien Journal, éditions et contenus rattachés. Les règles de possession validées figurent dans la section Collection.
 Journal : identité, plateforme, support, lien Collection si présent, complétion, précision, évaluation, commentaire et action de fin selon statut.
 Évaluation : conserver Histoire, Gameplay, Visuel, Durée de vie, Musique ; sélecteurs directs —, D, C, B, A, S, S+ ; conserver les données existantes.
 Pokédex : harmonisation graphique sans modifier la logique des boîtes et captures.
 
 ## Déploiement
-Première PR : palette et fondations uniquement ; les changements structurels ci-dessus sont des cibles pour les prochaines PR, pas des fonctionnalités déjà implémentées.
+La PR #140 a livré la palette et les fondations. Les décisions structurelles de la section Collection s’appliquent aux futures PR de refonte.
 Respecter AGENTS.md, tester en sandbox avec données fictives, aucune fusion sans validation de Rom.
