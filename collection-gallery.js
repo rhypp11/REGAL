@@ -61,14 +61,8 @@ function collectionGameVersions(game){
   });
   back.addEventListener('click',closeModal);
 
-  function platformLogo(platform){
-    const builtIn=/^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
-      : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
-      : /^PC$/i.test(platform) ? 'pc' : null;
-    return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
-  }
   function platformMark(platform){
-    const logo=platformLogo(platform);
+    const logo=getCollectionPlatformLogo(platform);
     return '<span class="gallery-platform" title="'+escapeHTML(platform)+'" aria-label="'+escapeHTML(platform)+'">'+
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
@@ -82,7 +76,7 @@ function collectionGameVersions(game){
     platformLabel.title=platform;
     platformLabel.setAttribute('role','img');
     platformLabel.setAttribute('aria-label',platform);
-    const logo=platformLogo(platform);
+    const logo=getCollectionPlatformLogo(platform);
     if(logo){
       const icon=document.createElement('img');
       icon.className='gallery-platform-icon';
@@ -181,7 +175,7 @@ function collectionGameVersions(game){
       if(label){
         const heading=document.createElement('h2');
         if(group.value==='platform'){
-          const logo=platformLogo(label);
+          const logo=getCollectionPlatformLogo(label);
           if(logo){
             const icon=document.createElement('img');
             icon.src=logo;
@@ -384,7 +378,7 @@ function collectionGameVersions(game){
     const platformLine=identity.querySelector('.identity-copy > span');
     platformLine?.classList.add('gallery-sheet-platform');
     const fallback=platformLine?.querySelector('.identity-platform-dot');
-    const logo=fallback && platformLogo(platformOf(game));
+    const logo=fallback && getCollectionPlatformLogo(platformOf(game));
     if(logo){
       const icon=document.createElement('img');
       icon.src=logo;

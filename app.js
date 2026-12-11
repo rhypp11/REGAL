@@ -308,6 +308,13 @@ function getPlatformLogo(name){
   return safeURL(platformMeta[name] && platformMeta[name].logo, true) || null;
 }
 
+function getCollectionPlatformLogo(platform){
+  const builtIn = /^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
+    : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
+    : /^PC$/i.test(platform) ? 'pc' : null;
+  return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
+}
+
 function ensurePlatformMeta(name){
   if(!Object.hasOwn(platformMeta, name)) platformMeta[name] = { color: getPlatformColor(name), logo: null };
   return platformMeta[name];
@@ -897,20 +904,22 @@ function buildPlatformList({keepSelection = false} = {}){
   const container = document.getElementById('platform-list');
   container.innerHTML = "";
 
+  const redesigned = window.RGL_GALLERY_ENABLED;
   const allItem = document.createElement('div');
   allItem.className = 'plat-item' + (state.platform === null ? ' active' : '');
   allItem.style.setProperty('--spine', 'var(--muted)');
   allItem.tabIndex = 0;
   setFilterAccessibility(allItem, state.platform === null);
   const allIconSvg = `<svg class="gamepad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle></svg>`;
-  allItem.innerHTML = `${allIconSvg}<span class="plat-name">Toutes</span><span class="plat-count">${scoped.length}</span>`;
+  allItem.innerHTML = `${allIconSvg}<span class="plat-name">${redesigned ? 'Toutes les plateformes' : 'Toutes'}</span><span class="plat-count">${scoped.length}</span>`;
   allItem.onclick = () => { state.platform = null; buildPlatformList(); render(); closeMobileDrawers(); };
   container.appendChild(allItem);
 
   platforms.forEach(p => {
     const item = document.createElement('div');
     const color = getPlatformColor(p);
-    const logo = getPlatformLogo(p);
+    const logo = redesigned ? getCollectionPlatformLogo(p) : getPlatformLogo(p);
+    item.title = p;
     item.className = 'plat-item' + (state.platform === p ? ' active' : '');
     item.style.setProperty('--spine', color);
     item.tabIndex = 0;
@@ -935,7 +944,7 @@ function setFilterAccessibility(element, active){
     element.click();
     const replacement = parent.children[index];
     const sidebar = parent.closest('.sidebar');
-    const closedDrawer = matchMedia('(max-width:1100px)').matches && sidebar && !sidebar.classList.contains('mobile-open');
+    const closedDrawer = matchMedia(window.RGL_GALLERY_ENABLED && sidebar?.id === 'collection-sidebar' ? '(max-width:820px)' : '(max-width:1100px)').matches && sidebar && !sidebar.classList.contains('mobile-open');
     if(!closedDrawer && replacement?.getClientRects().length) replacement.focus({preventScroll:true});
   });
 }
@@ -1142,7 +1151,7 @@ function renderPlatformBanner(cards){
     <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games), 'Valeur', 'spent')}</section>`;
 
   const color = state.platform ? getPlatformColor(state.platform) : (window.RGL_GALLERY_ENABLED ? 'var(--muted)' : 'var(--teal)');
-  const logo = state.platform ? getPlatformLogo(state.platform) : '';
+  const logo = state.platform ? (window.RGL_GALLERY_ENABLED ? getCollectionPlatformLogo(state.platform) : getPlatformLogo(state.platform)) : '';
   const redesigned = window.RGL_GALLERY_ENABLED;
   const title = state.platform || (redesigned ? 'Toutes les plateformes' : 'Tous les jeux');
   const logoHtml = state.platform

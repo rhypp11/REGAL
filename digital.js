@@ -107,8 +107,10 @@ function renderMediaControls(){
   const redesigned = window.RGL_GALLERY_ENABLED;
   controls.hidden = redesigned;
   supportFilters.hidden = !redesigned;
-  for(const field of supportFilters.elements){
-    if(field.type === 'checkbox') field.checked = state.media === 'all' || (state.media || 'physical') === field.value;
+  for(const field of supportFilters.querySelectorAll('[data-support]')){
+    const support = field.dataset.support;
+    if(!field.firstChild) field.innerHTML = MEDIA_ICONS[support]+'<span>'+(support === 'physical' ? 'Physique' : 'Numérique')+'</span>';
+    field.setAttribute('aria-pressed',String(state.media === 'all' || (state.media || 'physical') === support));
   }
   for(const button of controls.querySelectorAll('[data-media]')){
     const mode = button.dataset.media;
@@ -586,10 +588,11 @@ function initDigitalControls(){
     if(state.media !== button.dataset.media) setCollectionMedia(button.dataset.media);
     closeMobileDrawers();
   });
-  document.getElementById('collection-support-filters').addEventListener('change',event=>{
-    if(event.target.type !== 'checkbox') return;
-    const selected = [...event.currentTarget.querySelectorAll('input:checked')];
-    setCollectionMedia(selected.length === 1 ? selected[0].value : 'all');
+  document.getElementById('collection-support-filters').addEventListener('click',event=>{
+    const support = event.target.closest('[data-support]')?.dataset.support;
+    if(!support) return;
+    const other = support === 'physical' ? 'digital' : 'physical';
+    setCollectionMedia(state.media === 'all' ? other : 'all');
   });
   document.getElementById('content-type-options').onclick=event=>{
     const button=event.target.closest('[data-content-type]');if(!button)return;
