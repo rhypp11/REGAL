@@ -888,23 +888,28 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 function buildPlatformList({keepSelection = false} = {}){
+  const redesigned = window.RGL_GALLERY_ENABLED;
   const scoped = collectionScope();
   const counts = Object.create(null);
   scoped.forEach(g => { counts[g.plateforme] = (counts[g.plateforme]||0) + 1; });
   if(state.platform && !Object.hasOwn(counts,state.platform)){
-    if(keepSelection) counts[state.platform] = 0;
+    if(redesigned || keepSelection) counts[state.platform] = 0;
     else state.platform = null;
   }
+  const platformTotals = redesigned ? Object.create(null) : counts;
+  if(redesigned){
+    for(const game of GAMES) platformTotals[game.plateforme] = (platformTotals[game.plateforme] || 0) + 1;
+    if(state.platform && !Object.hasOwn(platformTotals,state.platform)) platformTotals[state.platform] = 0;
+  }
   const platforms = platformSortMode === 'custom'
-    ? getOrderedPlatformNames().filter(p => Object.hasOwn(counts,p))
-    : Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
+    ? getOrderedPlatformNames().filter(p => Object.hasOwn(platformTotals,p))
+    : Object.keys(platformTotals).sort((a,b) => platformTotals[b]-platformTotals[a]);
 
   updateSortButtonUI();
 
   const container = document.getElementById('platform-list');
   container.innerHTML = "";
 
-  const redesigned = window.RGL_GALLERY_ENABLED;
   const allItem = document.createElement('div');
   allItem.className = 'plat-item' + (state.platform === null ? ' active' : '');
   allItem.style.setProperty('--spine', 'var(--muted)');
@@ -912,7 +917,7 @@ function buildPlatformList({keepSelection = false} = {}){
   setFilterAccessibility(allItem, state.platform === null);
   const allIconSvg = `<svg class="gamepad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle></svg>`;
   allItem.innerHTML = `${allIconSvg}<span class="plat-name">${redesigned ? 'Toutes les plateformes' : 'Toutes'}</span><span class="plat-count">${scoped.length}</span>`;
-  allItem.onclick = () => { state.platform = null; buildPlatformList(); render(); closeMobileDrawers(); };
+  allItem.onclick = () => { state.platform = null; buildPlatformList(); render(); if(!redesigned) closeMobileDrawers(); };
   container.appendChild(allItem);
 
   platforms.forEach(p => {
@@ -927,8 +932,8 @@ function buildPlatformList({keepSelection = false} = {}){
     const iconHtml = logo
       ? `<img class="mini-logo" src="${escapeHTML(safeURL(logo, true))}" alt="">`
       : `<span class="spine-chip"></span>`;
-    item.innerHTML = `${iconHtml}<span class="plat-name">${escapeHTML(p)}</span><span class="plat-count">${counts[p]}</span>`;
-    item.onclick = () => { state.platform = (state.platform === p ? null : p); buildPlatformList(); render(); closeMobileDrawers(); };
+    item.innerHTML = `${iconHtml}<span class="plat-name">${escapeHTML(p)}</span><span class="plat-count">${counts[p] || 0}</span>`;
+    item.onclick = () => { state.platform = (state.platform === p ? null : p); buildPlatformList(); render(); if(!redesigned) closeMobileDrawers(); };
     container.appendChild(item);
   });
 }
@@ -966,7 +971,7 @@ function buildFormatToggles(){
   japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>Japonais</span></span>';
   japaneseChip.onclick = () => { state.japanese = !state.japanese; buildFormatToggles(); render(); };
   container.appendChild(japaneseChip);
-  document.getElementById('collector-filter-section').classList.toggle('hidden',state.media === 'digital');
+  document.getElementById('collector-filter-section').classList.toggle('hidden',!window.RGL_GALLERY_ENABLED && state.media === 'digital');
 }
 
 function buildStatusToggles(){
@@ -1008,7 +1013,9 @@ function getEffectiveStatus(g){
 
 function matchesCollectionVersion(game){
   if(!state.collector && !state.japanese) return true;
-  return !JTDData.isDigital(game) && (!state.collector || game.collector) && (!state.japanese || game.japanese);
+  const digital = JTDData.isDigital(game);
+  if(digital && !window.RGL_GALLERY_ENABLED) return false;
+  return (!state.collector || (!digital && game.collector)) && (!state.japanese || game.japanese);
 }
 
 function filteredGames(){
@@ -3386,6 +3393,12 @@ document.addEventListener('click', event => {
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
 document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
 document.getElementById('collection-overview-add').addEventListener('click', () => openModal(null));
+document.getElementById('collection-overview-toggle').addEventListener('click',event=>{
+  const stats = document.getElementById('collection-overview-stats');
+  stats.hidden = !stats.hidden;
+  event.currentTarget.setAttribute('aria-expanded',String(!stats.hidden));
+  requestCollectionContextUpdate();
+});
 document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
@@ -3481,9 +3494,10 @@ function applyNavigation(view = {}){
   navigationPage = availablePage(view.page);
   state = {
     media:['all','physical','digital'].includes(view.media) ? view.media : (window.RGL_GALLERY_ENABLED ? 'all' : 'physical'),
-    contentType:['all','digital'].includes(view.media) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
+    contentType:(window.RGL_GALLERY_ENABLED || ['all','digital'].includes(view.media)) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
     platform:allPlatformNames().includes(view.platform) ? view.platform : null,
-    collector:view.media !== 'digital' && view.collector === true, japanese:view.media !== 'digital' && view.japanese === true,
+    collector:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.collector === true,
+    japanese:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.japanese === true,
     status:STATUS_OPTIONS.some(s => s.key === view.status) || view.status === '__none__' ? view.status : null,
     search:typeof view.search === 'string' ? view.search.slice(0,200) : '',
     sort:['name-asc','name-desc','price-desc','price-asc','date-desc','date-asc'].includes(view.sort) ? view.sort : 'name-asc'

@@ -103,24 +103,22 @@ function bundleNameHtml(game){
 }
 function renderMediaControls(){
   const controls = document.getElementById('collection-media-tabs');
-  const supportFilters = document.getElementById('collection-support-filters');
   const redesigned = window.RGL_GALLERY_ENABLED;
-  controls.hidden = redesigned;
-  supportFilters.hidden = !redesigned;
-  for(const field of supportFilters.querySelectorAll('[data-support]')){
-    const support = field.dataset.support;
-    if(!field.firstChild) field.innerHTML = MEDIA_ICONS[support]+'<span>'+(support === 'physical' ? 'Physique' : 'Numérique')+'</span>';
-    field.setAttribute('aria-pressed',String(state.media === 'all' || (state.media || 'physical') === support));
-  }
   for(const button of controls.querySelectorAll('[data-media]')){
     const mode = button.dataset.media;
-    button.innerHTML = MEDIA_ICONS[mode]+'<span>'+({all:'Tout',physical:'Physique',digital:'Numérique'})[mode]+'</span>';
+    if(!button.querySelector('svg')) button.innerHTML = MEDIA_ICONS[mode]+'<span>'+({all:'Tout',physical:'Physique',digital:'Numérique'})[mode]+'</span>';
     button.setAttribute('aria-pressed',String((state.media || 'physical') === mode));
   }
-  const digital = state.media !== 'physical';
-  document.getElementById('content-filter-section').classList.toggle('hidden',!digital);
-  if(!digital) state.contentType = null;
-  document.getElementById('content-type-options').innerHTML = [['game','Jeu'],['dlc','DLC'],['upgrade','Mise à niveau']].map(([value,label])=>'<button type="button" class="toggle-chip" data-content-type="'+value+'" aria-pressed="'+selectedContentTypes().includes(value)+'">'+(MEDIA_ICONS[value] || '')+'<span>'+label+'</span></button>').join('');
+  const showContentTypes = redesigned || state.media !== 'physical';
+  document.getElementById('content-filter-section').classList.toggle('hidden',!showContentTypes);
+  if(!showContentTypes) state.contentType = null;
+  const contentOptions = document.getElementById('content-type-options');
+  if(!contentOptions.children.length){
+    contentOptions.innerHTML = [['game','Jeu'],['dlc','DLC'],['upgrade','Mise à niveau']].map(([value,label])=>
+      '<button type="button" class="toggle-chip" data-content-type="'+value+'">'+MEDIA_ICONS[value]+'<span>'+label+'</span></button>').join('');
+  }
+  const types = selectedContentTypes();
+  for(const button of contentOptions.children) button.setAttribute('aria-pressed',String(types.includes(button.dataset.contentType)));
 }
 function collectionFilterLabel(){
   const media = state.media || 'physical';
@@ -577,8 +575,10 @@ function initDigitalControls(){
   }));
   const setCollectionMedia = media => {
     state.media = media;
-    if(state.media === 'physical') state.contentType = null;
-    if(state.media === 'digital') state.collector = state.japanese = false;
+    if(!window.RGL_GALLERY_ENABLED){
+      if(state.media === 'physical') state.contentType = null;
+      if(state.media === 'digital') state.collector = state.japanese = false;
+    }
     persistNavigation(true);
     buildPlatformList();buildFormatToggles();buildStatusToggles();render();
   };
@@ -586,13 +586,7 @@ function initDigitalControls(){
     const button = event.target.closest('[data-media]');
     if(!button) return;
     if(state.media !== button.dataset.media) setCollectionMedia(button.dataset.media);
-    closeMobileDrawers();
-  });
-  document.getElementById('collection-support-filters').addEventListener('click',event=>{
-    const support = event.target.closest('[data-support]')?.dataset.support;
-    if(!support) return;
-    const other = support === 'physical' ? 'digital' : 'physical';
-    setCollectionMedia(state.media === 'all' ? other : 'all');
+    if(!window.RGL_GALLERY_ENABLED) closeMobileDrawers();
   });
   document.getElementById('content-type-options').onclick=event=>{
     const button=event.target.closest('[data-content-type]');if(!button)return;
