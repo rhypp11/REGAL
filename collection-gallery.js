@@ -61,14 +61,8 @@ function collectionGameVersions(game){
   });
   back.addEventListener('click',closeModal);
 
-  function platformLogo(platform){
-    const builtIn=/^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
-      : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
-      : /^PC$/i.test(platform) ? 'pc' : null;
-    return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
-  }
   function platformMark(platform){
-    const logo=platformLogo(platform);
+    const logo=getCollectionPlatformLogo(platform);
     return '<span class="gallery-platform" title="'+escapeHTML(platform)+'" aria-label="'+escapeHTML(platform)+'">'+
       (logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : escapeHTML(shortPlatform(platform)))+'</span>';
   }
@@ -82,7 +76,7 @@ function collectionGameVersions(game){
     platformLabel.title=platform;
     platformLabel.setAttribute('role','img');
     platformLabel.setAttribute('aria-label',platform);
-    const logo=platformLogo(platform);
+    const logo=getCollectionPlatformLogo(platform);
     if(logo){
       const icon=document.createElement('img');
       icon.className='gallery-platform-icon';
@@ -90,43 +84,54 @@ function collectionGameVersions(game){
       icon.alt='';
       platformLabel.append(icon);
     }else platformLabel.innerHTML=ICON_STATUS_PLAYING;
-    marks.append(platformLabel);
-    const editions=physicalEditionMarks(copies);
-    if(editions){
-      const label=document.createElement('span');
-      label.className='gallery-platform-label';
-      label.textContent=shortPlatform(platform);
-      label.title=platform;
-      marks.append(label);
-      marks.insertAdjacentHTML('beforeend',editions);
-    }
-    const formats=new Set(copies.map(copy=>JTDData.isAddon(copy) ? copy.contentType : JTDData.isDigital(copy) ? 'digital'
-      : copy.collector || copy.japanese ? null : 'physical').filter(Boolean));
-    for(const key of formats){
-        const format=document.createElement('span');
-        const label={digital:'Numérique',physical:'Physique',dlc:'DLC',upgrade:'Mise à niveau'}[key];
-        format.className='gallery-format';
-        format.setAttribute('aria-label',label);
-        format.setAttribute('role','img');
-        format.title=label;
-        format.innerHTML=MEDIA_ICONS[key];
-        marks.append(format);
-    }
-    for(const [kind,count] of linked || []){
-      const badge=document.createElement('span');
-      badge.className='gallery-linked gallery-linked-'+kind;
-      const label=kind==='dlc' ? 'DLC' : count===1 ? 'mise à niveau' : 'mises à niveau';
-      badge.title=count+' '+label;
-      badge.setAttribute('role','img');
-      badge.setAttribute('aria-label',badge.title);
-      badge.innerHTML=MEDIA_ICONS[kind]+'<span aria-hidden="true">+'+count+'</span>';
-      marks.append(badge);
+    const line=document.createElement('span');
+    line.className='gallery-platform-line';
+    const name=document.createElement('span');
+    name.className='gallery-platform-label';
+    name.textContent=platform;
+    line.append(platformLabel,name);
+    marks.append(line);
+
+    if(!JTDData.isAddon(game)){
+      const possessions=document.createElement('div');
+      possessions.className='gallery-possessions';
+      const editions=new Map();
+      for(const copy of copies){
+        const support=JTDData.isDigital(copy) ? 'digital' : 'physical';
+        const collector=support==='physical' && copy.collector === true;
+        const japanese=copy.japanese === true;
+        const key=JSON.stringify([support,collector,japanese]);
+        const edition=editions.get(key) || {support,collector,japanese,count:0};
+        edition.count++;
+        editions.set(key,edition);
+      }
+      for(const {support,collector,japanese,count} of editions.values()){
+        const badge=document.createElement('span');
+        badge.className='gallery-capsule';
+        badge.setAttribute('role','img');
+        badge.title=[support==='physical' ? 'Physique' : 'Numérique',collector ? 'Collector' : '',japanese ? 'Japonais' : '',count>1 ? '×'+count : ''].filter(Boolean).join(' · ');
+        badge.setAttribute('aria-label',badge.title);
+        badge.innerHTML=MEDIA_ICONS[support]+(collector ? FORMAT_ICON_STAR : '')+
+          (japanese ? '<span class="japanese-flag" aria-hidden="true"></span>' : '')+
+          (count>1 ? '<span aria-hidden="true">'+count+'</span>' : '');
+        possessions.append(badge);
+      }
+      for(const [kind,count] of linked || []){
+        const badge=document.createElement('span');
+        badge.className='gallery-capsule gallery-linked gallery-linked-'+kind;
+        badge.title=kind==='dlc' ? (count>1 ? count+' DLC' : 'DLC') : 'Mise à niveau';
+        badge.setAttribute('role','img');
+        badge.setAttribute('aria-label',badge.title);
+        badge.innerHTML=MEDIA_ICONS[kind]+(kind==='dlc' && count>1 ? '<span aria-hidden="true">'+count+'</span>' : '');
+        possessions.append(badge);
+      }
+      marks.append(possessions);
     }
     card.querySelector('.card-identity').append(marks);
     if(JTDData.isAddon(game)){
       const label=document.createElement('span');
       label.className='gallery-addon-ribbon';
-      label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC';
+      label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC seul';
       card.querySelector('.card-banner').append(label);
     }
     return card;
@@ -170,7 +175,7 @@ function collectionGameVersions(game){
       if(label){
         const heading=document.createElement('h2');
         if(group.value==='platform'){
-          const logo=platformLogo(label);
+          const logo=getCollectionPlatformLogo(label);
           if(logo){
             const icon=document.createElement('img');
             icon.src=logo;
@@ -373,7 +378,7 @@ function collectionGameVersions(game){
     const platformLine=identity.querySelector('.identity-copy > span');
     platformLine?.classList.add('gallery-sheet-platform');
     const fallback=platformLine?.querySelector('.identity-platform-dot');
-    const logo=fallback && platformLogo(platformOf(game));
+    const logo=fallback && getCollectionPlatformLogo(platformOf(game));
     if(logo){
       const icon=document.createElement('img');
       icon.src=logo;

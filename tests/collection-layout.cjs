@@ -28,7 +28,7 @@ const server=createSandboxServer();
       const titleBox=await page.locator('.platform-banner-title').boundingBox();
       const titleLine=await page.locator('.platform-banner-title').evaluate(el=>parseFloat(getComputedStyle(el).lineHeight));
       assert.ok(titleBox.height<=titleLine+1,'The unfiltered heading stays on one line');
-      assert.equal(await page.locator('#page-collection h1').count(),1,'Collection has a visible page heading');
+      assert.equal(await page.locator('#page-collection').getByRole('heading',{level:1}).count(),1,'Collection has a visible page heading');
       const toggleBox=await statsToggle.boundingBox();
       assert.ok(toggleBox.x>=titleBox.x+titleBox.width-.5,'Count fits beside the platform title');
       await statsToggle.press('Enter');

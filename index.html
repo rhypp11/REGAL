@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_11.12.26-3">
-<meta name="regal-pull-request" content="140">
-<meta name="regal-build" content="ea29e577088c01035e7b9f88">
+<meta name="regal-version" content="3_11.12.26-7">
+<meta name="regal-pull-request" content="142">
+<meta name="regal-build" content="22c0d45ca642ff3839d80aa6">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=design-system-v1-surfaces">
 <link rel="stylesheet" href="regal.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="collection-gallery.css?v=artwork-ux-1">
+<link rel="stylesheet" href="collection-gallery.css?v=collection-layout-4">
 <link rel="stylesheet" href="game-sheet.css?v=design-system-v1">
 <link rel="stylesheet" href="collection.css?v=global-add-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
@@ -429,7 +429,21 @@
 
 <div class="page hidden" id="page-collection">
 <div class="app">
+  <div class="collection-overview" id="collection-overview" hidden>
+    <div class="collection-overview-heading">
+      <h1>Ma collection</h1>
+      <div class="collection-overview-actions">
+        <button type="button" class="btn btn-ghost" id="collection-overview-toggle" aria-label="Statistiques" aria-controls="collection-overview-stats" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M8 16v-5m4 5V5m4 11V8"/></svg>
+          <span>Stats</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="collection-overview-add">+ Ajouter</button>
+      </div>
+    </div>
+    <div id="collection-overview-stats"></div>
+  </div>
   <aside class="sidebar" id="collection-sidebar">
+    <div class="collection-filter-heading"><h2>Filtres</h2><button type="button" class="btn btn-ghost" id="collection-filter-close" aria-label="Fermer les filtres">×</button></div>
     <div class="side-section collection-media-controls">
       <div class="collection-media-tabs" id="collection-media-tabs" role="group" aria-label="Format de collection">
         <button type="button" data-media="all" aria-pressed="false">Tout</button>
@@ -449,12 +463,13 @@
       <div id="platform-list"></div>
     </div>
 
+    <div class="side-section" id="content-filter-section"><div class="side-label"><span class="collection-legacy-content-label">Contenu</span><span class="collection-nature-label">Types de contenu</span></div><div class="content-type-options" id="content-type-options" role="group" aria-label="Type de contenu"></div></div>
+
     <div class="side-section" id="collector-filter-section">
       <div class="side-label" id="collection-version-label">Édition</div>
       <div class="format-toggles" id="format-toggles"></div>
     </div>
 
-    <div class="side-section" id="content-filter-section"><div class="side-label">Contenu</div><div class="content-type-options" id="content-type-options" role="group" aria-label="Type de contenu"></div></div>
 
     <div class="side-section side-section-status">
       <div class="side-label">État</div>
@@ -472,7 +487,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input type="text" id="search-input" placeholder="Chercher un jeu..." aria-label="Rechercher un jeu">
       </div>
-      <details id="gallery-appearance" class="hidden"><summary>Affichage</summary><div id="gallery-appearance-fields"></div></details>
+      <details id="gallery-appearance" class="hidden"><summary>Tri</summary><div id="gallery-appearance-fields"></div></details>
       <label class="collection-sort-field"><span>Trier par</span><select class="sort-select" id="sort-select" aria-label="Trier la collection">
         <option value="name-asc">Nom (A → Z)</option>
         <option value="name-desc">Nom (Z → A)</option>
@@ -894,9 +909,9 @@
 </div>
 <script src="jtd-data.js?v=artwork-ux-1"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
-<script src="digital.js?v=collection-editors-1"></script>
+<script src="digital.js?v=collection-layout-4"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=adaptive-banner-1"></script>
+<script src="app.js?v=collection-layout-4"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
@@ -908,7 +923,7 @@
 <script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=global-add-1"></script>
+<script src="collection-gallery.js?v=collection-layout-4"></script>
 <script src="rgl-home.js?v=artwork-ux-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

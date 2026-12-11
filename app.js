@@ -308,6 +308,13 @@ function getPlatformLogo(name){
   return safeURL(platformMeta[name] && platformMeta[name].logo, true) || null;
 }
 
+function getCollectionPlatformLogo(platform){
+  const builtIn = /^(?:Nintendo )?Switch(?: [12])?$/i.test(platform) ? 'switch'
+    : /^(?:PlayStation\s*|PS)[1-5]$/i.test(platform) ? 'playstation'
+    : /^PC$/i.test(platform) ? 'pc' : null;
+  return getPlatformLogo(platform) || (builtIn ? new URL('preview-assets/'+builtIn+'.svg',location.href).href : null);
+}
+
 function ensurePlatformMeta(name){
   if(!Object.hasOwn(platformMeta, name)) platformMeta[name] = { color: getPlatformColor(name), logo: null };
   return platformMeta[name];
@@ -881,16 +888,22 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 function buildPlatformList({keepSelection = false} = {}){
+  const redesigned = window.RGL_GALLERY_ENABLED;
   const scoped = collectionScope();
   const counts = Object.create(null);
   scoped.forEach(g => { counts[g.plateforme] = (counts[g.plateforme]||0) + 1; });
   if(state.platform && !Object.hasOwn(counts,state.platform)){
-    if(keepSelection) counts[state.platform] = 0;
+    if(redesigned || keepSelection) counts[state.platform] = 0;
     else state.platform = null;
   }
+  const platformTotals = redesigned ? Object.create(null) : counts;
+  if(redesigned){
+    for(const game of GAMES) platformTotals[game.plateforme] = (platformTotals[game.plateforme] || 0) + 1;
+    if(state.platform && !Object.hasOwn(platformTotals,state.platform)) platformTotals[state.platform] = 0;
+  }
   const platforms = platformSortMode === 'custom'
-    ? getOrderedPlatformNames().filter(p => Object.hasOwn(counts,p))
-    : Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
+    ? getOrderedPlatformNames().filter(p => Object.hasOwn(platformTotals,p))
+    : Object.keys(platformTotals).sort((a,b) => platformTotals[b]-platformTotals[a]);
 
   updateSortButtonUI();
 
@@ -903,14 +916,15 @@ function buildPlatformList({keepSelection = false} = {}){
   allItem.tabIndex = 0;
   setFilterAccessibility(allItem, state.platform === null);
   const allIconSvg = `<svg class="gamepad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle></svg>`;
-  allItem.innerHTML = `${allIconSvg}<span class="plat-name">Toutes</span><span class="plat-count">${scoped.length}</span>`;
-  allItem.onclick = () => { state.platform = null; buildPlatformList(); render(); closeMobileDrawers(); };
+  allItem.innerHTML = `${allIconSvg}<span class="plat-name">${redesigned ? 'Toutes les plateformes' : 'Toutes'}</span><span class="plat-count">${scoped.length}</span>`;
+  allItem.onclick = () => { state.platform = null; buildPlatformList(); render(); if(!redesigned) closeMobileDrawers(); };
   container.appendChild(allItem);
 
   platforms.forEach(p => {
     const item = document.createElement('div');
     const color = getPlatformColor(p);
-    const logo = getPlatformLogo(p);
+    const logo = redesigned ? getCollectionPlatformLogo(p) : getPlatformLogo(p);
+    item.title = p;
     item.className = 'plat-item' + (state.platform === p ? ' active' : '');
     item.style.setProperty('--spine', color);
     item.tabIndex = 0;
@@ -918,8 +932,8 @@ function buildPlatformList({keepSelection = false} = {}){
     const iconHtml = logo
       ? `<img class="mini-logo" src="${escapeHTML(safeURL(logo, true))}" alt="">`
       : `<span class="spine-chip"></span>`;
-    item.innerHTML = `${iconHtml}<span class="plat-name">${escapeHTML(p)}</span><span class="plat-count">${counts[p]}</span>`;
-    item.onclick = () => { state.platform = (state.platform === p ? null : p); buildPlatformList(); render(); closeMobileDrawers(); };
+    item.innerHTML = `${iconHtml}<span class="plat-name">${escapeHTML(p)}</span><span class="plat-count">${counts[p] || 0}</span>`;
+    item.onclick = () => { state.platform = (state.platform === p ? null : p); buildPlatformList(); render(); if(!redesigned) closeMobileDrawers(); };
     container.appendChild(item);
   });
 }
@@ -935,7 +949,7 @@ function setFilterAccessibility(element, active){
     element.click();
     const replacement = parent.children[index];
     const sidebar = parent.closest('.sidebar');
-    const closedDrawer = matchMedia('(max-width:1100px)').matches && sidebar && !sidebar.classList.contains('mobile-open');
+    const closedDrawer = matchMedia(window.RGL_GALLERY_ENABLED && sidebar?.id === 'collection-sidebar' ? '(max-width:820px)' : '(max-width:1100px)').matches && sidebar && !sidebar.classList.contains('mobile-open');
     if(!closedDrawer && replacement?.getClientRects().length) replacement.focus({preventScroll:true});
   });
 }
@@ -957,7 +971,7 @@ function buildFormatToggles(){
   japaneseChip.innerHTML = '<span class="toggle-chip-label"><span class="japanese-flag" aria-hidden="true"></span><span>Japonais</span></span>';
   japaneseChip.onclick = () => { state.japanese = !state.japanese; buildFormatToggles(); render(); };
   container.appendChild(japaneseChip);
-  document.getElementById('collector-filter-section').classList.toggle('hidden',state.media === 'digital');
+  document.getElementById('collector-filter-section').classList.toggle('hidden',!window.RGL_GALLERY_ENABLED && state.media === 'digital');
 }
 
 function buildStatusToggles(){
@@ -999,7 +1013,9 @@ function getEffectiveStatus(g){
 
 function matchesCollectionVersion(game){
   if(!state.collector && !state.japanese) return true;
-  return !JTDData.isDigital(game) && (!state.collector || game.collector) && (!state.japanese || game.japanese);
+  const digital = JTDData.isDigital(game);
+  if(digital && !window.RGL_GALLERY_ENABLED) return false;
+  return (!state.collector || (!digital && game.collector)) && (!state.japanese || game.japanese);
 }
 
 function filteredGames(){
@@ -1141,9 +1157,10 @@ function renderPlatformBanner(cards){
     </section><section class="library-stat-group" aria-labelledby="completion-stats-title">
     <h3 id="completion-stats-title">${playableGames.some(JTDData.isDLC) ? 'Complétion des jeux et DLC' : 'Complétion'}</h3><div class="library-stat-values library-completion-values">${completionStats}</div></section><section class="library-stat-group library-value-group" aria-label="Valeur des achats">${stat(collectionValueLabel(games), 'Valeur', 'spent')}</section>`;
 
-  const color = state.platform ? getPlatformColor(state.platform) : 'var(--teal)';
-  const logo = state.platform ? getPlatformLogo(state.platform) : '';
-  const title = state.platform || 'Tous les jeux';
+  const color = state.platform ? getPlatformColor(state.platform) : (window.RGL_GALLERY_ENABLED ? 'var(--muted)' : 'var(--teal)');
+  const logo = state.platform ? (window.RGL_GALLERY_ENABLED ? getCollectionPlatformLogo(state.platform) : getPlatformLogo(state.platform)) : '';
+  const redesigned = window.RGL_GALLERY_ENABLED;
+  const title = state.platform || (redesigned ? 'Toutes les plateformes' : 'Tous les jeux');
   const logoHtml = state.platform
     ? (logo
       ? `<img class="platform-banner-logo" src="${escapeHTML(safeURL(logo, true))}" alt="">`
@@ -1156,26 +1173,48 @@ function renderPlatformBanner(cards){
   banner.style.setProperty('--platform-accent',color);
   banner.style.setProperty('--platform-band-text',platformBandText(color));
   const countUnit = total > 1 ? 'éléments' : 'élément';
-  banner.innerHTML = `
-    <div class="platform-banner-head">
-      ${logoHtml}
-      <div class="platform-banner-label"><h1 class="platform-banner-title">${escapeHTML(title)}</h1></div>
+  const statsToggle = `
       <button type="button" class="collection-stat-toggle" aria-label="${total} ${countUnit}, statistiques" aria-expanded="${collectionStatsOpen}" aria-controls="collection-stats">
         <span>${total}<span class="collection-stat-unit"> ${countUnit}</span></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+      </button>`;
+  const statsPanel = `<div class="platform-banner-stats" id="collection-stats"${collectionStatsOpen ? '' : ' hidden'}>${statsHtml}</div>`;
+  banner.innerHTML = `
+    <div class="platform-banner-head">
+      ${logoHtml}
+      <div class="platform-banner-label">
+        ${redesigned ? `<h2 class="platform-banner-title">${escapeHTML(title)}</h2><p>Collection de jeux</p>`
+          : `<h1 class="platform-banner-title">${escapeHTML(title)}</h1>`}
+      </div>
+      ${redesigned ? '' : statsToggle}
     </div>
-    <div class="platform-banner-stats" id="collection-stats"${collectionStatsOpen ? '' : ' hidden'}>${statsHtml}</div>
+    ${redesigned ? '' : statsPanel}
   `;
-  const stats = banner.querySelector('#collection-stats');
-  const toggle = banner.querySelector('.collection-stat-toggle');
-  toggle.addEventListener('click',()=>{
-    collectionStatsOpen = !collectionStatsOpen;
-    toggle.setAttribute('aria-expanded',String(collectionStatsOpen));
-    stats.hidden = !collectionStatsOpen;
-    requestCollectionContextUpdate();
-  });
-  renderCollectionFilterContext(banner);
+  if(redesigned){
+    const overview = document.getElementById('collection-overview');
+    overview.hidden = false;
+    const statsRoot = document.getElementById('collection-overview-stats');
+    const baseGames = GAMES.filter(game => !JTDData.isAddon(game));
+    const physical = baseGames.filter(game => !JTDData.isDigital(game));
+    const entries = [
+      [new Set(baseGames.map(game => JSON.stringify([game.plateforme,game.gameGroup || game.id]))).size,'Jeux',statIcons.games],
+      [physical.length,'Physiques',statIcons.physical],
+      [baseGames.length - physical.length,'Numériques',statIcons.digital],
+      [physical.filter(game => game.collector).length,'Collectors',statIcons.collectors]
+    ];
+    statsRoot.innerHTML = `<div class="collection-overview-counts">${entries.map(([value,label,icon]) =>
+      `<div class="collection-overview-count"><strong>${value}</strong><span>${label}</span><span class="collection-overview-icon" aria-hidden="true">${icon}</span></div>`).join('')}</div>`;
+  } else {
+    const stats = banner.querySelector('#collection-stats');
+    const toggle = banner.querySelector('.collection-stat-toggle');
+    toggle.addEventListener('click',()=>{
+      collectionStatsOpen = !collectionStatsOpen;
+      toggle.setAttribute('aria-expanded',String(collectionStatsOpen));
+      stats.hidden = !collectionStatsOpen;
+      requestCollectionContextUpdate();
+    });
+    renderCollectionFilterContext(banner);
+  }
   if(navigationPage === 'collection'){
     if(window.RGL_GALLERY_ENABLED){
       const summary=document.querySelector('.collection-filter-summary');
@@ -1336,6 +1375,7 @@ function renderResultsBar(){
   if(!bar) return;
 
   const filters = [];
+  if(window.RGL_GALLERY_ENABLED && state.media && state.media !== 'all') filters.push(['media',state.media === 'digital' ? 'Numérique' : 'Physique']);
   if(state.platform) filters.push(['platform',state.platform]);
   for(const type of selectedContentTypes()) filters.push(['contentType',contentFilterLabel([type]),type]);
   if(state.collector) filters.push(['collector','Collector']);
@@ -1375,6 +1415,8 @@ document.getElementById('results-bar').addEventListener('click',event=>{
     state.contentType = selectedContentTypes().filter(type => type !== chip.dataset.filterValue).join(',') || null;
   } else if(key === 'search'){
     state.search = search.value = '';
+  } else if(key === 'media'){
+    state.media = 'all';
   } else {
     state[key] = typeof state[key] === 'boolean' ? false : null;
   }
@@ -3349,6 +3391,14 @@ document.addEventListener('click', event => {
 });
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
+document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
+document.getElementById('collection-overview-add').addEventListener('click', () => openModal(null));
+document.getElementById('collection-overview-toggle').addEventListener('click',event=>{
+  const stats = document.getElementById('collection-overview-stats');
+  stats.hidden = !stats.hidden;
+  event.currentTarget.setAttribute('aria-expanded',String(!stats.hidden));
+  requestCollectionContextUpdate();
+});
 document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
@@ -3444,9 +3494,10 @@ function applyNavigation(view = {}){
   navigationPage = availablePage(view.page);
   state = {
     media:['all','physical','digital'].includes(view.media) ? view.media : (window.RGL_GALLERY_ENABLED ? 'all' : 'physical'),
-    contentType:['all','digital'].includes(view.media) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
+    contentType:(window.RGL_GALLERY_ENABLED || ['all','digital'].includes(view.media)) && selectedContentTypes(view.contentType || null).length ? selectedContentTypes(view.contentType || null).join(',') : null,
     platform:allPlatformNames().includes(view.platform) ? view.platform : null,
-    collector:view.media !== 'digital' && view.collector === true, japanese:view.media !== 'digital' && view.japanese === true,
+    collector:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.collector === true,
+    japanese:(window.RGL_GALLERY_ENABLED || view.media !== 'digital') && view.japanese === true,
     status:STATUS_OPTIONS.some(s => s.key === view.status) || view.status === '__none__' ? view.status : null,
     search:typeof view.search === 'string' ? view.search.slice(0,200) : '',
     sort:['name-asc','name-desc','price-desc','price-asc','date-desc','date-asc'].includes(view.sort) ? view.sort : 'name-asc'
