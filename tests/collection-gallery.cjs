@@ -355,7 +355,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='switch').status),'abandonne');
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');
-      assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['1 DLC','1 mise à niveau']);
+      assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['DLC','Mise à niveau']);
       for(const [media,platform,type,id] of [
         ['all','Nintendo Switch','dlc','addon'],
         ['digital','Switch 2',null,'upgrade']
@@ -385,8 +385,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       const grouped = page.locator('[data-dialog-trigger="game:jp-copy"]');
       assert.equal(await grouped.locator('.gallery-marks .japanese-flag').count(),1);
       assert.equal(await grouped.locator('.gallery-marks .star-icon').count(),1);
-      assert.equal(await grouped.locator('.gallery-format[aria-label="Physique"]').count(),0);
-      assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-format[aria-label="Numérique"]').count(),1);
+      assert.deepEqual(await grouped.locator('.gallery-capsule').evaluateAll(capsules=>capsules.map(capsule=>capsule.getAttribute('aria-label'))),['Physique · Japonais','Physique · Collector']);
+      assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-capsule[aria-label="Numérique"]').count(),1);
       assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
       await grouped.locator('.card-name').click();
       assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique · Japonais','Physique · Collector']);
