@@ -31,7 +31,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       const overview=await page.locator('#collection-overview').boundingBox();
       const contextBanner=await page.locator('#platform-banner').boundingBox();
       assert.ok(overview.y + overview.height <= contextBanner.y, 'Statistics appear above the platform banner');
-      assert.equal(await page.locator('.collection-overview-count:visible').count(),4);
+      assert.equal(await page.locator('.collection-overview-count:visible').count(),0);
       assert.equal(await page.locator('#collection-overview-add').isVisible(),true);
       assert.equal(await page.locator('.gallery-platform-label').first().isVisible(),true);
       await page.screenshot({path:path.join(os.tmpdir(),`jtd-collection-reference-layout-${width}.png`)});
@@ -41,15 +41,17 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .gallery-platform-icon').count(),1);
       const filters=page.locator('.collection-filter-summary #global-filter-toggle');
       const sidebar=page.locator('#collection-sidebar');
-      assert.equal(await page.locator('#collection-overview .collection-overview-icon svg:visible').count(),4);
+      assert.equal(await page.locator('#collection-overview .collection-overview-icon svg').count(),4);
       assert.equal(await page.locator('#page-collection .collection-stat-toggle, #collection-stats').count(),0);
       assert.equal(await page.locator('#collection-media-tabs [aria-pressed="true"]').getAttribute('data-media'),'all');
       const statsToggle=page.getByRole('button',{name:'Statistiques',exact:true});
-      await statsToggle.click();
       assert.equal(await statsToggle.getAttribute('aria-expanded'),'false');
       assert.equal(await page.locator('#collection-overview-stats').isVisible(),false);
       await statsToggle.click();
       assert.equal(await page.locator('#collection-overview-stats').isVisible(),true);
+      await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
+      assert.equal(await statsToggle.getAttribute('aria-expanded'),'true');
+      await statsToggle.click();
       if(width===390){
         await page.locator('#search-input').fill('Aster');
         assert.equal(await filters.locator('..').locator('#results-reset-btn').isVisible(),true);
@@ -67,7 +69,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         assert.equal(await filters.isVisible(),false);
         assert.ok(overview.width > 1300,'Collection makes use of a wide desktop viewport');
-        assert.ok((await sidebar.boundingBox()).width >= 270,'Desktop filter pane accommodates platform names');
+        const filterWidth=(await sidebar.boundingBox()).width;
+        assert.ok(filterWidth>=240 && filterWidth<=260,'Desktop filter pane uses the validated width');
         const platformRow=sidebar.getByRole('button',{name:/PlayStation 4/});
         assert.equal(await platformRow.locator('.mini-logo').count(),1);
         await platformRow.click();
@@ -76,7 +79,7 @@ const server=createSandboxServer({journal:false,gallery:true});
           spacer.id='collection-scroll-test';
           spacer.style.height='1600px';
           document.querySelector('#page-collection .main').append(spacer);
-          window.scrollTo(0,800);
+          document.querySelector('#page-collection .main').scrollTop=800;
         });
         const sticky=page.locator('#collection-scroll-context');
         await sticky.waitFor({state:'visible'});
@@ -86,11 +89,11 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await sticky.locator('.platform-banner-logo').getAttribute('src'),await platformBanner.locator('.platform-banner-logo').getAttribute('src'));
         await page.evaluate(()=>{
           document.getElementById('collection-scroll-test').remove();
-          window.scrollTo(0,0);
+          document.querySelector('#page-collection .main').scrollTop=0;
           applyNavigation({page:'collection',media:'all'});
         });
         const flow=await sidebar.evaluate(el=>[getComputedStyle(el).position,getComputedStyle(el).overflowY]);
-        assert.deepEqual(flow,['static','visible'],'Desktop filters share the page scroll');
+        assert.deepEqual(flow,['static','auto'],'Desktop filters have an independent scroll area');
         const platformNames=()=>sidebar.locator('.plat-name').allTextContents();
         const originalPlatformNames=await platformNames();
         await sidebar.getByRole('button',{name:'Numérique',exact:true}).click();
@@ -190,6 +193,18 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Collection'}).click();
       }
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
+      if(width===1440){
+        const pane=page.locator('#collection-detail-pane');
+        assert.equal(await pane.isVisible(),true);
+        assert.equal(await pane.locator('#modal-overlay').getAttribute('role'),'region');
+        assert.equal(await sidebar.evaluate(el=>el.inert),false);
+        assert.equal(await page.locator('#page-collection .main').evaluate(el=>el.inert),false);
+        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),false);
+        await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').click();
+        assert.equal(await page.evaluate(()=>editingId),'ps4');
+        await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
+        assert.equal(await page.evaluate(()=>editingId),'switch');
+      }
       const banner=page.locator('#f-identity-summary .game-art-image');
       assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
       const frame=page.locator('#f-identity-summary .identity-thumb');
@@ -208,7 +223,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await banner.evaluate((img,src)=>{img.src=src;},originalBanner);
       await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')!=='3');
       assert.ok((await page.locator('.gallery-sheet-header').boundingBox()).y+(await page.locator('.gallery-sheet-header').boundingBox()).height <= (await banner.boundingBox()).y);
-      assert.equal(await page.getByRole('heading',{name:'Jeu',exact:true}).count(),1);
+      assert.equal(await page.getByRole('heading',{name:'Mes éditions',exact:true}).count(),1);
       await page.locator('.gallery-purchase-info').click();
       assert.equal(await page.locator('#f-identity-editor').isVisible(),false);
       const actions=page.locator('#gallery-sheet-actions summary');
@@ -255,13 +270,13 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       assert.equal(await page.locator('.gallery-purchase-row').count(),2);
-      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique','Numérique']);
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Édition physique','Édition numérique']);
       assert.equal(await page.locator('#f-identity-summary .gallery-sheet-platform').innerText(),'Switch');
-      assert.equal(await page.locator('.gallery-purchase-thumb img.game-art-image').count(),2);
+      assert.equal(await page.locator('.gallery-purchase-row .detail-support-icon svg').count(),2);
       await page.locator('#f-sheet-status summary').click();
       const abandoned=page.locator('#f-sheet-status').getByRole('button',{name:'Abandonné',exact:true});
       const completed=page.locator('#f-sheet-status').getByRole('button',{name:'Terminé',exact:true});
-      assert.notEqual(await abandoned.evaluate(el=>getComputedStyle(el).color),await completed.evaluate(el=>getComputedStyle(el).color));
+      assert.notEqual(await abandoned.locator('.gallery-status-symbol').evaluate(el=>getComputedStyle(el).color),await completed.locator('.gallery-status-symbol').evaluate(el=>getComputedStyle(el).color));
       await abandoned.click();
       assert.equal(await page.locator('#f-sheet-status summary').innerText(),'Abandonné');
       assert.equal(await page.evaluate(()=>GAMES.filter(item=>item.gameGroup && item.plateforme==='Switch').every(item=>item.status==='abandonne') && GAMES.find(item=>item.id==='ps4').status==='a_jouer'),true);
@@ -306,7 +321,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#save-btn').click();
       assert.deepEqual(await page.evaluate(()=>['switch','digital'].map(id=>GAMES.find(g=>g.id===id).prix)),[12,2900]);
       assert.deepEqual(await page.locator('.gallery-purchase-title').allTextContents(),
-        ['Chroniques d’Aster — édition','Chroniques d’Aster — numérique']);
+        ['Édition physique','Chroniques d’Aster — numérique']);
       await digitalMenu.locator('summary').click();
       await digitalMenu.getByRole('button',{name:'Dissocier cet exemplaire'}).click();
       await page.locator('#confirm-modal-overlay').getByRole('button',{name:'Dissocier',exact:true}).click();
@@ -326,33 +341,37 @@ const server=createSandboxServer({journal:false,gallery:true});
       });
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       const groups=page.locator('.gallery-purchase-group');
-      assert.equal(await groups.count(),1);
+      assert.equal(await groups.count(),2);
       await page.locator('#gallery-sheet-actions summary').click();
-      await page.getByRole('button',{name:'Ajouter ou rattacher un DLC',exact:true}).click();
+      await page.locator('#gallery-sheet-actions').getByRole('button',{name:'Ajouter ou rattacher un DLC',exact:true}).click();
       const content=page.locator('#collection-content-overlay');
       assert.match(await content.locator('#collection-content-base').innerText(),/Chroniques d’Aster/);
       assert.equal(await content.getByRole('button',{name:/Extension 3DS/}).count(),0);
       await content.getByRole('button',{name:/Extension de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'switch');
-      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','DLC']);
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Mes éditions','Contenus additionnels']);
       await page.locator('#gallery-sheet-actions summary').click();
-      await page.getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
+      await page.locator('#gallery-sheet-actions').getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
-      assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
-      const addonMenu=groups.filter({has:page.getByRole('heading',{name:'DLC',exact:true})}).locator('.gallery-purchase-menu');
+      assert.deepEqual(await groups.locator('h3').allTextContents(),['Mes éditions','Contenus additionnels']);
+      assert.equal(await page.locator('.detail-content-block').count(),2);
+      await page.screenshot({path:path.join(os.tmpdir(),`jtd-detail-game-${width}.png`)});
+      await page.getByRole('button',{name:'Voir Extension de test',exact:true}).click();
+      assert.equal(await page.evaluate(()=>editingId),'addon');
+      assert.equal(await page.locator('.content-base-link').count(),1);
+      const addonMenu=page.locator('#gallery-sheet-actions');
       if(width===1440){
         const modal=await page.locator('#modal-overlay > .modal').boundingBox();
         const body=await page.locator('.collection-sheet-body').boundingBox();
         const back=await page.locator('#gallery-sheet-back').boundingBox();
         const pencil=await addonMenu.locator('summary').boundingBox();
         assert.ok(modal.x+modal.width-body.x-body.width<=16,'Desktop scrollbar sits near the edge of the sheet');
-        assert.ok(body.x+body.width-pencil.x-pencil.width>=18,'The scrollbar has room beyond the pencil');
+        assert.ok(pencil.x+pencil.width<=modal.x+modal.width,'The actions menu fits inside the header');
         assert.ok(back.y-modal.y<=26,'Desktop header controls sit closer to the top');
       }
-      await addonMenu.locator('summary').click();
-      assert.equal(await addonMenu.getByRole('button',{name:/Modifier (cet achat|le contenu)/}).count(),0);
-      await addonMenu.getByRole('button',{name:'Modifier ce DLC',exact:true}).click();
+      await page.screenshot({path:path.join(os.tmpdir(),`jtd-detail-dlc-${width}.png`)});
+      await page.getByRole('button',{name:'Modifier ce DLC',exact:true}).click();
       assert.equal(await page.locator('#f-nom').isVisible(),true);
       assert.equal(await page.locator('#f-prix').isVisible(),true);
       assert.equal(await page.locator('#f-edit-hero').isVisible(),false);
@@ -365,7 +384,9 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         const icon=await iconField.boundingBox();
         const banner=await bannerField.boundingBox();
-        assert.ok(icon.x>=banner.x+banner.width,'Both artwork inputs fit next to each other');
+        const pane=await page.locator('#collection-detail-pane').boundingBox();
+        for(const field of [icon,banner]) assert.ok(field.x>=pane.x && field.x+field.width<=pane.x+pane.width, 'Artwork inputs fit in the detail pane');
+        assert.ok(icon.x>=banner.x+banner.width-1 || banner.x>=icon.x+icon.width-1 || icon.y>=banner.y+banner.height-1 || banner.y>=icon.y+icon.height-1, 'Artwork inputs do not overlap');
       }
       const artwork=await page.evaluate(()=>[new URL('preview-assets/garden.svg',location.href).href,new URL('preview-assets/lighthouse.svg',location.href).href]);
       await iconField.fill(artwork[0]);
@@ -383,12 +404,17 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#f-individual-fields').isVisible(),false);
       assert.equal(await page.locator('#f-bundle-fields').isVisible(),false);
       await page.locator('#cancel-btn').click();
+      assert.equal(await page.evaluate(()=>editingId),'addon');
       const completion=page.locator('#f-sheet-status .gallery-completion-row');
-      assert.deepEqual(await completion.locator(':scope > span').allTextContents(),['Jeu de base','Extension de test révisée']);
-      await completion.last().locator('summary').click();
-      await completion.last().getByRole('button',{name:'Terminé',exact:true}).click();
+      assert.equal(await completion.count(),1);
+      await completion.locator('summary').click();
+      await completion.getByRole('button',{name:'Terminé',exact:true}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='addon').status),'termine');
       assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='switch').status),'abandonne');
+      await page.getByRole('button',{name:'Retour',exact:true}).click();
+      assert.equal(await page.evaluate(()=>editingId),'switch','Back from a linked DLC restores the parent fiche');
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.detailTarget),'addon');
+      assert.match(await page.locator('.detail-content-block').first().innerText(),/Terminé/);
       await page.getByRole('button',{name:'Retour',exact:true}).click();
       const linked=page.locator('[data-dialog-trigger="game:switch"] .gallery-linked');
       assert.deepEqual(await linked.evaluateAll(tags=>tags.map(tag=>tag.getAttribute('aria-label'))),['DLC','Mise à niveau']);
@@ -398,9 +424,13 @@ const server=createSandboxServer({journal:false,gallery:true});
       ]){
         await page.evaluate(([media,platform,contentType])=>applyNavigation({page:'collection',media,platform,contentType}),[media,platform,type]);
         await page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
-        assert.deepEqual(await groups.locator('h3').allTextContents(),['Jeu','Édition Nintendo Switch 2','DLC']);
-        assert.equal(await groups.first().locator('.gallery-purchase-row').count(),2);
-        assert.equal(await page.locator('.content-base-link').count(),0);
+        assert.equal(await page.evaluate(()=>editingId),id);
+        assert.equal(await page.locator('.content-base-link').count(),1);
+        assert.equal(await page.locator('#f-sheet-status .gallery-completion-row').count(),id==='addon' ? 1 : 0);
+        if(id==='upgrade'){
+          assert.match(await page.locator('.detail-platform-route').innerText(),/Origine[\s\S]*Switch[\s\S]*Destination[\s\S]*Switch 2/);
+          await page.screenshot({path:path.join(os.tmpdir(),`jtd-detail-upgrade-${width}.png`)});
+        }
         await page.getByRole('button',{name:'Retour',exact:true}).click();
       }
       for(const [platform,count] of [['Switch',1],['Switch 2',0]]){
@@ -425,11 +455,16 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('[data-dialog-trigger="game:rivage-1"] .gallery-capsule[aria-label="Numérique"]').count(),1);
       assert.equal(await grouped.locator('.card-name svg,.card-name .japanese-flag').count(),0);
       await grouped.locator('.card-name').click();
-      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Physique · Japonais','Physique · Collector']);
+      assert.deepEqual(await page.locator('.gallery-format-heading').allTextContents(),['Édition japonaise','Édition collector']);
       assert.equal(await page.locator('#f-identity-summary .identity-collector,#f-identity-summary .japanese-flag').count(),0);
       await page.locator('#gallery-sheet-back').click();
       await page.locator('[data-dialog-trigger="game:rivage-1"] .card-name').click();
-      assert.match(await page.locator('.gallery-purchase-row').innerText(),/Bundle · Trilogie du Rivage/);
+      await page.locator('.detail-bundle').click();
+      const bundleSheet=page.locator('#collection-bundle-overlay');
+      assert.match(await bundleSheet.innerText(),/Trilogie du Rivage/);
+      assert.equal(await bundleSheet.locator('.detail-related-game').count(),2);
+      assert.match(await bundleSheet.locator('.detail-summary-total').innerText(),/29,99/);
+      await bundleSheet.getByRole('button',{name:'Retour'}).click();
       await page.locator('.gallery-purchase-edit').click();
       await page.getByRole('button',{name:'Modifier cet achat',exact:true}).click();
       await page.locator('#f-bundle-name').fill('Collection du Rivage');
@@ -442,7 +477,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
       await page.locator('[data-dialog-trigger="game:rivage-2"] .card-name').click();
       assert.match(await page.locator('.gallery-purchase-row').innerText(),/Collection du Rivage/);
-      assert.match(await page.locator('.gallery-purchase-row').innerText(),/32,50\s*€/);
+      assert.match(await page.locator('.gallery-purchase-row').innerText(),/Inclus dans un bundle/);
       await page.evaluate(()=>{
         closeModal();
         applyRestoredData(JTDData.normalizeData({games:[
@@ -472,8 +507,124 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.getByRole('button',{name:'Retirer Contient des DLC'}).click();
       assert.equal(await page.getByRole('button',{name:'Retirer Contient une mise à niveau'}).count(),1);
       assert.equal(await page.evaluate(()=>GAMES.find(game=>game.id==='linked-dlc').parentId),'digital-base');
+      await page.locator('[data-dialog-trigger="game:base"] .card-open-control').click();
+      await page.locator('#gallery-sheet-purchases .gallery-purchase-group').first().getByRole('button',{name:'+ Ajouter',exact:true}).click();
+      assert.equal(await page.locator('#f-nom').inputValue(),'Rive nord');
+      await page.locator('#f-prix').fill('13,50');
+      await page.locator('#save-btn').click();
+      assert.equal(await page.locator('.gallery-purchase-group').first().locator('.gallery-purchase-row').count(),3);
+      assert.match(await page.locator('.detail-summary-total').innerText(),/13,50/);
+      assert.equal(await page.evaluate(()=>GAMES.filter(game=>game.gameGroup==='test-editions').length),3);
+      await page.evaluate(()=>{
+        closeModal(); openModal(null);
+        setCollectionContentPlatform('Switch 2');
+        const field=id=>document.getElementById(id);
+        field('f-media').value='physical';updateDigitalFields();
+        field('f-nom').value='Lot physique';
+        field('f-purchase-mode').value='bundle';updateBundleVisibility();
+        field('f-bundle-add').click();
+        field('f-bundle-name').value='Bundle mixte test';
+        field('f-bundle-price').value='40,50';
+        field('f-bundle-source').value='Enseigne test';
+        field('f-bundle-stage').click();
+      });
+      assert.equal(await page.locator('#f-bundle-staged li').count(),1);
+      assert.equal(await page.evaluate(()=>GAMES.some(game=>game.nom==='Lot physique')),false);
+      await page.evaluate(()=>{
+        document.getElementById('f-media').value='digital';updateDigitalFields();
+        document.getElementById('f-nom').value='Lot numérique';
+        document.getElementById('f-japanese').checked=true;
+        document.getElementById('save-btn').click();
+      });
+      assert.deepEqual(await page.evaluate(()=>{
+        const games=GAMES.filter(game=>game.purchaseBundle?.name==='Bundle mixte test');
+        const restored=JTDData.normalizeData({games}).games;
+        return [restored.map(game=>game.format),restored[1]?.japanese,restored[0]?.purchaseBundle.source,JTDData.purchaseTotal(JTDData.uniquePurchases(restored))];
+      }),[['Physique','Numérique'],true,'Enseigne test',40.50]);
       assert.deepEqual(errors,[]);
       await context.close();
     }
+    const journalServer=createSandboxServer({journal:true,gallery:true});
+    await new Promise(resolve=>journalServer.listen(0,'127.0.0.1',resolve));
+    try{
+      for(const width of [390,1440]){
+        const context=await sandboxContext(browser,{viewport:{width,height:900}});
+        const page=await context.newPage();
+        await page.goto('http://127.0.0.1:'+journalServer.address().port+'/#collection');
+        await page.locator('#app-shell').waitFor({state:'visible'});
+        await page.evaluate(()=>{
+          const game={id:'linked-game',nom:'Jeu lié',plateforme:'Switch',format:'Physique',status:'a_jouer',gameGroup:'links'};
+          applyRestoredData(JTDData.normalizeData({games:[
+            game,{...game,id:'free-copy',format:'Numérique'},
+            {...game,id:'free-game',gameGroup:null,nom:'Jeu libre'},
+            {...game,id:'linked-dlc',gameGroup:null,parentId:game.id,nom:'Extension liée',format:'Numérique',contentType:'dlc'},
+            {...game,id:'upgrade',gameGroup:null,parentId:game.id,nom:'Mise à niveau',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'}
+          ],journal:[{regalJournal:2,entries:[
+            {id:'old',group:'completed',collectionId:game.id,name:'Jeu lié',date:'2025-01-01',completion:'finished',comment:'Ancienne entrée'},
+            {id:'right',group:'completed',collectionId:game.id,name:'Jeu lié',date:'2026-01-01',completion:'finished',comment:'Entrée de progression attendue'},
+            {id:'dlc',group:'completed',collectionId:'linked-dlc',name:'Extension liée',date:'2026-02-01',completion:'finished'},
+            {id:'playing',group:'playing',collectionId:'free-game',name:'Jeu libre'}
+          ]}]}));
+          applyNavigation({page:'collection',media:'all'});
+        });
+        const open=id=>page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
+        const head=page.locator('#modal-overlay .gallery-sheet-header');
+        const assertSurface=async()=>{
+          for(const node of [head,page.locator('#modal-overlay > .modal'),...(width===390?[page.locator('#modal-overlay')]:[])]){
+            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
+          }
+        };
+        const status=page.locator('#f-sheet-status');
+        const sidebar=page.locator('#collection-sidebar');
+        if(width===390) await page.locator('#global-filter-toggle').click();
+        await sidebar.getByRole('button',{name:'Switch',exact:false}).first().click();
+        const gamesFilter=sidebar.getByRole('button',{name:'Jeux',exact:true});
+        await gamesFilter.click();
+        for(const row of await sidebar.locator('.plat-item[aria-pressed="true"],.toggle-chip[aria-pressed="true"]').all()){
+          assert.deepEqual(await row.evaluate(el=>{
+            const marker=getComputedStyle(el,'::before');
+            return [getComputedStyle(el).boxShadow,marker.borderRadius,marker.width];
+          }),['none','0px','2px']);
+        }
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-filter-'+width+'.png')});
+        await gamesFilter.click();
+        if(width===390) await page.getByRole('button',{name:'Fermer les filtres'}).click();
+        await open('free-game');
+        await assertSurface();
+        assert.equal(await status.getByRole('button',{name:'Journal'}).count(),0);
+        const icon=status.locator('.detail-progress-icon');
+        const original=await icon.innerHTML();
+        await status.locator('summary').click();
+        await status.getByRole('button',{name:'Abandonné',exact:true}).hover();
+        assert.equal(await icon.innerHTML(),original);
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-progression-libre-'+width+'.png')});
+        await status.getByRole('button',{name:'Abandonné',exact:true}).click();
+        assert.notEqual(await icon.innerHTML(),original);
+        await page.locator('#gallery-sheet-back').click();
+        await page.evaluate(()=>{setStatus('linked-game','multi');setStatus('linked-dlc','multi');setStatus('free-copy','multi');});
+        assert.deepEqual(await page.evaluate(()=>['linked-game','linked-dlc','free-copy'].map(id=>GAMES.find(g=>g.id===id).status)),['a_jouer','a_jouer','multi']);
+        await page.reload();
+        await page.locator('#app-shell').waitFor({state:'visible'});
+        assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='free-game').status),'abandonne');
+        await open('linked-game');
+        await assertSurface();
+        assert.equal(await status.locator('summary').count(),0);
+        assert.equal(await status.locator('.detail-progress-status').innerText(),'Terminé');
+        const addon=page.locator('.detail-content-block').filter({hasText:'Extension liée'});
+        assert.equal(await addon.locator('.gallery-completion-menu').count(),0);
+        await addon.getByRole('button',{name:'Voir Extension liée',exact:true}).click();
+        await assertSurface();
+        assert.equal(await status.getByRole('button',{name:'Journal'}).isVisible(),true);
+        await page.locator('#gallery-sheet-back').click();
+        await page.getByRole('button',{name:'Voir Mise à niveau',exact:true}).click();
+        await assertSurface();
+        assert.equal(await status.locator('.gallery-completion-row').count(),0);
+        await page.locator('#gallery-sheet-back').click();
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-progression-liee-'+width+'.png')});
+        await status.getByRole('button',{name:'Journal'}).click();
+        assert.match(await page.locator('#journal-dialog-body').innerText(),/Entrée de progression attendue/);
+        await context.close();
+      }
+    }finally{journalServer.close();}
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

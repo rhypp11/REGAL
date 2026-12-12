@@ -42,7 +42,7 @@
     });
   }
   function purchaseInfo(item){
-    return isDigital(item) && item.purchaseBundle ? item.purchaseBundle : item;
+    return item?.purchaseBundle || item;
   }
   function uniquePurchases(items){
     const purchases = new Map();
@@ -72,7 +72,8 @@
     const prix = value.prix ?? null;
     if(!id || !name || (date && !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) ||
       (prix !== null && (typeof prix !== 'number' || !Number.isFinite(prix) || prix < 0))) throw new Error('Bundle invalide');
-    return {id,name,prix,date};
+    const source = value.source == null ? '' : text(value.source,'source du bundle').trim();
+    return {id,name,prix,date,...(source ? {source} : {})};
   }
   function wishlistTags(item){
     const value = item?.wishlistTags;
@@ -138,7 +139,7 @@
           if(item.contentType && !['game','dlc','upgrade'].includes(item.contentType)) throw new Error('Type de contenu invalide');
           if(item.currency && !['EUR','JPY','USD','GBP'].includes(item.currency)) throw new Error('Devise invalide');
           if(['dlc','upgrade'].includes(item.contentType) && !isDigital(item)) throw new Error('Un contenu additionnel doit être numérique');
-          if(isDigital(item) && value.purchaseBundle != null){
+          if(value.purchaseBundle != null){
             const bundle = normalizePurchaseBundle(value.purchaseBundle);
             if(bundles.has(bundle.id) && JSON.stringify(bundles.get(bundle.id)) !== JSON.stringify(bundle)){
               throw new Error('Informations incohérentes pour le bundle '+bundle.name);

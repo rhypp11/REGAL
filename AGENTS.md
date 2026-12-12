@@ -77,3 +77,7 @@ Ces repères décrivent les choix actuels ; une nouvelle instruction explicite d
 - Adapter les tests au risque : pas de nouveau test pour une simple modification documentaire ; ajouter une régression utile pour un bug de données ou de comportement.
 - Lire le workflow pour les commandes et versions exactes. Ne pas prétendre avoir exécuté un test indisponible ; préciser les vérifications effectuées et celles prises en charge par la CI.
 
+
+Pour la Collection, utiliser la largeur disponible sur les écrans 16:9. Afficher les logos configurés et les noms de plateformes en couleur neutre. Réserver l’aplat exact de la plateforme au bandeau principal et à son rappel figé. Les statistiques sont repliées par défaut et la commande du bandeau mémorise leur visibilité localement.
+
+Pour la Collection, la référence d’architecture est `.github/design/collection/architecture.html`. Utiliser les tokens neutres de `DESIGN_SYSTEM.md` et trois zones indépendantes à partir de 1 280 px. La fiche est contextuelle et libère son espace à la fermeture. Les anciennes règles de modal desktop et de défilement commun sont historiques.

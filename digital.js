@@ -110,11 +110,20 @@ function collectionCardsForFilters(search = ''){
     });
   }
   const platform = window.RGLGallery?.active ? state.platform : null;
-  return JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!types.length&&!kinds.length,platform)
-    .map(game => ({...game,plateforme:collectionDisplayPlatform(game)}));
+  const cards = JTDData.collectionCards(source.filter(game=>matchesCollectionStatus(game) && matchesCollectionVersion(game)),state.media || 'physical',null,search,!window.RGLGallery?.active&&!types.length&&!kinds.length,platform);
+  const projected = cards.map(game=>({...game,plateforme:collectionDisplayPlatform(game)}));
+  if(!window.RGLGallery?.active || types.length || kinds.length) return projected;
+  const visible = new Set(projected.filter(game=>!JTDData.isAddon(game) && (!platform || game.plateforme===platform)).map(game=>game.id));
+  return projected.filter(game=>{
+    if(!JTDData.isAddon(game) || !visible.has(game.parentId)) return true;
+    const parent=GAMES.find(item=>item.id===game.parentId);
+    if(!JTDData.canAttachContent(game,parent)) return true;
+    return game.contentType==='upgrade' && !JTDData.isDigital(parent) && JTDData.importPlatform(game.plateforme)!==JTDData.importPlatform(parent.plateforme);
+  });
 }
 function collectionDisplayPlatform(game){
-  return window.RGLGallery?.active ? game.plateforme : JTDData.effectivePlatform(game,GAMES);
+  if(window.RGLGallery?.active && (!JTDData.isDigital(game) || JTDData.isAddon(game))) return game.plateforme;
+  return JTDData.effectivePlatform(game,GAMES);
 }
 function contentKind(game){ return game?.contentType === 'upgrade' ? 'Mise à niveau' : 'DLC'; }
 function contentIcon(game){ return MEDIA_ICONS[game?.contentType === 'upgrade' ? 'upgrade' : 'dlc']; }
@@ -304,7 +313,8 @@ function updateDigitalFields(){
     const title = document.getElementById('modal-title');
     title.textContent = editingId ? document.getElementById('f-nom').value : dlc ? (upgrade?'Ajouter une mise à niveau':'Ajouter un DLC') : 'Ajouter un jeu';
   }
-  document.getElementById('f-edition-options').classList.toggle('hidden',digital);
+  document.getElementById('f-edition-options').classList.toggle('hidden',digital && (!window.RGL_GALLERY_ENABLED || dlc));
+  document.querySelector('label[for="f-collector"]').classList.toggle('hidden',digital);
   document.getElementById('f-digital-fields').classList.toggle('hidden',!dlc);
   document.getElementById('f-source-field').classList.toggle('hidden',digital);
   updateBundleVisibility(digital);
@@ -315,12 +325,15 @@ function findBundleGames(id){
   return GAMES.filter(game=>game.purchaseBundle?.id === id);
 }
 function updateBundleVisibility(digital = document.getElementById('f-media').value === 'digital'){
-  const bundled = digital && document.getElementById('f-purchase-mode').value === 'bundle';
-  document.getElementById('f-purchase-mode-field').classList.toggle('hidden',!digital);
+  const supportsBundles = digital || (window.RGL_GALLERY_ENABLED && editingCollection === 'games' && !convertingArrivalId);
+  const bundled = supportsBundles && document.getElementById('f-purchase-mode').value === 'bundle';
+  document.getElementById('f-purchase-mode-field').classList.toggle('hidden',!supportsBundles);
   document.getElementById('f-bundle-fields').classList.toggle('hidden',!bundled);
   document.getElementById('f-individual-fields').classList.toggle('hidden',bundled);
+  document.getElementById('f-source-field').classList.toggle('hidden',digital || bundled);
 }
 let newBundleDraft;
+let stagedBundleItems=[];
 function bundleCreationActive(){
   return document.getElementById('f-bundle-creating').value === 'yes';
 }
@@ -334,10 +347,12 @@ function startBundleCreation(){
     name:'',
     price:document.getElementById('f-prix').value,
     date:document.getElementById('f-date').value,
+    source:document.getElementById('f-source').value,
     partialDate:document.getElementById('f-partial-date').value
   };
   setBundleCreation(true);
   fillBundleFields();
+  renderStagedBundleItems();
 }
 function fillBundleFields(){
   const selected = document.getElementById('f-bundle-select').value;
@@ -346,13 +361,15 @@ function fillBundleFields(){
   const price = document.getElementById('f-bundle-price');
   const name = document.getElementById('f-bundle-name');
   const date = document.getElementById('f-bundle-date');
+  const source = document.getElementById('f-bundle-source');
   const locked = !!bundle && !games.some(game=>game.id === editingId);
   const draft = bundleCreationActive() ? newBundleDraft : null;
   document.getElementById('f-bundle-details').classList.toggle('hidden',!bundle && !draft);
   name.value = draft?.name ?? bundle?.name ?? '';
   price.value = draft?.price ?? (bundle?.prix != null ? bundle.prix.toFixed(2).replace('.',',') : '');
   date.value = draft?.date ?? bundle?.date ?? '';
-  for(const field of [name,price,date]) field.readOnly = locked;
+  source.value = draft?.source ?? bundle?.source ?? '';
+  for(const field of [name,price,date,source]) field.readOnly = locked;
   const members = document.getElementById('f-bundle-members');
   const otherGames = games.filter(game=>game.id !== editingId);
   members.textContent = otherGames.map(game=>game.nom).join(' · ');
@@ -360,6 +377,7 @@ function fillBundleFields(){
 }
 function openBundleFields(game){
   newBundleDraft = null;
+  stagedBundleItems=[];
   setBundleCreation(false);
   const select = document.getElementById('f-bundle-select');
   const bundles = new Map(GAMES.filter(item=>item.purchaseBundle).map(item=>[item.purchaseBundle.id,item.purchaseBundle]));
@@ -369,6 +387,26 @@ function openBundleFields(game){
   select.value = game?.purchaseBundle?.id || '';
   document.getElementById('f-purchase-mode').value = game?.purchaseBundle ? 'bundle' : 'individual';
   fillBundleFields();
+  renderStagedBundleItems();
+}
+function renderStagedBundleItems(){
+  const visible=window.RGL_GALLERY_ENABLED && bundleCreationActive() && !editingId && !convertingArrivalId && !document.getElementById('modal-overlay').dataset.galleryEditor;
+  const list=document.getElementById('f-bundle-staged');
+  document.getElementById('f-bundle-stage').classList.toggle('hidden',!visible);
+  list.classList.toggle('hidden',!visible || !stagedBundleItems.length);
+  list.replaceChildren();
+  stagedBundleItems.forEach((item,index)=>{
+    const row=document.createElement('li');
+    row.textContent=item.nom+' · '+item.plateforme+' ';
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='btn btn-ghost';
+    remove.textContent='Retirer';
+    remove.setAttribute('aria-label','Retirer '+item.nom);
+    remove.onclick=()=>{stagedBundleItems.splice(index,1);renderStagedBundleItems();};
+    row.append(remove);
+    list.append(row);
+  });
 }
 function readBundleFields(){
   if(document.getElementById('f-purchase-mode').value !== 'bundle') return null;
@@ -379,9 +417,11 @@ function readBundleFields(){
   if(existing && !games.some(game=>game.id === editingId)) return existing;
   const name = document.getElementById('f-bundle-name').value.trim();
   if(!name) throw {field:'f-bundle-name',message:'Indique le nom du bundle.'};
+  const source = document.getElementById('f-bundle-source').value.trim();
   return {
     id:id || crypto.randomUUID(),
     name,
+    ...(source ? {source} : {}),
     prix:readEuroPrice('f-bundle-price'),
     date:document.getElementById('f-bundle-date').value || (existing?.date?.length < 10 ? existing.date : !id && newBundleDraft?.partialDate || null)
   };
@@ -417,10 +457,11 @@ function readDigitalFields(){
   if(parentId && !JTDData.canAttachContent({id:editingId,format:'Numérique',contentType:kind,plateforme:document.getElementById('f-plateforme').value},parent)){
     throw {field:'f-parent-search',message:'Choisis un jeu sur la même plateforme, ou un jeu Switch pour sa mise à niveau Switch 2.'};
   }
-  return {format:'Numérique',contentType:dlc?kind:'game',parentId,collector:false,japanese:false,...(kind==='upgrade'?{status:null}:{})};
+  return {format:'Numérique',contentType:dlc?kind:'game',parentId,collector:false,japanese:!!window.RGL_GALLERY_ENABLED && !dlc && document.getElementById('f-japanese').checked,...(kind==='upgrade'?{status:null}:{})};
 }
 function readPurchaseFields(digital){
-  const purchaseBundle = digital ? readBundleFields() : null;
+  const supportsBundles = digital || (window.RGL_GALLERY_ENABLED && editingCollection === 'games' && !convertingArrivalId);
+  const purchaseBundle = supportsBundles ? readBundleFields() : null;
   const date = document.getElementById('f-date').value || document.getElementById('f-partial-date').value || null;
   let prix;
   try {
@@ -436,7 +477,8 @@ function readPurchaseFields(digital){
     prix,
     date,
     source:document.getElementById('f-source').value.trim() || null,
-    ...(digital ? {purchaseBundle,currency:null,japaneseAccount:false,bundle:false} : {})
+    ...(supportsBundles ? {purchaseBundle} : {}),
+    ...(digital ? {currency:null,japaneseAccount:false,bundle:false} : {})
   };
 }
 function updateBundleMember(game,bundle){
@@ -661,10 +703,11 @@ function initDigitalControls(){
     setBundleCreation(false);
     fillBundleFields();
   });
+  document.getElementById('f-bundle-stage').addEventListener('click',()=>saveModal({stageBundle:true}));
   document.getElementById('f-bundle-add').addEventListener('click',()=>{
     if(!bundleCreationActive()) startBundleCreation();
   });
-  for(const [id,key] of [['name','name'],['price','price'],['date','date']]){
+  for(const [id,key] of [['name','name'],['price','price'],['date','date'],['source','source']]){
     document.getElementById('f-bundle-'+id).addEventListener('input',event=>{
       if(!bundleCreationActive()) return;
       newBundleDraft[key] = event.target.value;
