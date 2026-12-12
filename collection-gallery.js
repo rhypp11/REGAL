@@ -239,7 +239,7 @@ function collectionGameVersions(game){
     editCollectionSheet({identity:'f-nom',addon:'f-nom',purchase:'f-nom',link:'f-parent-enabled'}[scope]);
   }
   function addEdition(game){
-    openModal(null,'games',{kind:'game',platform:game.plateforme});
+    openModal(null,'games',{kind:'game',platform:game.plateforme,editionOf:game.id});
     byId('f-nom').value = game.nom;
     byId('f-image').value = game.image || '';
     byId('f-image-fit').value = game.imageFit || 'contain';
@@ -725,7 +725,7 @@ function collectionGameVersions(game){
   }
   window.RGLGallery={active:true,render:renderGallery,sheet:renderSheet,clearSheet,
     backFromSheet,resetSheetNavigation(){sheetTrail.length=0;},
-    edit,addonEditLabel,resetEditor,returnFromEditor,saveEditor,
+    edit,addonEditLabel,resetEditor,returnFromEditor,saveEditor,editingEdition:()=>editor?.scope==='edition',
     refreshCompletion(){
       const game=sheetGame();
       if(!game || !overlay.classList.contains('gallery-sheet')) return;

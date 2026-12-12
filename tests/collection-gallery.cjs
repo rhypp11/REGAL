@@ -78,7 +78,7 @@ const server=createSandboxServer({journal:false,gallery:true});
           spacer.id='collection-scroll-test';
           spacer.style.height='1600px';
           document.querySelector('#page-collection .main').append(spacer);
-          window.scrollTo(0,800);
+          document.querySelector('#page-collection .main').scrollTop=800;
         });
         const sticky=page.locator('#collection-scroll-context');
         await sticky.waitFor({state:'visible'});
@@ -88,11 +88,11 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await sticky.locator('.platform-banner-logo').getAttribute('src'),await platformBanner.locator('.platform-banner-logo').getAttribute('src'));
         await page.evaluate(()=>{
           document.getElementById('collection-scroll-test').remove();
-          window.scrollTo(0,0);
+          document.querySelector('#page-collection .main').scrollTop=0;
           applyNavigation({page:'collection',media:'all'});
         });
         const flow=await sidebar.evaluate(el=>[getComputedStyle(el).position,getComputedStyle(el).overflowY]);
-        assert.deepEqual(flow,['static','visible'],'Desktop filters share the page scroll');
+        assert.deepEqual(flow,['static','auto'],'Desktop filters have an independent scroll area');
         const platformNames=()=>sidebar.locator('.plat-name').allTextContents();
         const originalPlatformNames=await platformNames();
         await sidebar.getByRole('button',{name:'Numérique',exact:true}).click();
@@ -192,6 +192,18 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Collection'}).click();
       }
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
+      if(width===1440){
+        const pane=page.locator('#collection-detail-pane');
+        assert.equal(await pane.isVisible(),true);
+        assert.equal(await pane.locator('#modal-overlay').getAttribute('role'),'region');
+        assert.equal(await sidebar.evaluate(el=>el.inert),false);
+        assert.equal(await page.locator('#page-collection .main').evaluate(el=>el.inert),false);
+        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),false);
+        await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').click();
+        assert.equal(await page.evaluate(()=>editingId),'ps4');
+        await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
+        assert.equal(await page.evaluate(()=>editingId),'switch');
+      }
       const banner=page.locator('#f-identity-summary .game-art-image');
       assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
       const frame=page.locator('#f-identity-summary .identity-thumb');
@@ -371,7 +383,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         const icon=await iconField.boundingBox();
         const banner=await bannerField.boundingBox();
-        assert.ok(icon.x>=banner.x+banner.width,'Both artwork inputs fit next to each other');
+        assert.ok(icon.x>=banner.x+banner.width-1 || icon.y>=banner.y+banner.height-1,'Artwork inputs fit in the detail pane');
       }
       const artwork=await page.evaluate(()=>[new URL('preview-assets/garden.svg',location.href).href,new URL('preview-assets/lighthouse.svg',location.href).href]);
       await iconField.fill(artwork[0]);

@@ -1096,11 +1096,11 @@ function updateCollectionScrollContext(){
   const banner = document.getElementById('platform-banner');
   const nav = document.querySelector('.topnav').getBoundingClientRect();
   const heading = banner.getBoundingClientRect();
-  const top = Math.max(0, nav.bottom);
+  const main = document.querySelector('#page-collection .main').getBoundingClientRect();
+  const top = Math.max(0, nav.bottom, window.RGLGallery?.active && collectionDesktopPane.matches ? main.top : 0);
   const show = heading.bottom <= top;
   context.classList.toggle('hidden', !show);
   if(!show) return;
-  const main = document.querySelector('#page-collection .main').getBoundingClientRect();
   context.style.top = top + 'px';
   context.style.left = main.left + 'px';
   context.style.width = main.width + 'px';
@@ -1385,7 +1385,7 @@ function renderCard(g, options = {}){
       banner.appendChild(control);
     }
   }
-  const onOpen = options.onOpen || (() => openModal(g.id));
+  const onOpen = options.onOpen || (() => openCollectionCard(g.id));
   card.addEventListener('click', onOpen);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', g.nom);
@@ -1950,9 +1950,51 @@ function withBoardEditorChanges(id, prefix, action, transfer = false){
   );
 }
 
+const collectionDesktopPane=matchMedia('(min-width:1280px)');
+function syncCollectionDetailLayout(eligible){
+  const overlay=document.getElementById('modal-overlay');
+  const pane=document.getElementById('collection-detail-pane');
+  const docked=eligible && collectionDesktopPane.matches && window.RGLGallery?.active && navigationPage==='collection';
+  const wasDocked=overlay.classList.contains('collection-detail-docked');
+  if(wasDocked!==!!docked){
+    const wasOpen=!overlay.classList.contains('hidden');
+    if(wasOpen && !wasDocked) window.JTDDialogs.close('modal-overlay');
+    if(docked) pane.append(overlay);
+    else document.getElementById('collection-detail-home').after(overlay);
+    overlay.classList.toggle('collection-detail-docked',!!docked);
+    overlay.setAttribute('role',docked?'region':'dialog');
+    if(docked) overlay.removeAttribute('aria-modal');
+    else overlay.setAttribute('aria-modal','true');
+    pane.hidden=!docked;
+    if(wasOpen){
+      if(docked) overlay.classList.remove('hidden');
+      else window.JTDDialogs.open('modal-overlay',{onDismiss:()=>withBoardEditorChanges('modal-overlay','f',dismissCollectionEditor)});
+    }
+    requestCollectionContextUpdate();
+  }
+  return !!docked;
+}
+collectionDesktopPane.addEventListener('change',()=>{
+  const overlay=document.getElementById('modal-overlay');
+  if(!overlay.classList.contains('hidden')) syncCollectionDetailLayout(editingCollection==='games' && !!(editingId || window.RGLGallery?.editingEdition?.()));
+});
+function openCollectionCard(id){
+  const overlay=document.getElementById('modal-overlay');
+  const open=()=>{
+    window.RGLGallery?.resetSheetNavigation();
+    openModal(id);
+  };
+  if(overlay.classList.contains('collection-detail-docked') && !overlay.classList.contains('game-sheet-viewing')){
+    withBoardEditorChanges('modal-overlay','f',open);
+  }else open();
+}
 function openBoardEditor(id, prefix, close){
   boardEditorSnapshots.set(id, boardEditorSnapshot(id, prefix));
-  window.JTDDialogs.open(id, {onDismiss:() => withBoardEditorChanges(id, prefix, close)});
+  if(id==='modal-overlay' && document.getElementById(id).classList.contains('collection-detail-docked')){
+    const overlay=document.getElementById(id);
+    overlay.classList.remove('hidden');
+    overlay.querySelector('#modal-title').focus({preventScroll:true});
+  }else window.JTDDialogs.open(id, {onDismiss:() => withBoardEditorChanges(id, prefix, close)});
   if(prefix === 'f') document.querySelector('#modal-overlay .collection-sheet-body').scrollTop = 0;
 }
 
@@ -1973,6 +2015,8 @@ function openModal(id, collection = 'games', content = null){
   editingId = id || null;
   if(editingId && !items.some(game => game.id === editingId)) return;
   convertingArrivalId = null; // ouverture normale (pas une bascule depuis les arrivages)
+  const keepDock=content?.editionOf && document.getElementById('modal-overlay').classList.contains('collection-detail-docked');
+  syncCollectionDetailLayout(editingCollection==='games' && !!(editingId || keepDock));
 
   const title = document.getElementById('modal-title');
   const deleteBtn = document.getElementById('delete-btn');
@@ -2034,7 +2078,10 @@ function closeModal(){
   document.getElementById('receipt-status-note').classList.add('hidden');
   document.getElementById('modal-overlay').classList.remove('collection-quick-add');
   document.getElementById('save-btn').textContent = 'Enregistrer';
+  const wasDocked=document.getElementById('modal-overlay').classList.contains('collection-detail-docked');
+  const previousId=editingId;
   window.JTDDialogs.close('modal-overlay');
+  syncCollectionDetailLayout(false);
   setGameSheetViewing(false);
   document.getElementById('modal-overlay').classList.remove('cemetery-game-editor');
   editingId = null;
@@ -2042,6 +2089,10 @@ function closeModal(){
   convertingArrivalId = null; // annuler = l'arrivage reste où il était
   document.getElementById('f-content-details').replaceChildren();
   renderGameSheetStatus(null);
+  if(wasDocked){
+    const card=[...document.querySelectorAll('#grid .card')].find(item=>item.dataset.dialogTrigger==='game:'+previousId);
+    (card?.querySelector('.card-open-control') || document.getElementById('search-input')).focus({preventScroll:true});
+  }
 }
 
 function updateImagePreview(){
@@ -3585,6 +3636,10 @@ function placeJournalControls(){
 journalMobileControls.addEventListener('change',placeJournalControls);
 
 function goToPage(page, push = true){
+  if(page!=='collection' && document.getElementById('modal-overlay').classList.contains('collection-detail-docked')){
+    withBoardEditorChanges('modal-overlay','f',()=>{closeModal();goToPage(page,push);});
+    return;
+  }
   const wasRestoring = restoringNavigation;
   // Save the old entry before creating the next one, including current filters.
   persistNavigation();

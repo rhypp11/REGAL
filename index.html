@@ -4,26 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_12.12.26-1">
+<meta name="regal-version" content="3_12.12.26-2">
 <meta name="regal-pull-request" content="144">
-<meta name="regal-build" content="0301a1375378f03a8c2476a9">
+<meta name="regal-build" content="69c0bb4b5aa010b73b20d3c9">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#14282D">
+<meta name="theme-color" content="#262626">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RGL">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=design-system-v1-surfaces">
+<link rel="stylesheet" href="styles.css?v=collection-panel-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
 <link rel="stylesheet" href="home-boards-v2.css?v=artwork-ux-1">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=design-system-v1-surfaces">
 <link rel="stylesheet" href="regal.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="collection-gallery.css?v=collection-detail-2">
+<link rel="stylesheet" href="collection-gallery.css?v=collection-panel-1">
 <link rel="stylesheet" href="game-sheet.css?v=design-system-v1">
 <link rel="stylesheet" href="collection.css?v=global-add-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
@@ -511,9 +511,11 @@
     </div>
     <div class="grid" id="grid"></div>
   </main>
+  <aside id="collection-detail-pane" aria-label="Fiche Collection" hidden></aside>
 </div>
 </div>
 
+<div id="collection-detail-home" hidden></div>
 <div class="modal-overlay sheet-dialog hidden" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <header class="gallery-sheet-header">
@@ -918,7 +920,7 @@
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=collection-detail-2"></script>
+<script src="app.js?v=collection-panel-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
@@ -930,7 +932,7 @@
 <script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=collection-detail-2"></script>
+<script src="collection-gallery.js?v=collection-panel-1"></script>
 <script src="rgl-home.js?v=artwork-ux-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>

@@ -1,13 +1,12 @@
 # ReGaL — Design System v1.0
 
 ## Identité
-Sombre, bleu pétrole, sobre et dense. Le contenu prime sur les effets.
-Fond principal #0B1215, surface des cartes et panneaux #14282D, surface au survol #1C383F.
-Texte principal #F0F1C7, secondaire #AECDC7, atténué #6F9C97.
+Base neutre sombre. Fond #121212, filtres #1E1E1E, composants #262626, panneau droit #292929 et survol #363636. Texte principal #F5F5F5 et secondaire #AAAAAA.
+Accents pétrole #0B1215 pour l’identité, #14282D pour les actions secondaires et #1C383F pour la sélection.
 Cyan #00ACC1 : navigation, sélection, focus et liens.
 Vert #00C853 : action principale et succès. Texte sombre sur les accents pleins.
 Or #FFD740 : collector et distinctions. Danger #FF6B6B, avertissement #FFAB40.
-Bordure rgba(111,156,151,.25). Dégradé cyan-vert réservé à l'identité.
+Bordures discrètes neutres. Dégradé cyan-vert réservé à l'identité.
 Préserver les couleurs sémantiques nécessaires à la distinction des statuts.
 Centraliser dans styles.css et ui-foundations.css. Pas de nouvelle couche de thème concurrente.
 
@@ -28,9 +27,9 @@ Fiches mobile plein écran, sans contenu arrière visible ; respecter les safe a
 
 ## Collection — décisions de conception validées
 
-Les [maquettes HTML](.github/design/collection/maquettes.html) font référence pour la composition, la hiérarchie, les proportions et les états desktop et mobile. La [spécification Collection](.github/design/collection/SPECIFICATION.md) décrit les règles métier, les parcours et les décisions encore ouvertes. Le rendu de ReGaL utilise les illustrations et les icônes de plateforme du produit.
+La [référence HTML actuelle](.github/design/collection/architecture.html) fixe l’architecture et la palette. Les [maquettes historiques](.github/design/collection/maquettes.html) restent la référence de composition interne des fiches. La [spécification Collection](.github/design/collection/SPECIFICATION.md) décrit les règles métier, les parcours et les décisions encore ouvertes. Le rendu de ReGaL utilise les illustrations et les icônes de plateforme du produit.
 
-La galerie suit la composition de la maquette : titre et action Ajouter, statistiques compactes, puis un volet de filtres et une zone de résultats contenant le bandeau, la recherche, le tri, les filtres actifs et les cartes. La galerie exploite la largeur disponible sur ordinateur et comporte deux colonnes par défaut sur mobile. Les quatre statistiques ont chacune un pictogramme. Les statistiques sont repliées par défaut. La commande dans le bandeau plateforme mémorise le choix localement. Le volet commence par le sélecteur Tout / Physique / Numérique, puis présente les plateformes, la nature des fiches, les possessions et les états. Plusieurs natures peuvent être sélectionnées ensemble. Un filtre de possession s’applique à la fiche du jeu, y compris si le contenu est rattaché à une autre édition de cette fiche. Sur ordinateur, le volet suit le défilement de la page. Sur mobile, le tiroir peut défiler séparément si nécessaire. Les filtres actifs ont le même repère visuel et les pictogrammes de plateforme d’origine accompagnent leur libellé. Le bandeau d’une plateforme et son rappel figé utilisent exactement le même aplat et la même couleur de texte. Les filtres distinguent la nature de la fiche du support et des attributs des possessions. Le dossier détaille les fiches jeu, DLC et mise à niveau, le formulaire adaptatif et les bundles universels.
+La galerie suit la composition de la maquette : titre et action Ajouter, statistiques compactes, puis un volet de filtres et une zone de résultats contenant le bandeau, la recherche, le tri, les filtres actifs et les cartes. La galerie exploite la largeur disponible sur ordinateur et comporte deux colonnes par défaut sur mobile. Les quatre statistiques ont chacune un pictogramme. Les statistiques sont repliées par défaut. La commande dans le bandeau plateforme mémorise le choix localement. Le volet commence par le sélecteur Tout / Physique / Numérique, puis présente les plateformes, la nature des fiches, les possessions et les états. Plusieurs natures peuvent être sélectionnées ensemble. Un filtre de possession s’applique à la fiche du jeu, y compris si le contenu est rattaché à une autre édition de cette fiche. À partir de 1 280 px, le volet de filtres, la galerie et la fiche sélectionnée défilent indépendamment sous la navigation. La galerie reprend l’espace du panneau après fermeture. De 821 à 1 279 px, la fiche s’ouvre en dialogue centré et les filtres occupent une colonne permanente. Jusqu’à 820 px, la fiche est plein écran et les filtres sont dans un tiroir. Les filtres actifs ont le même repère visuel et les pictogrammes de plateforme d’origine accompagnent leur libellé. Le bandeau d’une plateforme et son rappel figé utilisent exactement le même aplat et la même couleur de texte. Les filtres distinguent la nature de la fiche du support et des attributs des possessions. Le dossier détaille les fiches jeu, DLC et mise à niveau, le formulaire adaptatif et les bundles universels.
 
 ### Structure de la Collection
 
