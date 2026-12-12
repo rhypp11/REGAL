@@ -838,7 +838,7 @@ function setStatus(id, statusKey){
   if(!g || !isPlayablePurchase(g)) return;
   if(window.getLinkedJournalCompletion?.(id)) return;
   const ids = new Set((window.RGLGallery?.active ? collectionGameVersions(g) : [g]).map(game=>game.id));
-  const matches = game => ids.has(game.id);
+  const matches = game => ids.has(game.id) && !window.getLinkedJournalCompletion?.(game.id);
   const previousStatuses = new Map(GAMES.filter(matches).map(game => [game.id,game.status]));
   const nextStatus = (getEffectiveStatus(g) === statusKey) ? null : statusKey;
   const generation = window.JTDAccountGeneration;
@@ -856,7 +856,7 @@ function setStatus(id, statusKey){
     if(generation !== window.JTDAccountGeneration) return;
     const current = GAMES.find(game => game.id === id);
     if(!current || current.status !== nextStatus) return;
-    if(!commitCollection(GAMES.map(game => previousStatuses.has(game.id) && game.status === nextStatus ? {...game,status:previousStatuses.get(game.id)} : game))) return;
+    if(!commitCollection(GAMES.map(game => previousStatuses.has(game.id) && matches(game) && game.status === nextStatus ? {...game,status:previousStatuses.get(game.id)} : game))) return;
     render();
     window.RGLGallery?.refreshCompletion();
     const card = [...document.querySelectorAll('#grid .card')].find(card => card.dataset.dialogTrigger === 'game:'+id);

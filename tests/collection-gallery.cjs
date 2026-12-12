@@ -276,7 +276,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('#f-sheet-status summary').click();
       const abandoned=page.locator('#f-sheet-status').getByRole('button',{name:'Abandonné',exact:true});
       const completed=page.locator('#f-sheet-status').getByRole('button',{name:'Terminé',exact:true});
-      assert.notEqual(await abandoned.evaluate(el=>getComputedStyle(el).color),await completed.evaluate(el=>getComputedStyle(el).color));
+      assert.notEqual(await abandoned.locator('.gallery-status-symbol').evaluate(el=>getComputedStyle(el).color),await completed.locator('.gallery-status-symbol').evaluate(el=>getComputedStyle(el).color));
       await abandoned.click();
       assert.equal(await page.locator('#f-sheet-status summary').innerText(),'Abandonné');
       assert.equal(await page.evaluate(()=>GAMES.filter(item=>item.gameGroup && item.plateforme==='Switch').every(item=>item.status==='abandonne') && GAMES.find(item=>item.id==='ps4').status==='a_jouer'),true);
@@ -544,5 +544,87 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.deepEqual(errors,[]);
       await context.close();
     }
+    const journalServer=createSandboxServer({journal:true,gallery:true});
+    await new Promise(resolve=>journalServer.listen(0,'127.0.0.1',resolve));
+    try{
+      for(const width of [390,1440]){
+        const context=await sandboxContext(browser,{viewport:{width,height:900}});
+        const page=await context.newPage();
+        await page.goto('http://127.0.0.1:'+journalServer.address().port+'/#collection');
+        await page.locator('#app-shell').waitFor({state:'visible'});
+        await page.evaluate(()=>{
+          const game={id:'linked-game',nom:'Jeu lié',plateforme:'Switch',format:'Physique',status:'a_jouer',gameGroup:'links'};
+          applyRestoredData(JTDData.normalizeData({games:[
+            game,{...game,id:'free-copy',format:'Numérique'},
+            {...game,id:'free-game',gameGroup:null,nom:'Jeu libre'},
+            {...game,id:'linked-dlc',gameGroup:null,parentId:game.id,nom:'Extension liée',format:'Numérique',contentType:'dlc'},
+            {...game,id:'upgrade',gameGroup:null,parentId:game.id,nom:'Mise à niveau',plateforme:'Switch 2',format:'Numérique',contentType:'upgrade'}
+          ],journal:[{regalJournal:2,entries:[
+            {id:'old',group:'completed',collectionId:game.id,name:'Jeu lié',date:'2025-01-01',completion:'finished',comment:'Ancienne entrée'},
+            {id:'right',group:'completed',collectionId:game.id,name:'Jeu lié',date:'2026-01-01',completion:'finished',comment:'Entrée de progression attendue'},
+            {id:'dlc',group:'completed',collectionId:'linked-dlc',name:'Extension liée',date:'2026-02-01',completion:'finished'},
+            {id:'playing',group:'playing',collectionId:'free-game',name:'Jeu libre'}
+          ]}]}));
+          applyNavigation({page:'collection',media:'all'});
+        });
+        const open=id=>page.locator('[data-dialog-trigger="game:'+id+'"] .card-open-control').click();
+        const head=page.locator('#modal-overlay .gallery-sheet-header');
+        const assertSurface=async()=>{
+          for(const node of [head,page.locator('#modal-overlay > .modal'),...(width===390?[page.locator('#modal-overlay')]:[])]){
+            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
+          }
+        };
+        const status=page.locator('#f-sheet-status');
+        const sidebar=page.locator('#collection-sidebar');
+        if(width===390) await page.locator('#global-filter-toggle').click();
+        await sidebar.getByRole('button',{name:'Switch',exact:false}).first().click();
+        const gamesFilter=sidebar.getByRole('button',{name:'Jeux',exact:true});
+        await gamesFilter.click();
+        for(const row of await sidebar.locator('.plat-item[aria-pressed="true"],.toggle-chip[aria-pressed="true"]').all()){
+          assert.deepEqual(await row.evaluate(el=>{
+            const marker=getComputedStyle(el,'::before');
+            return [getComputedStyle(el).boxShadow,marker.borderRadius,marker.width];
+          }),['none','0px','2px']);
+        }
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-filter-'+width+'.png')});
+        await gamesFilter.click();
+        if(width===390) await page.getByRole('button',{name:'Fermer les filtres'}).click();
+        await open('free-game');
+        await assertSurface();
+        assert.equal(await status.getByRole('button',{name:'Journal'}).count(),0);
+        const icon=status.locator('.detail-progress-icon');
+        const original=await icon.innerHTML();
+        await status.locator('summary').click();
+        await status.getByRole('button',{name:'Abandonné',exact:true}).hover();
+        assert.equal(await icon.innerHTML(),original);
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-progression-libre-'+width+'.png')});
+        await status.getByRole('button',{name:'Abandonné',exact:true}).click();
+        assert.notEqual(await icon.innerHTML(),original);
+        await page.locator('#gallery-sheet-back').click();
+        await page.evaluate(()=>{setStatus('linked-game','multi');setStatus('linked-dlc','multi');setStatus('free-copy','multi');});
+        assert.deepEqual(await page.evaluate(()=>['linked-game','linked-dlc','free-copy'].map(id=>GAMES.find(g=>g.id===id).status)),['a_jouer','a_jouer','multi']);
+        await page.reload();
+        await page.locator('#app-shell').waitFor({state:'visible'});
+        assert.equal(await page.evaluate(()=>GAMES.find(g=>g.id==='free-game').status),'abandonne');
+        await open('linked-game');
+        await assertSurface();
+        assert.equal(await status.locator('summary').count(),0);
+        assert.equal(await status.locator('.detail-progress-status').innerText(),'Terminé');
+        const addon=page.locator('.detail-content-block').filter({hasText:'Extension liée'});
+        assert.equal(await addon.locator('.gallery-completion-menu').count(),0);
+        await addon.getByRole('button',{name:'Voir Extension liée',exact:true}).click();
+        await assertSurface();
+        assert.equal(await status.getByRole('button',{name:'Journal'}).isVisible(),true);
+        await page.locator('#gallery-sheet-back').click();
+        await page.getByRole('button',{name:'Voir Mise à niveau',exact:true}).click();
+        await assertSurface();
+        assert.equal(await status.locator('.gallery-completion-row').count(),0);
+        await page.locator('#gallery-sheet-back').click();
+        await page.screenshot({path:path.join(os.tmpdir(),'regal-progression-liee-'+width+'.png')});
+        await status.getByRole('button',{name:'Journal'}).click();
+        assert.match(await page.locator('#journal-dialog-body').innerText(),/Entrée de progression attendue/);
+        await context.close();
+      }
+    }finally{journalServer.close();}
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

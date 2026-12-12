@@ -648,7 +648,7 @@ function collectionGameVersions(game){
         const block=document.createElement('div');
         block.className='detail-content-block';
         block.append(purchaseRow(child,canonical,{content:true}));
-        if(JTDData.isDLC(child)) block.append(progressionRow(child,'Progression du DLC',false));
+        if(JTDData.isDLC(child)) block.append(progressionRow(child,'Progression du DLC'));
         extras.append(block);
       }
       addPurchaseSummary(copies,children);
@@ -659,20 +659,27 @@ function collectionGameVersions(game){
     overlay.classList.add('gallery-sheet-purchases-visible');
     renderCompletion(game);
   }
-  function progressionRow(game,label,includeJournal=true){
+  function progressionRow(game,label){
     const row=document.createElement('div');
     row.className='gallery-completion-row';
     row.dataset.completionId=game.id;
     const status=STATUS_OPTIONS.find(option=>option.key===getEffectiveStatus(game));
     row.innerHTML='<span class="detail-progress-icon" aria-hidden="true">'+(status?.icon || ICON_STATUS_TODO)+
       '</span><span class="detail-progress-copy"><span class="detail-progress-label">'+label+'</span></span>';
-    row.querySelector('.detail-progress-copy').append(completionMenu(game));
-    if(includeJournal && JOURNAL_ENABLED){
-      const linked=window.getLinkedJournalCompletion?.(game.id);
+    const linked=window.getLinkedJournalCompletion?.(game.id);
+    const copy=row.querySelector('.detail-progress-copy');
+    if(!linked){
+      copy.append(completionMenu(game));
+      return row;
+    }
+    const current=document.createElement('strong');
+    current.className='detail-progress-status';
+    current.textContent=status?.label || 'Sans statut';
+    copy.append(current);
+    if(JOURNAL_ENABLED){
       const journal=detailButton('Journal',()=>{
         closeModal();
-        if(linked) window.openJournalEntry(linked.id);
-        else goToPage('journal');
+        window.openJournalEntry(linked.id);
       });
       journal.insertAdjacentHTML('beforeend',chevron);
       row.append(journal);
@@ -700,11 +707,10 @@ function collectionGameVersions(game){
       const status=STATUS_OPTIONS[index];
       const icon=document.createElement('span');
       icon.className='gallery-status-symbol';
+      icon.setAttribute('aria-hidden','true');
       icon.innerHTML=status?.icon || '—';
       button.prepend(icon);
       button.style.setProperty('--choice-color',status?.color || 'var(--ui-text-muted)');
-      button.style.setProperty('--choice-bg',status?.bg || 'var(--ui-surface)');
-      button.style.setProperty('--choice-border',status?.border || 'var(--ui-border)');
     });
     const tag=menu.querySelector('summary');
     tag.className='game-sheet-status';
@@ -733,7 +739,7 @@ function collectionGameVersions(game){
       renderCompletion(game);
       for(const row of purchaseSection.querySelectorAll('[data-completion-id]')){
         const child=GAMES.find(item=>item.id===row.dataset.completionId);
-        if(child) row.replaceWith(progressionRow(child,'Progression du DLC',false));
+        if(child) row.replaceWith(progressionRow(child,'Progression du DLC'));
       }
     },
     openGrouping(){

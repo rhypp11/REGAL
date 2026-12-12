@@ -129,13 +129,14 @@
 #modal-overlay.gallery-sheet.game-sheet-viewing :is(#gallery-sheet-purchases,#f-sheet-status,.content-purchases) > h3 {
   margin:0 0 var(--ui-space-1); font-family:var(--ui-font-sans); font-size:var(--ui-text-lg); font-weight:700; letter-spacing:-.015em;
 }
-.gallery-completion-menu .sheet-actions-list { gap:4px; }
-#f-sheet-status .gallery-completion-menu .sheet-actions-list button {
-  color:var(--choice-color); background:var(--choice-bg); border:1px solid transparent;
+.gallery-completion-menu .sheet-actions-list { gap:2px; min-width:188px; padding:4px; }
+.gallery-completion-menu .sheet-actions-list button {
+  min-height:36px; gap:8px; border:0; color:var(--ui-text); background:transparent;
 }
-#f-sheet-status .gallery-completion-menu .sheet-actions-list button:is([aria-pressed="true"],:hover,:focus-visible) { border-color:var(--choice-border); }
-#f-sheet-status .gallery-completion-menu .gallery-status-symbol { display:inline-grid; place-items:center; width:18px; }
-#f-sheet-status .gallery-completion-menu .gallery-status-symbol svg { color:inherit; }
+.gallery-completion-menu .sheet-actions-list button:is([aria-pressed="true"],:hover,:focus-visible) { background:var(--ui-surface-raised); }
+.gallery-completion-menu .sheet-actions-list button[aria-pressed="true"]::after { content:'✓' / ''; margin-inline-start:auto; }
+.gallery-completion-menu .gallery-status-symbol { display:inline-grid; place-items:center; width:18px; color:var(--choice-color); }
+.gallery-completion-menu .gallery-status-symbol svg { color:inherit; }
 #gallery-sheet-actions .sheet-actions-list { max-height:min(56dvh,430px); overflow-y:auto; }
 
 .gallery-purchase-edit {
@@ -272,10 +273,13 @@
 .rgl-redesign #collection-sidebar :is(.plat-item,.toggle-chip):hover { background:var(--ui-surface-raised); }
 .rgl-redesign #collection-sidebar :is(.plat-item,.toggle-chip)[aria-pressed="true"] {
   background:var(--ui-surface-raised); color:var(--ui-text);
-  box-shadow:inset 3px 0 var(--ui-accent);
+  position:relative; box-shadow:none;
 }
-.rgl-redesign #collection-sidebar .plat-item[aria-pressed="true"] { box-shadow:inset 3px 0 var(--spine); }
-.rgl-redesign #collection-sidebar .plat-item.active::before { content:none; }
+.rgl-redesign #collection-sidebar :is(.plat-item,.toggle-chip)[aria-pressed="true"]::before {
+  content:''; position:absolute; inset:8px auto 8px 0; width:2px; border-radius:0;
+  background:var(--ui-accent); pointer-events:none;
+}
+.rgl-redesign #collection-sidebar .plat-item[aria-pressed="true"]::before { background:var(--spine); }
 .rgl-redesign #collection-sidebar .plat-item:hover { transform:none; }
 .rgl-redesign #collection-sidebar :is(#content-type-options,#collection-possessions) .toggle-chip > span { font:inherit; color:inherit; }
 .rgl-redesign #collection-sidebar :is(.plat-item,.toggle-chip):focus-visible {
@@ -402,9 +406,12 @@
 
 /* Collection details use the same panels on desktop and in the full-screen mobile sheet. */
 #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body { gap:16px; }
-#modal-overlay.gallery-sheet.game-sheet-viewing > .modal { background:var(--ui-canvas); }
+#modal-overlay.gallery-sheet.game-sheet-viewing > .modal { background:var(--detail-surface); }
 #modal-overlay.gallery-sheet.game-sheet-viewing > .modal > .modal-actions { display:none; }
-#modal-overlay.gallery-sheet.game-sheet-viewing .gallery-sheet-header { background:var(--ui-canvas); }
+#modal-overlay.gallery-sheet.game-sheet-viewing .gallery-sheet-header { background:var(--detail-surface); }
+@media(max-width:820px) {
+  #modal-overlay.gallery-sheet.game-sheet-viewing { background:var(--detail-surface); }
+}
 #modal-overlay.gallery-sheet.game-sheet-viewing :is(#f-quick-hide-fields,#f-content-details:empty) { display:none; }
 #modal-overlay.gallery-sheet.game-sheet-viewing .game-sheet-title { justify-content:flex-start; }
 #modal-overlay.gallery-sheet.game-sheet-viewing .game-sheet-title > svg { display:none; }
@@ -531,7 +538,7 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 #collection-overview-toggle[aria-expanded="true"] { background:color-mix(in srgb,currentColor 14%,transparent); }
 .detail-platform-name { display:inline-flex; align-items:center; gap:5px; color:var(--ui-text-muted); }
 .detail-platform-name img { width:16px; height:16px; object-fit:contain; flex:none; }
-.gallery-sheet .detail-progress-copy summary { font-size:15px; font-weight:700; color:var(--ui-text); }
+.gallery-sheet .detail-progress-copy summary,.detail-progress-status { font-size:15px; font-weight:700; color:var(--ui-text); }
 .gallery-sheet .gallery-completion-row .detail-link { gap:4px; }
 .gallery-sheet .gallery-purchase-edit svg { width:22px; height:22px; }
 .detail-platform-route > :last-child .detail-platform-name { justify-content:flex-end; }
