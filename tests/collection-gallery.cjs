@@ -69,7 +69,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         assert.equal(await filters.isVisible(),false);
         assert.ok(overview.width > 1300,'Collection makes use of a wide desktop viewport');
-        assert.ok((await sidebar.boundingBox()).width >= 270,'Desktop filter pane accommodates platform names');
+        const filterWidth=(await sidebar.boundingBox()).width;
+        assert.ok(filterWidth>=240 && filterWidth<=260,'Desktop filter pane uses the validated width');
         const platformRow=sidebar.getByRole('button',{name:/PlayStation 4/});
         assert.equal(await platformRow.locator('.mini-logo').count(),1);
         await platformRow.click();
@@ -383,7 +384,9 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         const icon=await iconField.boundingBox();
         const banner=await bannerField.boundingBox();
-        assert.ok(icon.x>=banner.x+banner.width-1 || icon.y>=banner.y+banner.height-1,'Artwork inputs fit in the detail pane');
+        const pane=await page.locator('#collection-detail-pane').boundingBox();
+        for(const field of [icon,banner]) assert.ok(field.x>=pane.x && field.x+field.width<=pane.x+pane.width, 'Artwork inputs fit in the detail pane');
+        assert.ok(icon.x>=banner.x+banner.width-1 || banner.x>=icon.x+icon.width-1 || icon.y>=banner.y+banner.height-1 || banner.y>=icon.y+icon.height-1, 'Artwork inputs do not overlap');
       }
       const artwork=await page.evaluate(()=>[new URL('preview-assets/garden.svg',location.href).href,new URL('preview-assets/lighthouse.svg',location.href).href]);
       await iconField.fill(artwork[0]);

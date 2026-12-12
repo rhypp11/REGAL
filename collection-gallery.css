@@ -605,5 +605,8 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   #modal-overlay.collection-detail-docked .detail-amount { font-size:12px; }
   #modal-overlay.collection-detail-docked .detail-support-icon svg { width:24px; height:24px; }
   #modal-overlay.collection-detail-docked :is(.collection-identity-fields,.purchase-format-options) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #modal-overlay.collection-detail-docked .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
+  #modal-overlay.collection-detail-docked .switch-artwork-grid .switch-square-field { box-shadow:inset 0 1px var(--ui-border); }
+  #modal-overlay.collection-detail-docked .switch-artwork-grid input { min-width:0; max-width:100%; }
   #modal-overlay.collection-detail-docked .modal-actions { flex:none; }
 }
