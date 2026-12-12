@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_11.12.26-8">
-<meta name="regal-pull-request" content="143">
-<meta name="regal-build" content="43c35b1c276e99a5b6f2e491">
+<meta name="regal-version" content="3_12.12.26-1">
+<meta name="regal-pull-request" content="144">
+<meta name="regal-build" content="0301a1375378f03a8c2476a9">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=design-system-v1-surfaces">
 <link rel="stylesheet" href="regal.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="collection-gallery.css?v=collection-possession-1">
+<link rel="stylesheet" href="collection-gallery.css?v=collection-detail-2">
 <link rel="stylesheet" href="game-sheet.css?v=design-system-v1">
 <link rel="stylesheet" href="collection.css?v=global-add-1">
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
@@ -433,14 +433,10 @@
     <div class="collection-overview-heading">
       <h1>Ma collection</h1>
       <div class="collection-overview-actions">
-        <button type="button" class="btn btn-ghost" id="collection-overview-toggle" aria-label="Statistiques" aria-controls="collection-overview-stats" aria-expanded="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M8 16v-5m4 5V5m4 11V8"/></svg>
-          <span>Stats</span>
-        </button>
         <button type="button" class="btn btn-primary" id="collection-overview-add">+ Ajouter</button>
       </div>
     </div>
-    <div id="collection-overview-stats"></div>
+    <div id="collection-overview-stats" hidden></div>
   </div>
   <aside class="sidebar" id="collection-sidebar">
     <div class="collection-filter-heading"><h2>Filtres</h2><button type="button" class="btn btn-ghost" id="collection-filter-close" aria-label="Fermer les filtres">×</button></div>
@@ -589,6 +585,8 @@
         <div class="field"><label for="f-bundle-name">Nom du bundle</label><input type="text" id="f-bundle-name" maxlength="150"></div>
         <div class="field"><label for="f-bundle-price">Prix total du bundle</label><div class="input-with-suffix"><input type="text" id="f-bundle-price" inputmode="decimal" placeholder="39,99"><span>€</span></div></div>
         <div class="field"><label for="f-bundle-date">Date d’achat du bundle</label><input type="date" id="f-bundle-date"></div>
+        <div class="field"><label for="f-bundle-source">Source du bundle</label><input id="f-bundle-source" type="text"></div>
+        <button type="button" class="btn btn-ghost" id="f-bundle-stage">Ajouter un autre contenu</button><ul id="f-bundle-staged" aria-label="Contenus à enregistrer"></ul>
         <p id="f-bundle-members" class="content-parent-note hidden"></p>
         </div>
       </div>
@@ -651,6 +649,14 @@
       <button class="btn btn-primary" data-modal-action="save" id="save-btn">Enregistrer</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay sheet-dialog hidden" id="collection-bundle-overlay" role="dialog" aria-modal="true" aria-labelledby="collection-bundle-title">
+  <div class="modal collection-bundle-modal">
+    <button type="button" class="btn btn-ghost" id="collection-bundle-back">Retour</button>
+    <h2 id="collection-bundle-title" tabindex="-1"></h2>
+    <div id="collection-bundle-body"></div>
   </div>
 </div>
 
@@ -908,11 +914,11 @@
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
-<script src="jtd-data.js?v=artwork-ux-1"></script>
+<script src="jtd-data.js?v=collection-detail-2"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
-<script src="digital.js?v=collection-possession-1"></script>
+<script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=collection-possession-1"></script>
+<script src="app.js?v=collection-detail-2"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
@@ -924,7 +930,7 @@
 <script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
-<script src="collection-gallery.js?v=collection-possession-1"></script>
+<script src="collection-gallery.js?v=collection-detail-2"></script>
 <script src="rgl-home.js?v=artwork-ux-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
