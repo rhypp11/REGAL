@@ -241,6 +241,9 @@ function collectionGameVersions(game){
   function addEdition(game){
     openModal(null,'games',{kind:'game',platform:game.plateforme});
     byId('f-nom').value = game.nom;
+    byId('f-image').value = game.image || '';
+    byId('f-image-fit').value = game.imageFit || 'contain';
+    fillArtworkFields('f',game);
     byId('f-media').value = JTDData.isDigital(game) ? 'digital' : 'physical';
     updateDigitalFields();
     editor={scope:'edition',returnId:game.id};
@@ -319,7 +322,7 @@ function collectionGameVersions(game){
       const digital=JTDData.isDigital(game);
       try {
         fields={...fields,...readPurchaseFields(digital),...(editor.scope==='purchase' ? readArtworkFields('f') : {}),
-          ...(digital ? {} : {collector:byId('f-collector').checked,japanese:byId('f-japanese').checked})};
+          ...(digital ? (JTDData.isAddon(game) ? {} : {japanese:byId('f-japanese').checked}) : {collector:byId('f-collector').checked,japanese:byId('f-japanese').checked})};
       } catch(error){ return fail(error.field,error.message); }
     }
     const ids=new Set(copies.map(copy=>copy.id));
@@ -413,7 +416,7 @@ function collectionGameVersions(game){
     const toggle=menu.querySelector('summary');
     toggle.className='gallery-purchase-edit';
     toggle.setAttribute('aria-label','Actions de l’achat · '+[formatOf(copy),...editionLabels(copy)].join(' · '));
-    toggle.innerHTML=contextEditIcon();
+    // Keep the overflow menu's three-dot symbol for edition actions.
     return menu;
   }
   const chevron = '<svg class="detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
@@ -466,6 +469,28 @@ function collectionGameVersions(game){
       bundle:bundled ? purchase.name : ''
     };
   }
+  function openPurchaseBundle(bundle){
+    const id='collection-bundle-overlay';
+    const close=()=>window.JTDDialogs.close(id);
+    byId('collection-bundle-back').onclick=close;
+    byId('collection-bundle-title').textContent=bundle.name;
+    const body=byId('collection-bundle-body');
+    const members=GAMES.filter(item=>item.purchaseBundle?.id===bundle.id);
+    body.innerHTML='<p>'+escapeHTML([bundle.date && dateFR(bundle.date),bundle.source].filter(Boolean).join(' · '))+'</p>'+
+      '<h3>Contenus du bundle</h3><div class="detail-panel"></div><div class="detail-summary-total"><span>Prix total du bundle</span><strong>'+
+      escapeHTML(purchaseMoney(bundle))+'</strong></div>';
+    const panel=body.querySelector('.detail-panel');
+    for(const member of members){
+      const entry=detailButton(member.nom,()=>{
+        close();
+        openRelatedSheet(member.id);
+      },'detail-related-game');
+      entry.innerHTML=detailArtwork(member)+'<span><strong>'+escapeHTML(member.nom)+'</strong><small>'+
+        detailPlatform(member.plateforme)+' · '+escapeHTML(formatOf(member))+'</small></span>'+chevron;
+      panel.append(entry);
+    }
+    window.JTDDialogs.open(id,{onDismiss:close,initialFocus:'#collection-bundle-title'});
+  }
   function editionTitle(item,canonical){
     if(item.nom!==canonical.nom) return item.nom;
     if(JTDData.isDigital(item)) return item.japanese ? 'Édition numérique japonaise' : 'Édition numérique';
@@ -491,8 +516,7 @@ function collectionGameVersions(game){
       (addon && content ? '<span class="detail-kind-icon" data-kind="'+item.contentType+'">'+contentIcon(item)+'</span>' : '')+
       escapeHTML(title)+(addon ? '' : marks)+'</strong>'+
       (item.plateforme!==canonical.plateforme && !addon ? '<small>'+escapeHTML(item.plateforme)+'</small>' : '')+
-      (line ? '<small class="gallery-purchase-details">'+escapeHTML(line)+'</small>' : '')+
-      (bundle ? '<small class="detail-bundle">'+MEDIA_ICONS.bundle+'<span>Acheté dans un bundle · '+escapeHTML(bundle)+'</span></small>' : '');
+      (line ? '<small class="gallery-purchase-details">'+escapeHTML(line)+'</small>' : '');
     const amount=document.createElement('span');
     amount.className='detail-amount';
     amount.textContent=price;
@@ -507,6 +531,11 @@ function collectionGameVersions(game){
       open.innerHTML=chevron;
       row.append(open);
     }else if(!addon) row.append(purchaseActions(item,canDetach));
+    if(bundle){
+      const bundleLink=detailButton(bundle,()=>openPurchaseBundle(JTDData.purchaseInfo(item)),'detail-bundle');
+      bundleLink.innerHTML=MEDIA_ICONS.bundle+'<span><small>Acheté dans un bundle</small><strong>'+escapeHTML(bundle)+'</strong></span>'+chevron;
+      row.append(bundleLink);
+    }
     return row;
   }
   function addPurchaseSummary(copies,children){
@@ -541,20 +570,25 @@ function collectionGameVersions(game){
     }
     purchaseSection.append(summary);
   }
+  function detailPlatform(name){
+    if(!name) return 'Non renseignée';
+    const logo=getCollectionPlatformLogo(name);
+    return '<span class="detail-platform-name">'+(logo ? '<img src="'+escapeHTML(logo)+'" alt="">' : '')+escapeHTML(name)+'</span>';
+  }
   function renderAddonSheet(game){
     const parent=JTDData.contentParent(game,GAMES);
     if(game.contentType==='upgrade'){
       const platforms=detailSection('Plateformes');
       platforms.innerHTML='<div class="detail-platform-route"><span><small>Origine</small><strong>'+
-        escapeHTML(parent?.plateforme || 'Non renseignée')+'</strong></span><span class="detail-kind-icon" data-kind="upgrade" aria-hidden="true">→</span>'+
-        '<span><small>Destination</small><strong>'+escapeHTML(game.plateforme)+'</strong></span></div>';
+        detailPlatform(parent?.plateforme)+'</strong></span><span class="detail-kind-icon" data-kind="upgrade" aria-hidden="true">→</span>'+
+        '<span><small>Destination</small><strong>'+detailPlatform(game.plateforme)+'</strong></span></div>';
     }
     const related=detailSection(game.contentType==='upgrade' ? 'Jeu d’origine' : 'Jeu associé');
     if(parent){
       const open=detailButton(parent.nom,()=>openRelatedSheet(parent.id),'detail-related-game content-base-link');
       open.dataset.detailTarget=parent.id;
       open.innerHTML=detailArtwork(parent)+'<span><strong>'+escapeHTML(parent.nom)+'</strong><small>'+
-        escapeHTML(parent.plateforme)+'</small></span>'+chevron;
+        detailPlatform(parent.plateforme)+'</small></span>'+chevron;
       related.append(open);
     }else{
       related.append(detailButton('Associer à un jeu',()=>edit('link',game)));
@@ -574,16 +608,17 @@ function collectionGameVersions(game){
     const canonical=copies[0];
     const addon=JTDData.isAddon(game);
     const art=copies.find(copy=>copy.image) || copies.find(copy=>copy.squareImage) || canonical;
+    const displayPlatform=collectionDisplayPlatform(game);
     const identity=byId('f-identity-summary');
     identity.classList.toggle('detail-addon-identity',addon);
-    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:platformOf(canonical),collector:false,japanese:false});
+    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:displayPlatform,collector:false,japanese:false});
     identity.querySelector('.identity-edit-btn')?.remove();
     const platformLine=identity.querySelector('.identity-copy > span');
     platformLine?.classList.add('gallery-sheet-platform');
-    const color=getPlatformColor(platformOf(game));
+    const color=getPlatformColor(displayPlatform);
     identity.style.setProperty('--detail-platform',color);
     const fallback=platformLine?.querySelector('.identity-platform-dot');
-    const logo=fallback && getCollectionPlatformLogo(platformOf(game));
+    const logo=fallback && getCollectionPlatformLogo(displayPlatform);
     if(logo){
       const icon=document.createElement('img');
       icon.src=logo;
@@ -601,7 +636,7 @@ function collectionGameVersions(game){
       const sorted=[...copies].sort((a,b)=>Number(JTDData.isDigital(a))-Number(JTDData.isDigital(b)));
       purchaseSection.append(groupingPanel(game));
       const editions=detailSection('Mes éditions',detailButton('+ Ajouter',()=>addEdition(game)));
-      for(const copy of sorted) editions.append(purchaseRow(copy,canonical,{canDetach:copies.length>1}));
+      for(const copy of sorted) editions.append(purchaseRow(copy,{...canonical,plateforme:displayPlatform},{canDetach:copies.length>1}));
       const extras=detailSection('Contenus additionnels',addExtraControl(game));
       if(!children.length){
         const empty=document.createElement('p');
@@ -634,11 +669,13 @@ function collectionGameVersions(game){
     row.querySelector('.detail-progress-copy').append(completionMenu(game));
     if(includeJournal && JOURNAL_ENABLED){
       const linked=window.getLinkedJournalCompletion?.(game.id);
-      row.append(detailButton('Journal',()=>{
+      const journal=detailButton('Journal',()=>{
         closeModal();
         if(linked) window.openJournalEntry(linked.id);
         else goToPage('journal');
-      }));
+      });
+      journal.insertAdjacentHTML('beforeend',chevron);
+      row.append(journal);
     }
     return row;
   }
@@ -646,7 +683,7 @@ function collectionGameVersions(game){
     const statusSection=byId('f-sheet-status');
     statusSection.replaceChildren();
     if(!isPlayablePurchase(game)) return;
-    statusSection.append(progressionRow(game,JTDData.isDLC(game)?'Progression du DLC':'Progression'));
+    statusSection.append(progressionRow(game,JTDData.isDLC(game)?'Progression du DLC':'Progression du jeu'));
   }
   function completionMenu(game){
     const change=key=>{
@@ -677,7 +714,7 @@ function collectionGameVersions(game){
       const status=STATUS_OPTIONS.find(option=>option.key===key);
       tag.style.setProperty('--status-color',status?.color || 'var(--ui-text-muted)');
       tag.style.setProperty('--status-fill',status?.fill || 'var(--ui-border)');
-      tag.innerHTML=(status?.icon || '')+'<span>'+escapeHTML(status?.label || 'Sans statut')+'</span><svg class="gallery-status-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg>';
+      tag.innerHTML='<span>'+escapeHTML(status?.label || 'Sans statut')+'</span><svg class="gallery-status-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg>';
       tag.setAttribute('aria-label','Modifier le statut de complétion · '+(status?.label || 'Sans statut'));
       menu.querySelectorAll('button').forEach((button,index)=>{
         button.setAttribute('aria-pressed',String((STATUS_OPTIONS[index]?.key || null)===key));

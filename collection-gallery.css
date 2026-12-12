@@ -19,7 +19,7 @@
 #grid[data-view="rgl"] .card-state-row { display:none; }
 .gallery-marks { display:flex; align-items:center; gap:5px; min-width:0; margin-top:4px; color:var(--ui-text-muted); }
 .gallery-marks { align-items:flex-start; flex-direction:column; gap:0; }
-.gallery-platform-label { color:color-mix(in srgb,var(--spine) 72%,var(--secondary)); font-size:12px; }
+.gallery-platform-label { color:var(--secondary); font-size:12px; }
 .gallery-platform-line,.gallery-possessions { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
 .gallery-possessions { margin-top:4px; }
 .gallery-capsule { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:4px 7px; border-radius:5px; background:var(--ui-surface); color:var(--secondary); }
@@ -421,7 +421,7 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   font-size:clamp(22px,3vw,28px); font-weight:700;
 }
 #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary .gallery-sheet-platform {
-  color:color-mix(in srgb,var(--detail-platform) 65%,var(--ui-text));
+  color:var(--secondary);
 }
 #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary.detail-addon-identity {
   grid-template-columns:clamp(80px,22vw,110px) minmax(0,1fr);
@@ -526,3 +526,24 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   .detail-panel { padding-inline:8px; }
   .detail-amount { font-size:12px; }
 }
+
+#collection-overview-toggle { margin-inline-start:auto; flex:none; width:44px; height:44px; padding:0; color:inherit; border-color:currentColor; }
+#collection-overview-toggle[aria-expanded="true"] { background:color-mix(in srgb,currentColor 14%,transparent); }
+.detail-platform-name { display:inline-flex; align-items:center; gap:5px; color:var(--secondary); }
+.detail-platform-name img { width:16px; height:16px; object-fit:contain; flex:none; }
+.gallery-sheet .detail-progress-copy summary { font-size:15px; font-weight:700; color:var(--ui-text); }
+.gallery-sheet .gallery-completion-row .detail-link { gap:4px; }
+.gallery-sheet .gallery-purchase-edit svg { width:22px; height:22px; }
+.detail-platform-route > :last-child .detail-platform-name { justify-content:flex-end; }
+.gallery-sheet .detail-bundle {
+  grid-column:2 / -1; display:grid; grid-template-columns:20px minmax(0,1fr) 16px;
+  align-items:center; gap:8px; padding:8px; min-height:44px;
+  border:0; border-radius:8px; background:var(--ui-canvas); text-align:left; color:var(--secondary); cursor:pointer;
+}
+.detail-bundle small,.detail-bundle strong { display:block; }
+.detail-bundle strong { color:var(--ui-text); overflow-wrap:anywhere; }
+.collection-bundle-modal .detail-summary-total { margin-top:16px; }
+.collection-bundle-modal .detail-related-game + .detail-related-game { border-top:1px solid var(--ui-border); }
+#modal-overlay[data-gallery-editor="edition"] #f-image-options,
+#modal-overlay[data-gallery-editor="edition"] .collection-identity-fields > .field:has(#f-plateforme) { display:none; }
+#modal-overlay[data-gallery-editor="edition"] .collection-identity-fields { grid-template-columns:1fr; }

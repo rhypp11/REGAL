@@ -1120,6 +1120,9 @@ document.addEventListener('scroll', requestCollectionContextUpdate, {passive:tru
 window.addEventListener('resize', requestCollectionContextUpdate);
 
 let collectionStatsOpen=false;
+const overviewStatsKey='regal:collection-stats-visible';
+let overviewStatsVisible=false;
+try { overviewStatsVisible=localStorage.getItem(overviewStatsKey)==='true'; } catch {}
 function renderPlatformBanner(cards){
   const games = collectionPurchases(cards);
   const banner = document.getElementById('platform-banner');
@@ -1197,7 +1200,7 @@ function renderPlatformBanner(cards){
         ${redesigned ? `<h2 class="platform-banner-title">${escapeHTML(title)}</h2><p>Collection de jeux</p>`
           : `<h1 class="platform-banner-title">${escapeHTML(title)}</h1>`}
       </div>
-      ${redesigned ? '' : statsToggle}
+      ${redesigned ? `<button type="button" class="btn btn-ghost" id="collection-overview-toggle" aria-label="Statistiques" aria-controls="collection-overview-stats" aria-expanded="${overviewStatsVisible}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M8 16v-5m4 5V5m4 11V8"/></svg></button>` : statsToggle}
     </div>
     ${redesigned ? '' : statsPanel}
   `;
@@ -1205,6 +1208,14 @@ function renderPlatformBanner(cards){
     const overview = document.getElementById('collection-overview');
     overview.hidden = false;
     const statsRoot = document.getElementById('collection-overview-stats');
+    statsRoot.hidden=!overviewStatsVisible;
+    banner.querySelector('#collection-overview-toggle').onclick=event=>{
+      overviewStatsVisible=!overviewStatsVisible;
+      statsRoot.hidden=!overviewStatsVisible;
+      event.currentTarget.setAttribute('aria-expanded',String(overviewStatsVisible));
+      try { localStorage.setItem(overviewStatsKey,String(overviewStatsVisible)); } catch {}
+      requestCollectionContextUpdate();
+    };
     const baseGames = GAMES.filter(game => !JTDData.isAddon(game));
     const physical = baseGames.filter(game => !JTDData.isDigital(game));
     const entries = [
@@ -2041,7 +2052,7 @@ function dismissCollectionEditor(){
   if(!window.RGLGallery?.returnFromEditor() && !window.RGLGallery?.backFromSheet()) closeModal();
 }
 
-function saveModal(){
+function saveModal({stageBundle=false}={}){
   if(window.RGLGallery?.saveEditor()) return;
   const {nom, plateforme, collector, japanese, image, imageFit, ...artwork} = readIdentityFields('f');
   window.JTDDialogs.clearErrors(document.getElementById('modal-overlay'));
@@ -2062,6 +2073,22 @@ function saveModal(){
     note.scrollIntoView({block:'nearest'});
     return;
   }
+  if(stageBundle){
+    if(editingId || convertingArrivalId || !bundleCreationActive() || !fields.purchaseBundle) return;
+    stagedBundleItems.push(fields);
+    renderStagedBundleItems();
+    document.getElementById('f-nom').value = '';
+    document.getElementById('f-image').value = '';
+    fillArtworkFields('f',null);
+    document.getElementById('f-collector').checked = false;
+    document.getElementById('f-japanese').checked = false;
+    document.getElementById('f-parent-enabled').checked = false;
+    document.getElementById('f-parent-search').value = '';
+    updateParentAttachment();
+    updateImagePreview();
+    document.getElementById('f-nom').focus();
+    return;
+  }
   const editedCemetery = editingCollection === 'cemetery' && !!editingId;
   const wasEditing = !!editingId;
   const quickAdd = document.getElementById('modal-overlay').classList.contains('collection-quick-add');
@@ -2074,7 +2101,12 @@ function saveModal(){
     if(!window.updateCemeteryGame?.(editingId, fields)) return;
   } else if(!convertingArrivalId){
     const next = GAMES.map(game=>game.id === editingId ? {...game,...fields} : updateBundleMember(game,fields.purchaseBundle));
-    if(!editingId) next.push({id:savedId,type:null,status:null,...fields});
+    if(!editingId){
+      if(bundleCreationActive() && fields.purchaseBundle){
+        for(const item of stagedBundleItems) next.push({id:crypto.randomUUID(),type:null,status:null,...item,purchaseBundle:fields.purchaseBundle});
+      }
+      next.push({id:savedId,type:null,status:null,...fields});
+    }
     if(!commitCollection(next)) return;
   } else renderArrivals();
 
@@ -3409,12 +3441,6 @@ document.addEventListener('click', event => {
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
 document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
 document.getElementById('collection-overview-add').addEventListener('click', () => openModal(null));
-document.getElementById('collection-overview-toggle').addEventListener('click',event=>{
-  const stats = document.getElementById('collection-overview-stats');
-  stats.hidden = !stats.hidden;
-  event.currentTarget.setAttribute('aria-expanded',String(!stats.hidden));
-  requestCollectionContextUpdate();
-});
 document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
