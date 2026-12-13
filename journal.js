@@ -274,7 +274,7 @@
       const platform=$('journal-history-platform');
       const previousPlatform=platform.value;
       const platforms=[...new Set(completed.map(entry=>entry.platform).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-      platform.replaceChildren(new Option('Toutes les plateformes',''),...platforms.map(name=>new Option(name,name)));
+      platform.replaceChildren(new Option('Toutes',''),...platforms.map(name=>new Option(name,name)));
       if(platforms.includes(previousPlatform)) platform.value=previousPlatform;
       const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('fr');
       const query=normalize($('journal-history-search').value.trim());
