@@ -670,3 +670,17 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
   .rgl-redesign #journal-overlay.journal-docked .switch-artwork-grid input { min-width:0; max-width:100%; }
   .rgl-redesign #journal-overlay.journal-docked .sheet-dialog-heading { background:var(--detail-surface); }
 }
+
+@media(max-width:820px){
+  .rgl-redesign #journal-side [data-journal-panel="backlog"] {
+    padding:12px; border-radius:12px; background:var(--detail-surface);
+  }
+  .rgl-redesign #journal-side .journal-backlog-group { padding:0; border:0; background:none; }
+  .rgl-redesign #journal-side .journal-backlog-group + .journal-backlog-group {
+    margin-top:14px; padding-top:12px; border-block-start:1px solid var(--ui-border);
+  }
+}
+
+.rgl-redesign #journal-overlay .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
+.rgl-redesign #journal-overlay .switch-artwork-grid .switch-banner-field { display:none; }
+.rgl-redesign #journal-overlay .switch-artwork-grid .switch-square-field { box-shadow:none; }
