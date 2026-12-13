@@ -76,7 +76,8 @@
   function commit(next){
     const active = LEGACY_JOURNAL.find(marker);
     if(active && !Array.isArray(active.entries)) throw Error('Le journal enregistré est illisible.');
-    const journal = [...LEGACY_JOURNAL.filter(entry=>!marker(entry)),{regalJournal:2,entries:next}];
+    const entries=JSON.parse(JSON.stringify(next));
+    const journal = [...LEGACY_JOURNAL.filter(entry=>!marker(entry)),{regalJournal:2,entries}];
     JTDData.assertCloudSize({...buildBackupPayload().data,journal,shareToken:SHARE_TOKEN,updatedAt:Date.now()});
     if(IS_PREVIEW_MODE) savePreviewData({journal});
     else accountStorage.atomicWrite([[LEGACY_JOURNAL_KEY,JSON.stringify(journal)]]);
@@ -98,6 +99,7 @@
     return '<span class="journal-grade" data-grade="'+esc(value||'')+'" title="'+esc(criterion+': '+(value||'Sans note'))+'">'+esc(value||'–')+'</span>';
   }
   const bubble='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+  const isMultiplayer=entry=>entry.multiplayer ?? ['local','online'].includes(entry.mode);
   const accessLabel=entry=>entry.access&&entry.access!=='owned'
     ? [access[entry.access],entry.access==='subscription'?entry.service:''].filter(Boolean).join(' · ') : '';
   const completionIcons={
@@ -135,7 +137,7 @@
     const icon=(label,markup)=>markup?'<span title="'+esc(label)+'" aria-label="'+esc(label)+'">'+markup+'</span>':'';
     const meta=icon(formats[entry.format],support)+icon(accessLabel(entry)||access[accessType],accessIcons[accessType])+
       (entry.replayed?icon('Replay',replayIcon):'')+
-      (entry.multiplayer||['local','online'].includes(entry.mode)?icon('Multijoueur',multiplayerIcon):'');
+      (isMultiplayer(entry)?icon('Multijoueur',multiplayerIcon):'');
     const exact=/^\d{4}-\d{2}-\d{2}$/.test(entry.date) && !entry.estimated && !entry.yearOnly;
     const date=exact?String(Number(entry.date.slice(8,10))):'';
     const month=exact?MONTH_NAMES_FULL[Number(entry.date.slice(5,7))-1]?.slice(0,3):'';
@@ -154,7 +156,7 @@
     const scheduled = tracked && !entry.estimated && !entry.yearOnly && validDay(entry.date);
     const platform='<small class="journal-row-platform">'+
       (entry.platform?getPlatformOptionIconHtml(entry.platform)+'<span class="journal-platform-name">'+esc(entry.platform)+'</span>':'')+
-      (entry.precision?'<span class="journal-row-precision">'+esc(entry.precision)+'</span>':'')+'</small>';
+      (entry.recommendedBy || entry.precision?'<span class="journal-row-precision">'+esc(entry.recommendedBy?'Recommandé par '+entry.recommendedBy:entry.precision)+'</span>':'')+'</small>';
     if(done && redesign) return experienceRow(entry,platform);
     const status=done?'<span class="journal-row-status">'+completionBadge(entry.completion,redesign)+(entry.feeling?'<span class="journal-feeling">'+esc(feelings[entry.feeling]||'')+'</span>':'')+
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span>':'';
@@ -249,17 +251,86 @@
       section('Supports',Object.entries(formats).map(([key,label])=>stat(label,formatCount.get(key)||0,MEDIA_ICONS[key==='extension'?'dlc':key])).join(''))+
       section('Accès',Object.entries(access).map(([key,label])=>stat(label,accessCount.get(key)||0,accessIcons[key])).join(''))+
       (redesign ? section('Expériences',stat('Replays',entries.filter(e=>e.replayed).length,replayIcon)+
-        stat('Multijoueur',entries.filter(e=>e.multiplayer||['local','online'].includes(e.mode)).length,multiplayerIcon))+
+        stat('Multijoueur',entries.filter(isMultiplayer).length,multiplayerIcon))+
         section('Abonnements',[...countBy('service',entries.filter(e=>e.access==='subscription'))].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+
         section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join('')) : '');
+  }
+  function completedExperiences(entries){
+    return entries.filter(entry=>entry?.group==='completed' && /^\d{4}(?:-\d{2}){0,2}$/.test(entry.date));
+  }
+  function reportYears(entries){
+    return [...new Set([today().slice(0,4),...entries.map(entry=>entry.date.slice(0,4))])].sort().reverse();
+  }
+  function reportChart(entries,period,years){
+    const periods=period==='all'
+      ? [...years].reverse().map(year=>[year,year])
+      : MONTH_NAMES_FULL.map((month,index)=>[period+'-'+String(index+1).padStart(2,'0'),month]);
+    const counts=new Map(periods.map(([key])=>[key,0]));
+    for(const entry of entries){
+      if(period!=='all' && entry.yearOnly) continue;
+      const key=entry.date.slice(0,period==='all'?4:7);
+      if(counts.has(key)) counts.set(key,counts.get(key)+1);
+    }
+    const max=Math.max(1,...counts.values());
+    return '<ol class="journal-report-chart">'+periods.map(([key,label],index)=>{
+      const count=counts.get(key);
+      const color=period==='all'?'var(--ui-accent)':MONTH_COLORS[index];
+      return '<li><span>'+label+'</span><span class="journal-report-track" aria-hidden="true"><i style="--bar:'+color+';width:'+count/max*100+'%"></i></span><b>'+count+'</b></li>';
+    }).join('')+'</ol>';
+  }
+  function openReport(){
+    const entries=completedExperiences(records().map(withPurchaseIdentity));
+    const years=reportYears(entries);
+    show('Bilan détaillé','<div class="journal-report"><label for="journal-report-period">Période</label>'+
+      '<select id="journal-report-period"></select><section aria-labelledby="journal-report-chart-heading">'+
+      '<h3 id="journal-report-chart-heading"></h3><div id="journal-report-chart"></div></section>'+
+      '<div class="journal-report-stats" id="journal-report-stats"></div><section><h3>Rétrospective</h3>'+
+      '<div id="journal-report-retrospective"></div></section></div>',{viewing:true,report:true});
+    const control=$('journal-report-period');
+    control.replaceChildren(...years.map(year=>new Option(year,year)),new Option('Toutes les années','all'));
+    control.value=today().slice(0,4);
+    const update=()=>{
+      const annual=control.value!=='all';
+      const selected=annual?entries.filter(entry=>entry.date.startsWith(control.value)):entries;
+      $('journal-report-chart-heading').textContent=annual?'Expériences par mois':'Expériences par année';
+      $('journal-report-chart').innerHTML=reportChart(selected,control.value,years);
+      $('journal-report-stats').innerHTML=stats(selected);
+      const ordered=[...selected].sort((a,b)=>b.date.localeCompare(a.date));
+      const favourites=ordered.filter(entry=>['love','gem'].includes(entry.feeling));
+      const list=items=>'<ul class="journal-report-highlights">'+items.slice(0,6).map(entry=>
+        '<li>'+gameThumb(entry,true)+'<span><strong>'+esc(entry.name)+'</strong><small>'+
+        esc(dateLabel(entry))+'</small></span>'+completionBadge(entry.completion,true)+'</li>'
+      ).join('')+'</ul>';
+      $('journal-report-retrospective').innerHTML='<h4>Coups de cœur</h4>'+
+        (favourites.length?list(favourites):'' || '<p class="journal-empty">Aucun coup de cœur sur cette période.</p>')+
+        '<h4>Dernières expériences</h4>'+(ordered.length?list(ordered):'' || '<p class="journal-empty">Aucune expérience sur cette période.</p>');
+    };
+    control.addEventListener('change',update);
+    update();
+  }
+  function moveBacklog(id,offset,generation){
+    if(generation!==window.JTDAccountGeneration) return;
+    const entries=[...records()];
+    const backlog=entries.filter(entry=>entry?.group==='backlog');
+    const index=backlog.findIndex(entry=>entry.id===id);
+    const target=backlog[index+offset];
+    if(index<0 || !target) return;
+    const a=entries.indexOf(backlog[index]), b=entries.indexOf(target);
+    [entries[a],entries[b]]=[entries[b],entries[a]];
+    try{
+      commit(entries);
+      render();
+      const row=[...$('journal-backlog').querySelectorAll('[data-journal-entry]')].find(item=>item.dataset.journalEntry===id);
+      row?.parentElement.querySelector('summary')?.focus({preventScroll:true});
+    }catch(error){showToast(error.message);}
   }
   const sortByYear=new Map();
   function render(){
     const entries = records().map(withPurchaseIdentity);
-    const completed = entries.filter(entry=>entry?.group==='completed' && typeof entry.date==='string');
+    const completed = completedExperiences(entries);
     const year = $('journal-year');
     const value = year.value || today().slice(0,4);
-    const years = [...new Set([today().slice(0,4),...completed.map(entry=>entry.date.slice(0,4))])].sort().reverse();
+    const years = reportYears(completed);
     year.replaceChildren(...years.map(number=>new Option(number,number)));
     year.value = years.includes(value)?value:years[0];
     const sort=$('journal-sort');
@@ -281,18 +352,24 @@
       const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('fr');
       const query=normalize($('journal-history-search').value.trim());
       history=selected.filter(entry=>(!platform.value || entry.platform===platform.value) && normalize(entry.name||'').includes(query));
-      const summary=(name,content)=>'<section><h3>'+name+'</h3>'+(content || '<p class="journal-empty">Aucun jeu.</p>')+'</section>';
+      const summary=(name,content,view,label,extra='')=>'<section><header><h3>'+name+'</h3><button type="button" class="btn btn-ghost" data-journal-summary-view="'+view+'" '+extra+'>'+label+'</button></header>'+
+        (content || '<p class="journal-empty">Aucun jeu.</p>')+'</section>';
       const recent=list=>list.slice(0,3).map(row).join('');
-      const releases=WISHLIST.filter(item=>JTDData.wishlistTags(item).includes('play')).sort(comparePendingWishlistItems).slice(0,3).map(item=>
+      const releases=WISHLIST.filter(item=>JTDData.wishlistTags(item).includes('play') && !wishlistIsReleased(item.date)).sort(comparePendingWishlistItems).slice(0,3).map(item=>
         '<button class="journal-row" type="button" data-journal-summary-release="'+esc(item.id)+'">'+boardThumb(item,true)+
         '<span class="journal-title"><strong>'+esc(item.nom)+'</strong><small class="journal-row-platform">'+
         getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme)+' · '+esc(parseWishlistDate(item.date).label)+'</small></span></button>'
       ).join('') || '<p class="journal-empty">Aucune sortie à jouer.</p>';
-      $('journal-summary').innerHTML='<div class="journal-stat"><strong>Toutes années</strong><b>'+completed.length+'</b></div>'+
-        '<div class="journal-summary-lists">'+summary('En cours',recent(entries.filter(e=>e?.group==='playing')))+
-        summary('Derniers terminés',recent([...completed].sort((a,b)=>b.date.localeCompare(a.date))))+
-        summary('À faire',recent(entries.filter(e=>e?.group==='backlog')))+
-        summary('Sorties',releases)+'</div>';
+      const playing=entries.filter(entry=>entry?.group==='playing').slice(0,3).map(entry=>
+        '<button type="button" class="journal-summary-playing" data-journal-entry="'+esc(entry.id)+'">'+
+        gameThumb(entry,true)+'<strong>'+esc(entry.name)+'</strong></button>'
+      ).join('');
+      $('journal-lifetime-total').textContent=completed.length;
+      $('journal-summary-lists').innerHTML=
+        summary('En cours',playing?'<div class="journal-summary-playing-grid">'+playing+'</div>':'','queue','Tous les jeux')+
+        summary('Derniers terminés',recent([...selected].sort((a,b)=>b.date.localeCompare(a.date))),'history','Historique')+
+        summary('À faire',entries.filter(e=>e?.group==='backlog').slice(0,2).map(row).join(''),'queue','Voir le backlog')+
+        summary('Prochaines sorties',releases,'queue','Voir les sorties','data-journal-summary-side="release"');
     }
     $('journal-completed').innerHTML = calendar(history,completedGroup) || '<p class="journal-empty">Aucune complétion cette année.</p>';
     for(const group of redesign ? ['playing','backlog'] : ['playing','backlog','release']){
@@ -301,13 +378,17 @@
       $('journal-'+group).innerHTML = (group==='release'?calendar(list,releaseGroup):list.map(row).join('')) || '<p class="journal-empty">Aucun jeu.</p>';
       if(group!=='release'){
         const byId=new Map(list.map(entry=>[entry.id,entry]));
-        for(const button of $('journal-'+group).querySelectorAll('.journal-row')){
+        const generation=window.JTDAccountGeneration;
+        const buttons=[...$('journal-'+group).querySelectorAll('.journal-row')];
+        for(const [index,button] of buttons.entries()){
           const entry=byId.get(button.dataset.journalEntry);
           const wrapper=document.createElement('div');
           wrapper.className='journal-queue-row';
           button.before(wrapper);
           const menu=sheetActions([
-            ['Modifier la fiche', () => edit(entry,false,'full'), null, 'edit'],
+            ['Modifier la fiche', () => afterJournalDraft(()=>edit(entry,false,'full')), null, 'edit'],
+            ...(redesign && group==='backlog' && index>0?[['Monter',()=>moveBacklog(entry.id,-1,generation),null,'transfer']]:[]),
+            ...(redesign && group==='backlog' && index<buttons.length-1?[['Descendre',()=>moveBacklog(entry.id,1,generation),null,'transfer']]:[]),
             ['Ajouter une complétion', () => edit({...entry,group:'completed'},true), null, 'transfer'],
             ['Supprimer', () => {detail(entry);$('journal-delete').click();}, null, 'delete']
           ]);
@@ -331,10 +412,58 @@
   };
   const input = (name,value='',attrs='') => '<input name="'+name+'" value="'+esc(value??'')+'" '+attrs+'>';
   let editorEvents, hasDraftChanges;
-  const close = () => { editorEvents?.abort(); hasDraftChanges = null; JTDDialogs.close('journal-overlay'); };
+  const journalDockViewport=matchMedia('(min-width:1280px)');
+  const journalOverlay=$('journal-overlay');
+  const journalOverlayHome=document.createComment('Journal dialog position');
+  journalOverlay.before(journalOverlayHome);
+  let dockTrigger;
+  const isDocked=()=>journalOverlay.classList.contains('journal-docked');
+  const canDock=()=>redesign && journalDockViewport.matches && navigationPage==='journal' &&
+    !document.querySelector('.modal-overlay[aria-modal="true"]:not(.hidden):not(#journal-overlay)');
+  function placeJournalOverlay(docked){
+    journalOverlay.classList.toggle('journal-docked',docked);
+    journalOverlay.setAttribute('role',docked?'region':'dialog');
+    if(docked) journalOverlay.removeAttribute('aria-modal');
+    else journalOverlay.setAttribute('aria-modal','true');
+    if(docked) $('journal-layout').append(journalOverlay);
+    else journalOverlayHome.after(journalOverlay);
+  }
+  const close = () => {
+    editorEvents?.abort();
+    hasDraftChanges=null;
+    const wasDocked=isDocked();
+    JTDDialogs.close('journal-overlay');
+    if(wasDocked){
+      placeJournalOverlay(false);
+      if(dockTrigger?.isConnected) dockTrigger.focus({preventScroll:true});
+      dockTrigger=null;
+    }
+  };
+  function afterJournalDraft(action){
+    if(hasDraftChanges?.()){
+      confirmAction('Les modifications du Journal seront perdues.',action,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'});
+    }else action();
+  }
+  window.leaveJournalPane=next=>{
+    if(!isDocked()) return false;
+    afterJournalDraft(()=>{close();next();});
+    return true;
+  };
+  journalDockViewport.addEventListener('change',()=>{
+    if(journalOverlay.classList.contains('hidden') || navigationPage!=='journal' ||
+       journalOverlay.classList.contains('journal-report-viewing')) return;
+    if(canDock()){
+      JTDDialogs.close('journal-overlay');
+      placeJournalOverlay(true);
+      journalOverlay.classList.remove('hidden');
+      $('journal-dialog-title').focus({preventScroll:true});
+    }else if(isDocked()){
+      placeJournalOverlay(false);
+      JTDDialogs.open('journal-overlay',{onDismiss:dismiss,initialFocus:'#journal-dialog-title',trigger:dockTrigger});
+    }
+  });
   const dismiss = () => {
-    if(!hasDraftChanges?.()){ close(); return; }
-    confirmAction('Les modifications du Journal seront perdues.',close,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'});
+    afterJournalDraft(close);
   };
   window.refreshJournal = () => { if(!$('journal-overlay').classList.contains('hidden')) close(); render(); };
   function identityCard(entry,editable=false,preferSquare=true){
@@ -342,13 +471,14 @@
       identitySummaryHtml({nom:entry.name,plateforme:entry.platform,image:safeURL(entry.image,true),squareImage:entry.squareImage,imageFit:entry.imageFit},
         entry.group==='release'?'':formats[entry.format]||'',preferSquare)+'</div>';
   }
-  function show(title,html,{editing=false,viewing=false,canComplete=false,canDelete=false}={}){
+  function show(title,html,{editing=false,viewing=false,canComplete=false,canDelete=false,report=false}={}){
     editorEvents?.abort();
     hasDraftChanges = null;
     editorEvents = new AbortController();
     const overlay=$('journal-overlay');
     const sheetViewing=redesign && viewing;
     overlay.classList.toggle('board-sheet-viewing',sheetViewing);
+    overlay.classList.toggle('journal-report-viewing',report);
     $('journal-back').classList.toggle('hidden',!sheetViewing);
     $('journal-actions').classList.toggle('hidden',sheetViewing && !canComplete);
     $('journal-dialog-title').textContent = title;
@@ -360,8 +490,17 @@
     $('journal-save').disabled=false;
     $('journal-close').textContent=editing?'Annuler':'Fermer';
     $('journal-delete').classList.toggle('hidden',!canDelete);
+    $('journal-complete').textContent='Ajouter la complétion';
     $('journal-complete').classList.toggle('hidden',!canComplete);
-    JTDDialogs.open('journal-overlay',{onDismiss:dismiss});
+    const dock=!report && canDock() && (viewing || isDocked());
+    if(dock){
+      if(!isDocked()) dockTrigger=document.activeElement;
+      placeJournalOverlay(true);
+      overlay.classList.remove('hidden');
+    }else{
+      if(isDocked()) placeJournalOverlay(false);
+      JTDDialogs.open('journal-overlay',{onDismiss:dismiss,initialFocus:'#journal-dialog-title'});
+    }
     const target = redesign ? $('journal-dialog-title') :
       [...$('journal-dialog-body').querySelectorAll('input:not([type="hidden"]),button')].find(element=>element.getClientRects().length);
     target?.focus({preventScroll:true});
@@ -392,7 +531,13 @@
     const platforms=[...new Set([...allPlatformNames(),'PC',entry.platform].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
     const customPlatform='__journal_custom_platform__';
     const canComplete=existing&&!done&&!release;
-    const precisionField=field('Précision',input('precision',entry.precision,'maxlength="250" placeholder="Version 1.0, suggéré par…"'));
+    const precisionField=field('Précision',input('precision',entry.precision,'maxlength="250"'));
+    const recommendation=redesign?field('Recommandé par',input('recommendedBy',entry.recommendedBy,'maxlength="120"')):'';
+    const accessFields=field('Accès',select('access',{'':'Non renseigné',...access},entry.access??(done?'owned':'')))+
+      '<div id="journal-service">'+field('Nom de l’abonnement',input('service',entry.service,'maxlength="120"'))+'</div>';
+    const modeField=redesign
+      ? '<label class="journal-checkbox"><input type="checkbox" name="multiplayer"'+(isMultiplayer(entry)?' checked':'')+'> Multijoueur</label>'
+      : field('Mode de jeu',select('mode',modes,entry.mode||'solo'));
     show(linkOnly?'Relier à la collection':identityOnly?'Modifier le jeu':commentOnly?'Modifier le commentaire':section==='release'?'Modifier la sortie':completionOnly?'Modifier la complétion':existing&&!fromBacklog?'Modifier l’entrée':done?'Ajouter une complétion':release?'Ajouter une sortie':'Ajouter un jeu',
       '<form id="journal-form">'+
       '<section class="form-section journal-game-section">'+(chooseSource?'':'<h3 class="form-section-title">Jeu</h3>')+
@@ -416,16 +561,16 @@
       '<section class="form-section'+(identityOnly||commentOnly?' hidden':'')+'">'+
       (done?'<div class="form-section-title">Complétion</div>'+
         '<div class="journal-form-grid journal-date-fields">'+
-        field('Précision de la date',select('estimated',{'0':'Exacte','1':'Approximative','year':'Année seule'},entry.yearOnly?'year':entry.estimated?'1':'0'))+
+        field('Précision de la date',select('estimated',{'0':'Jour précis','1':'Mois et année','year':'Année seule'},entry.yearOnly?'year':entry.estimated?'1':'0'))+
         '<div>'+field('Date de complétion',input('date',date,'type="date" required'))+
+        field('Mois de complétion',input('completionMonth',date.slice(0,7),'type="month" required'))+
         field('Année de complétion',input('completionYear',date.slice(0,4),'type="number" min="1" max="9999" step="1" required'))+'</div></div>'+
         field('Résultat',select('completion',completions,entry.completion||'finished'))+
-        (fromBacklog?'<p class="journal-entry-note">Le statut dans la Collection reste inchangé.</p>':'')+
+        
         '<details class="journal-optional"><summary>Détails de la partie</summary><div class="journal-optional-fields">'+
-        field('Mode de jeu',select('mode',modes,entry.mode||'solo'))+
-        precisionField+
-        field('Accès',select('access',{'':'Non renseigné',...access},entry.access??'owned'))+
-        '<div id="journal-service">'+field('Nom de l’abonnement',input('service',entry.service,'maxlength="120"'))+'</div>'+
+        modeField+
+        precisionField+recommendation+
+        accessFields+
         '<label class="journal-checkbox"><input type="checkbox" name="replayed"'+(entry.replayed?' checked':'')+'> Rejoué</label>'+
         '<div class="journal-form-ratings">'+criteria.map((label,index)=>field(label,select('note'+index,Object.fromEntries(ratings.map(value=>[value,value||'–'])),entry.notes?.[index]||''))).join('')+
           field('Ressenti',select('feeling',{'':'–',...feelings},entry.feeling||''))+'</div></div></details>':
@@ -433,7 +578,7 @@
         ['date','month','year','tbd'].map((mode,index)=>'<button type="button" class="date-mode-btn" data-mode="'+mode+'">'+['Date','Mois','Année','À préciser'][index]+'</button>').join('')+
         '</div><input type="date" id="journal-release-date" aria-label="Date de sortie"><input type="month" id="journal-release-month" min="1970-01" max="2100-12" aria-label="Mois de sortie"><input type="number" id="journal-release-year" min="1970" max="2100" step="1" placeholder="2027" aria-label="Année de sortie"></div>'+
         precisionField+'</div>':
-      '<div class="journal-context-fields">'+field('Statut',select('group',{backlog:'À faire',playing:'En cours'},group))+precisionField+'</div>')+
+      '<div class="journal-context-fields">'+field('Statut',select('group',{backlog:'À faire',playing:'En cours'},group))+precisionField+recommendation+(redesign?accessFields:'')+'</div>')+
       '</section>'+
       (done?'<section class="form-section'+(identityOnly||completionOnly?' hidden':'')+'">'+
         (commentOnly?'':'<details class="journal-optional"><summary>Commentaire</summary>')+
@@ -476,7 +621,7 @@
       summary.innerHTML=identityCard({group,name:elements.name.value,platform:platformValue(),image:elements.image.value,...readArtworkFields('j'),format:elements.format.value,imageFit:elements.imageFit.value},true);
       summary.classList.remove('hidden');
       editor.classList.add('hidden');
-      (identityOnly?$('journal-save'):elements.estimated||elements.group||$('journal-save')).focus();
+      if(!mobileJournal.matches) (identityOnly?$('journal-save'):elements.estimated||elements.group||$('journal-save')).focus({preventScroll:true});
     };
     summary.addEventListener('click',event=>{
       if(!event.target.closest('.identity-edit-btn') || fromBacklog || completionOnly || commentOnly) return;
@@ -576,21 +721,26 @@
       });
       form.querySelector('.flexible-date-field').addEventListener('input',()=>{releaseDateChanged=true;});
     }
-    if(done){
+    if(elements.access){
       const toggle = () => $('journal-service').classList.toggle('hidden',elements.access.value!=='subscription');
       elements.access.addEventListener('change',toggle);
       toggle();
+    }
+    if(done){
       const updateDateFields=()=>{
-        const yearOnly=elements.estimated.value==='year';
+        const precision=elements.estimated.value;
         const active=!(identityOnly || commentOnly);
-        for(const [control,visible] of [[elements.date,!yearOnly],[elements.completionYear,yearOnly]]){
+        for(const [control,mode] of [[elements.date,'0'],[elements.completionMonth,'1'],[elements.completionYear,'year']]){
+          const visible=precision===mode;
           control.closest('.field').classList.toggle('hidden',!visible);
           control.disabled=!visible;
           control.required=visible && active;
         }
       };
       elements.estimated.addEventListener('change',()=>{
-        if(elements.estimated.value==='year' && elements.date.value) elements.completionYear.value=elements.date.value.slice(0,4);
+        const reference=elements.date.value || date;
+        if(!elements.completionYear.value) elements.completionYear.value=reference.slice(0,4);
+        if(!elements.completionMonth.value) elements.completionMonth.value=reference.slice(0,7);
         updateDateFields();
       });
       updateDateFields();
@@ -621,17 +771,25 @@
       try{
         const yearOnly=done && value('estimated')==='year';
         const year=value('completionYear');
-        const completionDate=yearOnly ? (date.slice(0,4)===year && validDay(date) ? date : year+'-01-01') : value('date');
+        const month=value('completionMonth');
+        const completionDate=yearOnly
+          ? (date.slice(0,4)===year && validDay(date) ? date : year+'-01-01')
+          : value('estimated')==='1' ? (date.slice(0,7)===month && validDay(date) ? date : month+'-01') : value('date');
         if(done&&!validDay(completionDate)) throw Error(yearOnly?'Renseigne une année de complétion valide.':'Renseigne une date de complétion valide.');
         const releaseDate=release?(getFlexibleDate('journal-release')||(!releaseDateChanged?date:'')||'TBD'):'';
         if(release&&releaseDate!=='TBD'&&!/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(releaseDate)&&!validDay(releaseDate)) throw Error('Indique une année ou une date valide.');
-        const next={...readGame(),id:entry.id||crypto.randomUUID(),group:value('group')||group};
+        const next={...entry,...readGame(),id:entry.id||crypto.randomUUID(),group:value('group')||group};
+        delete next.collectionId;
+        if(form.dataset.artworkOverride!=='true') delete next.artworkOverride;
+        if(elements.recommendedBy) next.recommendedBy=value('recommendedBy');
+        if(elements.access) Object.assign(next,{access:value('access'),service:value('access')==='subscription'?value('service'):''});
+        if(elements.multiplayer) next.multiplayer=elements.multiplayer.checked;
         const purchase=collectionId && linkedPurchase({collectionId});
         if(purchase) Object.assign(next,JTDData.journalPurchaseIdentity(next,purchase),{collectionId});
         if(entry.importKey) next.importKey=entry.importKey;
         if(done) next.date=completionDate;
         if(release) next.date=releaseDate;
-        if(done) Object.assign(next,{estimated:value('estimated')!=='0',yearOnly:value('estimated')==='year',access:value('access'),service:value('access')==='subscription'?value('service'):'',replayed:elements.replayed.checked,mode:value('mode'),completion:value('completion'),notes:criteria.map((_,index)=>value('note'+index)),feeling:value('feeling'),comment:value('comment')});
+        if(done) Object.assign(next,{estimated:value('estimated')!=='0',yearOnly:value('estimated')==='year',replayed:elements.replayed.checked,mode:elements.multiplayer?(entry.mode||''):value('mode'),completion:value('completion'),notes:criteria.map((_,index)=>value('note'+index)),feeling:value('feeling'),comment:value('comment')});
         const current=records();
         if(existing&&!current.some(record=>record?.id===entry.id)) throw Error('Cette entrée n’existe plus.');
         commit(existing?current.map(record=>record?.id===next.id?next:record):[...current,next]);
@@ -647,6 +805,43 @@
   }
   const calendarIcon=statIcon('<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/>');
   const contextField=(label,value,className='')=>'<div><dt>'+label+'</dt><dd class="'+className+'">'+value+'</dd></div>';
+  window.addJournalWishlistToBacklog=id=>{
+    const item=WISHLIST.find(entry=>entry.id===id);
+    if(!item || !JTDData.wishlistTags(item).includes('play')) return;
+    afterJournalDraft(()=>{
+      const entries=records();
+      const key=JTDData.importKey(item);
+      const entry=entries.find(record=>record && ['backlog','playing'].includes(record.group) &&
+        (record.originWishlistId===id || JTDData.importKey({nom:record.name,plateforme:record.platform})===key));
+      if(entry){
+        setMobileView('queue','backlog');
+        detail(entry);
+        return;
+      }
+      const next={
+        id:crypto.randomUUID(),group:'backlog',originWishlistId:id,releaseDate:item.date,
+        name:item.nom,platform:item.plateforme,image:item.image,squareImage:item.squareImage,
+        imageFit:item.imageFit,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''
+      };
+      try{
+        commit([...entries,next]);
+        setMobileView('queue','backlog');
+        render();
+        detail(next);
+      }catch(error){showToast(error.message);}
+    });
+  };
+  function transition(entry,group,generation){
+    if(generation!==window.JTDAccountGeneration) return;
+    const current=records();
+    if(!current.some(item=>item?.id===entry.id && item.group===entry.group)) return;
+    const next={...entry,group};
+    try{
+      commit(current.map(item=>item?.id===entry.id?next:item));
+      render();
+      detail(next);
+    }catch(error){showToast(error.message);}
+  }
   function detail(entry){
     entry=withPurchaseIdentity(entry);
     const done=entry.group==='completed';
@@ -661,11 +856,11 @@
       '<dl class="journal-context-fields sheet-summary-card'+(done?' journal-context-fields-completion':'')+'">'+
       (queued?contextField('Statut',entry.group==='playing'?'En cours':'À faire'):
         contextField(done?'Date de complétion':'Date de sortie','<span class="journal-context-date"'+(entry.estimated?' aria-label="Date approximative"':'')+'>'+calendarIcon+esc(dateLabel(entry))+'</span>'))+
-      (done?contextField('Mode de jeu',esc(modes[entry.mode]||'—')):'')+
-      contextField('Précision',esc(entry.precision||'—'), 'journal-context-precision')+'</dl>'+
-      (done&&(entry.replayed||accessLabel(entry))?'<div class="journal-context-flags">'+
-      (entry.replayed?'<span>Rejoué</span>':'')+
-      (accessLabel(entry)?'<span class="journal-access">'+esc(accessLabel(entry))+'</span>':'')+'</div>':'')+
+      (done&&(isMultiplayer(entry)||entry.mode)?contextField('Mode de jeu',esc(isMultiplayer(entry)?(modes[entry.mode] && entry.mode!=='solo'?modes[entry.mode]:'Multijoueur'):'Solo')):'')+
+      (entry.access?contextField('Accès',esc(accessLabel(entry)||access[entry.access]||'—')):'')+
+      contextField('Précision',esc(entry.precision||'—'), 'journal-context-precision')+
+      (entry.recommendedBy?contextField('Recommandé par',esc(entry.recommendedBy)):'')+'</dl>'+
+      (done&&entry.replayed?'<div class="journal-context-flags"><span>Rejoué</span></div>':'')+
       (done?'<div class="journal-detail-ratings">'+criteria.map((label,index)=>'<div>'+esc(label)+score(entry.notes?.[index],label)+'</div>').join('')+
       '<div>Ressenti<span class="journal-rating-feeling">'+esc(feelings[entry.feeling]||'–')+'</span></div></div>':'')+
       '</section>'+
@@ -674,9 +869,15 @@
     const actions = [['Modifier la fiche', () => edit(entry,false,'full'), 'journal-detail-edit', 'edit']];
     if(queued){
       const complete=()=>edit({...entry,group:'completed'},true);
-      if(redesign) $('journal-complete').onclick=complete;
+      if(redesign){
+        const primary=$('journal-complete');
+        primary.textContent=entry.group==='playing'?'Terminer':'Commencer';
+        primary.onclick=entry.group==='playing'?complete:()=>transition(entry,'playing',generation);
+        if(entry.group==='playing') actions.push(['Remettre à faire',()=>transition(entry,'backlog',generation),null,'transfer']);
+      }
       else actions.push(['Ajouter une complétion',complete,null,'transfer']);
     }
+    if(redesign && done) actions.push(['Rejouer',()=>edit({name:entry.name,platform:entry.platform,format:entry.format,image:entry.image,squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,collectionId:entry.collectionId,group:'playing',replayed:true}),null,'transfer']);
     const purchase = linkedPurchase(entry);
     if(purchase){
       actions.push(['Délier de la collection', () => {
@@ -845,6 +1046,7 @@
     const layout=$('journal-layout');
     const selected=!redesign && mobileJournal.matches ? layout.dataset.tab : layout.dataset.side;
     document.querySelectorAll('[data-journal-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.journalTab===selected)));
+    if(redesign) document.querySelector('[data-journal-tab=backlog]').lastChild.textContent=mobileJournal.matches?'Backlog':'À jouer';
   }
   mobileJournal.addEventListener('change',syncTabs);
   syncTabs();
@@ -855,14 +1057,29 @@
   });
   $('journal-history-search').addEventListener('input',render);
   $('journal-history-platform').addEventListener('change',render);
+  function setMobileView(view,side){
+    $('page-journal').dataset.journalView=view;
+    document.querySelectorAll('[data-journal-view-button]').forEach(button=>
+      button.setAttribute('aria-pressed',String(button.dataset.journalViewButton===view)));
+    if(side){
+      $('journal-layout').dataset.side=side;
+      syncTabs();
+    }
+  }
   document.querySelectorAll('[data-journal-view-button]').forEach(button=>button.addEventListener('click',()=>{
-    $('page-journal').dataset.journalView=button.dataset.journalViewButton;
-    document.querySelectorAll('[data-journal-view-button]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    setMobileView(button.dataset.journalViewButton);
   }));
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
+  $('journal-report-open').addEventListener('click',()=>afterJournalDraft(openReport));
   $('journal-history-add').addEventListener('click',()=>edit({group:'completed'}));
   $('journal-close').addEventListener('click',dismiss);
   $('journal-back').addEventListener('click',dismiss);
+  journalOverlay.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && isDocked() && !event.target.closest('details[open]')){
+      event.preventDefault();
+      dismiss();
+    }
+  });
   const journalDragType='application/x-regal-journal-entry';
   let journalDrag=null, suppressJournalClickUntil=0;
   const journalPage=$('page-journal');
@@ -930,12 +1147,19 @@
   });
   $('page-journal').addEventListener('click',event=>{
     if(performance.now()<suppressJournalClickUntil){event.preventDefault();return;}
+    const summaryLink=event.target.closest('[data-journal-summary-view]');
+    if(summaryLink){
+      setMobileView(summaryLink.dataset.journalSummaryView,summaryLink.dataset.journalSummarySide || 'backlog');
+      document.querySelector('[data-journal-view-button="'+summaryLink.dataset.journalSummaryView+'"]').focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+      return;
+    }
     const release=event.target.closest('[data-journal-summary-release]');
     if(release) openWishlistModal(release.dataset.journalSummaryRelease);
     const row=event.target.closest('[data-journal-entry]');
     if(row){
       const entry=records().find(item=>item?.id===row.dataset.journalEntry);
-      if(entry) detail(entry);
+      if(entry) afterJournalDraft(()=>detail(entry));
     }
     const tab=event.target.closest('[data-journal-tab]');
     if(tab){

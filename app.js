@@ -2335,6 +2335,7 @@ function mountWishlistRowActions(row, id, label, catalogue){
   primary.dataset.dialogTrigger = (catalogue?'catalogue:':'wishlist:')+id;
   const menu = sheetActions([
     ['Modifier la fiche', () => {open();openBoardSheetFields('w');}, null, 'edit'],
+    ...(catalogue ? [['Ajouter au backlog',()=>window.addJournalWishlistToBacklog(id),null,'transfer']] : []),
     ['Commander', () => {open();document.getElementById('w-order-btn').click();}, null, 'transfer'],
     ['Supprimer', () => {open();deleteWishlist();}, null, 'delete']
   ]);
@@ -2550,6 +2551,7 @@ const wishlistViews = [
     ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'play',catalogue:true}] : [])
 ];
 for(const view of wishlistViews){
+  if(view.catalogue) continue;
   const filters=view.rows.previousElementSibling.querySelectorAll('button');
   for(const button of filters) button.addEventListener('click', () => {
     view.filter = button.dataset.wishlistFilter || button.dataset.catalogueFilter;
@@ -2558,9 +2560,9 @@ for(const view of wishlistViews){
   });
 }
 
-function wishlistTagsHtml(item){
+function wishlistTagsHtml(item,catalogue=false){
   return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+JTDData.wishlistTags(item).map(tag =>
-    '<span data-wishlist-tag="'+tag+'">'+WISHLIST_TAG_LABELS[tag]+'</span>'
+    '<span data-wishlist-tag="'+tag+'">'+(catalogue && tag==='collection'?'À acheter':WISHLIST_TAG_LABELS[tag])+'</span>'
   ).join('')+'</span>';
 }
 
@@ -2568,6 +2570,7 @@ function renderWishlist(){
   renderHomeStats();
   wireWishlistDropZone();
   wishlistViews.forEach(renderWishlistView);
+  if(navigationPage==='journal') window.renderJournal?.();
 }
 
 function renderWishlistView({rows:container,filter,catalogue}){
@@ -2607,7 +2610,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
       <div class="board-info">
         <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
         <div class="board-plat">${platIconHtml}<span>${escapeHTML(item.plateforme)}</span>${releaseDateHtml}</div>
-        ${wishlistTagsHtml(item)}
+        ${wishlistTagsHtml(item,catalogue)}
       </div>
       ${linkHtml}
     `;
@@ -3637,6 +3640,7 @@ function placeJournalControls(){
 journalMobileControls.addEventListener('change',placeJournalControls);
 
 function goToPage(page, push = true){
+  if(page!=='journal' && window.leaveJournalPane?.(()=>goToPage(page,push))) return;
   if(page!=='collection' && document.getElementById('modal-overlay').classList.contains('collection-detail-docked')){
     withBoardEditorChanges('modal-overlay','f',()=>{closeModal();goToPage(page,push);});
     return;

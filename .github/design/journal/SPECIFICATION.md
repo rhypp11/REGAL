@@ -24,3 +24,9 @@
 
 ## Référence visuelle
 maquettes.html montre la composition validée et exemples fictifs, avec images extraites de la capture de référence pour appréciation visuelle. Les interactions de prototype ne constituent pas une implémentation métier. La palette mensuelle utilisée dans la maquette doit être rapprochée du référentiel validé et conservée commune au calendrier ; ne pas remplacer arbitrairement les couleurs configurées. La fiche desktop exacte reste à vérifier en preview. Les éventuels écarts entre prototype et règles écrites doivent être signalés ; les dernières décisions explicites priment.
+
+## Précisions du retour du 13 décembre 2026
+
+Le volet statistiques conserve « Depuis le début » et une seule action « Bilan détaillé ». Dans le bilan, l’année courante est sélectionnée par défaut. Les douze mois représentent les expériences datées au jour ou au mois. Une expérience datée à l’année seule entre dans le total et le bilan global. Le bilan possède sa propre période et préserve l’année du Journal au retour.
+
+Le Résumé mobile limite les aperçus à quelques entrées, sans limiter les listes complètes. À jouer ouvre le backlog ordonné et le catalogue des sorties marquées À jouer. Ajouter une sortie au backlog conserve la source et les intentions du catalogue. Cela ne crée aucune possession. La fiche du Journal occupe le volet droit à partir de 1 280 px et le plein écran jusqu’à 820 px. Les parcours lancés depuis la recherche globale ou la Collection conservent le dialogue et leur retour contextuel.
