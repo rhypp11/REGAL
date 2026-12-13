@@ -145,7 +145,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await page.locator('#w-save-btn').click();
   if(width<=820) await mobileViews.getByRole('button',{name:'À jouer'}).click();
   await catalogue.getByText('Ajout commun fictif',{exact:true}).waitFor();
-  assert.equal(await page.locator('#wishlist-rows').getByText('Ajout commun fictif',{exact:true}).count(),1);
+  assert.equal(await page.locator('#wishlist-rows').getByText('Ajout commun fictif',{exact:true}).count(),0);
   assert.equal(await page.locator('#home-boards [data-wishlist-filter="all"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#wishlist-rows [data-id="catalogue-collection"]').count(),1);
   assert.deepEqual(errors,[]);

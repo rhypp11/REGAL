@@ -19,7 +19,8 @@ const server=createSandboxServer({journal:true,gallery:true});
       const year=await page.evaluate(()=>{
         const year=new Intl.DateTimeFormat('sv-SE').format(new Date()).slice(0,4);
         const base={group:'completed',platform:'Switch 2',format:'physical',access:'owned',completion:'finished',squareImage:new URL('preview-assets/garden.svg',location.href).href};
-        applyRestoredData(JTDData.normalizeData({games:[],platformMeta:{'Switch 2':{logo:new URL('preview-assets/switch.svg',location.href).href,color:'#C4342B'},PC:{logo:new URL('preview-assets/pc.svg',location.href).href,color:'#4F7CD9'}},wishlist:[{id:'release',nom:'Solaria',plateforme:'Switch 2',date:(Number(year)+1)+'-12-30',wishlistTags:['play','collection']}],journal:[{regalJournal:2,entries:[
+        applyRestoredData(JTDData.normalizeData({games:[],platformMeta:{'Switch 2':{logo:new URL('preview-assets/switch.svg',location.href).href,color:'#C4342B'},PC:{logo:new URL('preview-assets/pc.svg',location.href).href,color:'#4F7CD9'}},wishlist:[{id:'release',nom:'Solaria',plateforme:'Switch 2',date:(Number(year)+1)+'-12-30',wishlistTags:['play','collection']},{id:'old-import',nom:'Sortie importée',plateforme:'Switch 2',date:(Number(year)+1)+'-09'},{id:'ambiguous',nom:'Intention inconnue',plateforme:'PC',date:(Number(year)+1)+'-11'}],journal:[{regalJournal:2,entries:[
+          {...base,id:'legacy-release',group:'release',name:'Sortie importée',date:(Number(year)+1)+'-09'},
           {...base,id:'a',name:'Chroniques d’Aster',date:year+'-10-28',feeling:'gem',comment:'Un monde à retrouver.'},
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
           {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true},
@@ -38,7 +39,9 @@ const server=createSandboxServer({journal:true,gallery:true});
       if(mobile){
         assert.equal(await sidebar.isVisible(),true);
         assert.equal(await history.isVisible(),false);
-        assert.equal(await sidebar.getByRole('heading',{name:'Plateformes'}).isVisible(),false);
+        assert.equal(await sidebar.locator('#journal-stats-year').isVisible(),false);
+        assert.equal(await sidebar.locator('#journal-lifetime-total').isVisible(),false);
+        assert.equal(await sidebar.locator('#journal-mobile-counts .journal-stats-number strong').innerText(),'3');
         assert.equal(await sidebar.locator('.journal-summary-playing').count(),1);
         const summaryBounds=await sidebar.boundingBox();
         assert.ok(summaryBounds.x>=0 && summaryBounds.x+summaryBounds.width<=width);
@@ -78,7 +81,11 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.equal(await history.locator('.journal-completion-row').count(),1);
       assert.equal(await page.locator('#journal-summary > .journal-stat b').textContent(),'4');
       assert.equal(await page.locator('#journal-playing .journal-row').count(),1);
-      if(mobile) await tabs.getByRole('button',{name:'Résumé'}).click();
+      if(mobile){
+        await tabs.getByRole('button',{name:'Résumé'}).click();
+        assert.equal(await sidebar.locator('#journal-mobile-counts .journal-stats-number strong').innerText(),'3');
+        assert.match(await sidebar.locator('#journal-summary-lists').innerText(),/Chroniques d’Aster/);
+      }
       await page.getByRole('button',{name:'Bilan détaillé',exact:true}).click();
       const report=page.locator('#journal-overlay');
       const period=report.locator('#journal-report-period');
@@ -87,6 +94,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.equal(await chart.count(),12);
       assert.equal(await chart.nth(9).locator('b').textContent(),'2');
       assert.equal(await report.locator('.journal-stats-total strong').textContent(),'3');
+      if(!mobile) assert.ok((await report.locator('.journal-modal').boundingBox()).width>=1100);
       await shot('journal-bilan');
       await period.selectOption('all');
       assert.equal(await chart.count(),2);
@@ -100,20 +108,42 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.match(await page.locator('#journal-dialog-body').innerText(),/Chroniques d’Aster/);
       assert.equal(await page.locator('#journal-overlay > .modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
       if(!mobile){
-        assert.equal(await page.locator('#journal-overlay').getAttribute('role'),'region');
-        assert.equal(await page.locator('#journal-overlay').getAttribute('aria-modal'),null);
-        assert.equal(await history.evaluate(el=>el.inert),false);
+        assert.equal(await page.locator('#journal-overlay').getAttribute('role'),'dialog');
+        assert.equal(await page.locator('#journal-overlay').getAttribute('aria-modal'),'true');
+        assert.equal(await page.locator('#journal-side').isVisible(),true);
       }
       await shot('journal-fiche');
       await page.locator('#journal-back').click();
       assert.equal(await history.locator('.journal-completion-row').count(),3);
       if(mobile) await tabs.getByRole('button',{name:'À jouer'}).click();
+      await shot('journal-backlog');
+      const queue=page.locator('#journal-side');
+      await queue.locator('[data-journal-entry=queue]').click();
+      await shot('journal-fiche-en-cours');
+      await page.locator('#journal-back').click();
+      await queue.locator('[data-journal-entry=backlog]').click();
+      await shot('journal-fiche-a-faire');
+      await page.locator('#journal-back').click();
+      assert.equal(await queue.locator('[data-journal-tab=backlog]').getAttribute('aria-pressed'),'true');
       await page.locator('#journal-side [data-journal-tab=release]').click();
+      await shot('journal-sorties');
+      assert.equal(await page.locator('#journal-catalogue [data-id=old-import]').count(),1);
+      assert.equal(await page.locator('#journal-catalogue [data-id=ambiguous]').count(),0);
+      await page.locator('#journal-intentions-to-confirm summary').click();
+      await page.getByRole('button',{name:'Intention inconnue · PC'}).click();
+      await page.locator('#w-tag-play').check();
+      await page.locator('#w-save-btn').click();
+      await page.reload();
+      await page.locator('#app-shell').waitFor({state:'visible'});
+      if(mobile) await tabs.getByRole('button',{name:'À jouer'}).click();
+      await page.locator('#journal-side [data-journal-tab=release]').click();
+      assert.equal(await page.locator('#journal-catalogue [data-id=ambiguous]').count(),1);
+      assert.equal(await page.locator('#wishlist-rows [data-id=old-import]').count(),1);
       const release=page.locator('#journal-catalogue [data-id=release]');
       await release.locator('summary').click();
       await release.getByRole('button',{name:'Ajouter au backlog'}).click();
       assert.equal(await page.locator('#journal-complete').innerText(),'Commencer');
-      assert.deepEqual(await page.evaluate(()=>[GAMES.length,WISHLIST.length,getJournalExportEntries().filter(entry=>entry.originWishlistId==='release').length]),[0,1,1]);
+      assert.deepEqual(await page.evaluate(()=>[GAMES.length,WISHLIST.length,getJournalExportEntries().filter(entry=>entry.originWishlistId==='release').length]),[0,3,1]);
       await page.locator('#journal-complete').click();
       assert.equal(await page.locator('#journal-complete').innerText(),'Terminer');
       await page.locator('#journal-detail-actions summary').click();
@@ -136,10 +166,12 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.equal(await form.locator('[name=date]').isVisible(),false);
       await form.locator('[name=completionMonth]').fill(year+'-06');
       await form.getByText('Détails de la partie',{exact:true}).click();
+      await form.getByRole('group',{name:'Histoire'}).locator('label').filter({hasText:'S+'}).click();
+      await shot('journal-formulaire');
       await form.locator('[name=access]').selectOption('subscription');
       await form.locator('[name=service]').fill('Service fictif');
       await page.locator('#journal-save').click();
-      assert.deepEqual(await page.evaluate(()=>{const entry=getJournalExportEntries().find(item=>item.originWishlistId==='release');return [entry.group,entry.estimated,entry.service,GAMES.length];}),['completed',true,'Service fictif',0]);
+      assert.deepEqual(await page.evaluate(()=>{const entry=getJournalExportEntries().find(item=>item.originWishlistId==='release');return [entry.group,entry.estimated,entry.service,entry.notes[0],GAMES.length];}),['completed',true,'Service fictif','S+',0]);
       assert.deepEqual(errors,[]);
       if(process.env.JOURNAL_REFERENCE){
         await page.goto(origin+'/.github/design/journal/maquettes.html');

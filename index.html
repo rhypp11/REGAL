@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_13.12.26-8">
+<meta name="regal-version" content="3_13.12.26-9">
 <meta name="regal-pull-request" content="145">
-<meta name="regal-build" content="064148b26ee0cf919b5751a8">
+<meta name="regal-build" content="8bff10d5e7ef701b9a438714">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
 <link rel="stylesheet" href="rgl-home.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="journal.css?v=journal-v2-mobile-report">
+<link rel="stylesheet" href="journal.css?v=journal-v2-recipe-3">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
@@ -814,7 +814,7 @@
   <div class="journal-mobile-views" aria-label="Vue du Journal"><button class="btn btn-ghost" type="button" data-journal-view-button="summary" aria-pressed="true">Résumé</button><button class="btn btn-ghost" type="button" data-journal-view-button="history" aria-pressed="false">Historique</button><button class="btn btn-ghost" type="button" data-journal-view-button="queue" aria-pressed="false">À jouer</button></div>
   <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select><input id="journal-history-search" type="search" aria-label="Rechercher dans l’historique" placeholder="Rechercher…"><select id="journal-history-platform" aria-label="Plateforme de l’historique"></select></div>
   <aside class="sidebar journal-sidebar" id="journal-sidebar" aria-label="Statistiques du journal">
-    <div class="journal-panel"><h2>Statistiques</h2><select id="journal-stats-year" aria-label="Année des statistiques"></select><div id="journal-stats"></div><div id="journal-summary"><div class="journal-stat"><strong>Depuis le début</strong><b id="journal-lifetime-total"></b></div><button type="button" class="btn btn-ghost" id="journal-report-open">Bilan détaillé</button><div id="journal-summary-lists" class="journal-summary-lists"></div></div></div>
+    <div class="journal-panel"><h2>Statistiques</h2><select id="journal-stats-year" aria-label="Année des statistiques"></select><div id="journal-stats"></div><div id="journal-summary"><div id="journal-mobile-synthesis"><div id="journal-mobile-counts"></div></div><div class="journal-stat"><strong>Depuis le début</strong><b id="journal-lifetime-total"></b></div><button type="button" class="btn btn-ghost" id="journal-report-open">Bilan détaillé</button><div id="journal-summary-lists" class="journal-summary-lists"></div></div></div>
   </aside>
   <div class="journal-layout" id="journal-layout" data-tab="completed" data-side="backlog">
     <section class="journal-panel" data-journal-panel="completed" data-journal-drop="completed">
@@ -845,7 +845,7 @@
         <div class="board-head">
           <h3>Catalogue des sorties</h3>
         </div>
-        <div class="board-rows" id="journal-wishlist-rows"></div>
+        <div class="board-rows" id="journal-wishlist-rows"></div><details id="journal-intentions-to-confirm" hidden><summary>Intentions à confirmer</summary><div id="journal-intentions-list"></div></details>
       </div>
     </section>
     </aside>
@@ -916,20 +916,20 @@
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=collection-panel-1"></script>
+<script src="app.js?v=journal-intentions-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-v2-mobile-report"></script>
+<script src="journal.js?v=journal-v2-recipe-3"></script>
 <script src="store-catalogue.js?v=1"></script>
 <script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
-<script src="rgl-home.js?v=artwork-ux-1"></script>
+<script src="rgl-home.js?v=journal-intentions-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

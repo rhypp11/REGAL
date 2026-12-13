@@ -2560,8 +2560,17 @@ for(const view of wishlistViews){
   });
 }
 
+function wishlistIntentions(item){
+  if(window.RGL_GALLERY_ENABLED && item && item.wishlistTags===undefined &&
+    window.hasHistoricalJournalRelease?.(item)) return ['collection','play'];
+  return JTDData.wishlistTags(item);
+}
+function wishlistForHome(){
+  return window.RGL_GALLERY_ENABLED && JOURNAL_ENABLED
+    ? WISHLIST.filter(item=>wishlistIntentions(item).includes('collection')) : WISHLIST;
+}
 function wishlistTagsHtml(item,catalogue=false){
-  return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+JTDData.wishlistTags(item).map(tag =>
+  return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+wishlistIntentions(item).map(tag =>
     '<span data-wishlist-tag="'+tag+'">'+(catalogue && tag==='collection'?'À acheter':WISHLIST_TAG_LABELS[tag])+'</span>'
   ).join('')+'</span>';
 }
@@ -2575,7 +2584,8 @@ function renderWishlist(){
 
 function renderWishlistView({rows:container,filter,catalogue}){
   container.replaceChildren();
-  const items = filter === 'all' ? WISHLIST : WISHLIST.filter(item => JTDData.wishlistTags(item).includes(filter));
+  const source=catalogue?WISHLIST:wishlistForHome();
+  const items=filter==='all'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
   if(items.length === 0){
     container.innerHTML = WISHLIST.length
       ? '<div class="board-empty">Aucun jeu dans cette vue.</div>'
@@ -2590,7 +2600,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
       ? `<img class="mini-logo-sm" src="${escapeHTML(safeURL(logo, true))}" alt="">`
       : `<span class="dot"></span>`;
     const row = document.createElement('div');
-    row.className = 'board-row' + (released ? ' wishlist-row-released' : '');
+    row.className = 'board-row' + (catalogue?' journal-catalogue-row':'') + (released ? ' wishlist-row-released' : '');
     row.dataset.id = item.id;
     row.style.setProperty('--spine', color);
     row.draggable = !catalogue;
@@ -2599,7 +2609,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
       ? `<a class="board-link" href="${escapeHTML(safeURL(item.lien))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(item.lien)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5"></path><path d="m10 14 10-10"></path><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"></path></svg><span>Voir le lien</span></a>`
       : '';
     const parsedDate = parseWishlistDate(item.date);
-    const showCalendar = !released && parsedDate.priority === 0;
+    const showCalendar = !catalogue && !released && parsedDate.priority === 0;
     row.classList.toggle('wishlist-row-dated',showCalendar);
     const releaseDateHtml = item.date && !showCalendar
       ? `<span class="wishlist-release-date" title="Date de sortie">${escapeHTML(parsedDate.label)}</span>`
@@ -2900,7 +2910,7 @@ document.getElementById('w-release-results').addEventListener('click',event=>{
 
 const wishlistTagInputs = [...document.querySelectorAll('.wishlist-tag-fields input')];
 function setWishlistTagFields(item){
-  const tags = JTDData.wishlistTags(item);
+  const tags = wishlistIntentions(item);
   for(const input of wishlistTagInputs) input.checked = tags.includes(input.value);
 }
 
@@ -3640,7 +3650,6 @@ function placeJournalControls(){
 journalMobileControls.addEventListener('change',placeJournalControls);
 
 function goToPage(page, push = true){
-  if(page!=='journal' && window.leaveJournalPane?.(()=>goToPage(page,push))) return;
   if(page!=='collection' && document.getElementById('modal-overlay').classList.contains('collection-detail-docked')){
     withBoardEditorChanges('modal-overlay','f',()=>{closeModal();goToPage(page,push);});
     return;
