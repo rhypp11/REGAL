@@ -138,9 +138,10 @@
       (entry.multiplayer||['local','online'].includes(entry.mode)?icon('Multijoueur',multiplayerIcon):'');
     const exact=/^\d{4}-\d{2}-\d{2}$/.test(entry.date) && !entry.estimated && !entry.yearOnly;
     const date=exact?String(Number(entry.date.slice(8,10))):'';
+    const month=exact?MONTH_NAMES_FULL[Number(entry.date.slice(5,7))-1]?.slice(0,3):'';
     const feeling=feelings[entry.feeling] || '';
     return '<button type="button" class="journal-row journal-completion-row" data-journal-entry="'+esc(entry.id)+'">'+
-      '<span class="journal-experience-date" title="'+esc(dateLabel(entry))+'"><strong aria-hidden="true">'+date+'</strong><span class="sr-only">'+esc(dateLabel(entry))+'</span></span>'+
+      '<span class="journal-experience-date" title="'+esc(dateLabel(entry))+'"><strong aria-hidden="true">'+date+'</strong>'+(month?'<small aria-hidden="true">'+esc(month)+'.</small>':'')+'<span class="sr-only">'+esc(dateLabel(entry))+'</span></span>'+
       gameThumb(entry,true)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+platform+
       '<span class="journal-experience-icons">'+meta+'</span></span>'+
       '<span class="journal-row-status">'+
@@ -172,7 +173,7 @@
       groups.get(group.key).items.push(entry);
     }
     if(!groups.size) return '';
-    return '<div class="journal-calendar-table">'+[...groups.values()].map(group=>'<section class="journal-calendar"'+(group.color?' style="--calendar-accent:'+group.color+';--journal-month-ink:'+MONTH_TEXT_COLORS[MONTH_COLORS.indexOf(group.color)]+'"':'')+'>'+
+    return '<div class="journal-calendar-table">'+[...groups.values()].map(group=>'<section class="journal-calendar"'+(group.color?' style="--calendar-accent:'+group.color+'"':'')+'>'+
       calendarGroupHtml(group.label,group.year||'',group.color,!group.color)+group.items.map(row).join('')+'</section>').join('')+'</div>';
   }
   function completedGroup(entry){
@@ -208,9 +209,9 @@
     emulation:statIcon('<rect x="4" y="5" width="16" height="12" rx="2"/><path d="M9 21h6m-3-4v4"/>')
   };
   function stats(entries){
-    const countBy=key=>{
+    const countBy=(key,items=entries)=>{
       const counts=new Map();
-      for(const entry of entries){
+      for(const entry of items){
         const value=entry[key]??(key==='access'?'owned':'');
         if(value) counts.set(value,(counts.get(value)||0)+1);
       }
@@ -235,7 +236,7 @@
       const graphic=logo?'<img src="'+esc(logo)+'" alt="">':'<i style="background:'+esc(getPlatformColor(name))+'"></i>';
       return stat(name,count,graphic);
     }).join('');
-    const formatCount=countBy('format'), accessCount=countBy('access');
+    const formatCount=countBy('format'), accessCount=countBy('access'), feelingCount=countBy('feeling');
     const breakdown=Object.entries(completions).map(([key,label],index)=>stat(label,counts.get(key)||0,'<i style="background:'+colors[index]+'"></i>')).join('');
     const hero=redesign
       ? '<div class="journal-stats-total"><strong>'+total+'</strong><span>Terminés</span><div class="journal-stats-breakdown">'+
@@ -247,8 +248,8 @@
       section('Accès',Object.entries(access).map(([key,label])=>stat(label,accessCount.get(key)||0,accessIcons[key])).join(''))+
       (redesign ? section('Expériences',stat('Replays',entries.filter(e=>e.replayed).length,replayIcon)+
         stat('Multijoueur',entries.filter(e=>e.multiplayer||['local','online'].includes(e.mode)).length,multiplayerIcon))+
-        section('Abonnements',[...countBy('service')].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+
-        section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,countBy('feeling').get(key)||0)).join('')) : '');
+        section('Abonnements',[...countBy('service',entries.filter(e=>e.access==='subscription'))].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+
+        section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join('')) : '');
   }
   const sortByYear=new Map();
   function render(){

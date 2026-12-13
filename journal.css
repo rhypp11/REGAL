@@ -585,3 +585,19 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 .rgl-redesign #journal-completed .calendar-group-title,.journal-experience-date { color:var(--journal-month-ink,var(--ui-text-muted)); }
 .rgl-redesign .journal-side .journal-tabs [aria-pressed=true] { border-color:transparent; }
 .rgl-redesign .journal-side .journal-row-precision { display:block; }
+
+.journal-experience-date small { display:block; font-size:10px; }
+.rgl-redesign #journal-completed .calendar-group-title,.journal-experience-date {
+  color:color-mix(in srgb,var(--calendar-accent,var(--ui-text-muted)) 58%,var(--ui-text));
+}
+@media(max-width:820px){
+  .rgl-redesign #page-journal .journal-heading { display:none; }
+  .rgl-redesign #page-journal #journal-toolbar {
+    display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+    grid-template-areas:'year sort' 'search platform';
+  }
+  .rgl-redesign #journal-toolbar #journal-year { grid-area:year; }
+  .rgl-redesign #journal-toolbar #journal-sort { grid-area:sort; }
+  .rgl-redesign #journal-toolbar #journal-history-search { grid-area:search; }
+  .rgl-redesign #journal-toolbar #journal-history-platform { grid-area:platform; }
+}
