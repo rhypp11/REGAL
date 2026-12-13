@@ -731,12 +731,18 @@
         const precision=elements.estimated.value;
         const active=!(identityOnly || commentOnly);
         for(const [control,mode] of [[elements.date,'0'],[elements.completionMonth,'1'],[elements.completionYear,'year']]){
-          const visible=precision===mode;
-          control.closest('.field').classList.toggle('hidden',!visible);
-          control.disabled=!visible;
-          control.required=visible && active;
+          const visible=precision===mode || (!redesign && precision==='1' && mode==='0');
+          const show=visible && (redesign || mode!=='1');
+          control.closest('.field').classList.toggle('hidden',!show);
+          control.disabled=!show;
+          control.required=show && active;
         }
       };
+      elements.date.addEventListener('input',()=>{
+        if(!elements.date.value) return;
+        elements.completionYear.value=elements.date.value.slice(0,4);
+        elements.completionMonth.value=elements.date.value.slice(0,7);
+      });
       elements.estimated.addEventListener('change',()=>{
         const reference=elements.date.value || date;
         if(!elements.completionYear.value) elements.completionYear.value=reference.slice(0,4);
@@ -774,7 +780,7 @@
         const month=value('completionMonth');
         const completionDate=yearOnly
           ? (date.slice(0,4)===year && validDay(date) ? date : year+'-01-01')
-          : value('estimated')==='1' ? (date.slice(0,7)===month && validDay(date) ? date : month+'-01') : value('date');
+          : redesign && value('estimated')==='1' ? (date.slice(0,7)===month && validDay(date) ? date : month+'-01') : value('date');
         if(done&&!validDay(completionDate)) throw Error(yearOnly?'Renseigne une année de complétion valide.':'Renseigne une date de complétion valide.');
         const releaseDate=release?(getFlexibleDate('journal-release')||(!releaseDateChanged?date:'')||'TBD'):'';
         if(release&&releaseDate!=='TBD'&&!/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(releaseDate)&&!validDay(releaseDate)) throw Error('Indique une année ou une date valide.');
@@ -856,11 +862,13 @@
       '<dl class="journal-context-fields sheet-summary-card'+(done?' journal-context-fields-completion':'')+'">'+
       (queued?contextField('Statut',entry.group==='playing'?'En cours':'À faire'):
         contextField(done?'Date de complétion':'Date de sortie','<span class="journal-context-date"'+(entry.estimated?' aria-label="Date approximative"':'')+'>'+calendarIcon+esc(dateLabel(entry))+'</span>'))+
-      (done&&(isMultiplayer(entry)||entry.mode)?contextField('Mode de jeu',esc(isMultiplayer(entry)?(modes[entry.mode] && entry.mode!=='solo'?modes[entry.mode]:'Multijoueur'):'Solo')):'')+
-      (entry.access?contextField('Accès',esc(accessLabel(entry)||access[entry.access]||'—')):'')+
+      (done?contextField('Mode de jeu',esc(redesign && isMultiplayer(entry) && !['local','online'].includes(entry.mode)?'Multijoueur':modes[entry.mode]||'—')):'')+
+      (redesign && entry.access?contextField('Accès',esc(accessLabel(entry)||access[entry.access]||'—')):'')+
       contextField('Précision',esc(entry.precision||'—'), 'journal-context-precision')+
       (entry.recommendedBy?contextField('Recommandé par',esc(entry.recommendedBy)):'')+'</dl>'+
-      (done&&entry.replayed?'<div class="journal-context-flags"><span>Rejoué</span></div>':'')+
+      (done&&(entry.replayed || (!redesign && accessLabel(entry)))?'<div class="journal-context-flags">'+
+      (entry.replayed?'<span>Rejoué</span>':'')+
+      (!redesign && accessLabel(entry)?'<span class="journal-access">'+esc(accessLabel(entry))+'</span>':'')+'</div>':'')+
       (done?'<div class="journal-detail-ratings">'+criteria.map((label,index)=>'<div>'+esc(label)+score(entry.notes?.[index],label)+'</div>').join('')+
       '<div>Ressenti<span class="journal-rating-feeling">'+esc(feelings[entry.feeling]||'–')+'</span></div></div>':'')+
       '</section>'+
