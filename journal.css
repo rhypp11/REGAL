@@ -601,3 +601,18 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
   .rgl-redesign #journal-toolbar #journal-history-search { grid-area:search; }
   .rgl-redesign #journal-toolbar #journal-history-platform { grid-area:platform; }
 }
+
+#journal-stats-year {
+  min-height:40px; padding:0 10px; border:1px solid var(--ui-border);
+  border-radius:8px; background:var(--secondary-control); color:var(--ui-text);
+}
+.journal-stat-bar { display:block; height:4px; margin:4px 0 8px; overflow:hidden; border-radius:4px; background:var(--ui-surface-raised); }
+.journal-stat-bar i { display:block; height:100%; min-width:3px; }
+@media(min-width:821px){
+  .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status { grid-template-columns:16px 20px 66px; }
+  .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status .journal-completion-badge {
+    justify-self:end; gap:4px; padding:3px 6px; font-size:11px;
+    background:color-mix(in srgb,var(--badge-color) 12%,transparent);
+  }
+  .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status .journal-completion-badge svg { width:14px; height:14px; }
+}

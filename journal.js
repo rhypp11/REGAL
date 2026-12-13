@@ -234,7 +234,9 @@
     const platforms=[...countBy('platform')].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr')).map(([name,count])=>{
       const logo=safeURL(getPlatformLogo(name),true);
       const graphic=logo?'<img src="'+esc(logo)+'" alt="">':'<i style="background:'+esc(getPlatformColor(name))+'"></i>';
-      return stat(name,count,graphic);
+      const label=stat(name,count,graphic);
+      return redesign ? '<div class="journal-platform-stat">'+label+
+        '<span class="journal-stat-bar" aria-hidden="true"><i style="width:'+(count/total*100)+'%;background:'+esc(getPlatformColor(name))+'"></i></span></div>' : label;
     }).join('');
     const formatCount=countBy('format'), accessCount=countBy('access'), feelingCount=countBy('feeling');
     const breakdown=Object.entries(completions).map(([key,label],index)=>stat(label,counts.get(key)||0,'<i style="background:'+colors[index]+'"></i>')).join('');
