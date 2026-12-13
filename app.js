@@ -3625,7 +3625,8 @@ function placeJournalControls(){
   const page = document.getElementById('page-journal');
   const toolbar = document.getElementById('journal-toolbar');
   const views = document.getElementById('journal-view-controls');
-  if(!window.RGL_GALLERY_ENABLED && journalMobileControls.matches) views.after(toolbar);
+  if(window.RGL_GALLERY_ENABLED) document.getElementById('journal-history-heading').after(toolbar);
+  else if(journalMobileControls.matches) views.after(toolbar);
   else page.querySelector('.journal-heading').after(toolbar);
   if(navigationPage === 'journal'){
     const target=window.RGL_GALLERY_ENABLED ? toolbar : document.getElementById('journal-heading-actions');

@@ -57,7 +57,7 @@ La galerie suit la composition de la maquette : titre et action Ajouter, statist
 
 ## Visuels et fiches
 Collection : carré en grille, bannière en fiche de jeu principal.
-Journal : bannière en liste, carré en fiche. Wishlist et Arrivages : bannière.
+Journal : illustration carrée en historique et en fiche. Wishlist et Arrivages : bannière.
 Respecter le ratio des bannières, sans bandes artificielles.
 DLC : carré ; DLC rattaché dans la fiche du jeu, DLC indépendant avec fiche simplifiée.
 En-tête commun : retour, nom du module, menu trois points.
@@ -73,3 +73,7 @@ Respecter AGENTS.md, tester en sandbox avec données fictives, aucune fusion san
 Pour la Collection, utiliser la largeur disponible sur les écrans 16:9. Afficher les logos configurés et les noms de plateformes en couleur neutre. Réserver l’aplat exact de la plateforme au bandeau principal et à son rappel figé. Les statistiques sont repliées par défaut et la commande du bandeau mémorise leur visibilité localement.
 
 La fiche bundle affiche le prix commun une seule fois et liste les possessions liées. Les éditeurs peuvent rattacher une édition physique ou numérique à un bundle. Dans un nouveau bundle, les possessions peuvent être préparées, retirées avant validation et enregistrées ensemble avec la même date, source et prix commun.
+
+## Journal V2
+
+La [maquette Journal V2](.github/design/journal/maquettes.html) fait référence pour la composition et la [spécification](.github/design/journal/SPECIFICATION.md) pour les règles métier. Le Journal reprend les surfaces neutres du produit. Sur ordinateur, les statistiques, l’historique et le volet À jouer / Sorties défilent indépendamment sur les écrans larges. Sur mobile, les trois vues sont Résumé, Historique et À jouer. L’année synchronise les statistiques et l’historique. La file À jouer et les sorties conservent leur propre périmètre. L’historique présente une carte à illustration carrée par expérience, à 7 px d’intervalle, avec date à gauche, nom et plateforme neutre au centre, puis commentaire, ressenti et complétion. Les mois reprennent les couleurs du calendrier. Les dates partielles conservent leur précision.
