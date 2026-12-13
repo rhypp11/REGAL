@@ -23,7 +23,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           {...base,id:'legacy-release',group:'release',name:'Sortie importée',date:(Number(year)+1)+'-09'},
           {...base,id:'a',name:'Chroniques d’Aster',date:year+'-10-28',feeling:'gem',comment:'Un monde à retrouver.'},
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
-          {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true},
+          {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true,completion:'achievements',feeling:'neutral'},
           {...base,id:'d',name:'Les Jardins du Nord',date:(Number(year)-1)+'-03-19'},
           {...base,id:'queue',group:'playing',name:'La Tour de cristal'},
           {...base,id:'backlog',group:'backlog',name:'Les Montagnes d’Ambre',precision:'Proposé par Camille'}
@@ -59,6 +59,9 @@ const server=createSandboxServer({journal:true,gallery:true});
         }
       }
       assert.equal(await history.locator('.journal-completion-row').count(),3);
+      assert.deepEqual(await history.locator('.journal-completion-badge').evaluateAll(items=>items.map(item=>item.dataset.completion)),['finished','hundred','achievements']);
+      assert.equal(await history.locator('.journal-comment-mark').count(),1);
+      if(mobile) assert.equal(await history.locator('.journal-row-status').first().evaluate(el=>getComputedStyle(el).columnGap),'10px');
       assert.match(await history.innerText(),/Mois inconnu/);
       assert.equal(await history.locator('[data-journal-entry=b] .journal-experience-date strong').textContent(),'');
       assert.equal(await history.locator('[data-journal-entry=c] .journal-experience-date strong').textContent(),'');
