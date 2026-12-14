@@ -814,3 +814,34 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
   .journal-release-card > .journal-release-intentions { grid-area:intentions; justify-self:end; }
   .journal-release-card > .journal-release-menu-toggle { grid-area:menu; }
 }
+
+/* Issue #146 : harmonisation limitée au panneau droit du Journal V2.
+   La liste À jouer et le catalogue Sorties utilisent le rythme visuel de l'Accueil. */
+.rgl-redesign #journal-side :is(.journal-queue-row,.journal-release-card) {
+  border-radius:var(--ui-radius-md);
+  background:var(--ui-surface);
+}
+.rgl-redesign #journal-side .journal-release-group { gap:8px; }
+.rgl-redesign #journal-side .journal-release-group > h3 {
+  padding:7px 8px;
+  border-inline-start:2px solid var(--release-month,var(--ui-border));
+  border-radius:0;
+  background:transparent;
+  color:var(--ui-text-muted);
+  font-size:var(--ui-text-sm);
+}
+.rgl-redesign #journal-side .journal-release-card { gap:8px; padding:8px; }
+.rgl-redesign #journal-side .journal-release-card .board-thumb { width:58px; height:58px; aspect-ratio:1; }
+.rgl-redesign #journal-side .journal-release-card time { font-variant-numeric:tabular-nums; }
+.rgl-redesign #journal-side .journal-release-identity strong { font-weight:650; }
+.rgl-redesign #journal-side .journal-queue-row .board-thumb { aspect-ratio:1; }
+.rgl-redesign #journal-side :is(.journal-release-card,.journal-queue-row):focus-within {
+  outline:2px solid var(--ui-accent);
+  outline-offset:-2px;
+}
+@media(min-width:1051px){
+  .rgl-redesign #journal-side .journal-release-card {
+    grid-template-columns:30px 58px minmax(0,1fr) 78px 36px;
+    gap:6px;
+  }
+}
