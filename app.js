@@ -2367,6 +2367,8 @@ function arrivalRowHtml(item, showSource){
     ? `<div class="arrival-purchase">${purchaseBits.join('<span class="arrival-meta-sep">·</span>')}</div>`
     : '';
   const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
+  const dateIsExact = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date || ''));
+  const dateReminder = !dateIsExact && item.date ? '<span class="board-date-reminder">'+escapeHTML(arrivalDateLabel(item.date))+'</span>' : '';
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
       ${calendarDayHtml(item.date)}
@@ -2376,6 +2378,7 @@ function arrivalRowHtml(item, showSource){
         <div class="board-info">
           <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
           <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
+          ${dateReminder}
           ${purchaseHtml}
         </div>
       </div>
