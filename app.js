@@ -2367,7 +2367,7 @@ function arrivalRowHtml(item, showSource){
     ? `<div class="arrival-purchase">${purchaseBits.join('<span class="arrival-meta-sep">·</span>')}</div>`
     : '';
   const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
-  const dateIsExact = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date || ''));
+  const dateIsExact = /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ''));
   const dateReminder = !dateIsExact && item.date ? '<span class="board-date-reminder">'+escapeHTML(arrivalDateLabel(item.date))+'</span>' : '';
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
