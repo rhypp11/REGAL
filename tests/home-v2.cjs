@@ -50,7 +50,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
             const thumb=await page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,source:el.querySelector('.game-art-image')?.getAttribute('src')};});
             assert.ok(Math.abs(thumb.w-thumb.h)<1,'Board artwork is square: '+selector);
-            assert.match(thumb.source||'',/lighthouse\\.svg$/);
+            assert.ok((thumb.source||'').endsWith('lighthouse.svg'),'The square artwork takes priority');
           }
           assert.equal(await page.locator('#arrivals-rows [data-id="a-exact"] .board-date-reminder').count(),0);
           assert.match(await page.locator('#arrivals-rows [data-id="a-month"] .board-date-reminder').innerText(),/juillet/i);
@@ -77,7 +77,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('.rgl-mobile-nav').isVisible(),true);
           const thumbs=await page.locator('.rgl-home-previews .board-thumb').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return Math.abs(r.width-r.height)<1;}));
           assert.ok(thumbs.every(Boolean),'All mobile previews use square art');
-          assert.match(await page.locator('.rgl-preview-arrivals').innerText(),/15\\/06\\/2027|juin/i);
+          assert.ok((await page.locator('.rgl-preview-arrivals').innerText()).toLowerCase().includes('juin'));
           await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
           assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
           await page.locator('#rgl-home-list-back').click();
