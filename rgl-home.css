@@ -368,3 +368,13 @@
   .rgl-redesign #page-home .rgl-preview-row .board-thumb { aspect-ratio:1; }
   .rgl-redesign #page-home .rgl-preview-row .game-art-image.image-fit-cover { object-fit:cover; }
 }
+
+/* Flat surfaces: selected states and icons carry the accent, not large panels. */
+@media(min-width:821px){
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards .board.wishlist {
+    background:var(--detail-surface);
+  }
+  .rgl-redesign #page-home #home-boards .calendar-group-head {
+    border-color:var(--calendar-accent,var(--ui-border));
+  }
+}
