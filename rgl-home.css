@@ -331,3 +331,40 @@
 
 .wishlist-dlc-field { display:flex; align-items:center; gap:7px; min-height:44px; }
 .wishlist-dlc-tag { align-self:center; font-size:12px; font-weight:650; color:var(--wishlist); }
+
+/* Date partielle ou incertaine : lisible même si le repère mensuel est absent. */
+.rgl-redesign #home-boards .board-date-reminder {
+  display:block;
+  color:var(--ui-text-muted);
+  font-size:var(--ui-text-sm);
+}
+@media(min-width:821px) {
+  .rgl-redesign #page-home #home-boards .calendar-group { border:0; background:transparent; }
+  .rgl-redesign #page-home #home-boards .calendar-group + .calendar-group { border-top:0; }
+  .rgl-redesign #page-home #home-boards .calendar-group-head {
+    min-height:0;
+    padding:6px 8px;
+    margin:10px 0 6px;
+    border:0;
+    border-inline-start:2px solid var(--calendar-accent,var(--ui-border));
+    border-radius:0;
+    background:transparent;
+  }
+  .rgl-redesign #page-home #home-boards .calendar-group-title strong::before { display:none; }
+  .rgl-redesign #page-home #home-boards .calendar-group-title span { background:var(--ui-surface); }
+  .rgl-redesign #page-home #home-boards .board.wishlist .board-row:hover { background:var(--ui-surface-raised); }
+}
+@media(max-width:820px) {
+  .rgl-redesign #page-home:not(.rgl-home-list) .rgl-stat-card {
+    border:1px solid var(--ui-border);
+    border-radius:var(--ui-radius-lg);
+    background:var(--ui-surface);
+  }
+  .rgl-redesign #page-home .rgl-preview-wishlist,
+  .rgl-redesign #page-home .rgl-home-list #home-boards .board.wishlist {
+    border-color:var(--ui-border);
+    background:var(--ui-surface);
+  }
+  .rgl-redesign #page-home .rgl-preview-row .board-thumb { aspect-ratio:1; }
+  .rgl-redesign #page-home .rgl-preview-row .game-art-image.image-fit-cover { object-fit:cover; }
+}
