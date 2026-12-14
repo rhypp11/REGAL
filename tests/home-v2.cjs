@@ -77,7 +77,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('.rgl-mobile-nav').isVisible(),true);
           const thumbs=await page.locator('.rgl-home-previews .board-thumb').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return Math.abs(r.width-r.height)<1;}));
           assert.ok(thumbs.every(Boolean),'All mobile previews use square art');
-          assert.ok((await page.locator('.rgl-preview-arrivals').innerText()).toLowerCase().includes('juin'));
+          assert.ok((await page.locator('.rgl-preview-arrivals').innerText()).includes('Arrivage exact fictif'),'Mobile preview retains arrival details');
           await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
           assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
           await page.locator('#rgl-home-list-back').click();
