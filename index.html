@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_13.12.26-9">
+<meta name="regal-version" content="3_14.12.26-1">
 <meta name="regal-pull-request" content="145">
-<meta name="regal-build" content="8bff10d5e7ef701b9a438714">
+<meta name="regal-build" content="f7dc2efd2cbadf3efbac817c">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
 <link rel="stylesheet" href="rgl-home.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="journal.css?v=journal-v2-recipe-3">
+<link rel="stylesheet" href="journal.css?v=journal-v2-recipe-4">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
@@ -841,12 +841,12 @@
       <div id="journal-release"></div>
     </section>
     <section class="hidden" id="journal-catalogue" aria-label="Catalogue des sorties">
-      <div class="board wishlist">
-        <div class="board-head">
-          <h3>Catalogue des sorties</h3>
-        </div>
-        <div class="board-rows" id="journal-wishlist-rows"></div><details id="journal-intentions-to-confirm" hidden><summary>Intentions à confirmer</summary><div id="journal-intentions-list"></div></details>
+      <div class="journal-release-toolbar">
+        <button type="button" class="btn btn-primary" id="journal-release-add">Ajouter une sortie</button>
+        <button type="button" class="btn btn-ghost" id="journal-catalogue-open">Catalogue commun</button>
       </div>
+      <div class="journal-release-list" id="journal-wishlist-rows"></div>
+      <button type="button" class="btn btn-ghost" id="journal-intentions-to-confirm" hidden>Intentions à confirmer</button>
     </section>
     </aside>
   </div>
@@ -912,18 +912,18 @@
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
-<script src="jtd-data.js?v=collection-detail-2"></script>
+<script src="jtd-data.js?v=journal-intentions-2"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=journal-intentions-1"></script>
+<script src="app.js?v=journal-catalogue-2"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-v2-recipe-3"></script>
+<script src="journal.js?v=journal-v2-recipe-4"></script>
 <script src="store-catalogue.js?v=1"></script>
 <script src="add-catalogue.js?v=artwork-ux-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>

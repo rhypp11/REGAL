@@ -2343,7 +2343,7 @@ function mountWishlistRowActions(row, id, label, catalogue){
   menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label);
   row.append(primary,menu);
   row.addEventListener('click',event=>{
-    if(!event.target.closest('.board-row-actions,.board-link')) open();
+    if(!event.target.closest('.board-row-actions,.board-link,[data-release-intent]')) open();
   });
 }
 
@@ -2583,8 +2583,9 @@ function renderWishlist(){
 }
 
 function renderWishlistView({rows:container,filter,catalogue}){
+  if(catalogue){window.renderJournalReleaseCards?.(container);return;}
   container.replaceChildren();
-  const source=catalogue?WISHLIST:wishlistForHome();
+  const source=wishlistForHome();
   const items=filter==='all'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
   if(items.length === 0){
     container.innerHTML = WISHLIST.length
@@ -2969,7 +2970,7 @@ function saveWishlistModal(){
   if(document.querySelector('[data-date-mode="w"]').dataset.currentMode==='month' && date && !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(date)){window.JTDDialogs.error('w-month','Indique un mois valide.');return;}
   const lien = document.getElementById('w-lien').value.trim() || null;
   const wishlistTags = wishlistTagInputs.filter(input => input.checked).map(input => input.value);
-  if(!wishlistTags.length){ window.JTDDialogs.error('w-tag-collection','Choisis au moins un suivi.'); return; }
+  if(!wishlistTags.length && !editingWishlistId){ window.JTDDialogs.error('w-tag-collection','Choisis au moins un suivi.'); return; }
 
   const fields = {nom, plateforme, date, lien, collector, japanese, image, imageFit, wishlistTags, wishlistDlc:document.getElementById('w-dlc').checked || undefined, ...artwork};
   if(convertingArrivalToWishlistId){

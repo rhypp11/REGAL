@@ -36,3 +36,9 @@ Le Résumé mobile limite les aperçus à quelques entrées, sans limiter les li
 Le Résumé mobile est indépendant du filtre Historique et représente l’année courante. Il place la répartition des complétions à côté du total avec le bouton Bilan détaillé dans la carte. Le compteur « Depuis le début » reste dans le volet desktop. Les indicateurs d’historique mobile gardent trois emplacements et un écart de 10 px.
 
 Les intentions explicites priment. Pour une entrée de Wishlist sans intention, une correspondance avec une sortie de l’archive Journal par titre et plateforme atteste l’intention À jouer, en plus de l’intention d’achat historique de la Wishlist. Les sorties qui n’existent que dans l’archive restent consultables sans créer de seconde entrée. En l’absence d’indice, l’entrée conserve son affichage historique à l’Accueil, et la section « Intentions à confirmer » permet de trancher individuellement. Cette lecture ne réécrit pas les sauvegardes. Une modification explicite enregistre les intentions choisies.
+
+## Recette du 14 décembre 2026
+
+Les fiches ont une identité compacte et des encarts distincts pour la progression, le jeu associé, l’évaluation, le ressenti et le commentaire selon l’état. Le rattachement se fait depuis Jeu associé. La création distingue Depuis ma collection et Nouveau jeu. La complétion propose trois précisions de date et des notes directes. Les cartes ont une illustration carrée plus grande et ne signalent la Collection qu’en présence d’un rattachement réel.
+
+Les sorties à jouer et le catalogue commun utilisent les mêmes lignes et groupes chronologiques. Les deux intentions se sélectionnent indépendamment, y compris aucune. La confirmation des intentions anciennes se fait dans une vue séparée. Les sorties qui n’existent que dans l’archive s’affichent parmi les sorties et conservent leur enregistrement d’origine. Lorsque leurs intentions sont modifiées, la fiche du catalogue commun prend le relais de cet affichage.
