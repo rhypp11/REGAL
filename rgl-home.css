@@ -378,3 +378,16 @@
     border-color:var(--calendar-accent,var(--ui-border));
   }
 }
+
+/* Adaptation étroite : l'Accueil doit garder des colonnes utiles et aucun débordement. */
+@media(min-width:821px) and (max-width:1130px){
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(min-width:821px) and (max-width:960px){
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board.wishlist { padding:12px; }
+}
