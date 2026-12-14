@@ -161,13 +161,13 @@
       const row=document.createElement('button');
       row.type='button';
       row.className='rgl-preview-row';
-      const date=item.date && item.date!=='TBD' ? dateFR(item.date) : '';
+      const date=arrivalDateLabel(item.date);
       if(isArrivals){
         row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><small class="rgl-preview-platform">'+
-          getPlatformOptionIconHtml(item.plateforme)+escapeHTML(item.plateforme)+'</small><small>'+escapeHTML(arrivalDateLabel(item.date))+'</small></span>';
+          getPlatformOptionIconHtml(item.plateforme)+escapeHTML(item.plateforme)+'</small><small>'+escapeHTML(date)+(item.prix!=null?' · '+euros(item.prix):'')+'</small></span>';
       } else {
         row.innerHTML=boardThumb(item,true)+'<span class="rgl-preview-copy"><strong>'+escapeHTML(item.nom)+'</strong><small class="rgl-preview-platform">'+getPlatformOptionIconHtml(item.plateforme)+escapeHTML(item.plateforme)+'</small>'+
-          (date?'<small>'+calendar+escapeHTML(date)+'</small>':'')+wishlistTagsHtml(item)+'</span>';
+          '<small>'+calendar+escapeHTML(date)+'</small>'+wishlistTagsHtml(item)+'</span>';
       }
       row.onclick=()=>open(item.id);
       section.append(row);

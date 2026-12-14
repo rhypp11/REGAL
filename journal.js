@@ -1049,10 +1049,13 @@
         row.className='journal-release-card';
         const selected=wishlistIntentions(item);
         const date=parseWishlistDate(item.date);
+        const side=container.id==='journal-wishlist-rows';
         const dateMark=date.priority===0?date.key.slice(8):date.precision==='month'?date.label.slice(0,3)+'.':date.precision==='year'?date.key.slice(0,4):'—';
-        row.innerHTML='<time title="'+esc(date.label)+'" aria-label="'+esc(date.label)+'">'+esc(dateMark)+'</time>'+
+        const partial=side && date.priority!==0;
+        row.innerHTML=(partial?'':'<time title="'+esc(date.label)+'" aria-label="'+esc(date.label)+'">'+esc(dateMark)+'</time>')+
           boardThumb(item,true)+'<button type="button" class="journal-release-identity"><strong>'+esc(item.nom)+'</strong><span>'+
-          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span></button>'+
+          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span>'+
+          (partial?'<small>'+esc(arrivalDateLabel(item.date))+'</small>':'')+'</button>'+
           '<div class="journal-release-intentions">'+[['collection','À acheter'],['play','À jouer']].map(([key,label])=>
             '<button type="button" aria-label="'+label+'" title="'+label+'" aria-pressed="'+selected.includes(key)+'" data-release-intent="'+key+'">'+intentIcons[key]+'</button>'
           ).join('')+'</div>';

@@ -9,9 +9,9 @@
   --stat-tint:var(--teal);
   min-width:0;
   padding:clamp(16px,2vw,26px);
-  border:1px solid color-mix(in srgb,var(--stat-tint) 33%,var(--ui-border));
-  border-radius:var(--ui-radius-xl);
-  background:linear-gradient(150deg,color-mix(in srgb,var(--stat-tint) 32%,var(--ui-canvas)),color-mix(in srgb,var(--stat-tint) 12%,var(--ui-canvas)));
+  border:0;
+  border-radius:12px;
+  background:var(--ui-surface);
 }
 .rgl-stat-card:nth-child(2) { --stat-tint:var(--wishlist); }
 .rgl-stat-card:nth-child(3) { --stat-tint:var(--status-multi); }
@@ -40,10 +40,10 @@
 .rgl-redesign #home-heading-actions #global-filter-toggle { display:none; }
 .rgl-redesign #rgl-home-overview:has(+ #home-boards) .rgl-stat-card { overflow-wrap:anywhere; }
 .arrival-card { display:contents; }
-.rgl-redesign #page-home #arrivals-board .calendar-group {
+.rgl-redesign #page-home #home-boards .calendar-group {
   border:0; border-radius:0; background:transparent;
 }
-.rgl-redesign #page-home #arrivals-board .calendar-group-head {
+.rgl-redesign #page-home #home-boards .calendar-group-head {
   min-height:0;
   margin:12px 0 8px;
   padding:3px 0 3px 8px;
@@ -51,21 +51,21 @@
   border-radius:0;
   background:none;
 }
-.rgl-redesign #page-home #arrivals-board .calendar-group-title {
+.rgl-redesign #page-home #home-boards .calendar-group-title {
   justify-content:flex-start;
   gap:5px;
   color:var(--ui-text-muted);
 }
-.rgl-redesign #page-home #arrivals-board .calendar-group-title strong,
-.rgl-redesign #page-home #arrivals-board .calendar-group-title span {
+.rgl-redesign #page-home #home-boards .calendar-group-title strong,
+.rgl-redesign #page-home #home-boards .calendar-group-title span {
   padding:0;
   background:none;
   color:inherit;
   font-size:var(--ui-text-xs);
   font-weight:650;
 }
-.rgl-redesign #page-home #arrivals-board .calendar-group-title strong::before { display:none; }
-.rgl-redesign #page-home #arrivals-board .calendar-items { gap:8px; }
+.rgl-redesign #page-home #home-boards .calendar-group-title strong::before { display:none; }
+.rgl-redesign #page-home #home-boards .calendar-items { gap:7px; }
 .rgl-redesign #page-home #arrivals-board .calendar-items .board-row {
   grid-template-columns:52px minmax(0,1fr);
   column-gap:10px;
@@ -75,7 +75,7 @@
   background:transparent;
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card {
-  --arrival-card-square:clamp(64px,6.1vw,90px);
+  --arrival-card-square:var(--list-art);
   position:relative;
   display:grid;
   grid-template-columns:var(--arrival-card-square) minmax(0,1fr);
@@ -84,38 +84,38 @@
   min-width:0;
   min-height:60px;
   padding:8px 10px;
-  border:1px solid var(--ui-border);
-  border-radius:var(--ui-radius-md);
+  border:0;
+  border-radius:12px;
   background:var(--ui-surface);
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card:hover,
-.rgl-redesign #page-home #arrivals-board .arrival-card:focus-within { border-color:color-mix(in srgb,var(--arrival) 55%,var(--ui-border)); }
+.rgl-redesign #page-home #arrivals-board .arrival-card:focus-within { background:var(--ui-surface-raised); }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { width:var(--arrival-card-square); height:auto; aspect-ratio:1; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-image-fallback img { width:28px !important; height:28px !important; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-info { min-width:0; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-name { overflow-wrap:anywhere; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .arrival-mobile-source { display:none; }
 @media(min-width:821px){
-  .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(20px,2vw,36px); }
+  .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:8px; }
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
-    display:grid; grid-template-columns:clamp(212px,20vw,292px) minmax(0,1fr);
+    display:grid; grid-template-columns:clamp(204px,21vw,260px) minmax(0,1fr);
     grid-template-areas:'heading heading' 'stats boards';
-    grid-template-rows:auto 1fr; align-items:start; gap:12px clamp(14px,2vw,28px);
+    grid-template-rows:auto 1fr; align-items:start; gap:8px;
   }
   .rgl-redesign #page-home .home-heading { grid-area:heading; }
   .rgl-redesign #page-home #home-boards { grid-area:boards; min-width:0; }
   .rgl-redesign #rgl-home-overview { grid-area:stats; margin:0; min-width:0; }
-  .rgl-redesign #rgl-home-overview { align-self:stretch; border-inline-end:1px solid var(--ui-border); padding-inline-end:16px; }
-  .rgl-redesign .rgl-stat-track { grid-template-columns:minmax(0,1fr); gap:0; }
-  .rgl-redesign .rgl-stat-card { padding:14px 0; border:0; border-radius:0; background:none; box-shadow:none; }
-  .rgl-redesign .rgl-stat-card + .rgl-stat-card { border-top:1px solid var(--ui-border); }
+  .rgl-redesign #rgl-home-overview { align-self:stretch; padding:12px; background:var(--sidebar-bg); border-radius:12px; }
+  .rgl-redesign .rgl-stat-track { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .rgl-redesign .rgl-stat-card { padding:12px; }
   .rgl-redesign .rgl-stat-card h2 { color:var(--stat-tint); }
   .rgl-redesign .rgl-stat-legend { font-size:14px; }
-  .rgl-redesign .rgl-stat-total { font-size:24px; }
+  .rgl-redesign .rgl-stat-total { font-size:21px; }
+  .rgl-redesign .rgl-spending-total { font-size:20px; }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
     display:grid;
-    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    gap:clamp(20px,2.5vw,36px);
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
     align-items:start;
   }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board { display:block; }
@@ -123,7 +123,7 @@
   .rgl-redesign #page-home:not(.rgl-home-list) .home-view-controls { display:none; }
   .rgl-redesign #page-home #arrivals-board {
     --arrival-purchase-width:clamp(70px,9vw,135px);
-    padding:0;
+    padding:12px 4px;
     border:0;
     border-radius:0;
     background:transparent;
@@ -181,9 +181,9 @@
   .rgl-redesign .rgl-home-list #home-boards .board.wishlist {
     --preview-color:var(--wishlist);
     padding:10px 12px 8px;
-    border:1px solid color-mix(in srgb,var(--wishlist) 24%,var(--ui-border));
-    border-radius:var(--ui-radius-lg);
-    background:color-mix(in srgb,var(--wishlist) 7%,var(--ui-canvas));
+    border:0;
+    border-radius:12px;
+    background:var(--detail-surface);
   }
   .rgl-home-previews .rgl-preview-row:last-child { border-bottom:0; }
   .rgl-redesign #page-home #arrivals-board .calendar-items .board-row {
@@ -208,7 +208,7 @@
   .rgl-preview-heading { width:100%; display:flex; align-items:center; gap:9px; min-height:44px; padding:0; border:0; background:none; color:var(--ui-text); font:700 20px/1.3 var(--ui-font-sans); text-align:left; }
   .rgl-preview-heading svg { width:20px; height:20px; color:var(--preview-color); }
   .rgl-preview-heading::after { content:'›'; margin-inline-start:auto; color:var(--ui-text-muted); font-size:23px; }
-  .rgl-preview-row { display:flex; align-items:center; width:100%; min-width:0; gap:var(--ui-space-3); padding:var(--ui-space-2) 0; border:0; border-bottom:1px solid var(--ui-border); background:none; color:var(--ui-text); text-align:left; }
+  .rgl-preview-row { display:flex; align-items:center; width:100%; min-width:0; gap:var(--ui-space-3); padding:8px; margin-top:7px; border:0; border-radius:12px; background:var(--ui-surface); overflow-wrap:anywhere; color:var(--ui-text); text-align:left; }
   .rgl-preview-row .board-thumb { position:relative; display:grid; place-items:center; width:68px; height:auto; aspect-ratio:1; flex:0 0 68px; border-radius:var(--ui-radius-sm); overflow:hidden; background:var(--ui-surface-raised); }
   .rgl-preview-row .game-art-backdrop { display:none; }
   .rgl-preview-row .artwork-format-fallback .game-art-backdrop { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(8px) brightness(.7); transform:scale(1.15); }
@@ -259,8 +259,8 @@
 }
 .wishlist-filters .btn { flex:1 1 auto; min-height:44px; padding-inline:8px; border-color:transparent; }
 .wishlist-filters .btn[aria-pressed="true"] {
-  border-color:color-mix(in srgb,var(--wishlist) 55%,var(--ui-border));
-  background:color-mix(in srgb,var(--wishlist) 17%,var(--ui-canvas));
+  border-color:var(--ui-accent);
+  background:var(--selection-surface);
   color:var(--ui-text);
   font-weight:700;
 }
@@ -313,9 +313,54 @@
   html.rgl-redesign { scrollbar-width:none; }
   html.rgl-redesign::-webkit-scrollbar { display:none; }
 }
-@media(min-width:821px) and (max-width:1070px) {
-  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1fr); }
-}
+
 
 .wishlist-dlc-field { display:flex; align-items:center; gap:7px; min-height:44px; }
 .wishlist-dlc-tag { align-self:center; font-size:12px; font-weight:650; color:var(--wishlist); }
+
+/* Accueil et file du Journal */
+.rgl-redesign #page-home { --list-art:clamp(60px,5vw,76px); }
+.rgl-redesign #page-home #home-boards .board.wishlist {
+  --wishlist-thumb-width:var(--list-art);
+  background:var(--detail-surface);
+  border:0;
+  border-radius:12px;
+  padding:12px;
+  align-self:stretch;
+}
+.rgl-redesign #page-home .wishlist-filters { background:var(--secondary-control); border:0; }
+.rgl-redesign :is(#home-boards .wishlist .board-row,#journal-side .journal-queue-row,#journal-side .journal-release-card) {
+  border:0;
+  border-radius:12px;
+  padding:8px;
+  background:var(--ui-surface);
+  box-shadow:none;
+}
+.rgl-redesign :is(#home-boards .wishlist .board-row,#journal-side .journal-queue-row,#journal-side .journal-release-card):is(:hover,:focus-within) {
+  background:var(--ui-surface-raised);
+}
+.rgl-redesign #journal-side .journal-queue-row + .journal-queue-row { margin-top:7px; }
+.rgl-redesign #journal-side .journal-queue-row .journal-row { padding:0; background:none; gap:8px; }
+.rgl-redesign #journal-side .journal-release-card:not(:has(time)) .board-thumb { grid-column:2; }
+.rgl-redesign #journal-side .journal-release-identity small { color:var(--ui-text-muted); font-size:12px; }
+.rgl-redesign :is(#journal-side .journal-release-card time,#page-home #home-boards .wishlist .calendar-day strong) {
+  font-size:17px;
+  font-weight:600;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.rgl-redesign #journal-side .journal-release-card time { color:var(--ui-text); }
+.rgl-redesign :is(#journal-side .journal-release-identity strong,#page-home #home-boards .board-name,.rgl-preview-copy strong) {
+  font:600 16px/1.3 var(--ui-font-sans);
+}
+@media(max-width:1100px) and (min-width:821px) {
+  .rgl-redesign #page-home #home-boards .board-name > span:last-child { -webkit-line-clamp:4; }
+  .rgl-redesign #page-home #home-boards .board.wishlist { padding:8px; }
+  .rgl-redesign #page-home #arrivals-board .arrival-card .board-info { display:flex; flex-direction:column; align-items:start; }
+  .rgl-redesign #page-home #arrivals-board .arrival-purchase { display:flex; flex-wrap:wrap; align-self:start; }
+}
+@media(max-width:820px) {
+  .rgl-redesign #page-home #home-boards .board.wishlist { padding:0; background:none; --wishlist-thumb-width:60px; }
+  .rgl-redesign #page-home #home-boards .board.wishlist .board-row { padding:8px 4px !important; }
+  .rgl-redesign #page-home #home-boards .wishlist .board-name { font-size:15px; }
+}
