@@ -854,7 +854,7 @@
         const row=document.createElement('article');
         row.dataset.id=item.id;
         row.className='journal-release-card';
-        const selected=mode==='pending'?[]:wishlistIntentions(item);
+        const selected=wishlistIntentions(item);
         const date=parseWishlistDate(item.date);
         const dateMark=date.priority===0?date.key.slice(8):date.precision==='month'?date.label.slice(0,3)+'.':date.precision==='year'?date.key.slice(0,4):'—';
         row.innerHTML='<time title="'+esc(date.label)+'" aria-label="'+esc(date.label)+'">'+esc(dateMark)+'</time>'+
@@ -872,11 +872,16 @@
           const intent=event.target.closest('[data-release-intent]');
           if(!intent) return;
           const key=intent.dataset.releaseIntent;
-          const tags=new Set(mode==='pending'?wishlistIntentions(item):selected);
+          const tags=new Set(selected);
           if(selected.includes(key)) tags.delete(key);
           else tags.add(key);
           const before=WISHLIST;
           if(item.legacyJournal){
+            const key=JTDData.importKey(item);
+            if(before.some(current=>JTDData.importKey(current)===key)){
+              showToast('Confirme les intentions de la fiche existante.');
+              return;
+            }
             const {legacyJournal,...fields}=item;
             WISHLIST=[...before,{...fields,id:crypto.randomUUID(),wishlistTags:[...tags]}];
           }else WISHLIST=before.map(current=>current.id===item.id?{...current,wishlistTags:[...tags]}:current);
