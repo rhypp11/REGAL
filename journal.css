@@ -730,7 +730,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 .journal-sheet-support svg,.journal-sheet-platform img { width:17px; height:17px; }
 .journal-sheet-panel { min-width:0; padding:12px; background:var(--ui-surface); border-radius:10px; }
 .journal-sheet-panel h3 { font-size:15px; margin:0 0 8px; }
-.journal-sheet-progress { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:10px; }
+.journal-sheet-progress { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:10px; }
 .journal-sheet-progress > div > * { display:block; }
 .journal-sheet-progress :is(small,div > span),.journal-association small { color:var(--ui-text-muted); }
 .journal-progress-symbol { display:grid; place-items:center; width:40px; height:40px; background:var(--ui-surface-raised); color:var(--ui-accent); border-radius:8px; }

@@ -21,7 +21,7 @@ const server=createSandboxServer({journal:true,gallery:true});
         const base={group:'completed',platform:'Switch 2',format:'physical',access:'owned',completion:'finished',squareImage:new URL('preview-assets/garden.svg',location.href).href};
         applyRestoredData(JTDData.normalizeData({games:[{id:'owned-game',nom:'Chroniques d’Aster',plateforme:'Switch 2',format:'Physique',squareImage:base.squareImage}],platformMeta:{'Switch 2':{logo:new URL('preview-assets/switch.svg',location.href).href,color:'#C4342B'},PC:{logo:new URL('preview-assets/pc.svg',location.href).href,color:'#4F7CD9'}},wishlist:[{id:'release',nom:'Solaria',plateforme:'Switch 2',date:(Number(year)+1)+'-12-30',wishlistTags:['play','collection']},{id:'old-import',nom:'Sortie importée',plateforme:'Switch 2',date:(Number(year)+1)+'-09'},{id:'ambiguous',nom:'Intention inconnue',plateforme:'PC',date:(Number(year)+1)+'-11'}],journal:[{regalJournal:2,entries:[
           {...base,id:'legacy-release',group:'release',name:'Sortie importée',date:(Number(year)+1)+'-09'},
-          {...base,id:'a',name:'Chroniques d’Aster',collectionId:'owned-game',date:year+'-10-28',feeling:'gem',comment:'Un monde à retrouver.'},
+          {...base,id:'a',name:'Chroniques d’Aster',collectionId:'owned-game',date:year+'-10-28',feeling:'gem',notes:['A','S','A','B','S+'],comment:'Un monde à retrouver.'},
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
           {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true,completion:'achievements',feeling:'neutral'},
           {...base,id:'d',name:'Les Jardins du Nord',date:(Number(year)-1)+'-03-19'},
@@ -125,6 +125,8 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await page.locator('#journal-side').isVisible(),true);
       }
       assert.equal(await page.getByRole('button',{name:/Voir dans ma collection/}).isVisible(),true);
+      assert.equal(await page.locator('.journal-sheet-notes > li').count(),5);
+      assert.equal(await page.locator('.journal-sheet-date').isVisible(),true);
       await shot('journal-fiche');
       await page.locator('#journal-detail-actions summary').click();
       await page.getByRole('button',{name:'Modifier la fiche',exact:true}).click();

@@ -950,24 +950,26 @@
   function redesignedDetail(entry,purchase){
     const done=entry.group==='completed';
     const playable=['backlog','playing','completed'].includes(entry.group);
-    const status=entry.group==='playing'?'En cours':entry.group==='backlog'?'À faire':done?completions[entry.completion]||completions.finished:'Sortie';
+    const status=entry.group==='playing'?'En cours':entry.group==='backlog'?'À faire':done?'Terminé':'Sortie';
     const statusIcon=done?statIcon(completionIcons[entry.completion]||completionIcons.finished):
       entry.group==='playing'?ICON_STATUS_TODO:calendarIcon;
     const association=purchase?'<section class="journal-sheet-panel"><h3>Jeu associé</h3><button type="button" class="journal-association" data-journal-association="view">'+
       collectionIcon+'<span><strong>'+esc(purchase.nom)+'</strong><small>Voir dans ma collection</small></span><span aria-hidden="true">›</span></button></section>':
       playable?'<section class="journal-sheet-panel"><h3>Jeu associé</h3><button type="button" class="journal-association" data-journal-association="link">'+
       collectionIcon+'<span>Associer à un jeu</span><span aria-hidden="true">›</span></button></section>':'';
-    const notes=done && entry.notes?.some(Boolean)?'<section class="journal-sheet-panel"><h3>Évaluation</h3><ul class="journal-sheet-notes">'+criteria.map((label,index)=>
+    const notes=done && entry.notes?.some(Boolean)?'<section class="journal-sheet-panel"><h3>Mon évaluation</h3><ul class="journal-sheet-notes">'+criteria.map((label,index)=>
       '<li>'+ratingIcons[index]+'<span>'+label+'</span>'+score(entry.notes?.[index],label)+'</li>'
     ).join('')+'</ul></section>':'';
     return '<div class="journal-sheet">'+journalSheetIdentity(entry)+
       '<section class="journal-sheet-panel journal-sheet-progress"><span class="journal-progress-symbol">'+statusIcon+'</span><div><small>'+
       (playable?'Progression':'Sortie')+'</small><strong>'+esc(status)+'</strong>'+
-      (entry.date && (done||!playable)?'<span aria-label="'+(entry.estimated?'Date approximative':'Date')+'">'+esc(dateLabel(entry))+'</span>':'')+
+      (entry.date && !playable?'<span aria-label="'+(entry.estimated?'Date approximative':'Date')+'">'+esc(dateLabel(entry))+'</span>':'')+
       (entry.precision?'<span>'+esc(entry.precision)+'</span>':'')+
       (entry.recommendedBy?'<span>Recommandé par '+esc(entry.recommendedBy)+'</span>':'')+
       (entry.replayed||isMultiplayer(entry)?'<span>'+[entry.replayed?'Rejoué':'',isMultiplayer(entry)?modes[entry.mode]||'Multijoueur':''].filter(Boolean).join(' · ')+'</span>':'')+
-      '</div></section>'+association+notes+
+      '</div>'+(done?completionBadge(entry.completion,true):'')+'</section>'+
+      (done && entry.date?'<section class="journal-sheet-panel journal-sheet-date"><h3>Date de complétion</h3><span aria-label="'+(entry.estimated?'Date approximative':'Date')+'">'+esc(dateLabel(entry))+'</span></section>':'')+
+      association+notes+
       (done && feelings[entry.feeling]?'<section class="journal-sheet-panel journal-sheet-feeling"><h3>Ressenti</h3><span>'+feelings[entry.feeling]+'</span></section>':'')+
       (done && entry.comment?'<section class="journal-sheet-panel"><h3>Commentaire</h3><p class="journal-comment">'+esc(entry.comment)+'</p></section>':'')+'</div>';
   }
