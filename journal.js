@@ -80,7 +80,11 @@
   }));
   window.openJournalEntry=id=>{
     const entry=records().find(item=>item?.id===id && Object.hasOwn(searchLocations,item.group));
-    if(entry) detail(entry);
+    if(entry && redesign && entry.group==='release'){
+      const legacy=archivedRelease(entry);
+      const item=WISHLIST.find(current=>JTDData.importKey(current)===JTDData.importKey(legacy));
+      openReleaseSheet(item||legacy);
+    }else if(entry) detail(entry);
   };
   function commit(next){
     const active = LEGACY_JOURNAL.find(marker);
@@ -580,6 +584,10 @@
       const art=document.createElement('section');
       art.className='journal-artwork-panel';
       art.innerHTML='<h3>Illustration carrée</h3>';
+      const search=document.createElement('div');search.className='journal-art-search';art.append(search);
+      mountSquareSearch(search,{title:()=>elements.name.value.trim(),platform:()=>platformValue(),apply:square=>{
+        const field=$('j-square-image');field.value=square;field.dispatchEvent(new Event('input',{bubbles:true}));
+      }});
       art.append(...[...visuals.children].filter(child=>child.tagName!=='SUMMARY'));
       visuals.replaceWith(art);
       if(elements.kind){
@@ -824,6 +832,190 @@
   const calendarIcon=statIcon('<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/>');
   const contextField=(label,value,className='')=>'<div><dt>'+label+'</dt><dd class="'+className+'">'+value+'</dd></div>';
   const intentIcons={collection:collectionIcon,play:statIcon('<path d="m8 5 12 7-12 7z"/>')};
+  function mountSquareSearch(root,fields){
+    const button=document.createElement('button');
+    button.type='button';button.className='btn btn-ghost';button.textContent='Rechercher un carré';
+    const status=document.createElement('p');status.className='journal-empty';status.setAttribute('role','status');
+    const results=document.createElement('div');results.className='journal-art-results';
+    root.append(button,status,results);
+    let revision=0;
+    button.onclick=async()=>{
+      const title=fields.title(),platform=fields.platform(),request=++revision;
+      results.replaceChildren();
+      if(!title || !platform){status.textContent='Renseigne le titre et la plateforme.';return;}
+      status.textContent='Recherche en cours…';
+      const current=()=>request===revision && root.isConnected && fields.title()===title && fields.platform()===platform;
+      try{
+        const {rows}=await storeCatalogue.searchArtwork(title,platform);
+        if(!current()) return;
+        status.textContent=rows.length?'Choisis un résultat.':'Aucun résultat. Tu peux saisir une adresse d’image.';
+        for(const row of rows.slice(0,8)){
+          const option=document.createElement('button');
+          option.type='button';option.className='btn btn-ghost';option.textContent=row.nom+' · '+row.provider;
+          option.onclick=async()=>{
+            const selection=++revision;
+            try{
+              const art=await storeCatalogue.resolveArtwork(row,{squareOnly:true});
+              if(!root.isConnected || selection!==revision || fields.title()!==title || fields.platform()!==platform) return;
+              const square=safeURL(art.squareImage,true);
+              if(!square){status.textContent='Aucun carré disponible pour ce résultat.';return;}
+              fields.apply(square);
+              status.textContent='Illustration sélectionnée · '+row.provider;
+            }catch{status.textContent='Illustration indisponible. Tu peux saisir une adresse d’image.';}
+          };
+          results.append(option);
+        }
+      }catch{if(current()) status.textContent='Catalogue indisponible. Tu peux saisir une adresse d’image.';}
+    };
+  }
+  function refreshOpenReleaseCatalogue(){
+    const catalogue=$('journal-release-catalogue-view');
+    if(!catalogue) return;
+    const body=$('journal-dialog-body'),scroll=body.scrollTop;
+    renderReleaseCards(catalogue,catalogue.dataset.mode);
+    body.scrollTop=scroll;
+  }
+  function withSavedRelease(item,fields,callback){
+    const existing=WISHLIST.find(entry=>entry.id===item.id && !item.legacyJournal);
+    if(existing && !Object.keys(fields).length){callback(existing);return;}
+    const {legacyJournal,...basis}=item;
+    const next={...basis,...fields,id:existing?.id || crypto.randomUUID()};
+    if(WISHLIST.some(entry=>entry.id!==existing?.id && JTDData.importKey(entry)===JTDData.importKey(next) &&
+      Boolean(entry.wishlistDlc)===Boolean(next.wishlistDlc))){
+      showToast('Cette sortie existe déjà dans le catalogue.');
+      return;
+    }
+    const before=WISHLIST;
+    WISHLIST=existing?before.map(entry=>entry===existing?next:entry):[...before,next];
+    if(!saveWishlist()){WISHLIST=before;return;}
+    renderWishlist();
+    refreshOpenReleaseCatalogue();
+    callback(next);
+  }
+  function openReleaseSheet(item={},editing=false){
+    let overlay=$('journal-release-overlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='journal-release-overlay';overlay.className='modal-overlay sheet-dialog hidden';
+      overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','journal-release-title');
+      overlay.innerHTML='<div class="modal journal-release-modal"><header class="sheet-dialog-heading"><button class="board-sheet-back" type="button" aria-label="Retour">←</button><h2 id="journal-release-title" tabindex="-1"></h2></header><div class="journal-release-body"></div></div>';
+      document.body.append(overlay);
+    }
+    const body=overlay.querySelector('.journal-release-body');
+    const title=$('journal-release-title');
+    const selected=item.id || item.wishlistTags?wishlistIntentions(item):['play'];
+    const close=()=>JTDDialogs.close(overlay.id);
+    let dirty=()=>false;
+    const dismiss=()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',close,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):close();
+    overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item):dismiss;
+    title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Sortie';
+    if(editing){
+      const platforms=[...new Set([...allPlatformNames(),'PC',item.plateforme].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+      body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel">'+
+        '<label class="field">Nom<input name="name" required maxlength="500" value="'+esc(item.nom||'')+'"></label>'+
+        '<label class="field">Plateforme<input name="platform" list="journal-release-platforms" required value="'+esc(item.plateforme||'')+'"></label>'+
+        '<datalist id="journal-release-platforms">'+platforms.map(platform=>'<option value="'+esc(platform)+'"></option>').join('')+'</datalist>'+
+        '<label class="field">Type<select name="kind"><option value="game">Jeu</option><option value="dlc">DLC</option></select></label>'+
+        '<label class="field">Illustration carrée<input type="url" name="square" value="'+esc(item.squareImage||'')+'"></label><img class="journal-release-preview" alt="Aperçu du carré" hidden><div class="journal-art-search"></div></section>'+
+        '<section class="journal-sheet-panel"><label class="field">Date de sortie<input name="date" placeholder="AAAA-MM-JJ, AAAA-MM, AAAA ou TBD" value="'+esc(item.date||'')+'"></label>'+
+        '<label class="field">Lien facultatif<input type="url" name="link" value="'+esc(item.lien||'')+'"></label>'+
+        '<label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> À acheter</label> '+
+        '<label><input type="checkbox" name="intent" value="play"'+(selected.includes('play')?' checked':'')+'> À jouer</label></section>'+
+        '<p class="journal-error" role="alert"></p><button type="submit" class="btn btn-primary">Enregistrer</button></form>';
+      const form=body.querySelector('form'),fields=form.elements;
+      fields.kind.value=item.wishlistDlc?'dlc':'game';
+      const signature=()=>JSON.stringify([...new FormData(form)]);
+      const initial=signature();
+      dirty=()=>signature()!==initial;
+      const preview=body.querySelector('.journal-release-preview');
+      const updatePreview=()=>{
+        const url=safeURL(fields.square.value,true);
+        preview.hidden=!url;
+        if(url) preview.src=url;
+        else preview.removeAttribute('src');
+      };
+      fields.square.addEventListener('change',updatePreview);
+      updatePreview();
+      mountSquareSearch(body.querySelector('.journal-art-search'),{title:()=>fields.name.value.trim(),platform:()=>fields.platform.value.trim(),apply:square=>{fields.square.value=square;updatePreview();}});
+      form.onsubmit=event=>{
+        event.preventDefault();
+        if(!fields.name.value.trim() || !fields.platform.value.trim()){form.querySelector('[role=alert]').textContent='Renseigne le titre et la plateforme.';return;}
+        const raw=fields.date.value.trim(),date=!raw||raw.toUpperCase()==='TBD'?'TBD':raw;
+        if(!validDay(date) && date!=='TBD' && !/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(date)){
+          form.querySelector('[role=alert]').textContent='Indique un jour, un mois, une année ou TBD.';return;
+        }
+        const squareImage=safeURL(fields.square.value,true);
+        if(fields.square.value && !squareImage){form.querySelector('[role=alert]').textContent='Adresse d’illustration invalide.';return;}
+        withSavedRelease(item,{nom:fields.name.value.trim(),plateforme:fields.platform.value.trim(),date,
+          squareImage,lien:safeURL(fields.link.value),wishlistDlc:fields.kind.value==='dlc',
+          wishlistTags:new FormData(form).getAll('intent')},saved=>openReleaseSheet(saved));
+      };
+    }else{
+      const link=safeURL(item.lien);
+      body.innerHTML='<div class="journal-sheet">'+journalSheetIdentity({name:item.nom,platform:item.plateforme,image:item.image,
+        squareImage:item.squareImage,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''})+
+        '<section class="journal-sheet-panel"><h3>Date de sortie</h3>'+esc(parseWishlistDate(item.date).label)+
+        (link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Voir le lien</a></p>':'')+'</section>'+
+        '<section class="journal-sheet-panel"><h3>Intentions</h3><span>'+esc(selected.map(key=>key==='play'?'À jouer':'À acheter').join(' · ')||'Aucune')+'</span></section>'+
+        '<button type="button" class="btn btn-primary" data-release-edit>Modifier la sortie</button></div>';
+      body.querySelector('[data-release-edit]').onclick=()=>openReleaseSheet(item,true);
+    }
+    body.scrollTop=0;
+    JTDDialogs.open(overlay.id,{onDismiss:()=>overlay.querySelector('.board-sheet-back').click(),initialFocus:'#journal-release-title'});
+    title.focus({preventScroll:true});
+  }
+  window.openJournalRelease=(id,editing=false,defaultTag='play')=>{
+    if(!redesign) return false;
+    const item=WISHLIST.find(entry=>entry.id===id);
+    if(id&&!item) return false;
+    openReleaseSheet(item||{wishlistTags:[defaultTag]},editing||!item);
+    return true;
+  };
+  function archivedRelease(entry){
+    return {id:entry.id,nom:entry.name,plateforme:entry.platform,date:entry.date,image:entry.image,
+      squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,
+      source:entry.source,lien:entry.lien||entry.link,nintendoTitleId:entry.nintendoTitleId,
+      wishlistDlc:entry.format==='extension',wishlistTags:['play'],legacyJournal:entry};
+  }
+  window.openJournalReleaseDraft=(item,kind)=>{
+    if(!redesign) return false;
+    openReleaseSheet({...item,image:undefined,wishlistDlc:kind==='dlc',wishlistTags:[navigationPage==='journal'?'play':'collection']},true);
+    return true;
+  };
+  let releaseMenuId=0;
+  function releaseMenu(row,item){
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.className='btn btn-ghost journal-release-menu-toggle';
+    toggle.setAttribute('aria-label','Actions pour '+item.nom);
+    toggle.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="18" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
+    const menu=document.createElement('div');
+    menu.id='journal-release-menu-'+(++releaseMenuId);
+    menu.className='journal-release-menu';
+    menu.setAttribute('popover','auto');
+    toggle.setAttribute('popovertarget',menu.id);
+    const actions=[['Modifier la sortie',()=>openReleaseSheet(item,true)]];
+    if(wishlistIntentions(item).includes('play')) actions.push(['Ajouter au backlog',()=>withSavedRelease(item,{},saved=>window.addJournalWishlistToBacklog(saved.id))]);
+    for(const [label,action] of actions){
+      const button=document.createElement('button');
+      button.type='button';button.className='btn btn-ghost';button.textContent=label;
+      button.onclick=()=>{menu.hidePopover();action();};
+      menu.append(button);
+    }
+    const position=()=>{
+      if(!menu.matches(':popover-open')) return;
+      const rect=toggle.getBoundingClientRect();
+      menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,rect.right-menu.offsetWidth))+'px';
+      menu.style.top=Math.max(8,rect.bottom+menu.offsetHeight+6<innerHeight?rect.bottom+4:rect.top-menu.offsetHeight-4)+'px';
+    };
+    menu.addEventListener('toggle',()=>{
+      const open=menu.matches(':popover-open');
+      toggle.setAttribute('aria-expanded',String(open));
+      if(open){position();menu.firstElementChild?.focus({preventScroll:true});}
+    });
+    menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();menu.hidePopover();toggle.focus({preventScroll:true});}});
+    toggle.addEventListener('click',()=>requestAnimationFrame(position));
+    row.append(toggle,menu);
+  }
   function renderReleaseCards(container,mode){
     const groups=new Map();
     const items=WISHLIST.filter(item=>mode==='all' || (mode==='pending'
@@ -836,11 +1028,7 @@
         const key=JTDData.importKey({nom:entry.name,plateforme:entry.platform});
         if(represented.has(key)) continue;
         represented.add(key);
-        items.push({
-          id:entry.id,nom:entry.name,plateforme:entry.platform,date:entry.date,image:entry.image,
-          squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,
-          source:entry.source,wishlistTags:['play'],legacyJournal:entry
-        });
+        items.push(archivedRelease(entry));
       }
     }
     items.sort(comparePendingWishlistItems);
@@ -863,16 +1051,13 @@
         const date=parseWishlistDate(item.date);
         const dateMark=date.priority===0?date.key.slice(8):date.precision==='month'?date.label.slice(0,3)+'.':date.precision==='year'?date.key.slice(0,4):'—';
         row.innerHTML='<time title="'+esc(date.label)+'" aria-label="'+esc(date.label)+'">'+esc(dateMark)+'</time>'+
-          boardThumb(item,true)+'<div class="journal-release-identity"><strong>'+esc(item.nom)+'</strong><span>'+
-          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span></div>'+
+          boardThumb(item,true)+'<button type="button" class="journal-release-identity"><strong>'+esc(item.nom)+'</strong><span>'+
+          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span></button>'+
           '<div class="journal-release-intentions">'+[['collection','À acheter'],['play','À jouer']].map(([key,label])=>
             '<button type="button" aria-label="'+label+'" title="'+label+'" aria-pressed="'+selected.includes(key)+'" data-release-intent="'+key+'">'+intentIcons[key]+'</button>'
           ).join('')+'</div>';
-        if(item.legacyJournal){
-          const open=document.createElement('button');
-          open.type='button';open.className='board-row-open';open.setAttribute('aria-label','Ouvrir '+item.nom);
-          open.onclick=()=>detail(item.legacyJournal);row.append(open);
-        }else mountWishlistRowActions(row,item.id,item.nom,true);
+        row.querySelector('.journal-release-identity').onclick=()=>openReleaseSheet(item);
+        releaseMenu(row,item);
         row.addEventListener('click',event=>{
           const intent=event.target.closest('[data-release-intent]');
           if(!intent) return;
@@ -904,7 +1089,7 @@
   }
   window.renderJournalReleaseCards=container=>renderReleaseCards(container,'play');
   function openReleaseCatalogue(mode){
-    show(mode==='pending'?'Intentions à confirmer':'Catalogue commun','<div class="journal-release-list" id="journal-release-catalogue-view"></div>',{viewing:true});
+    show(mode==='pending'?'Intentions à confirmer':'Catalogue commun','<div class="journal-release-list" id="journal-release-catalogue-view" data-mode="'+mode+'"></div>',{viewing:true});
     renderReleaseCards($('journal-release-catalogue-view'),mode);
   }
   window.addJournalWishlistToBacklog=id=>{
@@ -1218,7 +1403,7 @@
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
   $('journal-catalogue-open').addEventListener('click',()=>openReleaseCatalogue('all'));
   $('journal-intentions-to-confirm').addEventListener('click',()=>openReleaseCatalogue('pending'));
-  $('journal-release-add').addEventListener('click',()=>openWishlistModal(null,'play'));
+  $('journal-release-add').addEventListener('click',()=>openReleaseSheet({},true));
   $('journal-report-open').addEventListener('click',()=>afterJournalDraft(openReport));
   $('journal-history-add').addEventListener('click',()=>edit({group:'completed'}));
   $('journal-close').addEventListener('click',dismiss);
@@ -1286,7 +1471,10 @@
   };
   $('global-add').addEventListener('click',event=>{
     const add=event.target.closest('[data-journal-add]');
-    if(add) edit({group:add.dataset.journalAdd});
+    if(add){
+      if(redesign && add.dataset.journalAdd==='release') openReleaseSheet({},true);
+      else edit({group:add.dataset.journalAdd});
+    }
   });
   $('page-journal').addEventListener('click',event=>{
     if(performance.now()<suppressJournalClickUntil){event.preventDefault();return;}
@@ -1298,10 +1486,7 @@
       return;
     }
     const release=event.target.closest('[data-journal-summary-release]');
-    if(release){
-      openWishlistModal(release.dataset.journalSummaryRelease);
-      if(release.hasAttribute('data-journal-resolve-intention')) openBoardSheetFields('w');
-    }
+    if(release) window.openJournalRelease(release.dataset.journalSummaryRelease);
     const row=event.target.closest('[data-journal-entry]');
     if(row){
       const entry=records().find(item=>item?.id===row.dataset.journalEntry);

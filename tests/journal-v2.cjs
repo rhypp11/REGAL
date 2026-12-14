@@ -14,6 +14,21 @@ const server=createSandboxServer({journal:true,gallery:true});
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       const origin='http://127.0.0.1:'+server.address().port;
+      await page.route('https://raw.githubusercontent.com/Ephellon/game-store-catalog/main/**',route=>{
+        const url=route.request().url();
+        const rows=url.includes('/psn/a.json')?[{type:'game',name:'Astro Bot',platforms:['PS5'],rating:'Full Game',image:'https://image.api.playstation.com/example.png'}]:
+          url.includes('/steam/m.json')?[{type:'game',name:'Muramasa',uuid:'123',image:'https://cdn.cloudflare.steamstatic.com/steam/apps/123/header.jpg'}]:[];
+        return route.fulfill({json:rows,headers:{'access-control-allow-origin':'*'}});
+      });
+      await page.route('https://cdn.cloudflare.steamstatic.com/steam/apps/123/library_600x900.jpg',route=>route.fulfill({
+        contentType:'image/png',path:path.join(__dirname,'..','logo-regal-192.png')
+      }));
+      await page.route('**/switch-catalog/**',route=>{
+        const file=new URL(route.request().url()).pathname.split('/').pop();
+        return route.fulfill({json:file==='manifest.json'?[]:file==='nintendo-fr-manifest.json'?['fixture.json']:[
+          ['0400000000000000','Atelier fictif','a'.repeat(64),'','Switch 2']
+        ]});
+      });
       await page.goto(origin+'/#journal');
       await page.locator('#app-shell').waitFor();
       const year=await page.evaluate(()=>{
@@ -27,6 +42,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           {...base,id:'d',name:'Les Jardins du Nord',date:(Number(year)-1)+'-03-19'},
           {...base,id:'queue',group:'playing',name:'La Tour de cristal'},
           {...base,id:'backlog',group:'backlog',name:'Les Montagnes d’Ambre',precision:'Proposé par Camille'}
+          ,{...base,id:'archive-only',group:'release',name:'Muramasa : édition archive',platform:'PC',date:'TBD'}
         ]}]}));
         goToPage('journal');
         return year;
@@ -151,6 +167,58 @@ const server=createSandboxServer({journal:true,gallery:true});
       await shot('journal-sorties');
       await page.locator('#journal-catalogue-open').click();
       await shot('journal-catalogue');
+      const catalogue=page.locator('#journal-release-catalogue-view');
+      const first=catalogue.locator('.journal-release-card').first();
+      await first.locator('.journal-release-menu-toggle').click();
+      await first.locator('.journal-release-menu:popover-open').waitFor();
+      await shot('journal-menu-sortie');
+      await page.keyboard.press('Escape');
+      assert.equal(await catalogue.isVisible(),true);
+      const cards=catalogue.locator('.journal-release-card');
+      for(const row of [cards.nth(1),cards.last()]){
+        await row.locator('.journal-release-menu-toggle').click();
+        const popover=row.locator('.journal-release-menu:popover-open');
+        await popover.waitFor();
+        const box=await popover.boundingBox();
+        assert.ok(box.y>=0 && box.y+box.height<=height);
+        await page.keyboard.press('Escape');
+      }
+      await first.locator('.journal-release-identity').click();
+      const releaseSheet=page.locator('#journal-release-overlay');
+      await releaseSheet.getByRole('button',{name:'Modifier la sortie'}).click();
+      const square=releaseSheet.locator('[name=square]');
+      await square.fill('https://example.test/manuel.png');
+      for(const [name,platform,provider] of [['Introuvable','PC',''],['Muramasa','PC','Steam'],['Astro Bot','PlayStation 5','PlayStation Store'],['Atelier fictif','Switch 2','Nintendo']]){
+        await releaseSheet.locator('[name=name]').fill(name);
+        await releaseSheet.locator('[name=platform]').fill(platform);
+        await releaseSheet.getByRole('button',{name:'Rechercher un carré'}).click();
+        if(!provider){
+          await releaseSheet.getByText('Aucun résultat.',{exact:false}).waitFor();
+          assert.equal(await square.inputValue(),'https://example.test/manuel.png');
+        }else{
+          const result=releaseSheet.locator('.journal-art-results').getByRole('button',{name:new RegExp(provider)});
+          await result.waitFor();
+          await result.click();
+          await releaseSheet.getByText('Illustration sélectionnée · '+provider).waitFor({timeout:6000}).catch(async error=>{throw Error((await releaseSheet.locator('[role=status]').innerText())+' '+error.message);});
+          assert.equal(await releaseSheet.locator('[name=platform]').inputValue(),platform);
+          assert.match(await square.inputValue(),/^https:/);
+        }
+      }
+      await shot('journal-recherche-carre');
+      await releaseSheet.locator('[name=name]').fill('Sortie importée');
+      await releaseSheet.locator('[name=platform]').fill('Switch 2');
+      await releaseSheet.getByRole('button',{name:'Enregistrer'}).click();
+      await shot('journal-fiche-sortie');
+      await releaseSheet.getByRole('button',{name:'Retour'}).click();
+      assert.equal(await catalogue.isVisible(),true);
+      const archived=catalogue.locator('[data-id=archive-only]');
+      await archived.locator('.journal-release-identity').click();
+      await shot('journal-fiche-pc');
+      await releaseSheet.getByRole('button',{name:'Modifier la sortie'}).click();
+      assert.equal(await releaseSheet.locator('[name=platform]').inputValue(),'PC');
+      await shot('journal-edition-pc');
+      await releaseSheet.getByRole('button',{name:'Retour'}).click();
+      await releaseSheet.getByRole('button',{name:'Retour'}).click();
       await page.locator('#journal-back').click();
       assert.equal(await page.locator('#journal-catalogue [data-id=old-import]').count(),1);
       assert.equal(await page.locator('#journal-catalogue [data-id=ambiguous]').count(),0);
@@ -167,7 +235,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.equal(await page.locator('#journal-catalogue [data-id=ambiguous]').count(),1);
       assert.equal(await page.locator('#wishlist-rows [data-id=old-import]').count(),1);
       const release=page.locator('#journal-catalogue [data-id=release]');
-      await release.locator('summary').click();
+      await release.locator('.journal-release-menu-toggle').click();
       await release.getByRole('button',{name:'Ajouter au backlog'}).click();
       assert.equal(await page.locator('#journal-complete').innerText(),'Commencer');
       assert.deepEqual(await page.evaluate(()=>[GAMES.length,WISHLIST.length,getJournalExportEntries().filter(entry=>entry.originWishlistId==='release').length]),[1,3,1]);
@@ -183,7 +251,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       await newRow.getByRole('button',{name:'Monter',exact:true}).click();
       assert.match(await backlog.locator('.journal-row').first().innerText(),/Solaria/);
       await page.locator('#journal-side [data-journal-tab=release]').click();
-      await release.locator('summary').click();
+      await release.locator('.journal-release-menu-toggle').click();
       await release.getByRole('button',{name:'Ajouter au backlog'}).click();
       assert.equal(await page.evaluate(()=>getJournalExportEntries().filter(entry=>entry.originWishlistId==='release').length),1);
       await page.locator('#journal-complete').click();

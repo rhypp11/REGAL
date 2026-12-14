@@ -42,3 +42,7 @@ Les intentions explicites priment. Pour une entrée de Wishlist sans intention, 
 Les fiches ont une identité compacte et des encarts distincts pour la progression, le jeu associé, l’évaluation, le ressenti et le commentaire selon l’état. Le rattachement se fait depuis Jeu associé. La création distingue Depuis ma collection et Nouveau jeu. La complétion propose trois précisions de date et des notes directes. Les cartes ont une illustration carrée plus grande et ne signalent la Collection qu’en présence d’un rattachement réel.
 
 Les sorties à jouer et le catalogue commun utilisent les mêmes lignes et groupes chronologiques. Les deux intentions se sélectionnent indépendamment, y compris aucune. La confirmation des intentions anciennes se fait dans une vue séparée. Les sorties qui n’existent que dans l’archive s’affichent parmi les sorties et conservent leur enregistrement d’origine. Lorsque leurs intentions sont modifiées, la fiche du catalogue commun prend le relais de cet affichage.
+
+## Volet et fiche de sortie
+
+Le volet droit s’élargit sur les grands écrans. Les lignes ont une zone d’identité ouvrable au clavier et un menu de premier plan. La fiche de sortie est commune à la Wishlist, au Journal et au catalogue. Elle conserve le retour et le défilement du catalogue. Les sorties archivées gardent leur provenance. L’édition d’un carré utilise les catalogues Nintendo, PlayStation et Steam selon la plateforme, sur choix explicite. La saisie manuelle reste disponible.

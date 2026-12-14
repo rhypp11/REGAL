@@ -133,25 +133,13 @@
       }).map(item => ({...item,provider:'Collection'}));
       const remote = examples.filter(item => platformKey(item.plateforme) === key &&
         item.kind === content && fold(item.nom).includes(fold(query)));
-      const nintendo = switchArtworkMarket.platformOf(platform.value);
-      if (nintendo && (content === 'physical' || content === 'digital')) {
+      if(content==='physical' || content==='digital'){
         try {
-          const rows = await switchArtworkMarket.load();
-          remote.push(...switchArtworkMarket.search(rows,query,nintendo).map(row => ({
-            nom:row.name, plateforme:platform.value, provider:'Nintendo',
-            squareImage:row.square, image:row.banner, nintendoTitleId:row.id
-          })));
-        } catch {
-          if (current === revision) setStatus('Catalogue Nintendo indisponible.');
-        }
-      }
-      if (!nintendo && !/nintendo/i.test(key) && (content === 'physical' || content === 'digital')) {
-        try {
-          const stores = await storeCatalogue.search(query,platform.value);
+          const stores=await storeCatalogue.searchArtwork(query,platform.value);
           remote.push(...stores.rows);
-          if (current === revision && stores.partial) setStatus('Un catalogue est temporairement indisponible.');
+          if(current===revision && stores.partial) setStatus('Un catalogue est temporairement indisponible.');
         } catch {
-          if (current === revision) setStatus('Catalogues indisponibles. Tu peux saisir le titre manuellement.');
+          if(current===revision) setStatus('Catalogues indisponibles. Tu peux saisir le titre manuellement.');
         }
       }
       if (!isOpen() || current !== revision) return;
@@ -265,6 +253,7 @@
       choice.checked = true;
       choice.dispatchEvent(new Event('change',{bubbles:true}));
     } else if (destination === 'add-wishlist-btn') {
+      if(window.openJournalReleaseDraft?.(item,content)) return;
       document.getElementById(destination).click();
       applyIdentity('w',item);
       document.getElementById('w-dlc').checked = content === 'dlc';
@@ -272,7 +261,7 @@
       document.getElementById(destination).click();
       applyIdentity('a',item);
     } else {
-      window.openJournalCatalogueEntry(destination,item,content);
+      if(destination!=='release' || !window.openJournalReleaseDraft?.(item,content)) window.openJournalCatalogueEntry(destination,item,content);
     }
   });
 

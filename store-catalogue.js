@@ -109,7 +109,11 @@ const storeCatalogue = (() => {
     });
   }
 
-  async function resolveArtwork(row){
+  async function resolveArtwork(row,{squareOnly=false}={}){
+    if(squareOnly){
+      const squareImage=row.squareImage || (row.steamId?await verifiedImage('https://cdn.cloudflare.steamstatic.com/steam/apps/'+row.steamId+'/library_600x900.jpg'):'');
+      return {...row,squareImage};
+    }
     if (!row.steamId || (row.squareImage && row.image)) return row;
     const base = 'https://cdn.cloudflare.steamstatic.com/steam/apps/'+row.steamId+'/';
     const [squareImage,image] = await Promise.all([
@@ -119,5 +123,13 @@ const storeCatalogue = (() => {
     return {...row,squareImage:squareImage || image,image};
   }
 
-  return {search,resolveArtwork};
+  async function searchArtwork(query,platform){
+    const nintendo=switchArtworkMarket.platformOf(platform);
+    if(!nintendo) return /nintendo/i.test(platform)?{rows:[],partial:false}:search(query,platform);
+    const rows=await switchArtworkMarket.load();
+    return {partial:false,rows:switchArtworkMarket.search(rows,query,nintendo).map(row=>({
+      nom:row.name,plateforme:platform,provider:'Nintendo',squareImage:row.square,image:row.banner,nintendoTitleId:row.id
+    }))};
+  }
+  return {search,resolveArtwork,searchArtwork};
 })();

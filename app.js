@@ -2334,7 +2334,7 @@ function mountWishlistRowActions(row, id, label, catalogue){
   primary.setAttribute('aria-label','Modifier '+label);
   primary.dataset.dialogTrigger = (catalogue?'catalogue:':'wishlist:')+id;
   const menu = sheetActions([
-    ['Modifier la fiche', () => {open();openBoardSheetFields('w');}, null, 'edit'],
+    ['Modifier la fiche', () => {if(!window.openJournalRelease?.(id,true)){open();openBoardSheetFields('w');}}, null, 'edit'],
     ...(catalogue ? [['Ajouter au backlog',()=>window.addJournalWishlistToBacklog(id),null,'transfer']] : []),
     ['Commander', () => {open();document.getElementById('w-order-btn').click();}, null, 'transfer'],
     ['Supprimer', () => {open();deleteWishlist();}, null, 'delete']
@@ -2343,7 +2343,9 @@ function mountWishlistRowActions(row, id, label, catalogue){
   menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label);
   row.append(primary,menu);
   row.addEventListener('click',event=>{
-    if(!event.target.closest('.board-row-actions,.board-link,[data-release-intent]')) open();
+    if(!event.target.closest('.board-row-actions,.board-link,[data-release-intent]')){
+      if(!window.openJournalRelease?.(id)) open();
+    }
   });
 }
 
@@ -3098,7 +3100,7 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 document.getElementById('add-wishlist-btn').addEventListener('click', () => {
   const view = wishlistViews.find(view => view.catalogue);
   const tag = navigationPage === 'journal' && view ? (view.filter === 'collection' ? 'collection' : 'play') : undefined;
-  openWishlistModal(null, tag);
+  if(!window.openJournalRelease?.(null,true,tag||'collection')) openWishlistModal(null, tag);
 });
 document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));
 document.getElementById('w-save-btn').addEventListener('click', saveWishlistModal);
