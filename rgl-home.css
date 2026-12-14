@@ -128,7 +128,7 @@
     box-shadow:none;
   }
   .rgl-redesign .rgl-stat-card + .rgl-stat-card { border-top:1px solid var(--ui-border); }
-  .rgl-redesign .rgl-stat-card h2 { color:var(--ui-text); font-size:15px; }
+  .rgl-redesign .rgl-stat-card h2 { color:var(--stat-tint); font-size:15px; }
   .rgl-redesign .rgl-stat-legend { font-size:12px; }
   .rgl-redesign .rgl-stat-total { font-size:24px; }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
@@ -398,5 +398,5 @@
     border:0;
     border-radius:var(--ui-radius-lg);
   }
-  .rgl-redesign #page-home .rgl-stat-card h2 svg { color:var(--ui-accent); }
+  .rgl-redesign #page-home .rgl-stat-card h2 svg { color:var(--stat-tint); }
 }
