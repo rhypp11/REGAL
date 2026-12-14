@@ -2369,7 +2369,7 @@ function arrivalRowHtml(item, showSource){
   const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
   const parsedArrivalDate = parseWishlistDate(item.date);
   const dateIsExact = parsedArrivalDate.priority === 0;
-  const dateReminder = !dateIsExact && item.date ? '<span class="board-date-reminder">'+escapeHTML(arrivalDateLabel(item.date))+'</span>' : '';
+  const dateReminder = !dateIsExact && item.date ? '<span class="board-date-reminder">'+escapeHTML(parsedArrivalDate.label)+'</span>' : '';
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
       ${calendarDayHtml(item.date)}
