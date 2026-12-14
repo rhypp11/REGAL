@@ -391,3 +391,12 @@
   }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board.wishlist { padding:12px; }
 }
+
+/* Le panneau gauche garde la même palette neutre en thème clair et sombre. */
+@media(min-width:821px){
+  .rgl-redesign #page-home:not(.rgl-home-list) #rgl-home-overview {
+    border:0;
+    border-radius:var(--ui-radius-lg);
+  }
+  .rgl-redesign #page-home .rgl-stat-card h2 svg { color:var(--ui-accent); }
+}
