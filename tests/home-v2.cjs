@@ -26,7 +26,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           WISHLIST=[
             {id:'w-exact',nom:'Sortie exacte fictive',plateforme:'Switch 2',date:'2027-08-22',wishlistTags:['collection','play'],...art},
-            {id:'w-month',nom:'Sortie au mois fictive',plateforme:'PC',date:'2027-09',wishlistTags:['play'],...art},
+            {id:'w-month',nom:'Sortie au mois fictive',plateforme:'PC',date:'2027-09',wishlistTags:['collection','play'],...art},
             {id:'w-none',nom:'Sortie indéterminée fictive',plateforme:'PC',date:'TBD',wishlistTags:['collection'],...art}
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
@@ -60,7 +60,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           await page.locator('#home-boards [data-wishlist-filter="play"]').click();
           assert.equal(await page.locator('#wishlist-rows .board-row').count(),2);
           await page.locator('#home-boards [data-wishlist-filter="collection"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row').count(),2);
+          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
           await page.locator('#home-boards [data-wishlist-filter="all"]').click();
           assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
           await page.evaluate(()=>goToPage('journal'));
