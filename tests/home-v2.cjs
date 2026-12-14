@@ -1,0 +1,93 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const {createSandboxServer,sandboxContext} = require('./sandbox.cjs');
+
+// The sandbox server forces preview mode, never authenticates, and blocks remote requests.
+const server=createSandboxServer({journal:true,gallery:true});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({executablePath:process.env.JTD_CHROME,headless:true,args:['--no-sandbox']});
+  try{
+    for(const [width,height] of [[1920,1080],[1440,810],[1024,768],[390,844],[320,760]]){
+      const context=await sandboxContext(browser,{viewport:{width,height},colorScheme:'dark'});
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      try{
+        await page.goto('http://127.0.0.1:'+server.address().port);
+        await page.locator('#app-shell').waitFor({state:'visible'});
+        await page.evaluate(()=>{
+          const asset=name=>new URL('preview-assets/'+name+'.svg',location.href).href;
+          const art={image:asset('garden'),squareImage:asset('lighthouse'),squareImageFit:'cover'};
+          ARRIVALS=[
+            {id:'a-exact',nom:'Arrivage exact fictif',plateforme:'Switch 2',date:'2027-06-15',prix:59.90,source:'Boutique démo',...art},
+            {id:'a-month',nom:'Arrivage au mois fictif',plateforme:'PC',date:'2027-07',prix:0,...art},
+            {id:'a-none',nom:'Arrivage sans date fictif',plateforme:'PC',...art}
+          ];
+          WISHLIST=[
+            {id:'w-exact',nom:'Sortie exacte fictive',plateforme:'Switch 2',date:'2027-08-22',wishlistTags:['collection','play'],...art},
+            {id:'w-month',nom:'Sortie au mois fictive',plateforme:'PC',date:'2027-09',wishlistTags:['play'],...art},
+            {id:'w-none',nom:'Sortie indéterminée fictive',plateforme:'PC',date:'TBD',wishlistTags:['collection'],...art}
+          ];
+          renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
+        });
+        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
+        const mobile=width<=820;
+        if(!mobile){
+          const positions=await page.evaluate(()=>{
+            const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,width:r.width};};
+            return [rect('#rgl-home-overview'),rect('#arrivals-board'),rect('#home-boards .board.wishlist')];
+          });
+          assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
+          if(width>=1131){
+            assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
+            assert.ok(positions[0].width>=200&&positions[0].width<=270,'Statistics stay compact');
+            assert.ok(positions[1].width/positions[2].width<1.12,'Content panels have comparable widths');
+          }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
+          assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
+          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
+          for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
+            const thumb=await page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,source:el.querySelector('.game-art-image')?.getAttribute('src')};});
+            assert.ok(Math.abs(thumb.w-thumb.h)<1,'Board artwork is square: '+selector);
+            assert.match(thumb.source||'',/lighthouse\\.svg$/);
+          }
+          assert.equal(await page.locator('#arrivals-rows [data-id="a-exact"] .board-date-reminder').count(),0);
+          assert.match(await page.locator('#arrivals-rows [data-id="a-month"] .board-date-reminder').innerText(),/juillet/i);
+          assert.equal(await page.locator('#wishlist-rows [data-id="w-exact"] .wishlist-release-date').count(),0);
+          assert.equal(await page.locator('#wishlist-rows [data-id="w-exact"] .calendar-day').count(),1);
+          assert.match(await page.locator('#wishlist-rows [data-id="w-month"] .wishlist-release-date').innerText(),/septembre/i);
+          await page.locator('#home-boards [data-wishlist-filter="play"]').click();
+          assert.equal(await page.locator('#wishlist-rows .board-row').count(),2);
+          await page.locator('#home-boards [data-wishlist-filter="collection"]').click();
+          assert.equal(await page.locator('#wishlist-rows .board-row').count(),2);
+          await page.locator('#home-boards [data-wishlist-filter="all"]').click();
+          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
+          await page.evaluate(()=>goToPage('journal'));
+          await page.locator('[data-journal-tab="release"]').click();
+          const release=page.locator('#journal-wishlist-rows .journal-release-card .board-thumb').first();
+          if(await release.count()){
+            const rect=await release.boundingBox();
+            assert.ok(Math.abs(rect.width-rect.height)<1,'Journal right panel uses square release covers');
+          }
+        }else{
+          assert.equal(await page.locator('#home-boards').isVisible(),false,'Home keeps its preview-first mobile route');
+          assert.equal(await page.locator('.rgl-preview-arrivals .rgl-preview-row').count(),2);
+          assert.equal(await page.locator('.rgl-preview-wishlist .rgl-preview-row').count(),3);
+          assert.equal(await page.locator('.rgl-mobile-nav').isVisible(),true);
+          const thumbs=await page.locator('.rgl-home-previews .board-thumb').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return Math.abs(r.width-r.height)<1;}));
+          assert.ok(thumbs.every(Boolean),'All mobile previews use square art');
+          assert.match(await page.locator('.rgl-preview-arrivals').innerText(),/15\\/06\\/2027|juin/i);
+          await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
+          assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
+          await page.locator('#rgl-home-list-back').click();
+          assert.equal(await page.locator('.rgl-preview-arrivals').isVisible(),true);
+        }
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow');
+        if(process.env.HOME_V2_CAPTURES) await page.screenshot({path:path.join(process.env.HOME_V2_CAPTURES,'accueil-v2-'+width+'.png'),fullPage:true});
+        assert.deepEqual(errors,[]);
+        console.log('PASS Accueil V2 sandbox',width,'dark');
+      }finally{await context.close();}
+    }
+  }finally{await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});
