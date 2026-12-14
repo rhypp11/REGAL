@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_12.12.26-5">
-<meta name="regal-pull-request" content="144">
-<meta name="regal-build" content="70daf6694d20bf2a964871a7">
+<meta name="regal-version" content="3_14.12.26-6">
+<meta name="regal-pull-request" content="145">
+<meta name="regal-build" content="924a131505e7379d619a2d88">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
 <link rel="stylesheet" href="rgl-home.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="journal.css?v=adaptive-banner-1">
+<link rel="stylesheet" href="journal.css?v=journal-v2-releases-5">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
@@ -379,7 +379,7 @@
     <label class="wishlist-dlc-field"><input type="checkbox" id="w-dlc"> DLC</label>
         <fieldset class="wishlist-tag-fields">
       <legend>Suivi</legend>
-      <label><input type="checkbox" id="w-tag-collection" value="collection"> Collection</label>
+      <label><input type="checkbox" id="w-tag-collection" value="collection"> À acheter</label>
       <label><input type="checkbox" id="w-tag-play" value="play"> À jouer</label>
     </fieldset>
     <div class="field flexible-date-field">
@@ -802,7 +802,7 @@
   <footer class="dex-attribution">Données et visuels : <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a> · Informations : Poképédia</footer>
 </div>
 </section>
-<section class="page hidden" id="page-journal">
+<section class="page hidden" id="page-journal" data-journal-view="summary">
     <header class="journal-heading">
     <div class="game-sheet-title" data-sheet-icon=".topnav-nav [data-page=journal] .nav-tab-icon"><h1>Journal</h1></div>
     <div id="journal-heading-actions">
@@ -811,13 +811,14 @@
       </button>
     </div>
   </header>
-  <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select></div>
+  <div class="journal-mobile-views" aria-label="Vue du Journal"><button class="btn btn-ghost" type="button" data-journal-view-button="summary" aria-pressed="true">Résumé</button><button class="btn btn-ghost" type="button" data-journal-view-button="history" aria-pressed="false">Historique</button><button class="btn btn-ghost" type="button" data-journal-view-button="queue" aria-pressed="false">À jouer</button></div>
+  <div class="journal-toolbar" id="journal-toolbar"><select id="journal-year" aria-label="Année du journal"></select><select id="journal-sort" aria-label="Trier les complétions"><option value="asc">Plus ancien</option><option value="desc">Plus récent</option></select><input id="journal-history-search" type="search" aria-label="Rechercher dans l’historique" placeholder="Rechercher…"><select id="journal-history-platform" aria-label="Plateforme de l’historique"></select></div>
   <aside class="sidebar journal-sidebar" id="journal-sidebar" aria-label="Statistiques du journal">
-    <div class="journal-panel"><h2>Statistiques</h2><div id="journal-stats"></div></div>
+    <div class="journal-panel"><h2>Statistiques</h2><select id="journal-stats-year" aria-label="Année des statistiques"></select><div id="journal-stats"></div><div id="journal-summary"><div id="journal-mobile-synthesis"><div id="journal-mobile-counts"></div></div><div class="journal-stat"><strong>Depuis le début</strong><b id="journal-lifetime-total"></b></div><button type="button" class="btn btn-ghost" id="journal-report-open">Bilan détaillé</button><div id="journal-summary-lists" class="journal-summary-lists"></div></div></div>
   </aside>
   <div class="journal-layout" id="journal-layout" data-tab="completed" data-side="backlog">
     <section class="journal-panel" data-journal-panel="completed" data-journal-drop="completed">
-      <div id="journal-completed"></div>
+      <div id="journal-history-heading"><h2>Mon journal <small id="journal-history-year"></small></h2><button class="btn btn-primary" type="button" id="journal-history-add">+ Ajouter</button></div><div id="journal-completed"></div>
     </section>
     <aside class="journal-side" id="journal-side" aria-label="Backlog et sorties">
     <div class="journal-drawer-heading">
@@ -840,17 +841,12 @@
       <div id="journal-release"></div>
     </section>
     <section class="hidden" id="journal-catalogue" aria-label="Catalogue des sorties">
-      <div class="board wishlist">
-        <div class="board-head">
-          <h3>Catalogue des sorties</h3>
-        </div>
-        <div class="wishlist-filters" role="group" aria-label="Filtrer le catalogue des sorties">
-          <button type="button" class="btn btn-ghost" data-catalogue-filter="all" aria-pressed="false">Tous</button>
-          <button type="button" class="btn btn-ghost" data-catalogue-filter="collection" aria-pressed="false">Collection</button>
-          <button type="button" class="btn btn-ghost" data-catalogue-filter="play" aria-pressed="true">À jouer</button>
-        </div>
-        <div class="board-rows" id="journal-wishlist-rows"></div>
+      <div class="journal-release-toolbar">
+        <button type="button" class="btn btn-primary" id="journal-release-add">Ajouter une sortie</button>
+        <button type="button" class="btn btn-ghost" id="journal-catalogue-open">Catalogue commun</button>
       </div>
+      <div class="journal-release-list" id="journal-wishlist-rows"></div>
+      <button type="button" class="btn btn-ghost" id="journal-intentions-to-confirm" hidden>Intentions à confirmer</button>
     </section>
     </aside>
   </div>
@@ -916,24 +912,24 @@
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
-<script src="jtd-data.js?v=collection-detail-2"></script>
+<script src="jtd-data.js?v=journal-intentions-2"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=collection-panel-1"></script>
+<script src="app.js?v=journal-release-sheet-1"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=artwork-ux-1"></script>
-<script src="store-catalogue.js?v=1"></script>
-<script src="add-catalogue.js?v=artwork-ux-1"></script>
+<script src="journal.js?v=journal-v2-releases-5"></script>
+<script src="store-catalogue.js?v=release-artwork-1"></script>
+<script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
-<script src="rgl-home.js?v=artwork-ux-1"></script>
+<script src="rgl-home.js?v=journal-intentions-1"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

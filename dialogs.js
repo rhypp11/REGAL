@@ -131,6 +131,15 @@
   document.addEventListener('keydown',event=>{
     // Keyboard activation must return to its focused control, not a recent pointer target.
     lastPointer = null;
+    if(event.key==='Escape'){
+      const popover=document.querySelector('.journal-release-menu:popover-open');
+      if(popover){
+        event.preventDefault();event.stopImmediatePropagation();
+        popover.hidePopover();
+        document.querySelector('[popovertarget="'+popover.id+'"]')?.focus({preventScroll:true});
+        return;
+      }
+    }
     sync(); const entry = top();
     if(!entry){
       if(event.key==='Escape'){

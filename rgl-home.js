@@ -128,7 +128,7 @@
     }
     previews.replaceChildren(
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
-      renderPreview('Wishlist','wishlist',WISHLIST,openWishlistModal)
+      renderPreview('Wishlist','wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
     );
   }
   function renderPreview(title,key,items,open){

@@ -78,7 +78,7 @@
   function wishlistTags(item){
     const value = item?.wishlistTags;
     const valid = Array.isArray(value) ? ['collection','play'].filter(tag => value.includes(tag)) : [];
-    return valid.length ? valid : ['collection'];
+    return Array.isArray(value) ? valid : ['collection'];
   }
 
   function normalizeData(data, defaults = {}){
