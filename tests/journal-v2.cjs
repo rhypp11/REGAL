@@ -76,6 +76,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       await page.locator('#journal-form [name=lookup]').fill('Chroniques');
       await page.locator('#journal-source-results [data-journal-source=owned-game]').click();
       assert.equal(await page.locator('#journal-game-summary .journal-sheet-identity').isVisible(),true);
+      assert.match(await page.locator('#journal-game-summary .journal-sheet-support').innerText(),/Physique/);
       await shot('journal-ajout-collection');
       await page.locator('#journal-close').click();
       await page.locator('#confirm-modal-confirm-btn').click();

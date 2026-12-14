@@ -679,7 +679,8 @@
         if(!done || (redesign && !existing)){
           if(![...elements.platform.options].some(option=>option.value===item.plateforme)) elements.platform.add(new Option(item.plateforme,item.plateforme));
           setSelectValueAndSync('journal-platform',item.plateforme);
-          elements.format.value=identity.format;
+          elements.format.value=redesign && !release && !existing
+            ? (JTDData.isDLC(item)?'extension':JTDData.isDigital(item)?'digital':'physical') : identity.format;
         }
         updatePlatform();
         elements.image.value=identity.image||'';
@@ -692,8 +693,12 @@
           manual.classList.remove('hidden');
         }
         if(redesign || !done || (linkOnly && platformValue())){
+          if(redesign && elements.access && !existing && !release){
+            elements.access.value='owned';
+            elements.access.closest('.field').hidden=true;
+            elements.access.dispatchEvent(new Event('change'));
+          }
           compactIdentity();
-          if(redesign && elements.access) elements.access.value='owned';
         }
         if(release && !identityOnly) form.querySelector('[data-date-mode="journal-release"] .active')?.focus();
       });
