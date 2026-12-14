@@ -671,3 +671,11 @@
     aspect-ratio:1;
   }
 }
+
+/* Les images au format carré gardent leur cadrage original (cover ou contain). */
+.rgl-redesign :is(#home-boards,#journal-catalogue) .board-thumb.image-fit-cover:not(.artwork-format-fallback) .game-art-image {
+  object-fit:cover;
+}
+.rgl-redesign :is(#home-boards,#journal-catalogue) .board-thumb.artwork-format-fallback .game-art-image {
+  object-fit:contain;
+}
