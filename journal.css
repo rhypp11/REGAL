@@ -801,3 +801,16 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 }
 
 .journal-release-preview { width:76px; height:76px; object-fit:cover; border-radius:8px; margin:4px 0; }
+
+@media(max-width:440px){
+  .journal-release-card { 
+    grid-template-columns:24px 58px minmax(0,1fr) 34px;
+    grid-template-areas:'date art identity identity' 'date art intentions menu';
+    row-gap:2px;
+  }
+  .journal-release-card > time { grid-area:date; }
+  .journal-release-card > .board-thumb { grid-area:art; }
+  .journal-release-card > .journal-release-identity { grid-area:identity; align-self:end; }
+  .journal-release-card > .journal-release-intentions { grid-area:intentions; justify-self:end; }
+  .journal-release-card > .journal-release-menu-toggle { grid-area:menu; }
+}
