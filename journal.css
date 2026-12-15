@@ -714,7 +714,6 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 .rgl-redesign #journal-catalogue .journal-catalogue-row::before { content:none; }
 .rgl-redesign #journal-catalogue .journal-catalogue-row .board-thumb { width:48px; height:48px; aspect-ratio:1; flex:0 0 48px; }
 .rgl-redesign #journal-catalogue .journal-catalogue-row .board-plat { color:var(--ui-text-muted); flex-wrap:wrap; }
-.rgl-redesign #journal-catalogue .wishlist-tags [data-wishlist-tag] { color:var(--ui-text-muted); background:none; padding:0; border:0; }
 #journal-intentions-to-confirm { margin-top:12px; }
 #journal-intentions-list { display:grid; }
 
