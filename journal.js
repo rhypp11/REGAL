@@ -399,7 +399,7 @@
       ).join('');
       const current=completed.filter(entry=>entry.date.startsWith(today().slice(0,4)));
       $('journal-mobile-counts').innerHTML=completionHero(current,'mobile');
-      renderReleaseCards($('journal-wishlist-rows'),'play');
+      renderReleaseCards($('journal-wishlist-rows'),releaseFilter);
       const unresolved=WISHLIST.filter(item=>item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item));
       $('journal-intentions-to-confirm').hidden=!unresolved.length;
       $('journal-lifetime-total').textContent=completed.length;
@@ -831,7 +831,7 @@
   }
   const calendarIcon=statIcon('<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/>');
   const contextField=(label,value,className='')=>'<div><dt>'+label+'</dt><dd class="'+className+'">'+value+'</dd></div>';
-  const intentIcons={collection:collectionIcon,play:statIcon('<path d="m8 5 12 7-12 7z"/>')};
+  let releaseFilter='play';
   function mountSquareSearch(root,fields){
     const button=document.createElement('button');
     button.type='button';button.className='btn btn-ghost';button.textContent='Rechercher un carré';
@@ -907,21 +907,24 @@
     let dirty=()=>false;
     const dismiss=()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',close,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):close();
     overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item):dismiss;
-    title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Sortie';
+    const heading=title.parentElement;
+    heading.querySelectorAll('.journal-release-menu-toggle,.journal-release-menu').forEach(el=>el.remove());
+    title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Fiche de sortie';
     if(editing){
       const platforms=[...new Set([...allPlatformNames(),'PC',item.plateforme].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-      body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel">'+
+      body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel"><h3>Jeu</h3>'+
         '<label class="field">Nom<input name="name" required maxlength="500" value="'+esc(item.nom||'')+'"></label>'+
         '<label class="field">Plateforme<input name="platform" list="journal-release-platforms" required value="'+esc(item.plateforme||'')+'"></label>'+
         '<datalist id="journal-release-platforms">'+platforms.map(platform=>'<option value="'+esc(platform)+'"></option>').join('')+'</datalist>'+
         '<label class="field">Type<select name="kind"><option value="game">Jeu</option><option value="dlc">DLC</option></select></label>'+
         '<label class="field">Illustration carrée<input type="url" name="square" value="'+esc(item.squareImage||'')+'"></label><img class="journal-release-preview" alt="Aperçu du carré" hidden><div class="journal-art-search"></div></section>'+
-        '<section class="journal-sheet-panel"><label class="field">Date de sortie<input name="date" placeholder="AAAA-MM-JJ, AAAA-MM, AAAA ou TBD" value="'+esc(item.date||'')+'"></label>'+
+        '<section class="journal-sheet-panel"><h3>Sortie et intentions</h3><label class="field">Date de sortie<input name="date" placeholder="AAAA-MM-JJ, AAAA-MM, AAAA ou TBD" value="'+esc(item.date||'')+'"></label>'+
         '<label class="field">Lien facultatif<input type="url" name="link" value="'+esc(item.lien||'')+'"></label>'+
-        '<label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> À acheter</label> '+
+        '<label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> Collection</label> '+
         '<label><input type="checkbox" name="intent" value="play"'+(selected.includes('play')?' checked':'')+'> À jouer</label></section>'+
-        '<p class="journal-error" role="alert"></p><button type="submit" class="btn btn-primary">Enregistrer</button></form>';
+        '<p class="journal-error" role="alert"></p><footer><button type="button" class="btn btn-ghost" data-cancel>Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></footer></form>';
       const form=body.querySelector('form'),fields=form.elements;
+      form.querySelector('[data-cancel]').onclick=()=>heading.querySelector('.board-sheet-back').click();
       fields.kind.value=item.wishlistDlc?'dlc':'game';
       const signature=()=>JSON.stringify([...new FormData(form)]);
       const initial=signature();
@@ -955,9 +958,27 @@
         squareImage:item.squareImage,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''})+
         '<section class="journal-sheet-panel"><h3>Date de sortie</h3>'+esc(parseWishlistDate(item.date).label)+
         (link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Voir le lien</a></p>':'')+'</section>'+
-        '<section class="journal-sheet-panel"><h3>Intentions</h3><span>'+esc(selected.map(key=>key==='play'?'À jouer':'À acheter').join(' · ')||'Aucune')+'</span></section>'+
-        '<button type="button" class="btn btn-primary" data-release-edit>Modifier la sortie</button></div>';
-      body.querySelector('[data-release-edit]').onclick=()=>openReleaseSheet(item,true);
+        '<section class="journal-sheet-panel"><h3>Intentions</h3>'+(selected.length?wishlistTagsHtml(item):'Aucune')+'</section><footer></footer></div>';
+      const order=()=>{close();moveWishlistToArrivals(item.id);};
+      const play=()=>withSavedRelease(item,{},saved=>{close();window.addJournalWishlistToBacklog(saved.id);});
+      const actions=[['Modifier',()=>openReleaseSheet(item,true)]];
+      if(!item.legacyJournal) actions.push(['Supprimer',()=>confirmAction('Supprimer cette sortie du catalogue commun ?',()=>{
+        const before=WISHLIST;
+        WISHLIST=before.filter(entry=>entry.id!==item.id);
+        if(!saveWishlist()){WISHLIST=before;return;}
+        close();renderWishlist();refreshOpenReleaseCatalogue();
+      })]);
+      const commands=[];
+      if(selected.includes('collection')) commands.push(['Commander',order]);
+      if(selected.includes('play')) commands.push(['Ajouter au backlog',play]);
+      if(navigationPage==='journal') commands.reverse();
+      if(commands.length){
+        const [label,action]=commands.shift();
+        const button=document.createElement('button');
+        button.type='button';button.className='btn btn-primary';button.textContent=label;button.onclick=action;
+        body.querySelector('footer').append(button);
+      }
+      releaseMenu(heading,item,actions.concat(commands));
     }
     body.scrollTop=0;
     JTDDialogs.open(overlay.id,{onDismiss:()=>overlay.querySelector('.board-sheet-back').click(),initialFocus:'#journal-release-title'});
@@ -982,7 +1003,7 @@
     return true;
   };
   let releaseMenuId=0;
-  function releaseMenu(row,item){
+  function releaseMenu(row,item,custom){
     const toggle=document.createElement('button');
     toggle.type='button';
     toggle.className='btn btn-ghost journal-release-menu-toggle';
@@ -993,8 +1014,8 @@
     menu.className='journal-release-menu';
     menu.setAttribute('popover','auto');
     toggle.setAttribute('popovertarget',menu.id);
-    const actions=[['Modifier la sortie',()=>openReleaseSheet(item,true)]];
-    if(wishlistIntentions(item).includes('play')) actions.push(['Ajouter au backlog',()=>withSavedRelease(item,{},saved=>window.addJournalWishlistToBacklog(saved.id))]);
+    const actions=custom||[['Modifier',()=>openReleaseSheet(item,true)]];
+    if(!custom && wishlistIntentions(item).includes('play')) actions.push(['Ajouter au backlog',()=>withSavedRelease(item,{},saved=>window.addJournalWishlistToBacklog(saved.id))]);
     for(const [label,action] of actions){
       const button=document.createElement('button');
       button.type='button';button.className='btn btn-ghost';button.textContent=label;
@@ -1020,8 +1041,8 @@
     const groups=new Map();
     const items=WISHLIST.filter(item=>mode==='all' || (mode==='pending'
       ? item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item)
-      : wishlistIntentions(item).includes('play')));
-    if(mode!=='pending'){
+      : wishlistIntentions(item).includes(mode)));
+    if(mode==='all'||mode==='play'){
       const represented=new Set(WISHLIST.filter(item=>item.wishlistTags!==undefined || window.hasHistoricalJournalRelease(item)).map(JTDData.importKey));
       for(const entry of records()){
         if(entry?.group!=='release') continue;
@@ -1049,13 +1070,12 @@
         row.className='journal-release-card';
         const selected=wishlistIntentions(item);
         const date=parseWishlistDate(item.date);
-        const dateMark=date.priority===0?date.key.slice(8):date.precision==='month'?date.label.slice(0,3)+'.':date.precision==='year'?date.key.slice(0,4):'—';
-        row.innerHTML='<time title="'+esc(date.label)+'" aria-label="'+esc(date.label)+'">'+esc(dateMark)+'</time>'+
+        row.innerHTML=(date.priority===0?calendarDayHtml(date.key):'')+
           boardThumb(item,true)+'<button type="button" class="journal-release-identity"><strong>'+esc(item.nom)+'</strong><span>'+
-          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span></button>'+
-          '<div class="journal-release-intentions">'+[['collection','À acheter'],['play','À jouer']].map(([key,label])=>
-            '<button type="button" aria-label="'+label+'" title="'+label+'" aria-pressed="'+selected.includes(key)+'" data-release-intent="'+key+'">'+intentIcons[key]+'</button>'
-          ).join('')+'</div>';
+          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span>'+
+          (date.priority===0?'':'<small>'+esc(arrivalDateLabel(item.date))+'</small>')+'</button>'+
+          '<div class="wishlist-tags journal-release-intentions">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+
+          ['collection','play'].map(key=>'<button type="button" aria-pressed="'+selected.includes(key)+'" data-release-intent="'+key+'"><span data-wishlist-tag="'+key+'">'+WISHLIST_TAG_LABELS[key]+'</span></button>').join('')+'</div>';
         row.querySelector('.journal-release-identity').onclick=()=>openReleaseSheet(item);
         releaseMenu(row,item);
         row.addEventListener('click',event=>{
@@ -1077,7 +1097,7 @@
           }else WISHLIST=before.map(current=>current.id===item.id?{...current,wishlistTags:[...tags]}:current);
           if(!saveWishlist()){WISHLIST=before;return;}
           renderWishlist();
-          if(mode!=='play') renderReleaseCards(container,mode);
+          if(container.id!=='journal-wishlist-rows') renderReleaseCards(container,mode);
           const replacement=[...container.querySelectorAll('[data-id]')].find(card=>card.dataset.id===item.id);
           (replacement?.querySelector('[data-release-intent="'+key+'"]')||$('journal-back'))?.focus({preventScroll:true});
         },true);
@@ -1087,7 +1107,7 @@
     }
     if(!items.length) container.innerHTML='<p class="journal-empty">'+(mode==='pending'?'Toutes les intentions sont confirmées.':mode==='play'?'Aucune sortie à jouer.':'Aucune sortie enregistrée.')+'</p>';
   }
-  window.renderJournalReleaseCards=container=>renderReleaseCards(container,'play');
+  window.renderJournalReleaseCards=container=>renderReleaseCards(container,releaseFilter);
   function openReleaseCatalogue(mode){
     show(mode==='pending'?'Intentions à confirmer':'Catalogue commun','<div class="journal-release-list" id="journal-release-catalogue-view" data-mode="'+mode+'"></div>',{viewing:true});
     renderReleaseCards($('journal-release-catalogue-view'),mode);
@@ -1401,7 +1421,12 @@
     setMobileView(button.dataset.journalViewButton);
   }));
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
-  $('journal-catalogue-open').addEventListener('click',()=>openReleaseCatalogue('all'));
+  const filters=document.querySelectorAll('[data-releases]');
+  for(const button of filters) button.onclick=()=>{
+    releaseFilter=button.dataset.releases;
+    filters.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+    renderReleaseCards($('journal-wishlist-rows'),releaseFilter);
+  };
   $('journal-intentions-to-confirm').addEventListener('click',()=>openReleaseCatalogue('pending'));
   $('journal-release-add').addEventListener('click',()=>openReleaseSheet({},true));
   $('journal-report-open').addEventListener('click',()=>afterJournalDraft(openReport));

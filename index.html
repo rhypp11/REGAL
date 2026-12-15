@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_14.12.26-8">
+<meta name="regal-version" content="3_16.12.26-1">
 <meta name="regal-pull-request" content="147">
-<meta name="regal-build" content="15425aca2c72e70c33df020c">
+<meta name="regal-build" content="204f61963bf81ed001009164">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -30,8 +30,8 @@
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="journal.css?v=journal-v2-releases-5">
+<link rel="stylesheet" href="rgl-home.css?v=recette147">
+<link rel="stylesheet" href="journal.css?v=recette147">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
@@ -843,7 +843,7 @@
     <section class="hidden" id="journal-catalogue" aria-label="Catalogue des sorties">
       <div class="journal-release-toolbar">
         <button type="button" class="btn btn-primary" id="journal-release-add">Ajouter une sortie</button>
-        <button type="button" class="btn btn-ghost" id="journal-catalogue-open">Catalogue commun</button>
+        <div class="wishlist-filters" role="group" aria-label="Filtrer les sorties"><button class="btn btn-ghost" data-releases="all" aria-pressed="false">Tous</button><button class="btn btn-ghost" data-releases="collection" aria-pressed="false">Collection</button><button class="btn btn-ghost" data-releases="play" aria-pressed="true">À jouer</button></div>
       </div>
       <div class="journal-release-list" id="journal-wishlist-rows"></div>
       <button type="button" class="btn btn-ghost" id="journal-intentions-to-confirm" hidden>Intentions à confirmer</button>
@@ -916,20 +916,20 @@
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=journal-release-sheet-1"></script>
+<script src="app.js?v=recette147"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-v2-releases-5"></script>
+<script src="journal.js?v=recette147"></script>
 <script src="store-catalogue.js?v=release-artwork-1"></script>
 <script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
-<script src="rgl-home.js?v=journal-intentions-1"></script>
+<script src="rgl-home.js?v=recette147"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

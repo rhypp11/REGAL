@@ -1888,7 +1888,16 @@ function commitBoardTransfer(from, to, id, draft){
   const lists = {games:GAMES, arrivals:ARRIVALS, wishlist:WISHLIST, cemetery:CEMETERY};
   const keys = {games:STORAGE_KEY, arrivals:ARRIVALS_KEY, wishlist:WISHLIST_KEY, cemetery:CEMETERY_KEY};
   try {
+    const original=lists[from].find(item=>item.id===id);
+    const keepPlay=window.RGL_GALLERY_ENABLED && from==='wishlist' && to==='arrivals' && wishlistIntentions(original).includes('play');
+    const linked=from==='arrivals' && to==='wishlist' && lists.wishlist.find(item=>item.id===original?.originWishlistId);
     const moved = JTDData.transferItem(lists[from], lists[to], id, draft);
+    if(keepPlay){
+      moved.source=lists.wishlist.map(item=>item===original?{...item,wishlistTags:['play']}:item);
+      moved.target[moved.target.length-1]={...draft,id:crypto.randomUUID(),originWishlistId:id,wishlistTags:['collection']};
+    }else if(linked){
+      moved.target=lists.wishlist.map(item=>item===linked?{...linked,...draft,id:linked.id}:item);
+    }
     lists[from] = moved.source; lists[to] = moved.target;
     const journal = from === 'games' ? JTDData.detachJournalPurchases(LEGACY_JOURNAL,lists.games,GAMES) : LEGACY_JOURNAL;
     if(IS_PREVIEW_MODE) savePreviewData({...lists,journal});
@@ -3048,18 +3057,19 @@ function moveArrivalToWishlist(id){
   if(!item) return;
 
   convertingArrivalToWishlistId = id;
-  document.getElementById('w-dlc').checked = false;
+  document.getElementById('w-dlc').checked = !!WISHLIST.find(entry=>entry.id===item.originWishlistId)?.wishlistDlc;
   editingWishlistId = null;
   resetWishlistOriginPicker(false);
   fillIdentityFields('w', item);
-  setWishlistTagFields(item);
+  const linked=WISHLIST.find(entry=>entry.id===item.originWishlistId);
+  setWishlistTagFields(linked?{wishlistTags:[...new Set(['collection',...wishlistIntentions(linked)])]}:item);
 
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);
   document.getElementById('w-save-btn').textContent = 'Remettre en wishlist';
   document.getElementById('w-order-btn').classList.add('hidden');
-  setFlexibleDate('w', '');
-  document.getElementById('w-lien').value = '';
+  setFlexibleDate('w', linked?.date||'');
+  document.getElementById('w-lien').value = linked?.lien||'';
   setIdentityEditor('w', item, true);
   setContextEditor('w', item, 'wishlist', false);
   openBoardEditor('wishlist-modal-overlay', 'w', closeWishlistModal);
@@ -3690,7 +3700,6 @@ function goToPage(page, push = true){
   if(navigationPage === 'journal') window.renderJournal?.();
   restoringNavigation = true;
   if(navigationPage === 'collection'){
-    buildPlatformList({keepSelection:true});
     buildFormatToggles();
     buildStatusToggles();
     render();
