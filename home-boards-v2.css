@@ -96,12 +96,12 @@
   background:rgba(var(--board-accent-rgb),.09);
 }
 
-#home-boards .board-rows {
+:is(#home-boards,#journal-catalogue) .board-rows {
   gap:0;
   padding:0;
 }
 
-#home-boards .calendar-group {
+:is(#home-boards,#journal-catalogue) .calendar-group {
   padding:0;
   border:1px solid var(--ui-border);
   border-radius:var(--ui-radius-lg);
@@ -109,7 +109,7 @@
   background:var(--ui-surface);
 }
 
-#home-boards .calendar-group + .calendar-group {
+:is(#home-boards,#journal-catalogue) .calendar-group + .calendar-group {
   margin-top:16px;
   padding-top:0;
   border-top:1px solid var(--ui-border);
@@ -183,14 +183,14 @@
   content:none;
 }
 
-#home-boards .calendar-items {
+:is(#home-boards,#journal-catalogue) .calendar-items {
   gap:2px;
   padding:0;
 }
 
-#home-boards .board-row,
-#home-boards .calendar-items .board-row,
-#home-boards .calendar-items .board-row + .board-row {
+:is(#home-boards,#journal-catalogue) .board-row,
+:is(#home-boards,#journal-catalogue) .calendar-items .board-row,
+:is(#home-boards,#journal-catalogue) .calendar-items .board-row + .board-row {
   min-height:70px;
   margin:0;
   padding:8px 9px;
@@ -200,18 +200,18 @@
   transition:background var(--ui-transition-fast);
 }
 
-#home-boards .board-row:hover,
-#home-boards .calendar-items .board-row:hover {
+:is(#home-boards,#journal-catalogue) .board-row:hover,
+:is(#home-boards,#journal-catalogue) .calendar-items .board-row:hover {
   background:rgba(var(--ui-rgb),.035);
 }
 
 #home-boards .board.wishlist .board-row {
-  grid-template-columns:var(--wishlist-date-column,) 60px minmax(0,1fr) auto 44px;
+  grid-template-columns:var(--wishlist-date-column,) 60px minmax(0,1fr) auto;
   gap:8px;
 }
 
 #home-boards .board.wishlist .wishlist-row-released {
-  grid-template-columns:60px minmax(0,1fr) auto 44px;
+  grid-template-columns:60px minmax(0,1fr) auto;
 }
 
 #home-boards .board.arrivals .board-row {
@@ -219,7 +219,7 @@
   gap:10px;
 }
 
-#home-boards .calendar-day {
+:is(#home-boards,#journal-catalogue) .calendar-day {
   width:40px;
   height:46px;
   border:1px solid rgba(var(--ui-rgb),.07);
@@ -227,24 +227,24 @@
   background:var(--calendar-day-bg,var(--ui-surface-raised));
 }
 
-#home-boards .calendar-day strong {
+:is(#home-boards,#journal-catalogue) .calendar-day strong {
   color:var(--calendar-day-ink,var(--ui-text));
   font-size:15px;
   font-weight:700;
 }
 
-#home-boards .calendar-day span {
+:is(#home-boards,#journal-catalogue) .calendar-day span {
   color:var(--calendar-day-ink,var(--ui-text-muted));
   font-size:8px;
   font-weight:600;
 }
 
-#home-boards .calendar-day-loose {
+:is(#home-boards,#journal-catalogue) .calendar-day-loose {
   width:40px;
   background:rgba(var(--ui-rgb),.035);
 }
 
-#home-boards .board-thumb {
+:is(#home-boards,#journal-catalogue) .board-thumb {
   width:92px;
   height:52px;
   border:0;
@@ -252,16 +252,16 @@
   background:var(--ui-surface-raised);
 }
 
-#home-boards .board-thumb img {
+:is(#home-boards,#journal-catalogue) .board-thumb img {
   object-fit:contain;
 }
 
-#home-boards .board-info {
+:is(#home-boards,#journal-catalogue) .board-info {
   gap:4px;
   min-width:0;
 }
 
-#home-boards .board-name {
+:is(#home-boards,#journal-catalogue) .board-name {
   color:var(--ui-text);
   font-family:var(--ui-font-sans);
   font-size:14px;
@@ -270,20 +270,20 @@
   letter-spacing:0;
 }
 
-#home-boards .board-plat {
+:is(#home-boards,#journal-catalogue) .board-plat {
   gap:5px;
   color:var(--ui-text-muted);
   font-family:var(--ui-font-sans);
   font-size:var(--ui-text-sm);
 }
 
-#home-boards .board-plat .mini-logo-sm {
+:is(#home-boards,#journal-catalogue) .board-plat .mini-logo-sm {
   width:14px;
   height:14px;
   border-radius:var(--ui-radius-xs);
 }
 
-#home-boards .board-plat .dot {
+:is(#home-boards,#journal-catalogue) .board-plat .dot {
   width:6px;
   height:6px;
 }
@@ -316,7 +316,7 @@
   font-weight:600;
 }
 
-#home-boards .board-link,
+:is(#home-boards,#journal-catalogue) .board-link,
 #home-boards .to-wishlist-btn {
   width:30px;
   height:30px;
@@ -428,7 +428,7 @@
   }
 
 
-  #home-boards .calendar-day {
+  :is(#home-boards,#journal-catalogue) .calendar-day {
     grid-column:1;
     grid-row:1 !important;
     width:36px;
@@ -441,20 +441,20 @@
     height:46px;
   }
 
-  #home-boards .board-info {
+  :is(#home-boards,#journal-catalogue) .board-info {
     grid-row:1 !important;
     align-self:center;
   }
 
-  #home-boards .board-name {
+  :is(#home-boards,#journal-catalogue) .board-name {
     font-size:14px;
   }
 
-  #home-boards .board-plat {
+  :is(#home-boards,#journal-catalogue) .board-plat {
     font-size:11px;
   }
 
-  #home-boards .board-name > span:last-child { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
+  :is(#home-boards,#journal-catalogue) .board-name > span:last-child { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
 
   #home-boards .arrival-purchase {
     display:none;
@@ -478,7 +478,7 @@
   }
 
 
-  #home-boards .calendar-day {
+  :is(#home-boards,#journal-catalogue) .calendar-day {
     width:32px;
     height:40px;
   }
@@ -488,7 +488,7 @@
     height:40px;
   }
 
-  #home-boards .board-name {
+  :is(#home-boards,#journal-catalogue) .board-name {
     font-size:14px;
   }
 }
@@ -546,28 +546,28 @@
   }
 
   :is(#home-boards,#journal-catalogue) .board.wishlist .board-row {
-    grid-template-columns:var(--wishlist-date-column,) var(--wishlist-thumb-width) minmax(0,1fr) auto 44px;
+    grid-template-columns:var(--wishlist-date-column,) var(--wishlist-thumb-width) minmax(0,1fr) auto;
     gap:10px;
     padding:9px 0;
   }
 
-  #home-boards .calendar-day { width:44px; height:52px; }
-  #home-boards .calendar-day strong { font-size:17px; }
-  #home-boards .calendar-day span { font-size:9px; }
+  :is(#home-boards,#journal-catalogue) .calendar-day { width:44px; height:52px; }
+  :is(#home-boards,#journal-catalogue) .calendar-day strong { font-size:17px; }
+  :is(#home-boards,#journal-catalogue) .calendar-day span { font-size:9px; }
   #home-boards .arrivals .board-thumb { width:var(--arrival-thumb-width); }
   :is(#home-boards,#journal-catalogue) .wishlist .board-thumb { width:var(--wishlist-thumb-width); }
   #home-boards :is(.arrivals,.wishlist) .board-thumb { height:auto; aspect-ratio:16/9; }
 
   #home-boards .arrivals .board-name { font-size:16px; }
   :is(#home-boards,#journal-catalogue) .wishlist .board-name { font-size:14px; }
-  #home-boards .board-name > span:last-child {
+  :is(#home-boards,#journal-catalogue) .board-name > span:last-child {
     display:-webkit-box;
     -webkit-box-orient:vertical;
     -webkit-line-clamp:2;
     white-space:normal;
     overflow-wrap:anywhere;
   }
-  #home-boards .board-plat,
+  :is(#home-boards,#journal-catalogue) .board-plat,
   #home-boards .arrival-purchase { font-size:var(--ui-text-sm); }
 }
 
@@ -575,7 +575,7 @@
   :is(#home-boards,#journal-catalogue) .board.wishlist { padding:var(--ui-space-4); }
   :is(#home-boards,#journal-catalogue) .wishlist .board-head { min-height:0; padding:0 0 12px; }
   :is(#home-boards,#journal-catalogue) .board.wishlist .board-row {
-    grid-template-columns:var(--wishlist-date-column,) 60px minmax(0,1fr) auto 44px !important;
+    grid-template-columns:var(--wishlist-date-column,) 60px minmax(0,1fr) auto !important;
     grid-template-rows:1fr !important;
     gap:8px !important;
     min-height:56px !important;
@@ -640,8 +640,8 @@
 }
 @media(min-width:821px){
   .rgl-redesign #home-boards { --wishlist-thumb-width:clamp(54px,4.7vw,68px); }
-  .rgl-redesign #home-boards .board.wishlist .board-row {
-    grid-template-columns:var(--wishlist-date-column,) var(--wishlist-thumb-width) minmax(0,1fr) auto 44px;
+  .rgl-redesign :is(#home-boards,#journal-catalogue) .board.wishlist .board-row {
+    grid-template-columns:var(--wishlist-date-column,) var(--wishlist-thumb-width) minmax(0,1fr) auto;
     gap:6px;
     padding:8px 4px;
   }
@@ -653,7 +653,7 @@
   .rgl-redesign #home-boards .arrivals .arrival-card {
     --arrival-card-square:clamp(60px,6.1vw,76px);
   }
-  .rgl-redesign #home-boards .wishlist .board-thumb {
+  .rgl-redesign :is(#home-boards,#journal-catalogue) .wishlist .board-thumb {
     width:var(--wishlist-thumb-width);
     height:auto;
     aspect-ratio:1;
@@ -665,7 +665,7 @@
     height:62px;
     aspect-ratio:1;
   }
-  .rgl-redesign #home-boards .wishlist .board-thumb {
+  .rgl-redesign :is(#home-boards,#journal-catalogue) .wishlist .board-thumb {
     width:60px;
     height:60px;
     aspect-ratio:1;

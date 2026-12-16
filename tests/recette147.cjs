@@ -66,13 +66,19 @@ const server=createSandboxServer({gallery:true});
   if(width<821)await p.locator('.journal-mobile-views').getByRole('button',{name:'À jouer'}).click();
   await p.locator('#journal-side [data-journal-tab=release]').click();
   await shot('sorties');
-  await p.locator('#journal-wishlist-rows [data-id=w0] .journal-release-identity').click();
+  await p.locator('#journal-wishlist-rows [data-id=w0] .board-row-open').click();
   await checkSheet('journal');
-  const intent=p.locator('#journal-wishlist-rows [data-id=w0] [data-release-intent=collection]');
-  await intent.click();
-  assert.equal(await p.locator('#wishlist-rows [data-id=w0]').count(),0);
-  await intent.click();
-  assert.equal(await p.locator('#wishlist-rows [data-id=w0]').count(),1);
+  for(const checked of [false,true]){
+   await p.locator('#journal-wishlist-rows [data-id=w0] .board-row-open').click();
+   await sheet.locator('.journal-release-menu-toggle').click();
+   await sheet.getByText('Modifier',{exact:true}).click();
+   await sheet.locator('[value=collection]').setChecked(checked);
+   await sheet.getByText('Enregistrer').click();
+   await sheet.getByRole('button',{name:'Retour'}).click();
+   for(const selector of ['#wishlist-rows','#journal-wishlist-rows']){
+    assert.equal(await p.locator(selector+' [data-id=w0] [data-wishlist-tag=collection]').count(),Number(checked));
+   }
+  }
   await p.evaluate(()=>{goToPage('home');openJournalRelease('w0')});
   await sheet.getByText('Commander',{exact:true}).click();
   await p.locator('#a-save-btn').click();

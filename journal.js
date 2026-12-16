@@ -399,7 +399,7 @@
       ).join('');
       const current=completed.filter(entry=>entry.date.startsWith(today().slice(0,4)));
       $('journal-mobile-counts').innerHTML=completionHero(current,'mobile');
-      renderReleaseCards($('journal-wishlist-rows'),releaseFilter);
+      renderWishlistView(wishlistViews.find(view=>view.catalogue));
       const unresolved=WISHLIST.filter(item=>item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item));
       $('journal-intentions-to-confirm').hidden=!unresolved.length;
       $('journal-lifetime-total').textContent=completed.length;
@@ -831,7 +831,6 @@
   }
   const calendarIcon=statIcon('<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/>');
   const contextField=(label,value,className='')=>'<div><dt>'+label+'</dt><dd class="'+className+'">'+value+'</dd></div>';
-  let releaseFilter='play';
   function mountSquareSearch(root,fields){
     const button=document.createElement('button');
     button.type='button';button.className='btn btn-ghost';button.textContent='Rechercher un carré';
@@ -872,7 +871,7 @@
     const catalogue=$('journal-release-catalogue-view');
     if(!catalogue) return;
     const body=$('journal-dialog-body'),scroll=body.scrollTop;
-    renderReleaseCards(catalogue,catalogue.dataset.mode);
+    renderWishlistView({rows:catalogue,filter:'pending',catalogue:true});
     body.scrollTop=scroll;
   }
   function withSavedRelease(item,fields,callback){
@@ -986,7 +985,7 @@
   }
   window.openJournalRelease=(id,editing=false,defaultTag='play')=>{
     if(!redesign) return false;
-    const item=WISHLIST.find(entry=>entry.id===id);
+    const item=id?wishlistForHome().find(entry=>entry.id===id):null;
     if(id&&!item) return false;
     openReleaseSheet(item||{wishlistTags:[defaultTag]},editing||!item);
     return true;
@@ -1003,7 +1002,7 @@
     return true;
   };
   let releaseMenuId=0;
-  function releaseMenu(row,item,custom){
+  function releaseMenu(row,item,actions){
     const toggle=document.createElement('button');
     toggle.type='button';
     toggle.className='btn btn-ghost journal-release-menu-toggle';
@@ -1014,8 +1013,6 @@
     menu.className='journal-release-menu';
     menu.setAttribute('popover','auto');
     toggle.setAttribute('popovertarget',menu.id);
-    const actions=custom||[['Modifier',()=>openReleaseSheet(item,true)]];
-    if(!custom && wishlistIntentions(item).includes('play')) actions.push(['Ajouter au backlog',()=>withSavedRelease(item,{},saved=>window.addJournalWishlistToBacklog(saved.id))]);
     for(const [label,action] of actions){
       const button=document.createElement('button');
       button.type='button';button.className='btn btn-ghost';button.textContent=label;
@@ -1037,80 +1034,21 @@
     toggle.addEventListener('click',()=>requestAnimationFrame(position));
     row.append(toggle,menu);
   }
-  function renderReleaseCards(container,mode){
-    const groups=new Map();
-    const items=WISHLIST.filter(item=>mode==='all' || (mode==='pending'
-      ? item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item)
-      : wishlistIntentions(item).includes(mode)));
-    if(mode==='all'||mode==='play'){
-      const represented=new Set(WISHLIST.filter(item=>item.wishlistTags!==undefined || window.hasHistoricalJournalRelease(item)).map(JTDData.importKey));
-      for(const entry of records()){
-        if(entry?.group!=='release') continue;
-        const key=JTDData.importKey({nom:entry.name,plateforme:entry.platform});
-        if(represented.has(key)) continue;
-        represented.add(key);
-        items.push(archivedRelease(entry));
-      }
+  if(redesign) window.sharedReleases=()=>{
+    const items=[...WISHLIST];
+    const represented=new Set(items.map(JTDData.importKey));
+    for(const entry of records()){
+      if(entry?.group!=='release') continue;
+      const item=archivedRelease(entry),key=JTDData.importKey(item);
+      if(represented.has(key)) continue;
+      represented.add(key);
+      items.push(item);
     }
-    items.sort(comparePendingWishlistItems);
-    for(const item of items){
-      const info=wishlistGroupInfo(item.date);
-      if(!groups.has(info.key)) groups.set(info.key,{...info,items:[]});
-      groups.get(info.key).items.push(item);
-    }
-    container.replaceChildren();
-    for(const group of groups.values()){
-      const section=document.createElement('section');
-      section.className='journal-release-group';
-      if(group.color) section.style.setProperty('--release-month',group.color);
-      section.innerHTML='<h3>'+esc(group.label)+'</h3>';
-      for(const item of group.items){
-        const row=document.createElement('article');
-        row.dataset.id=item.id;
-        row.className='journal-release-card';
-        const selected=wishlistIntentions(item);
-        const date=parseWishlistDate(item.date);
-        row.innerHTML=(date.priority===0?calendarDayHtml(date.key):'')+
-          boardThumb(item,true)+'<button type="button" class="journal-release-identity"><strong>'+esc(item.nom)+'</strong><span>'+
-          getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme||'')+'</span>'+
-          (date.priority===0?'':'<small>'+esc(arrivalDateLabel(item.date))+'</small>')+'</button>'+
-          '<div class="wishlist-tags journal-release-intentions">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+
-          ['collection','play'].map(key=>'<button type="button" aria-pressed="'+selected.includes(key)+'" data-release-intent="'+key+'"><span data-wishlist-tag="'+key+'">'+WISHLIST_TAG_LABELS[key]+'</span></button>').join('')+'</div>';
-        row.querySelector('.journal-release-identity').onclick=()=>openReleaseSheet(item);
-        releaseMenu(row,item);
-        row.addEventListener('click',event=>{
-          const intent=event.target.closest('[data-release-intent]');
-          if(!intent) return;
-          const key=intent.dataset.releaseIntent;
-          const tags=new Set(selected);
-          if(selected.includes(key)) tags.delete(key);
-          else tags.add(key);
-          const before=WISHLIST;
-          if(item.legacyJournal){
-            const key=JTDData.importKey(item);
-            if(before.some(current=>JTDData.importKey(current)===key)){
-              showToast('Confirme les intentions de la fiche existante.');
-              return;
-            }
-            const {legacyJournal,...fields}=item;
-            WISHLIST=[...before,{...fields,id:crypto.randomUUID(),wishlistTags:[...tags]}];
-          }else WISHLIST=before.map(current=>current.id===item.id?{...current,wishlistTags:[...tags]}:current);
-          if(!saveWishlist()){WISHLIST=before;return;}
-          renderWishlist();
-          if(container.id!=='journal-wishlist-rows') renderReleaseCards(container,mode);
-          const replacement=[...container.querySelectorAll('[data-id]')].find(card=>card.dataset.id===item.id);
-          (replacement?.querySelector('[data-release-intent="'+key+'"]')||$('journal-back'))?.focus({preventScroll:true});
-        },true);
-        section.append(row);
-      }
-      container.append(section);
-    }
-    if(!items.length) container.innerHTML='<p class="journal-empty">'+(mode==='pending'?'Toutes les intentions sont confirmées.':mode==='play'?'Aucune sortie à jouer.':'Aucune sortie enregistrée.')+'</p>';
-  }
-  window.renderJournalReleaseCards=container=>renderReleaseCards(container,releaseFilter);
-  function openReleaseCatalogue(mode){
-    show(mode==='pending'?'Intentions à confirmer':'Catalogue commun','<div class="journal-release-list" id="journal-release-catalogue-view" data-mode="'+mode+'"></div>',{viewing:true});
-    renderReleaseCards($('journal-release-catalogue-view'),mode);
+    return items;
+  };
+  function openReleaseCatalogue(){
+    show('Intentions à confirmer','<div class="board wishlist"><div class="board-rows" id="journal-release-catalogue-view"></div></div>',{viewing:true});
+    refreshOpenReleaseCatalogue();
   }
   window.addJournalWishlistToBacklog=id=>{
     const item=WISHLIST.find(entry=>entry.id===id);
@@ -1421,16 +1359,8 @@
     setMobileView(button.dataset.journalViewButton);
   }));
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
-  const filters=document.querySelectorAll('[data-releases]');
-  for(const button of filters) button.onclick=()=>{
-    releaseFilter=button.dataset.releases;
-    filters.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
-    renderReleaseCards($('journal-wishlist-rows'),releaseFilter);
-  };
-  $('journal-intentions-to-confirm').addEventListener('click',()=>openReleaseCatalogue('pending'));
-  $('journal-release-add').addEventListener('click',()=>openReleaseSheet({},true));
+  $('journal-intentions-to-confirm').addEventListener('click',openReleaseCatalogue);
   $('journal-report-open').addEventListener('click',()=>afterJournalDraft(openReport));
-  $('journal-history-add').addEventListener('click',()=>edit({group:'completed'}));
   $('journal-close').addEventListener('click',dismiss);
   $('journal-back').addEventListener('click',dismiss);
   const journalDragType='application/x-regal-journal-entry';
@@ -1497,8 +1427,7 @@
   $('global-add').addEventListener('click',event=>{
     const add=event.target.closest('[data-journal-add]');
     if(add){
-      if(redesign && add.dataset.journalAdd==='release') openReleaseSheet({},true);
-      else edit({group:add.dataset.journalAdd});
+      edit({group:add.dataset.journalAdd});
     }
   });
   $('page-journal').addEventListener('click',event=>{

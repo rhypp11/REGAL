@@ -68,14 +68,7 @@ const server=createSandboxServer();
    await page.mouse.click(linkBox.x+2,linkBox.y+2);
    assert.equal(await page.evaluate(()=>window.testLinkActivated),true);
    assert.equal(await page.locator('#wishlist-modal-overlay').isVisible(),false,'Expanded link target does not open the editor');
-   const wishlistMenu=page.locator('#wishlist-rows .board-row-actions').first();
-   await wishlistMenu.locator('summary').click();
-   assert.equal(await wishlistMenu.getByRole('button',{name:'Supprimer'}).locator('svg').count(),1);
-   await wishlistMenu.getByRole('button',{name:'Modifier la fiche'}).click();
-   assert.equal(await page.locator('#w-nom').isVisible(),true);
-   assert.equal(await page.locator('#w-context-editor').isVisible(),true);
-   await page.keyboard.press('Escape');
-   await page.locator('#w-back-btn').click();
+   assert.equal(await page.locator('#wishlist-rows .board-row-actions').count(),0);
    await page.evaluate(()=>goToPage('cemetery'));
    const before=await page.evaluate(()=>JSON.stringify(CEMETERY));
    for(const view of ['pending','sold']){

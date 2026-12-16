@@ -100,7 +100,7 @@
   .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(12px,1.4vw,24px); }
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
     display:grid;
-    grid-template-columns:clamp(220px,19vw,260px) minmax(0,1fr);
+    grid-template-columns:clamp(250px,21vw,310px) minmax(0,1fr);
     grid-template-areas:'heading heading' 'stats boards';
     grid-template-rows:auto minmax(0,1fr);
     align-items:start;
@@ -133,7 +133,7 @@
   .rgl-redesign .rgl-stat-total { font-size:24px; }
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards {
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
     gap:8px;
     align-items:start;
   }
@@ -192,7 +192,7 @@
   .rgl-home-previews h2 { margin:0 0 var(--ui-space-2); }
   .rgl-preview-arrivals { --preview-color:var(--arrival); }
   .rgl-preview-wishlist,
-  .rgl-redesign .rgl-home-list #home-boards .board.wishlist {
+  .rgl-redesign :is(.rgl-home-list #home-boards,#journal-catalogue) .board.wishlist {
     --preview-color:var(--wishlist);
     padding:10px 12px 8px;
     border:1px solid color-mix(in srgb,var(--wishlist) 24%,var(--ui-border));
@@ -233,10 +233,10 @@
   .rgl-preview-copy small svg { width:14px; height:14px; color:var(--preview-color); }
   .rgl-preview-platform .icon-select-icon { width:16px; height:16px; object-fit:contain; }
   .rgl-redesign .rgl-home-list #home-boards .board { padding:0; background:transparent; border:0; box-shadow:none; }
-  .rgl-redesign .rgl-home-list #home-boards .calendar-group { padding:0; background:transparent; border:0; }
-  .rgl-redesign .rgl-home-list #home-boards .calendar-group-head { padding:8px 10px; border-radius:var(--ui-radius-sm); }
-  .rgl-redesign .rgl-home-list #home-boards .calendar-group + .calendar-group { margin-top:20px; }
-  .rgl-redesign .rgl-home-list #home-boards .board-row {
+  .rgl-redesign :is(.rgl-home-list #home-boards,#journal-catalogue) .calendar-group { padding:0; background:transparent; border:0; }
+  .rgl-redesign :is(.rgl-home-list #home-boards,#journal-catalogue) .calendar-group-head { padding:8px 10px; border-radius:var(--ui-radius-sm); }
+  .rgl-redesign :is(.rgl-home-list #home-boards,#journal-catalogue) .calendar-group + .calendar-group { margin-top:20px; }
+  .rgl-redesign :is(.rgl-home-list #home-boards,#journal-catalogue) .board-row {
     min-height:64px; padding:8px 0; border:0; border-radius:0; border-bottom:1px solid var(--ui-border); background:transparent;
   }
   .rgl-redesign .rgl-home-list #home-boards .arrivals .calendar-items .board-row { border-bottom:0; }
@@ -339,9 +339,9 @@
   font-size:var(--ui-text-sm);
 }
 @media(min-width:821px) {
-  .rgl-redesign #page-home #home-boards .calendar-group { border:0; background:transparent; }
-  .rgl-redesign #page-home #home-boards .calendar-group + .calendar-group { border-top:0; }
-  .rgl-redesign #page-home #home-boards .calendar-group-head {
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group { border:0; background:transparent; }
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group + .calendar-group { border-top:0; }
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group-head {
     min-height:0;
     padding:6px 8px;
     margin:10px 0 6px;
@@ -350,9 +350,9 @@
     border-radius:0;
     background:transparent;
   }
-  .rgl-redesign #page-home #home-boards .calendar-group-title strong::before { display:none; }
-  .rgl-redesign #page-home #home-boards .calendar-group-title span { background:var(--ui-surface); }
-  .rgl-redesign #page-home #home-boards .board.wishlist .board-row:hover { background:var(--ui-surface-raised); }
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group-title strong::before { display:none; }
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group-title span { background:var(--ui-surface); }
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .board.wishlist .board-row:hover { background:var(--ui-surface-raised); }
 }
 @media(max-width:820px) {
   .rgl-redesign #page-home:not(.rgl-home-list) .rgl-stat-card {
@@ -374,7 +374,7 @@
   .rgl-redesign #page-home:not(.rgl-home-list) #home-boards .board.wishlist {
     background:var(--detail-surface);
   }
-  .rgl-redesign #page-home #home-boards .calendar-group-head {
+  .rgl-redesign :is(#page-home #home-boards,#journal-catalogue) .calendar-group-head {
     border-color:var(--calendar-accent,var(--ui-border));
   }
 }

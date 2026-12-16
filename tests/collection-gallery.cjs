@@ -32,7 +32,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       const contextBanner=await page.locator('#platform-banner').boundingBox();
       assert.ok(overview.y + overview.height <= contextBanner.y, 'Statistics appear above the platform banner');
       assert.equal(await page.locator('.collection-overview-count:visible').count(),0);
-      assert.equal(await page.locator('#collection-overview-add').isVisible(),true);
+      assert.equal(await page.locator('#collection-overview-add').count(),0);
       assert.equal(await page.locator('.gallery-platform-label').first().isVisible(),true);
       await page.screenshot({path:path.join(os.tmpdir(),`jtd-collection-reference-layout-${width}.png`)});
       const bannerOnly=page.locator('[data-dialog-trigger="game:other"] .card-banner');

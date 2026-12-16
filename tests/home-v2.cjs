@@ -42,11 +42,11 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(positions[0].width>=200&&positions[0].width<=270,'Statistics stay compact');
-            assert.ok(positions[1].width/positions[2].width<1.12,'Content panels have comparable widths');
+            assert.ok(positions[0].width>=290&&positions[0].width<=310,'Statistics stay compact');
+            assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
-          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
+          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
             const thumb=await page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,source:el.querySelector('.game-art-image')?.getAttribute('src')};});
             assert.ok(Math.abs(thumb.w-thumb.h)<1,'Board artwork is square: '+selector);
@@ -58,14 +58,14 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#wishlist-rows [data-id="w-exact"] .calendar-day').count(),1);
           assert.match(await page.locator('#wishlist-rows [data-id="w-month"] .wishlist-release-date').innerText(),/septembre/i);
           await page.locator('#home-boards [data-wishlist-filter="play"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row').count(),2);
+          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),2);
           await page.locator('#home-boards [data-wishlist-filter="collection"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
+          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           await page.locator('#home-boards [data-wishlist-filter="all"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
+          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           await page.evaluate(()=>goToPage('journal'));
           await page.locator('[data-journal-tab="release"]').click();
-          const release=page.locator('#journal-wishlist-rows .journal-release-card .board-thumb').first();
+          const release=page.locator('#journal-wishlist-rows .board-row .board-thumb').first();
           if(await release.count()){
             const rect=await release.boundingBox();
             assert.ok(Math.abs(rect.width-rect.height)<1,'Journal right panel uses square release covers');
