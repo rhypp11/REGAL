@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_14.12.26-6">
-<meta name="regal-pull-request" content="145">
-<meta name="regal-build" content="924a131505e7379d619a2d88">
+<meta name="regal-version" content="3_16.12.26-4">
+<meta name="regal-pull-request" content="147">
+<meta name="regal-build" content="7b8ab859c99c96b90e4d29a4">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -18,11 +18,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=collection-panel-1">
 <link rel="stylesheet" href="cemetery.css?v=sale-steps-4">
-<link rel="stylesheet" href="home-boards-v2.css?v=artwork-ux-1">
+<link rel="stylesheet" href="home-boards-v2.css?v=recette2-147">
 <link rel="stylesheet" href="home-dashboard.css?v=home-sheet-1">
 <link rel="stylesheet" href="cemetery-import.css?v=import-review-2">
 <link rel="stylesheet" href="ui-foundations.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="regal.css?v=design-system-v1-surfaces">
+<link rel="stylesheet" href="regal.css?v=recette2-147">
 <link rel="stylesheet" href="collection-gallery.css?v=collection-panel-1">
 <link rel="stylesheet" href="game-sheet.css?v=design-system-v1">
 <link rel="stylesheet" href="collection.css?v=global-add-1">
@@ -30,8 +30,8 @@
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
 <link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
-<link rel="stylesheet" href="rgl-home.css?v=design-system-v1-surfaces">
-<link rel="stylesheet" href="journal.css?v=journal-v2-releases-5">
+<link rel="stylesheet" href="rgl-home.css?v=recette2-147">
+<link rel="stylesheet" href="journal.css?v=recette2-147">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 </head>
 <body>
@@ -97,23 +97,23 @@
     <div class="topnav-actions">
       <span class="cloud-sync-status hidden" id="cloud-sync-status" role="status" aria-live="polite" aria-atomic="true" title=""></span>
       <button type="button" class="topnav-search-btn" id="global-search-open" title="Rechercher dans les listes" aria-label="Rechercher dans les listes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
-      <details class="topnav-add" id="global-add">
-        <summary class="topnav-search-btn topnav-add-toggle" id="global-add-toggle" title="Ajouter un jeu" aria-label="Ajouter un jeu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-        <div class="topnav-add-options" role="group" aria-label="Ajouter un jeu">
-          <button type="button" id="add-btn">Collection</button>
-          <button type="button" id="add-wishlist-btn">Wishlist</button>
-          <button type="button" id="add-arrival-btn">Arrivages</button>
-          <details class="topnav-add-journal">
-            <summary>Journal</summary>
-            <div class="topnav-add-journal-options">
-              <button type="button" data-journal-add="completed">Complétion</button>
-              <button type="button" data-journal-add="playing">En cours</button>
-              <button type="button" data-journal-add="backlog">À faire</button>
-              <button type="button" data-journal-add="release">Sortie</button>
-            </div>
-          </details>
+      <button type="button" class="btn btn-primary" id="global-add-toggle" aria-label="Ajouter un jeu" aria-haspopup="dialog" aria-controls="global-add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter un jeu</span>
+      </button>
+      <dialog id="global-add" aria-labelledby="add-heading">
+        <header><button type="button" id="add-back" aria-label="Retour" hidden>←</button><h2 id="add-heading">Ajouter un jeu</h2><button type="button" id="add-close" aria-label="Fermer">×</button></header>
+        <div class="topnav-add-options">
+          <button type="button" id="add-btn" data-icon=".nav-tab[data-page=collection] svg">Collection</button>
+          <button type="button" id="add-wishlist-btn" data-icon="#home-boards .wishlist .board-head-icon">Wishlist</button>
+          <button type="button" id="add-arrival-btn" data-icon="#home-boards .arrivals .board-head-icon">Arrivages</button>
+          <button type="button" id="add-journal" data-icon=".nav-tab[data-page=journal] svg">Journal</button>
         </div>
-      </details>
+        <div id="add-journal-options" hidden>
+          <button type="button" data-journal-add="completed">Complétion</button>
+          <button type="button" data-journal-add="playing">En cours</button>
+          <button type="button" data-journal-add="backlog">À faire</button>
+        </div>
+      </dialog>
       <div class="profile-menu-wrap">
         <button class="profile-menu-btn" id="profile-menu-btn" title="Menu" aria-label="Menu du profil" aria-controls="profile-menu" aria-expanded="false">
           <img class="hidden" data-avatar-img alt="">
@@ -433,7 +433,7 @@
     <div class="collection-overview-heading">
       <h1>Ma collection</h1>
       <div class="collection-overview-actions">
-        <button type="button" class="btn btn-primary" id="collection-overview-add">+ Ajouter</button>
+
       </div>
     </div>
     <div id="collection-overview-stats" hidden></div>
@@ -818,7 +818,7 @@
   </aside>
   <div class="journal-layout" id="journal-layout" data-tab="completed" data-side="backlog">
     <section class="journal-panel" data-journal-panel="completed" data-journal-drop="completed">
-      <div id="journal-history-heading"><h2>Mon journal <small id="journal-history-year"></small></h2><button class="btn btn-primary" type="button" id="journal-history-add">+ Ajouter</button></div><div id="journal-completed"></div>
+      <div id="journal-history-heading"><h2>Mon journal <small id="journal-history-year"></small></h2></div><div id="journal-completed"></div>
     </section>
     <aside class="journal-side" id="journal-side" aria-label="Backlog et sorties">
     <div class="journal-drawer-heading">
@@ -841,11 +841,7 @@
       <div id="journal-release"></div>
     </section>
     <section class="hidden" id="journal-catalogue" aria-label="Catalogue des sorties">
-      <div class="journal-release-toolbar">
-        <button type="button" class="btn btn-primary" id="journal-release-add">Ajouter une sortie</button>
-        <button type="button" class="btn btn-ghost" id="journal-catalogue-open">Catalogue commun</button>
-      </div>
-      <div class="journal-release-list" id="journal-wishlist-rows"></div>
+      <div class="board wishlist"><div class="board-rows" id="journal-wishlist-rows"></div></div>
       <button type="button" class="btn btn-ghost" id="journal-intentions-to-confirm" hidden>Intentions à confirmer</button>
     </section>
     </aside>
@@ -916,20 +912,20 @@
 <script src="dialogs.js?v=ux-audit-1"></script>
 <script src="digital.js?v=collection-detail-2"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
-<script src="app.js?v=journal-release-sheet-1"></script>
+<script src="app.js?v=recette2-147"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
 <script src="cemetery.js?v=ux-audit-1"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=journal-v2-releases-5"></script>
+<script src="journal.js?v=recette2-147"></script>
 <script src="store-catalogue.js?v=release-artwork-1"></script>
 <script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=box-undo-1"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
-<script src="rgl-home.js?v=journal-intentions-1"></script>
+<script src="rgl-home.js?v=recette2-147"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){

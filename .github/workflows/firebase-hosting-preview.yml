@@ -63,6 +63,9 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/home-navigation.cjs
 
 
+      - name: Check Accueil V2 layout, mobile previews and Journal right panel
+        run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/home-v2.cjs
+
       - name: Check consistent search and Journal results
         run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/search.cjs
 

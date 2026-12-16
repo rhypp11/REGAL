@@ -141,7 +141,7 @@ async function checkJournalSources(page){
  assert.equal(await page.locator('#journal-form [name="completionYear"]').inputValue(),'2012');
  await page.locator('#journal-save').click();
  await page.locator('#journal-close').click();
- await openGlobalAdd(page, '[data-journal-add="release"]');
+ await page.evaluate(()=>window.openJournalCatalogueEntry('release',{},'physical'));
  assert.match(await page.locator('#journal-form .journal-source-choice').innerText(),/Depuis la wishlist/);
  assert.equal(await page.locator('select[name="format"]').count(),0);
  await page.locator('[name="origin"][value="collection"]').check();

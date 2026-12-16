@@ -1888,7 +1888,16 @@ function commitBoardTransfer(from, to, id, draft){
   const lists = {games:GAMES, arrivals:ARRIVALS, wishlist:WISHLIST, cemetery:CEMETERY};
   const keys = {games:STORAGE_KEY, arrivals:ARRIVALS_KEY, wishlist:WISHLIST_KEY, cemetery:CEMETERY_KEY};
   try {
+    const original=lists[from].find(item=>item.id===id);
+    const keepPlay=window.RGL_GALLERY_ENABLED && from==='wishlist' && to==='arrivals' && wishlistIntentions(original).includes('play');
+    const linked=from==='arrivals' && to==='wishlist' && lists.wishlist.find(item=>item.id===original?.originWishlistId);
     const moved = JTDData.transferItem(lists[from], lists[to], id, draft);
+    if(keepPlay){
+      moved.source=lists.wishlist.map(item=>item===original?{...item,wishlistTags:['play']}:item);
+      moved.target[moved.target.length-1]={...draft,id:crypto.randomUUID(),originWishlistId:id,wishlistTags:['collection']};
+    }else if(linked){
+      moved.target=lists.wishlist.map(item=>item===linked?{...linked,...draft,id:linked.id}:item);
+    }
     lists[from] = moved.source; lists[to] = moved.target;
     const journal = from === 'games' ? JTDData.detachJournalPurchases(LEGACY_JOURNAL,lists.games,GAMES) : LEGACY_JOURNAL;
     if(IS_PREVIEW_MODE) savePreviewData({...lists,journal});
@@ -2326,25 +2335,16 @@ function boardSheetActions(prefix, item){
   ]));
 }
 
-function mountWishlistRowActions(row, id, label, catalogue){
-  const open = () => openWishlistModal(id);
+function bindWishlistCard(row, id, label, catalogue){
   const primary = document.createElement('button');
   primary.type = 'button';
   primary.className = 'board-row-open';
-  primary.setAttribute('aria-label','Modifier '+label);
+  primary.setAttribute('aria-label','Consulter '+label);
   primary.dataset.dialogTrigger = (catalogue?'catalogue:':'wishlist:')+id;
-  const menu = sheetActions([
-    ['Modifier la fiche', () => {if(!window.openJournalRelease?.(id,true)){open();openBoardSheetFields('w');}}, null, 'edit'],
-    ...(catalogue ? [['Ajouter au backlog',()=>window.addJournalWishlistToBacklog(id),null,'transfer']] : []),
-    ['Commander', () => {open();document.getElementById('w-order-btn').click();}, null, 'transfer'],
-    ['Supprimer', () => {open();deleteWishlist();}, null, 'delete']
-  ]);
-  menu.classList.add('board-row-actions');
-  menu.querySelector('summary').setAttribute('aria-label','Actions pour '+label);
-  row.append(primary,menu);
+  row.append(primary);
   row.addEventListener('click',event=>{
-    if(!event.target.closest('.board-row-actions,.board-link,[data-release-intent]')){
-      if(!window.openJournalRelease?.(id)) open();
+    if(!event.target.closest('.board-link')){
+      if(!window.openJournalRelease?.(id)) openWishlistModal(id);
     }
   });
 }
@@ -2367,6 +2367,9 @@ function arrivalRowHtml(item, showSource){
     ? `<div class="arrival-purchase">${purchaseBits.join('<span class="arrival-meta-sep">·</span>')}</div>`
     : '';
   const label = 'Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
+  const parsedArrivalDate = parseWishlistDate(item.date);
+  const dateIsExact = parsedArrivalDate.priority === 0;
+  const dateReminder = !dateIsExact && item.date ? '<span class="board-date-reminder">'+escapeHTML(parsedArrivalDate.label)+'</span>' : '';
   return `
     <div class="board-row" data-id="${escapeHTML(item.id)}" draggable="true" style="--spine:${color}">
       ${calendarDayHtml(item.date)}
@@ -2376,6 +2379,7 @@ function arrivalRowHtml(item, showSource){
         <div class="board-info">
           <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
           <div class="board-plat">${platIconHtml}${escapeHTML(item.plateforme)}${showSource && item.source ? `<span class="arrival-mobile-source"> · ${escapeHTML(item.source)}</span>` : ''}</div>
+          ${dateReminder}
           ${purchaseHtml}
         </div>
       </div>
@@ -2550,13 +2554,13 @@ const WISHLIST_TAG_LABELS = {collection:'Collection',play:'À jouer'};
 const wishlistViews = [
   {rows:document.getElementById('wishlist-rows'),filter:'all',catalogue:false},
   ...(JOURNAL_ENABLED && window.RGL_GALLERY_ENABLED
-    ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'play',catalogue:true}] : [])
+    ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'all',catalogue:true}] : [])
 ];
 for(const view of wishlistViews){
-  if(view.catalogue) continue;
+  if(view.catalogue) view.rows.before(document.querySelector('#home-boards .wishlist-filters').cloneNode(true));
   const filters=view.rows.previousElementSibling.querySelectorAll('button');
   for(const button of filters) button.addEventListener('click', () => {
-    view.filter = button.dataset.wishlistFilter || button.dataset.catalogueFilter;
+    view.filter = button.dataset.wishlistFilter;
     filters.forEach(filter => filter.setAttribute('aria-pressed',String(filter === button)));
     renderWishlistView(view);
   });
@@ -2568,27 +2572,25 @@ function wishlistIntentions(item){
   return JTDData.wishlistTags(item);
 }
 function wishlistForHome(){
-  return window.RGL_GALLERY_ENABLED && JOURNAL_ENABLED
-    ? WISHLIST.filter(item=>wishlistIntentions(item).includes('collection')) : WISHLIST;
+  return window.sharedReleases?.() || WISHLIST;
 }
-function wishlistTagsHtml(item,catalogue=false){
+function wishlistTagsHtml(item){
   return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+wishlistIntentions(item).map(tag =>
-    '<span data-wishlist-tag="'+tag+'">'+(catalogue && tag==='collection'?'À acheter':WISHLIST_TAG_LABELS[tag])+'</span>'
+    '<span data-wishlist-tag="'+tag+'">'+(WISHLIST_TAG_LABELS[tag])+'</span>'
   ).join('')+'</span>';
 }
 
 function renderWishlist(){
   renderHomeStats();
   wireWishlistDropZone();
-  wishlistViews.forEach(renderWishlistView);
+  for(const view of wishlistViews) if(!view.catalogue || navigationPage!=='journal') renderWishlistView(view);
   if(navigationPage==='journal') window.renderJournal?.();
 }
 
 function renderWishlistView({rows:container,filter,catalogue}){
-  if(catalogue){window.renderJournalReleaseCards?.(container);return;}
   container.replaceChildren();
-  const source=wishlistForHome();
-  const items=filter==='all'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
+  const source=filter==='pending'?WISHLIST.filter(item=>item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item)):wishlistForHome();
+  const items=filter==='all'||filter==='pending'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
   if(items.length === 0){
     container.innerHTML = WISHLIST.length
       ? '<div class="board-empty">Aucun jeu dans cette vue.</div>'
@@ -2603,16 +2605,16 @@ function renderWishlistView({rows:container,filter,catalogue}){
       ? `<img class="mini-logo-sm" src="${escapeHTML(safeURL(logo, true))}" alt="">`
       : `<span class="dot"></span>`;
     const row = document.createElement('div');
-    row.className = 'board-row' + (catalogue?' journal-catalogue-row':'') + (released ? ' wishlist-row-released' : '');
+    row.className = 'board-row' + (released ? ' wishlist-row-released' : '');
     row.dataset.id = item.id;
     row.style.setProperty('--spine', color);
-    row.draggable = !catalogue;
-    if(!catalogue) row.title = 'Glisse ce jeu vers les Arrivages pour le basculer';
+    row.draggable = !catalogue && !item.legacyJournal;
+    if(row.draggable) row.title = 'Glisse ce jeu vers les Arrivages pour le basculer';
     const linkHtml = safeURL(item.lien)
       ? `<a class="board-link" href="${escapeHTML(safeURL(item.lien))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(item.lien)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5"></path><path d="m10 14 10-10"></path><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"></path></svg><span>Voir le lien</span></a>`
       : '';
     const parsedDate = parseWishlistDate(item.date);
-    const showCalendar = !catalogue && !released && parsedDate.priority === 0;
+    const showCalendar = !released && parsedDate.priority === 0;
     row.classList.toggle('wishlist-row-dated',showCalendar);
     const releaseDateHtml = item.date && !showCalendar
       ? `<span class="wishlist-release-date" title="Date de sortie">${escapeHTML(parsedDate.label)}</span>`
@@ -2623,12 +2625,12 @@ function renderWishlistView({rows:container,filter,catalogue}){
       <div class="board-info">
         <div class="board-name" title="${escapeHTML(item.nom)}">${item.collector ? `<span class="board-collector-star" title="Édition collector">${FORMAT_ICON_STAR}</span>` : ''}${japaneseEditionMark(item)}<span>${escapeHTML(item.nom)}</span></div>
         <div class="board-plat">${platIconHtml}<span>${escapeHTML(item.plateforme)}</span>${releaseDateHtml}</div>
-        ${wishlistTagsHtml(item,catalogue)}
+        ${wishlistTagsHtml(item)}
       </div>
       ${linkHtml}
     `;
-    mountWishlistRowActions(row,item.id,item.nom,catalogue);
-    if(catalogue) return row;
+    bindWishlistCard(row,item.id,item.nom,catalogue);
+    if(!row.draggable) return row;
     row.addEventListener('dragstart', () => {
       homeDragWishlistId = item.id;
       row.classList.add('dragging');
@@ -3044,18 +3046,19 @@ function moveArrivalToWishlist(id){
   if(!item) return;
 
   convertingArrivalToWishlistId = id;
-  document.getElementById('w-dlc').checked = false;
+  document.getElementById('w-dlc').checked = !!WISHLIST.find(entry=>entry.id===item.originWishlistId)?.wishlistDlc;
   editingWishlistId = null;
   resetWishlistOriginPicker(false);
   fillIdentityFields('w', item);
-  setWishlistTagFields(item);
+  const linked=WISHLIST.find(entry=>entry.id===item.originWishlistId);
+  setWishlistTagFields(linked?{wishlistTags:[...new Set(['collection',...wishlistIntentions(linked)])]}:item);
 
   document.getElementById('wishlist-modal-title').textContent = 'Remettre en wishlist';
   boardSheetActions('w',null);
   document.getElementById('w-save-btn').textContent = 'Remettre en wishlist';
   document.getElementById('w-order-btn').classList.add('hidden');
-  setFlexibleDate('w', '');
-  document.getElementById('w-lien').value = '';
+  setFlexibleDate('w', linked?.date||'');
+  document.getElementById('w-lien').value = linked?.lien||'';
   setIdentityEditor('w', item, true);
   setContextEditor('w', item, 'wishlist', false);
   openBoardEditor('wishlist-modal-overlay', 'w', closeWishlistModal);
@@ -3488,26 +3491,28 @@ profileEditor.addEventListener('submit', event => {
 
 const globalAdd = document.getElementById('global-add');
 const globalAddToggle = document.getElementById('global-add-toggle');
-function closeGlobalAdd(restoreFocus = false){
-  globalAdd.open = false;
-  globalAdd.querySelector('.topnav-add-journal').open = false;
-  if(restoreFocus) globalAddToggle.focus({preventScroll:true});
+const journalChoice=document.getElementById('add-journal');
+const addBack=document.getElementById('add-back');
+document.body.append(globalAdd);
+for(const button of globalAdd.querySelectorAll('[data-icon]')){
+  const icon=document.querySelector(button.dataset.icon)?.cloneNode(true);
+  if(icon){icon.setAttribute('aria-hidden','true');button.prepend(icon);}
 }
-globalAdd.addEventListener('click', event => {
-  if(event.target.closest('button')) closeGlobalAdd(true);
-}, true);
-globalAdd.addEventListener('keydown', event => {
-  if(event.key !== 'Escape' || !globalAdd.open) return;
-  event.preventDefault();
-  closeGlobalAdd(true);
-});
-document.addEventListener('click', event => {
-  if(globalAdd.open && !globalAdd.contains(event.target)) closeGlobalAdd();
-});
+function showAddChoices(journal){
+  globalAdd.querySelector('.topnav-add-options').hidden=journal;
+  document.getElementById('add-journal-options').hidden=!journal;
+  document.getElementById('add-heading').textContent=journal?'Journal':'Ajouter un jeu';
+  addBack.hidden=!journal;
+}
+globalAddToggle.onclick=()=>{showAddChoices(false);globalAdd.showModal();};
+journalChoice.onclick=()=>{showAddChoices(true);globalAdd.querySelector('[data-journal-add]').focus();};
+addBack.onclick=()=>{showAddChoices(false);journalChoice.focus();};
+globalAdd.addEventListener('click',event=>{
+  if(event.target===globalAdd || event.target.closest('#add-close,.topnav-add-options button:not(#add-journal),[data-journal-add]')) globalAdd.close();
+},true);
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
 document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
-document.getElementById('collection-overview-add').addEventListener('click', () => openModal(null));
 document.getElementById('cancel-btn').addEventListener('click', () => withBoardEditorChanges('modal-overlay', 'f', dismissCollectionEditor));
 document.getElementById('save-btn').addEventListener('click', saveModal);
 document.getElementById('delete-btn').addEventListener('click', deleteGame);
@@ -3686,7 +3691,6 @@ function goToPage(page, push = true){
   if(navigationPage === 'journal') window.renderJournal?.();
   restoringNavigation = true;
   if(navigationPage === 'collection'){
-    buildPlatformList({keepSelection:true});
     buildFormatToggles();
     buildStatusToggles();
     render();

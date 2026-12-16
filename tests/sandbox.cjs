@@ -30,7 +30,7 @@ async function sandboxContext(browser, options){
 }
 async function openGlobalAdd(page, selector){
   await page.locator('#global-add-toggle').click();
-  if(selector.includes('[data-journal-add')) await page.locator('.topnav-add-journal > summary').click();
+  if(selector.includes('[data-journal-add')) await page.locator('#add-journal').click();
   await page.locator('#global-add '+selector).click();
 }
 module.exports = {createSandboxServer, sandboxContext, openGlobalAdd};
