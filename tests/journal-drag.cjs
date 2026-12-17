@@ -141,7 +141,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await openGlobalAdd(page, '#add-wishlist-btn');
   assert.ok(await releaseSheet.getByRole('checkbox',{name:'À jouer'}).isChecked());
   await releaseSheet.locator('[name=name]').fill('Ajout commun fictif');
-  await releaseSheet.locator('[name=platform]').fill('Switch 2');
+  await releaseSheet.locator('[name=platform]').selectOption('Switch 2');
   await releaseSheet.getByRole('button',{name:'Enregistrer'}).click();
   await releaseSheet.getByRole('button',{name:'Retour'}).click();
   if(width<=820) await mobileViews.getByRole('button',{name:'À jouer'}).click();

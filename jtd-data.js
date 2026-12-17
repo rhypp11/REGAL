@@ -106,8 +106,9 @@
         if((key === 'wishlist' || key === 'arrivals') && value.wishlistTags !== undefined){
           item.wishlistTags = wishlistTags(value);
         }
-        if(key === 'wishlist' && value.wishlistDlc === true) item.wishlistDlc = true;
-        for(const field of ['date','source','image','lien','format','type','status','saleStatus','saleVenue','saleChannel','saleId','journalPreviousStatus','gameGroup','contentType','parentId','accountId','currency','dekuNote','dekuAddedAt']){
+        if(key === 'arrivals' && typeof value.originWishlistId==='string') item.originWishlistId=value.originWishlistId;
+        if((key === 'wishlist' || key === 'arrivals') && value.wishlistDlc === true) item.wishlistDlc = true;
+        for(const field of ['date','releaseDate','edition','source','image','lien','format','type','status','saleStatus','saleVenue','saleChannel','saleId','journalPreviousStatus','gameGroup','contentType','parentId','accountId','currency','dekuNote','dekuAddedAt']){
           if(value[field] !== undefined) item[field] = text(value[field], field);
         }
         for(const field of ['collector','japanese','japaneseAccount','bundle']){

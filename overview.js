@@ -15,7 +15,7 @@
     const sources = [
       [GAMES, () => 'Collection', openModal],
       [ARRIVALS, () => 'Arrivages', openArrivalModal],
-      [WISHLIST, () => 'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
+      [wishlistForHome(), () => 'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
       [CEMETERY, item => item.saleStatus === 'sold' ? 'Ventes · Vendu' : 'Ventes · À vendre', openSaleModal]
     ];
     if(JOURNAL_ENABLED) sources.push([window.getJournalSearchEntries(), item => 'Journal · '+item.location, window.openJournalEntry]);

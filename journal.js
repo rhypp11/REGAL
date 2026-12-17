@@ -65,35 +65,78 @@
     const entry = completionsByPurchase.get(id);
     return entry && {id:entry.id,date:dateLabel(entry),result:completions[entry.completion] || completions.finished};
   };
-  window.hasHistoricalJournalRelease=item=>{
-    const archive=LEGACY_JOURNAL.find(marker);
-    if(!Array.isArray(archive?.entries)) return false;
-    const key=JTDData.importKey(item);
-    if(WISHLIST.filter(candidate=>JTDData.importKey(candidate)===key).length!==1) return false;
-    return archive.entries.some(entry=>entry?.group==='release' && entry.name && entry.platform &&
-      JTDData.importKey({nom:entry.name,plateforme:entry.platform})===key);
-  };
+  // Never infer a pair from a fuzzy title, or choose among ambiguous editions.
+  const releaseKey=item=>JSON.stringify([
+    String(item.nom||'').trim().normalize().toLocaleLowerCase('fr'),
+    JTDData.importPlatform(item.plateforme),Boolean(item.wishlistDlc),
+    Boolean(item.collector),Boolean(item.japanese),item.edition||''
+  ]);
+  const releaseSources=new WeakMap();
+  function catalogue(){
+    const groups=new Map(),items=[],ids=new Set(WISHLIST.map(item=>item.id));
+    function group(item){
+      const key=releaseKey(item);
+      if(!groups.has(key)) groups.set(key,{modern:[],old:[]});
+      return groups.get(key);
+    }
+    for(const item of WISHLIST) group(item).modern.push(item);
+    for(const entry of records()) if(entry?.group==='release') group(archivedRelease(entry)).old.push(entry);
+    function add(modern,old){
+      const legacy=old && archivedRelease(old);
+      const item={...(legacy||{}),...modern};
+      if(modern && old){
+        for(const key of ['image','squareImage','lien','date','nintendoTitleId']){
+          if(!modern[key] && legacy[key]) item[key]=legacy[key];
+        }
+        item.wishlistTags=modern.wishlistTags===undefined?['collection','play']:JTDData.wishlistTags(modern);
+      }
+      if(!modern){
+        while(ids.has(item.id)) item.id='journal:'+item.id;
+        ids.add(item.id);
+      }
+      releaseSources.set(item,{modern,old});
+      items.push(item);
+    }
+    for(const {modern,old} of groups.values()){
+      if(modern.length===1 && old.length===1 &&
+        (!modern[0].nintendoTitleId || !old[0].nintendoTitleId || modern[0].nintendoTitleId===old[0].nintendoTitleId)){
+        add(modern[0],old[0]);
+      }else{
+        modern.forEach(item=>add(item,null));
+        old.forEach(entry=>add(null,entry));
+      }
+    }
+    return items;
+  }
+  if(redesign) window.sharedReleases=catalogue;
+  window.hasHistoricalJournalRelease=item=>!releaseSources.has(item) && catalogue().some(row=>{
+    const source=releaseSources.get(row);
+    return source.modern===item && source.old;
+  });
+  window.pendingReleases=()=>catalogue().filter(item=>item.wishlistTags===undefined);
   window.getJournalReleases=()=>records().filter(entry=>entry?.group==='release').map(entry=>({id:entry.id,nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit,date:entry.date}));
   const searchLocations={completed:'Terminé',playing:'En cours',backlog:'À faire',release:'Sorties'};
-  window.getJournalSearchEntries=()=>records().filter(entry=>entry && Object.hasOwn(searchLocations,entry.group)).map(withPurchaseIdentity).map(entry=>({
+  window.getJournalSearchEntries=()=>records().filter(entry=>entry && (!redesign || entry.group!=='release') && Object.hasOwn(searchLocations,entry.group)).map(withPurchaseIdentity).map(entry=>({
     id:entry.id,nom:entry.name,plateforme:entry.platform,searchSupport:formats[entry.format]||'',location:searchLocations[entry.group]
   }));
   window.openJournalEntry=id=>{
     const entry=records().find(item=>item?.id===id && Object.hasOwn(searchLocations,item.group));
     if(entry && redesign && entry.group==='release'){
-      const legacy=archivedRelease(entry);
-      const item=WISHLIST.find(current=>JTDData.importKey(current)===JTDData.importKey(legacy));
-      openReleaseSheet(item||legacy);
+      openReleaseSheet(catalogue().find(row=>releaseSources.get(row).old===entry));
     }else if(entry) detail(entry);
   };
-  function commit(next){
+  function commit(next,wishlist){
     const active = LEGACY_JOURNAL.find(marker);
     if(active && !Array.isArray(active.entries)) throw Error('Le journal enregistré est illisible.');
     const entries=JSON.parse(JSON.stringify(next));
     const journal = [...LEGACY_JOURNAL.filter(entry=>!marker(entry)),{regalJournal:2,entries}];
-    JTDData.assertCloudSize({...buildBackupPayload().data,journal,shareToken:SHARE_TOKEN,updatedAt:Date.now()});
-    if(IS_PREVIEW_MODE) savePreviewData({journal});
-    else accountStorage.atomicWrite([[LEGACY_JOURNAL_KEY,JSON.stringify(journal)]]);
+    JTDData.assertCloudSize({...buildBackupPayload().data,wishlist:wishlist||WISHLIST,journal,shareToken:SHARE_TOKEN,updatedAt:Date.now()});
+    if(IS_PREVIEW_MODE) savePreviewData(wishlist?{journal,wishlist}:{journal});
+    else accountStorage.atomicWrite([
+      [LEGACY_JOURNAL_KEY,JSON.stringify(journal)],
+      ...(wishlist?[[WISHLIST_KEY,JSON.stringify(wishlist)]]:[])
+    ]);
+    if(wishlist) WISHLIST=wishlist;
     LEGACY_JOURNAL = journal;
     if(navigationPage === 'collection') window.render();
     window.JTDDataChanged?.();
@@ -388,7 +431,7 @@
       const summary=(name,content,view,label,extra='')=>'<section><header><h3>'+name+'</h3><button type="button" class="btn btn-ghost" data-journal-summary-view="'+view+'" '+extra+'>'+label+'</button></header>'+
         (content || '<p class="journal-empty">Aucun jeu.</p>')+'</section>';
       const recent=list=>list.slice(0,3).map(row).join('');
-      const releases=WISHLIST.filter(item=>wishlistIntentions(item).includes('play') && !wishlistIsReleased(item.date)).sort(comparePendingWishlistItems).slice(0,3).map(item=>
+      const releases=wishlistForHome().filter(item=>wishlistIntentions(item).includes('play') && !wishlistIsReleased(item.date)).sort(comparePendingWishlistItems).slice(0,3).map(item=>
         '<button class="journal-row" type="button" data-journal-summary-release="'+esc(item.id)+'">'+boardThumb(item,true)+
         '<span class="journal-title"><strong>'+esc(item.nom)+'</strong><small class="journal-row-platform">'+
         getPlatformOptionIconHtml(item.plateforme)+esc(item.plateforme)+' · '+esc(parseWishlistDate(item.date).label)+'</small></span></button>'
@@ -400,7 +443,7 @@
       const current=completed.filter(entry=>entry.date.startsWith(today().slice(0,4)));
       $('journal-mobile-counts').innerHTML=completionHero(current,'mobile');
       renderWishlistView(wishlistViews.find(view=>view.catalogue));
-      const unresolved=WISHLIST.filter(item=>item.wishlistTags===undefined && !window.hasHistoricalJournalRelease(item));
+      const unresolved=window.pendingReleases();
       $('journal-intentions-to-confirm').hidden=!unresolved.length;
       $('journal-lifetime-total').textContent=completed.length;
       $('journal-summary-lists').innerHTML=
@@ -564,9 +607,7 @@
           field('Ressenti',select('feeling',{'':'–',...feelings},entry.feeling||''))+'</div>')+'</div>'+(redesign?'</div>':'</details>')+
         (redesign?'<div class="journal-direct-ratings">'+criteria.map((label,index)=>ratingOptions('note'+index,label,ratings.map(value=>[value,value||'–']),entry.notes?.[index]||'',ratingIcons[index])).join('')+
           ratingOptions('feeling','Ressenti',Object.entries({'':'–',...feelings}),entry.feeling||'')+'</div>':''):
-      release?'<div class="journal-context-fields"><div class="field flexible-date-field"><span>Date de sortie</span><div class="date-mode" data-date-mode="journal-release" role="group" aria-label="Précision de la date de sortie">'+
-        ['date','month','year','tbd'].map((mode,index)=>'<button type="button" class="date-mode-btn" data-mode="'+mode+'">'+['Date','Mois','Année','À préciser'][index]+'</button>').join('')+
-        '</div><input type="date" id="journal-release-date" aria-label="Date de sortie"><input type="month" id="journal-release-month" min="1970-01" max="2100-12" aria-label="Mois de sortie"><input type="number" id="journal-release-year" min="1970" max="2100" step="1" placeholder="2027" aria-label="Année de sortie"></div>'+
+      release?'<div class="journal-context-fields">'+releaseDateField('journal-release')+
         precisionField+'</div>':
       '<div class="journal-context-fields">'+field('Statut',select('group',{backlog:'À faire',playing:'En cours'},group))+precisionField+recommendation+(redesign?accessFields:'')+'</div>')+
       '</section>'+
@@ -726,15 +767,8 @@
     let releaseDateChanged=false;
     let setReleaseDateInputs=()=>{};
     if(release){
-      const wrap=form.querySelector('[data-date-mode="journal-release"]');
-      const setDateInputs=()=>{for(const mode of ['date','month','year']) $('journal-release-'+mode).disabled=wrap.dataset.currentMode!==mode;};
-      setReleaseDateInputs=setDateInputs;
-      setFlexibleDate('journal-release',date);
-      setDateInputs();
-      wrap.addEventListener('click',event=>{
-        const button=event.target.closest('[data-mode]');
-        if(button){ if(button.dataset.mode!==wrap.dataset.currentMode) markFlexibleDateChanged('journal-release'); flexibleDateMode('journal-release',button.dataset.mode); setDateInputs(); releaseDateChanged=true; }
-      });
+      setReleaseDateInputs=bindReleaseDate('journal-release',date);
+      form.querySelector('.date-mode').addEventListener('click',()=>{releaseDateChanged=true;});
       form.querySelector('.flexible-date-field').addEventListener('input',()=>{releaseDateChanged=true;});
     }
     if(elements.access){
@@ -874,24 +908,63 @@
     renderWishlistView({rows:catalogue,filter:'pending',catalogue:true});
     body.scrollTop=scroll;
   }
-  function withSavedRelease(item,fields,callback){
-    const existing=WISHLIST.find(entry=>entry.id===item.id && !item.legacyJournal);
-    if(existing && !Object.keys(fields).length){callback(existing);return;}
-    const {legacyJournal,...basis}=item;
-    const next={...basis,...fields,id:existing?.id || crypto.randomUUID()};
-    if(WISHLIST.some(entry=>entry.id!==existing?.id && JTDData.importKey(entry)===JTDData.importKey(next) &&
-      Boolean(entry.wishlistDlc)===Boolean(next.wishlistDlc))){
-      showToast('Cette sortie existe déjà dans le catalogue.');
-      return;
-    }
-    const before=WISHLIST;
-    WISHLIST=existing?before.map(entry=>entry===existing?next:entry):[...before,next];
-    if(!saveWishlist()){WISHLIST=before;return;}
+  function releaseDateField(prefix){
+    return '<div class="field flexible-date-field"><span>Date de sortie</span><div class="date-mode" data-date-mode="'+prefix+'" role="group" aria-label="Précision de la date de sortie">'+
+        ['date','month','year','tbd'].map((mode,index)=>'<button type="button" class="date-mode-btn" data-mode="'+mode+'">'+['Date','Mois','Année','À préciser'][index]+'</button>').join('')+
+        '</div><input type="date" id="'+prefix+'-date" aria-label="Date de sortie"><input type="month" id="'+prefix+'-month" min="1970-01" max="2100-12" aria-label="Mois de sortie"><input type="number" id="'+prefix+'-year" min="1970" max="2100" step="1" placeholder="2027" aria-label="Année de sortie"></div>';
+  }
+  function bindReleaseDate(prefix,date){
+    const wrap=document.querySelector('[data-date-mode="'+prefix+'"]');
+    const sync=()=>{
+      for(const mode of ['date','month','year']) $(prefix+'-'+mode).disabled=wrap.dataset.currentMode!==mode;
+    };
+    setFlexibleDate(prefix,date);
+    sync();
+    wrap.addEventListener('click',event=>{
+      const button=event.target.closest('[data-mode]');
+      if(!button) return;
+      if(button.dataset.mode!==wrap.dataset.currentMode) markFlexibleDateChanged(prefix);
+      flexibleDateMode(prefix,button.dataset.mode);
+      sync();
+    });
+    return sync;
+  }
+  function releaseVersion(item){
+    return JSON.stringify([window.JTDAccountGeneration,releaseSources.get(item)]);
+  }
+  function checkedSource(item,version){
+    const current=item.id?catalogue().find(row=>row.id===item.id):item;
+    if(!current || version!==releaseVersion(current)) throw Error('Sortie modifiée. Rouvre la fiche.');
+    return releaseSources.get(current)||{};
+  }
+  window.releaseVersion=releaseVersion;
+  window.releaseTransferJournal=(item,version)=>{
+    const {old}=checkedSource(item,version);
+    return old?LEGACY_JOURNAL.map(part=>marker(part)?{...part,entries:part.entries.filter(row=>row!==old)}:part):LEGACY_JOURNAL;
+  };
+  function changeRelease(item,version,fields,callback){
+    let next;
+    try{
+      const {modern,old}=checkedSource(item,version);
+      let wishlist=WISHLIST.filter(row=>row!==modern);
+      if(fields){
+        next={...item,...fields,id:modern?.id||crypto.randomUUID()};
+        if((!modern || releaseKey(modern)!==releaseKey(next)) &&
+          catalogue().some(row=>row.id!==item.id && releaseKey(row)===releaseKey(next))){
+          throw Error('Cette sortie existe déjà dans le catalogue.');
+        }
+        wishlist=modern?WISHLIST.map(row=>row===modern?next:row):[...wishlist,next];
+      }
+      commit(records().filter(row=>row!==old),wishlist);
+    }catch(error){showToast(error.message);return;}
     renderWishlist();
     refreshOpenReleaseCatalogue();
-    callback(next);
+    callback(next && catalogue().find(row=>row.id===next.id));
   }
-  function openReleaseSheet(item={},editing=false){
+  let releaseEvents;
+  function openReleaseSheet(item={},editing=false,version=releaseVersion(item)){
+    releaseEvents?.abort();
+    releaseEvents=new AbortController();
     let overlay=$('journal-release-overlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='journal-release-overlay';overlay.className='modal-overlay sheet-dialog hidden';
@@ -905,27 +978,28 @@
     const close=()=>JTDDialogs.close(overlay.id);
     let dirty=()=>false;
     const dismiss=()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',close,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):close();
-    overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item):dismiss;
+    overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item,false,version),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item,false,version):dismiss;
     const heading=title.parentElement;
     heading.querySelectorAll('.journal-release-menu-toggle,.journal-release-menu').forEach(el=>el.remove());
     title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Fiche de sortie';
     if(editing){
-      const platforms=[...new Set([...allPlatformNames(),'PC',item.plateforme].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
       body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel"><h3>Jeu</h3>'+
         '<label class="field">Nom<input name="name" required maxlength="500" value="'+esc(item.nom||'')+'"></label>'+
-        '<label class="field">Plateforme<input name="platform" list="journal-release-platforms" required value="'+esc(item.plateforme||'')+'"></label>'+
-        '<datalist id="journal-release-platforms">'+platforms.map(platform=>'<option value="'+esc(platform)+'"></option>').join('')+'</datalist>'+
+        '<div class="field"><label for="release-platform">Plateforme</label><select id="release-platform" name="platform" required></select></div>'+
         '<label class="field">Type<select name="kind"><option value="game">Jeu</option><option value="dlc">DLC</option></select></label>'+
         '<label class="field">Illustration carrée<input type="url" name="square" value="'+esc(item.squareImage||'')+'"></label><img class="journal-release-preview" alt="Aperçu du carré" hidden><div class="journal-art-search"></div></section>'+
-        '<section class="journal-sheet-panel"><h3>Sortie et intentions</h3><label class="field">Date de sortie<input name="date" placeholder="AAAA-MM-JJ, AAAA-MM, AAAA ou TBD" value="'+esc(item.date||'')+'"></label>'+
+        '<section class="journal-sheet-panel"><h3>Sortie et intentions</h3>'+releaseDateField('shared-release')+
         '<label class="field">Lien facultatif<input type="url" name="link" value="'+esc(item.lien||'')+'"></label>'+
-        '<label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> Collection</label> '+
-        '<label><input type="checkbox" name="intent" value="play"'+(selected.includes('play')?' checked':'')+'> À jouer</label></section>'+
+        '<fieldset class="wishlist-tag-fields"><legend>Intentions</legend><label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> Collection</label> '+
+        '<label><input type="checkbox" name="intent" value="play"'+(selected.includes('play')?' checked':'')+'> À jouer</label></fieldset></section>'+
         '<p class="journal-error" role="alert"></p><footer><button type="button" class="btn btn-ghost" data-cancel>Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></footer></form>';
       const form=body.querySelector('form'),fields=form.elements;
       form.querySelector('[data-cancel]').onclick=()=>heading.querySelector('.board-sheet-back').click();
+      populatePlatformSelect('release-platform',item.plateforme,['PC']);
+      iconSelectify('release-platform',getPlatformOptionIconHtml,releaseEvents.signal);
       fields.kind.value=item.wishlistDlc?'dlc':'game';
-      const signature=()=>JSON.stringify([...new FormData(form)]);
+      bindReleaseDate('shared-release',item.date||'TBD');
+      const signature=()=>JSON.stringify([...new FormData(form),getFlexibleDate('shared-release')]);
       const initial=signature();
       dirty=()=>signature()!==initial;
       const preview=body.querySelector('.journal-release-preview');
@@ -941,13 +1015,13 @@
       form.onsubmit=event=>{
         event.preventDefault();
         if(!fields.name.value.trim() || !fields.platform.value.trim()){form.querySelector('[role=alert]').textContent='Renseigne le titre et la plateforme.';return;}
-        const raw=fields.date.value.trim(),date=!raw||raw.toUpperCase()==='TBD'?'TBD':raw;
-        if(!validDay(date) && date!=='TBD' && !/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(date)){
+        const date=getFlexibleDate('shared-release')||'TBD';
+        if(date!==item.date && !validDay(date) && date!=='TBD' && !/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(date)){
           form.querySelector('[role=alert]').textContent='Indique un jour, un mois, une année ou TBD.';return;
         }
         const squareImage=safeURL(fields.square.value,true);
         if(fields.square.value && !squareImage){form.querySelector('[role=alert]').textContent='Adresse d’illustration invalide.';return;}
-        withSavedRelease(item,{nom:fields.name.value.trim(),plateforme:fields.platform.value.trim(),date,
+        changeRelease(item,version,{nom:fields.name.value.trim(),plateforme:fields.platform.value.trim(),date,
           squareImage,lien:safeURL(fields.link.value),wishlistDlc:fields.kind.value==='dlc',
           wishlistTags:new FormData(form).getAll('intent')},saved=>openReleaseSheet(saved));
       };
@@ -958,14 +1032,11 @@
         '<section class="journal-sheet-panel"><h3>Date de sortie</h3>'+esc(parseWishlistDate(item.date).label)+
         (link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Voir le lien</a></p>':'')+'</section>'+
         '<section class="journal-sheet-panel"><h3>Intentions</h3>'+(selected.length?wishlistTagsHtml(item):'Aucune')+'</section><footer></footer></div>';
-      const order=()=>{close();moveWishlistToArrivals(item.id);};
-      const play=()=>withSavedRelease(item,{},saved=>{close();window.addJournalWishlistToBacklog(saved.id);});
-      const actions=[['Modifier',()=>openReleaseSheet(item,true)]];
-      if(!item.legacyJournal) actions.push(['Supprimer',()=>confirmAction('Supprimer cette sortie du catalogue commun ?',()=>{
-        const before=WISHLIST;
-        WISHLIST=before.filter(entry=>entry.id!==item.id);
-        if(!saveWishlist()){WISHLIST=before;return;}
-        close();renderWishlist();refreshOpenReleaseCatalogue();
+      const order=()=>{close();moveWishlistToArrivals(item.id,item,version);};
+      const play=()=>window.addJournalWishlistToBacklog(item.id,version,close);
+      const actions=[['Modifier',()=>openReleaseSheet(item,true,version)]];
+      actions.push(['Supprimer',()=>confirmAction('Supprimer cette sortie du catalogue commun ?',()=>{
+        changeRelease(item,version,null,close);
       })]);
       const commands=[];
       if(selected.includes('collection')) commands.push(['Commander',order]);
@@ -994,11 +1065,12 @@
     return {id:entry.id,nom:entry.name,plateforme:entry.platform,date:entry.date,image:entry.image,
       squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,
       source:entry.source,lien:entry.lien||entry.link,nintendoTitleId:entry.nintendoTitleId,
-      wishlistDlc:entry.format==='extension',wishlistTags:['play'],legacyJournal:entry};
+      collector:entry.collector,japanese:entry.japanese,edition:entry.edition,
+      wishlistDlc:entry.format==='extension',wishlistTags:['play']};
   }
   window.openJournalReleaseDraft=(item,kind)=>{
     if(!redesign) return false;
-    openReleaseSheet({...item,image:undefined,wishlistDlc:kind==='dlc',wishlistTags:[navigationPage==='journal'?'play':'collection']},true);
+    openReleaseSheet({...item,id:undefined,wishlistDlc:kind==='dlc',wishlistTags:[navigationPage==='journal'?'play':'collection']},true);
     return true;
   };
   let releaseMenuId=0;
@@ -1034,31 +1106,23 @@
     toggle.addEventListener('click',()=>requestAnimationFrame(position));
     row.append(toggle,menu);
   }
-  if(redesign) window.sharedReleases=()=>{
-    const items=[...WISHLIST];
-    const represented=new Set(items.map(JTDData.importKey));
-    for(const entry of records()){
-      if(entry?.group!=='release') continue;
-      const item=archivedRelease(entry),key=JTDData.importKey(item);
-      if(represented.has(key)) continue;
-      represented.add(key);
-      items.push(item);
-    }
-    return items;
-  };
   function openReleaseCatalogue(){
     show('Intentions à confirmer','<div class="board wishlist"><div class="board-rows" id="journal-release-catalogue-view"></div></div>',{viewing:true});
     refreshOpenReleaseCatalogue();
   }
-  window.addJournalWishlistToBacklog=id=>{
-    const item=WISHLIST.find(entry=>entry.id===id);
+  window.addJournalWishlistToBacklog=(id,version,onOpen)=> {
+    const item=catalogue().find(entry=>entry.id===id);
+    version??=releaseVersion(item);
     if(!item || !wishlistIntentions(item).includes('play')) return;
     afterJournalDraft(()=>{
-      const entries=records();
-      const key=JTDData.importKey(item);
+      let source;
+      try{source=checkedSource(item,version);}catch(error){showToast(error.message);return;}
+      const entries=records().filter(row=>row!==source.old);
+      const key=releaseKey(item);
       const entry=entries.find(record=>record && ['backlog','playing'].includes(record.group) &&
-        (record.originWishlistId===id || ((record.format==='extension')===Boolean(item.wishlistDlc) && JTDData.importKey({nom:record.name,plateforme:record.platform})===key)));
+        (record.originWishlistId===id || ((record.format==='extension')===Boolean(item.wishlistDlc) && releaseKey(archivedRelease(record))===key)));
       if(entry){
+        onOpen?.();
         setMobileView('queue','backlog');
         detail(entry);
         return;
@@ -1069,7 +1133,10 @@
         imageFit:item.imageFit,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''
       };
       try{
-        commit([...entries,next]);
+        const wishlist=source.modern?WISHLIST.map(row=>row===source.modern?item:row):[...WISHLIST,item];
+        commit([...entries,next],wishlist);
+        onOpen?.();
+        renderWishlist();
         setMobileView('queue','backlog');
         render();
         detail(next);

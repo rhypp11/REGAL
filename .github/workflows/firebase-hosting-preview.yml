@@ -243,6 +243,7 @@ jobs:
             } finally { await browser.close(); }
           })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
+          REGAL_TEST_PREVIEW="$PREVIEW_URL" NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/releases149.cjs
           echo "Sandbox preview verified: ${PREVIEW_URL}"
 
       - name: Preview summary
