@@ -2,13 +2,19 @@
 
 Le module est disponible dans la navigation normale. Les suivis sont un champ privé `pokedex` du compte : cache local isolé par utilisateur, synchronisation Firebase et sauvegardes complètes version 5. Les sauvegardes 1 à 4 restent lisibles et initialisent un Pokédex vide. Le partage public et l’export de conseils n’incluent pas les suivis. La preview conserve son stockage distinct et ne contacte pas Firebase. L’écran Mes Pokédex contient seulement les suivis créés et nommés. Plusieurs suivis peuvent utiliser le même catalogue HOME ou jeu/DLC, avec des progressions indépendantes.
 
-La création utilise une modale partagée avec le cycle de focus/clavier du site. Le catalogue se choisit dans une grille de vignettes recherchable. Le crayon de chaque suivi permet de le renommer sans changer son catalogue ou ses cases, ou de le supprimer après confirmation. Les icônes sont communes à la grille, à la liste et à l’en-tête. Les jeux DS utilisent leurs icônes de lancement natives de 32 pixels, affichées sans interpolation. Rubis, Saphir, Émeraude, Rouge Feu et Vert Feuille utilisent les jaquettes françaises de Poképédia, avec un cadrage CSS retirant la bande Game Boy Advance à gauche. Les fichiers sources ne sont pas modifiés.
+La création utilise une modale partagée avec le cycle de focus/clavier du site. Le catalogue se choisit dans une grille de vignettes recherchable. Le menu ⋯ de chaque suivi, sur sa carte ou à côté du retour Mes Pokédex, permet de le renommer sans changer son catalogue ou ses cases, ou de le supprimer après confirmation. Les icônes sont communes à la grille, à la liste et à l’en-tête. Les jeux DS utilisent leurs icônes de lancement natives de 32 pixels, affichées sans interpolation. Rubis, Saphir, Émeraude, Rouge Feu et Vert Feuille utilisent les jaquettes françaises de Poképédia, avec un cadrage CSS retirant la bande Game Boy Advance à gauche. Les fichiers sources ne sont pas modifiés.
 
 Rouge Feu et Vert Feuille possèdent leur propre modèle de suivi, fondé sur le catalogue régional Kanto (151 espèces), sans réutiliser la progression des versions Rouge/Bleu/Jaune.
 
-Les grands compteurs affichent le nombre total obtenu (à ranger + rangés), sans sous-texte. La légende présente les effectifs des trois états en badges gris, jaune et vert. Les compteurs de génération suivent le même calcul et les barres conservent leurs segments par état.
+Les grands compteurs affichent le nombre total obtenu (à ranger + rangés), sans sous-texte. La légende présente les effectifs des trois états en gris, jaune et vert. Les compteurs de génération suivent le même calcul et les barres conservent leurs segments par état.
 
 Le menu de chaque boîte applique À ranger, Rangé ou À obtenir uniquement à ses emplacements occupés, en une seule écriture. Les boîtes shiny utilisent un seul préfixe S (par exemple S 0001–0030), une étoile dans leur titre et un rappel sur l’icône HOME shiny.
+
+## Boîtes et liens Poképédia
+
+Sur ordinateur, le volet du suivi et le panneau des boîtes défilent séparément. Chaque boîte contient cinq rangées de six cases carrées. Son compteur inclut les deux états obtenus et exclut les cases vides. Le bouton de capture annonce le statut. Le nom est un lien indépendant qui ouvre un nouvel onglet.
+
+Dans `pokedex.js`, compléter `gameGenerations` pour tout nouveau catalogue et `formGenerations` pour toute nouvelle région. HOME et HOME shiny utilisent la génération de l’espèce ou de la forme. Les générations 1 à 7 ont une sous-page historique, les 8 et 9 une section sur la fiche. Une génération inconnue renvoie à la rubrique Localisations de l’espèce. Aucune résolution réseau au rendu.
 
 ## Catalogue
 
@@ -24,7 +30,7 @@ Les progressions déjà renseignées dans les anciennes previews sont reprises d
 
 Sources : [PokéAPI](https://github.com/PokeAPI/pokeapi), [visuels HOME](https://github.com/PokeAPI/sprites), [icônes Poképédia](https://www.pokepedia.fr/Cat%C3%A9gorie:Ic%C3%B4ne_de_jeu_dans_Pok%C3%A9mon_HOME).
 
-Vérification : `node tests/pokedex.cjs` dans l’environnement navigateur décrit par `AGENTS.md`.
+Vérification : `node tests/pokedex.cjs` et `node tests/pokedex-v2.cjs` dans l’environnement navigateur décrit par `AGENTS.md`.
 
 ## Sessions et validation
 

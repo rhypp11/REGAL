@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_17.12.26-2">
-<meta name="regal-pull-request" content="150">
-<meta name="regal-build" content="d04a6361436bbd626865de9b">
+<meta name="regal-version" content="3_17.12.26-4">
+<meta name="regal-pull-request" content="152">
+<meta name="regal-build" content="88d412397dcc5e189ced3411">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=red-colon">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=red-colon">
 <link rel="manifest" href="manifest.json">
@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="digital.css?v=collection-editors-1">
 <link rel="stylesheet" href="deku-import.css?v=1">
 <link rel="stylesheet" href="overview.css?v=listes-2">
-<link rel="stylesheet" href="pokedex.css?v=collection-navigation-1">
+<link rel="stylesheet" href="pokedex.css?v=pokedex-v2">
 <link rel="stylesheet" href="rgl-home.css?v=recette2-147">
 <link rel="stylesheet" href="journal.css?v=recette2-147">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
@@ -794,12 +794,19 @@
 <section class="page hidden" id="page-pokedex" aria-label="Pokédex">
  <div id="dex-library"><div class="dex-heading"><h1>Mes Pokédex</h1><button type="button" id="dex-new" class="btn btn-primary">Créer un Pokédex</button></div>
 <p id="dex-library-error" role="alert"></p><div id="dex-tracker-list"></div></div>
- <div id="dex-detail" class="hidden"><div class="dex-detail-actions"><button type="button" id="dex-back" class="btn btn-ghost">← Mes Pokédex</button><button type="button" id="dex-edit-current" class="identity-edit-btn" aria-label="Modifier ce Pokédex"></button></div>
+ <div id="dex-detail" class="hidden">
+  <aside class="dex-summary" aria-labelledby="pokedex-title">
+  <div class="dex-detail-actions"><button type="button" id="dex-back" class="btn btn-ghost">← Mes Pokédex</button></div>
   <div class="dex-heading"><div class="dex-identity"><div id="dex-identity-icon" aria-hidden="true"></div><div><h1 id="pokedex-title">Pokédex</h1><span class="dex-subtitle" id="dex-subtitle"></span></div></div></div>
-<div class="dex-toolbar"><div id="dex-progress" aria-live="polite"></div><div class="dex-legend" id="dex-legend" aria-live="polite"></div></div>
-  <div id="dex-generations" aria-label="Progression par génération"></div>
-<p id="dex-error" role="status"></p><div id="dex-boxes"></div>
+  <section class="dex-toolbar"><h2>Progression</h2><div id="dex-progress" aria-live="polite"></div><div class="dex-legend" id="dex-legend" aria-live="polite"></div></section>
+  <section id="dex-generations"><h2>Générations</h2><div id="dex-generation-list"></div></section>
+  <p id="dex-error" role="status"></p>
   <footer class="dex-attribution">Données et visuels : <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a> · Informations : Poképédia</footer>
+  </aside>
+  <section class="dex-content" aria-labelledby="dex-box-title">
+   <h2 id="dex-box-title">Boîtes</h2>
+   <div id="dex-boxes"></div>
+  </section>
 </div>
 </section>
 <section class="page hidden" id="page-journal" data-journal-view="summary">
@@ -923,7 +930,7 @@
 <script src="store-catalogue.js?v=release-artwork-1"></script>
 <script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
-<script src="pokedex.js?v=box-undo-1"></script>
+<script src="pokedex.js?v=pokedex-v2"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
 <script src="rgl-home.js?v=recette2-147"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>

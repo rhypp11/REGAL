@@ -43,7 +43,7 @@ const sdk={
    const backup=await page.evaluate(()=>buildBackupPayload());assert.equal(backup.version,5);assert.equal(backup.data.pokedex[0].id,tracker.id);
    // Capture an A deletion callback, then load a B tracker with the same id.
    await page.evaluate(()=>{window.originalConfirm=confirmAction;confirmAction=(message,callback)=>{window.staleDexDelete=callback;};});
-   await page.locator('#dex-edit-current').click();await page.locator('#dex-delete').click();
+   await page.locator('#dex-edit-current summary').click();await page.locator('#dex-edit-current .sheet-actions-list button').first().click();await page.locator('#dex-delete').click();
    await page.evaluate(tracker=>{window.testDocuments['users/B']={games:[],pokedex:[{...tracker,name:'Compte B',states:{4:2}}]};},tracker);
    await page.evaluate(()=>window.testAuth('B'));
    await page.locator('.nav-tab[data-page="pokedex"]').click();
