@@ -12,10 +12,11 @@
     const query = searchKey(searchInput.value.trim());
     results.replaceChildren();
     if(!query){ searchStatus.textContent = ''; return; }
+    const releases=wishlistForHome();
     const sources = [
       [GAMES, () => 'Collection', openModal],
       [ARRIVALS, () => 'Arrivages', openArrivalModal],
-      [wishlistForHome(), () => 'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
+      [releases, () => 'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
       [CEMETERY, item => item.saleStatus === 'sold' ? 'Ventes · Vendu' : 'Ventes · À vendre', openSaleModal]
     ];
     if(JOURNAL_ENABLED) sources.push([window.getJournalSearchEntries(), item => 'Journal · '+item.location, window.openJournalEntry]);
@@ -24,7 +25,7 @@
       for(const item of items){
         const title = searchKey(item.nom);
         const position = title.indexOf(query);
-        if(position !== -1) matches.push({item, location, open, rank:title === query ? 0 : position === 0 ? 1 : 2});
+        if(position !== -1) matches.push({item, location, open, release:items===releases && window.RGL_GALLERY_ENABLED, rank:title === query ? 0 : position === 0 ? 1 : 2});
       }
     }
     matches.sort((a,b) => a.rank-b.rank || a.item.nom.localeCompare(b.item.nom,'fr'));
@@ -32,12 +33,12 @@
     searchStatus.textContent = matches.length === 0 ? 'Aucun jeu trouvé.'
       : matches.length > limit ? `${limit} résultats affichés sur ${matches.length}`
       : `${matches.length} résultat${matches.length > 1 ? 's' : ''}`;
-    for(const {item, location, open} of matches.slice(0,limit)){
+    for(const {item, location, open, release} of matches.slice(0,limit)){
       const row = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'overview-search-result';
-      const support = item.searchSupport ?? (JTDData.isDigital(item) ? 'Numérique' : 'Physique');
+      const support = item.searchSupport ?? (release ? (item.wishlistDlc?'DLC':'') : JTDData.isDigital(item) ? 'Numérique' : 'Physique');
       const type = JTDData.isAddon(item) ? ' · '+contentKind(item) : '';
       button.innerHTML = `<strong>${escapeHTML(item.nom)}</strong><small>${[item.plateforme,support+type,location(item)].filter(Boolean).map(escapeHTML).join(' · ')}</small>`;
       button.addEventListener('click',()=>open(item.id));

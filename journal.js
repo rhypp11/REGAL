@@ -84,6 +84,7 @@
     function add(modern,old){
       const legacy=old && archivedRelease(old);
       const item={...(legacy||{}),...modern};
+      if(!modern && !item.id) item.id="journal:"+items.length;
       if(modern && old){
         for(const key of ['image','squareImage','lien','date','nintendoTitleId']){
           if(!modern[key] && legacy[key]) item[key]=legacy[key];
@@ -892,7 +893,7 @@
               if(!root.isConnected || selection!==revision || fields.title()!==title || fields.platform()!==platform) return;
               const square=safeURL(art.squareImage,true);
               if(!square){status.textContent='Aucun carré disponible pour ce résultat.';return;}
-              fields.apply(square);
+              fields.apply(square,art);
               status.textContent='Illustration sélectionnée · '+row.provider;
             }catch{status.textContent='Illustration indisponible. Tu peux saisir une adresse d’image.';}
           };
@@ -949,7 +950,7 @@
       let wishlist=WISHLIST.filter(row=>row!==modern);
       if(fields){
         next={...item,...fields,id:modern?.id||crypto.randomUUID()};
-        if((!modern || releaseKey(modern)!==releaseKey(next)) &&
+        if((!item.id || releaseKey(item)!==releaseKey(next)) &&
           catalogue().some(row=>row.id!==item.id && releaseKey(row)===releaseKey(next))){
           throw Error('Cette sortie existe déjà dans le catalogue.');
         }
@@ -975,7 +976,7 @@
     const body=overlay.querySelector('.journal-release-body');
     const title=$('journal-release-title');
     const selected=item.id || item.wishlistTags?wishlistIntentions(item):['play'];
-    const close=()=>JTDDialogs.close(overlay.id);
+    const close=()=>{releaseEvents.abort();JTDDialogs.close(overlay.id);};
     let dirty=()=>false;
     const dismiss=()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',close,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):close();
     overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item,false,version),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item,false,version):dismiss;
@@ -984,12 +985,13 @@
     title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Fiche de sortie';
     if(editing){
       body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel"><h3>Jeu</h3>'+
-        '<label class="field">Nom<input name="name" required maxlength="500" value="'+esc(item.nom||'')+'"></label>'+
-        '<div class="field"><label for="release-platform">Plateforme</label><select id="release-platform" name="platform" required></select></div>'+
-        '<label class="field">Type<select name="kind"><option value="game">Jeu</option><option value="dlc">DLC</option></select></label>'+
-        '<label class="field">Illustration carrée<input type="url" name="square" value="'+esc(item.squareImage||'')+'"></label><img class="journal-release-preview" alt="Aperçu du carré" hidden><div class="journal-art-search"></div></section>'+
+        field('Nom',input('name',item.nom,'id="release-name" required maxlength="500"'))+
+        field('Plateforme','<select id="release-platform" name="platform" required></select>')+
+        field('Type','<select id="release-kind" name="kind"><option value="game">Jeu</option><option value="dlc">DLC</option></select>')+
+        field('Illustration carrée',input('square',item.squareImage,'id="release-square" type="url"'))+
+        '<div class="image-preview journal-release-preview"></div><div class="journal-art-search"></div></section>'+
         '<section class="journal-sheet-panel"><h3>Sortie et intentions</h3>'+releaseDateField('shared-release')+
-        '<label class="field">Lien facultatif<input type="url" name="link" value="'+esc(item.lien||'')+'"></label>'+
+        field('Lien facultatif',input('link',item.lien,'id="release-link" type="url"'))+
         '<fieldset class="wishlist-tag-fields"><legend>Intentions</legend><label><input type="checkbox" name="intent" value="collection"'+(selected.includes('collection')?' checked':'')+'> Collection</label> '+
         '<label><input type="checkbox" name="intent" value="play"'+(selected.includes('play')?' checked':'')+'> À jouer</label></fieldset></section>'+
         '<p class="journal-error" role="alert"></p><footer><button type="button" class="btn btn-ghost" data-cancel>Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></footer></form>';
@@ -1003,15 +1005,18 @@
       const initial=signature();
       dirty=()=>signature()!==initial;
       const preview=body.querySelector('.journal-release-preview');
-      const updatePreview=()=>{
-        const url=safeURL(fields.square.value,true);
-        preview.hidden=!url;
-        if(url) preview.src=url;
-        else preview.removeAttribute('src');
-      };
+      const updatePreview=()=>renderArtworkPreview(preview,{image:fields.square.value.trim(),imageFit:item.squareImageFit});
       fields.square.addEventListener('change',updatePreview);
       updatePreview();
-      mountSquareSearch(body.querySelector('.journal-art-search'),{title:()=>fields.name.value.trim(),platform:()=>fields.platform.value.trim(),apply:square=>{fields.square.value=square;updatePreview();}});
+      let artwork;
+      mountSquareSearch(body.querySelector('.journal-art-search'),{
+        title:()=>fields.name.value.trim(),platform:()=>fields.platform.value.trim(),
+        apply:(square,art)=>{
+          fields.square.value=square;
+          artwork={square,platform:fields.platform.value,id:art.nintendoTitleId};
+          updatePreview();
+        }
+      });
       form.onsubmit=event=>{
         event.preventDefault();
         if(!fields.name.value.trim() || !fields.platform.value.trim()){form.querySelector('[role=alert]').textContent='Renseigne le titre et la plateforme.';return;}
@@ -1022,6 +1027,7 @@
         const squareImage=safeURL(fields.square.value,true);
         if(fields.square.value && !squareImage){form.querySelector('[role=alert]').textContent='Adresse d’illustration invalide.';return;}
         changeRelease(item,version,{nom:fields.name.value.trim(),plateforme:fields.platform.value.trim(),date,
+          ...(artwork?.id && artwork.square===squareImage && artwork.platform===fields.platform.value?{nintendoTitleId:artwork.id}:{}),
           squareImage,lien:safeURL(fields.link.value),wishlistDlc:fields.kind.value==='dlc',
           wishlistTags:new FormData(form).getAll('intent')},saved=>openReleaseSheet(saved));
       };
@@ -1032,7 +1038,11 @@
         '<section class="journal-sheet-panel"><h3>Date de sortie</h3>'+esc(parseWishlistDate(item.date).label)+
         (link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Voir le lien</a></p>':'')+'</section>'+
         '<section class="journal-sheet-panel"><h3>Intentions</h3>'+(selected.length?wishlistTagsHtml(item):'Aucune')+'</section><footer></footer></div>';
-      const order=()=>{close();moveWishlistToArrivals(item.id,item,version);};
+      const order=()=>{
+        try{checkedSource(item,version);}catch(error){showToast(error.message);return;}
+        close();
+        moveWishlistToArrivals(item.id,item,version);
+      };
       const play=()=>window.addJournalWishlistToBacklog(item.id,version,close);
       const actions=[['Modifier',()=>openReleaseSheet(item,true,version)]];
       actions.push(['Supprimer',()=>confirmAction('Supprimer cette sortie du catalogue commun ?',()=>{
@@ -1130,6 +1140,7 @@
       const next={
         id:crypto.randomUUID(),group:'backlog',originWishlistId:id,releaseDate:item.date,
         name:item.nom,platform:item.plateforme,image:item.image,squareImage:item.squareImage,
+        nintendoTitleId:item.nintendoTitleId,lien:item.lien,collector:item.collector,japanese:item.japanese,edition:item.edition,
         imageFit:item.imageFit,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''
       };
       try{

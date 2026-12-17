@@ -3078,7 +3078,9 @@ function moveArrivalToWishlist(id){
 function updateImagePreviewFor(inputId, previewId){
   const prefix = inputId.slice(0,1);
   const item = {image:document.getElementById(inputId).value.trim(), imageFit:document.getElementById(prefix+'-image-fit').value};
-  const preview = document.getElementById(previewId);
+  renderArtworkPreview(document.getElementById(previewId),item);
+}
+function renderArtworkPreview(preview,item){
   const filled = item.imageFit === 'cover';
   preview.classList.add('game-art-frame');
   preview.classList.toggle('image-fit-cover', filled);
@@ -3086,7 +3088,7 @@ function updateImagePreviewFor(inputId, previewId){
   preview.replaceChildren();
   if(safeURL(item.image, true)){
     preview.innerHTML = gameImageHtml(item);
-    preview.querySelector('.game-art-image').addEventListener('error', () => { preview.textContent = 'Image introuvable'; });
+    preview.querySelector('.game-art-image').addEventListener('error', event => { if(preview.contains(event.target)) preview.textContent = 'Image introuvable'; });
   }else preview.textContent = "Aperçu de l'image";
 }
 for(const prefix of ['f','a','w']){

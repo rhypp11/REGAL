@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const {createSandboxServer,sandboxContext,openGlobalAdd}=require('./sandbox.cjs');
 const server=createSandboxServer({gallery:true});
 async function check(browser,width){
   const context=await sandboxContext(browser,{viewport:{width,height:900}});
@@ -73,17 +73,61 @@ async function check(browser,width){
   assert.equal(await sheet.locator('[name=platform]').inputValue(),'Ancienne console');
   await sheet.locator('.icon-select-trigger').click();
   await sheet.locator('.icon-select-option').filter({hasText:/^PC$/}).click();
-  await sheet.locator('[name=square]').fill('https://example.test/test.png');
+  const image=new URL('/preview-assets/garden.svg',page.url()).href;
+  await sheet.locator('[name=square]').fill(image);
   await sheet.locator('[name=square]').blur();
-  await sheet.locator('.journal-release-preview').waitFor();
+  await sheet.locator('.journal-release-preview .game-art-image').waitFor();
   await sheet.locator('[value=collection]').check();
   await sheet.getByText('Enregistrer').click();
   assert.deepEqual(await page.evaluate(()=>[WISHLIST[0].plateforme,WISHLIST[0].squareImage,WISHLIST[0].wishlistTags,getJournalExportEntries().map(x=>x.id)]),
-    ['PC','https://example.test/test.png',['collection','play'],['dlc','pc','edition','done','queue']]);
+    ['PC',image,['collection','play'],['dlc','pc','edition','done','queue']]);
   await remove();
   await page.evaluate(()=>openJournalRelease('dlc'));
   await remove();
   assert.deepEqual(await ids(),['edition','pc']);
+  // Stale confirmations must not remove a changed source.
+  await page.evaluate(()=>{
+    openJournalRelease('pc');
+    LEGACY_JOURNAL[0].entries.find(x=>x.id==='pc').date='2032-03';
+  });
+  await remove();
+  assert.deepEqual(await ids(),['edition','pc']);
+  await sheet.getByRole('button',{name:'Retour'}).click();
+  await page.evaluate(()=>openJournalRelease('pc'));
+  await sheet.getByRole('button',{name:'Ajouter au backlog'}).click();
+  await page.locator('#journal-overlay').waitFor();
+  assert.deepEqual(await page.evaluate(()=>[
+    WISHLIST[0].date,getJournalExportEntries().filter(x=>x.originWishlistId==='pc').length,
+    getJournalExportEntries().some(x=>x.id==='pc')
+  ]),['2032-03',1,false]);
+  await page.locator('#journal-back').click();
+  await page.evaluate(()=>goToPage('home'));
+  await openGlobalAdd(page,'#add-wishlist-btn');
+  const longTitle='Un nouveau jeu fictif '+ 'très long '.repeat(16).trim();
+  await sheet.locator('[name=name]').fill(longTitle);
+  await sheet.locator('[name=platform]').selectOption('PC');
+  await sheet.locator('[data-mode=year]').click();
+  await sheet.locator('#shared-release-year').fill('2035');
+  await sheet.getByText('Enregistrer').click();
+  await sheet.getByRole('button',{name:'Commander'}).click();
+  await page.locator('#a-save-btn').click();
+  await page.reload();
+  await page.locator('#app-shell').waitFor();
+  const id=await page.evaluate(name=>ARRIVALS.find(row=>row.nom===name && row.releaseDate==='2035')?.id,longTitle);
+  assert.ok(id);
+  await page.evaluate(id=>openArrivalModal(id),id);
+  await page.locator('#a-received-btn').click();
+  await page.locator('#save-btn').click();
+  assert.equal(await page.evaluate(id=>GAMES.some(row=>row.id===id),id),true);
+  const elapsed=await page.evaluate(()=>{
+    WISHLIST=Array.from({length:2000},(_,i)=>({id:'w'+i,nom:'Titre '+i,plateforme:'PC'}));
+    LEGACY_JOURNAL=[{regalJournal:2,entries:WISHLIST.map((x,i)=>({id:'j'+i,group:'release',name:x.nom,platform:x.plateforme}))}];
+    const start=performance.now();
+    const rows=sharedReleases();
+    if(rows.length!==2000 || !rows.every(row=>wishlistIntentions(row).length===2)) throw Error('Catalogue incomplet');
+    return Math.round(performance.now()-start);
+  });
+  console.log('2 000 paires, rapprochement et intentions en ms',elapsed);
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('PASS',width);
