@@ -34,7 +34,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       const year=await page.evaluate(()=>{
         const year=new Intl.DateTimeFormat('sv-SE').format(new Date()).slice(0,4);
         const base={group:'completed',platform:'Switch 2',format:'physical',access:'owned',completion:'finished',squareImage:new URL('preview-assets/garden.svg',location.href).href};
-        applyRestoredData(JTDData.normalizeData({games:[{id:'owned-game',nom:'Chroniques d’Aster',plateforme:'Switch 2',format:'Physique',squareImage:base.squareImage}],platformMeta:{'Switch 2':{logo:new URL('preview-assets/switch.svg',location.href).href,color:'#C4342B'},PC:{logo:new URL('preview-assets/pc.svg',location.href).href,color:'#4F7CD9'}},wishlist:[{id:'release',nom:'Solaria',plateforme:'Switch 2',date:(Number(year)+1)+'-12-30',wishlistTags:['play','collection']},{id:'old-import',nom:'Sortie importée',plateforme:'Switch 2',date:(Number(year)+1)+'-09'},{id:'ambiguous',nom:'Intention inconnue',plateforme:'PC',date:(Number(year)+1)+'-11'}],journal:[{regalJournal:2,entries:[
+        applyRestoredData(JTDData.normalizeData({games:[{id:'owned-game',nom:'Chroniques d’Aster',plateforme:'Switch 2',format:'Physique',squareImage:base.squareImage}],platformMeta:{'PlayStation 5':{color:'#444444'},'Switch 2':{logo:new URL('preview-assets/switch.svg',location.href).href,color:'#C4342B'},PC:{logo:new URL('preview-assets/pc.svg',location.href).href,color:'#4F7CD9'}},wishlist:[{id:'release',nom:'Solaria',plateforme:'Switch 2',date:(Number(year)+1)+'-12-30',wishlistTags:['play','collection']},{id:'old-import',nom:'Sortie importée',plateforme:'Switch 2',date:(Number(year)+1)+'-09'},{id:'ambiguous',nom:'Intention inconnue',plateforme:'PC',date:(Number(year)+1)+'-11'}],journal:[{regalJournal:2,entries:[
           {...base,id:'legacy-release',group:'release',name:'Sortie importée',date:(Number(year)+1)+'-09'},
           {...base,id:'a',name:'Chroniques d’Aster',collectionId:'owned-game',date:year+'-10-28',feeling:'gem',notes:['A','S','A','B','S+'],comment:'Un monde à retrouver.'},
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
@@ -179,7 +179,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       await square.fill('https://example.test/manuel.png');
       for(const [name,platform,provider] of [['Introuvable','PC',''],['Muramasa','PC','Steam'],['Astro Bot','PlayStation 5','PlayStation Store'],['Atelier fictif','Switch 2','Nintendo']]){
         await releaseSheet.locator('[name=name]').fill(name);
-        await releaseSheet.locator('[name=platform]').fill(platform);
+        await releaseSheet.locator('[name=platform]').selectOption(platform);
         await releaseSheet.getByRole('button',{name:'Rechercher un carré'}).click();
         if(!provider){
           await releaseSheet.getByText('Aucun résultat.',{exact:false}).waitFor();
@@ -195,7 +195,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       }
       await shot('journal-recherche-carre');
       await releaseSheet.locator('[name=name]').fill('Sortie importée');
-      await releaseSheet.locator('[name=platform]').fill('Switch 2');
+      await releaseSheet.locator('[name=platform]').selectOption('Switch 2');
       await releaseSheet.getByRole('button',{name:'Enregistrer'}).click();
       await shot('journal-fiche-sortie');
       await releaseSheet.getByRole('button',{name:'Retour'}).click();
