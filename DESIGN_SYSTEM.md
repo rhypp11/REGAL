@@ -389,4 +389,8 @@ Tester un écran 16/9, petit viewport mobile et grand viewport. Vérifier iPhone
 ## État de migration
 
 Lot 1 : fondations, palette, logo vectoriel, typographie système, actions communes et largeur de panneau. Les écrans, formulaires, intentions du catalogue et fiches restent à migrer par lots. Les règles métier et les maquettes fonctionnelles historiques restent des références tant que leur remplacement n’est pas livré.
-\nLot 2A : catalogue unique sans filtres d’intention, tags facultatifs, cartes harmonisées Accueil/Journal et accès direct Sorties sur mobile. Les fiches Collection/Journal, les listes À jouer et autres écrans seront repris dans les prochains sous-lots de consultation.\n
+
+
+Lot 2A : catalogue unique sans filtres d’intention, tags facultatifs, cartes harmonisées Accueil/Journal et accès direct Sorties sur mobile. Les fiches Collection/Journal, les listes À jouer et autres écrans seront repris dans les prochains sous-lots de consultation.
+
+Lot 2B : fiches Collection et Journal, cartes d’exemplaires indépendantes, DLC et mises à niveau séparés, association au niveau de l’identité et rubriques de complétion/évaluation/commentaire. Les ajouts contextuels restent dans le menu de la fiche en attendant le lot formulaires ; les listes À jouer seront traitées séparément.

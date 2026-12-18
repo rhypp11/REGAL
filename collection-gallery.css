@@ -617,3 +617,30 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   #modal-overlay.collection-detail-docked .switch-artwork-grid input { min-width:0; max-width:100%; }
   #modal-overlay.collection-detail-docked .modal-actions { flex:none; }
 }
+
+/* Essentiel : une surface par achat, titres hors des cartes. */
+#modal-overlay.gallery-sheet .detail-purchase-list { display:grid; gap:8px; padding:0; background:none; }
+#modal-overlay.gallery-sheet .detail-purchase-list > :is(.gallery-purchase-row,.detail-content-block) {
+  min-width:0; padding:10px; background:var(--ui-surface); border:1px solid var(--ui-border); border-radius:12px;
+}
+#modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row {
+  grid-template-columns:56px minmax(0,1fr) 44px; gap:10px; align-items:center;
+}
+#modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row:not(:has(.gallery-purchase-menu,.detail-chevron-button)) {
+  grid-template-columns:56px minmax(0,1fr);
+}
+#modal-overlay.gallery-sheet .detail-content-block .gallery-purchase-row { padding:0 0 8px; }
+#modal-overlay.gallery-sheet .detail-support-icon { display:inline-flex; flex:none; }
+#modal-overlay.gallery-sheet .detail-support-icon svg { width:16px; height:16px; }
+#modal-overlay.gallery-sheet .detail-amount { text-align:left; white-space:normal; }
+#modal-overlay.gallery-sheet .detail-amount-bundle { max-width:none; }
+#modal-overlay.gallery-sheet .detail-content-block .gallery-completion-row { margin-top:4px; }
+.detail-upgrade-route { display:flex; flex-wrap:wrap; gap:6px; color:var(--ui-text-muted); }
+.detail-purchase-counts { margin:0; color:var(--ui-text-muted); font-size:12px; }
+.detail-purchase-total h3 { font-size:15px; color:var(--ui-text-muted); }
+.detail-purchase-total .detail-summary-total strong { font-size:18px; }
+#modal-overlay.gallery-sheet.game-sheet-viewing #f-sheet-status > h3 { font-size:18px; margin:0 0 8px; }
+@media(max-width:390px){
+  #modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row { grid-template-columns:48px minmax(0,1fr) 44px; gap:8px; }
+  #modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row:not(:has(.gallery-purchase-menu,.detail-chevron-button)) { grid-template-columns:48px minmax(0,1fr); }
+}
