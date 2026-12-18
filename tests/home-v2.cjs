@@ -27,7 +27,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           WISHLIST=[
             {id:'w-exact',nom:'Sortie exacte fictive',plateforme:'Switch 2',date:'2027-08-22',wishlistTags:['collection','play'],...art},
             {id:'w-month',nom:'Sortie au mois fictive',plateforme:'PC',date:'2027-09',wishlistTags:['collection','play'],...art},
-            {id:'w-none',nom:'Sortie indéterminée fictive',plateforme:'PC',date:'TBD',wishlistTags:['collection'],...art}
+            {id:'w-none',nom:'Sortie indéterminée fictive',plateforme:'PC',date:'TBD',wishlistTags:[],...art}
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
@@ -57,14 +57,17 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#wishlist-rows [data-id="w-exact"] .wishlist-release-date').count(),0);
           assert.equal(await page.locator('#wishlist-rows [data-id="w-exact"] .calendar-day').count(),1);
           assert.match(await page.locator('#wishlist-rows [data-id="w-month"] .wishlist-release-date').innerText(),/septembre/i);
-          await page.locator('#home-boards [data-wishlist-filter="play"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),2);
-          await page.locator('#home-boards [data-wishlist-filter="collection"]').click();
+          assert.equal(await page.locator('#home-boards .wishlist-filters').isVisible(),false);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
-          await page.locator('#home-boards [data-wishlist-filter="all"]').click();
-          assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
+          assert.equal(await page.locator('#wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
+          const homeCard=page.locator('#wishlist-rows [data-id=w-exact]');
+          const appearance=el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.borderColor,style.borderRadius,style.padding,el.querySelector('.board-name').textContent,el.querySelector('.wishlist-tags').textContent];};
+          const homeStyle=await homeCard.evaluate(appearance);
           await page.evaluate(()=>goToPage('journal'));
           await page.locator('[data-journal-tab="release"]').click();
+          assert.deepEqual(await page.locator('#journal-wishlist-rows [data-id=w-exact]').evaluate(appearance),homeStyle);
+          assert.equal(await page.locator('#journal-wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
+          assert.equal(await page.locator('#journal-catalogue .wishlist-filters').count(),0);
           const release=page.locator('#journal-wishlist-rows .board-row .board-thumb').first();
           if(await release.count()){
             const rect=await release.boundingBox();
@@ -80,8 +83,20 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok((await page.locator('.rgl-preview-arrivals').innerText()).includes('Arrivage exact fictif'),'Mobile preview retains arrival details');
           await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
           assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
+          const appearance=el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.borderColor,style.borderRadius,style.padding,el.querySelector('.board-name').textContent,el.querySelector('.wishlist-tags').textContent];};
+          const homeStyle=await page.locator('#wishlist-rows [data-id=w-exact]').evaluate(appearance);
           await page.locator('#rgl-home-list-back').click();
           assert.equal(await page.locator('.rgl-preview-arrivals').isVisible(),true);
+          await page.evaluate(()=>goToPage('journal'));
+          const tabs=page.locator('.journal-mobile-views');
+          assert.equal(await tabs.locator('button').count(),4);
+          await tabs.getByRole('button',{name:'Sorties',exact:true}).click();
+          assert.equal(await page.locator('#journal-catalogue').isVisible(),true);
+          assert.equal(await page.locator('#journal-view-controls').isVisible(),false);
+          assert.deepEqual(await page.locator('#journal-wishlist-rows [data-id=w-exact]').evaluate(appearance),homeStyle);
+          await tabs.getByRole('button',{name:'À jouer',exact:true}).click();
+          assert.equal(await page.locator('#journal-catalogue').isVisible(),false);
+          assert.equal(await page.locator('#journal-playing').isVisible(),true);
         }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow');
         if(process.env.HOME_V2_CAPTURES) await page.screenshot({path:path.join(process.env.HOME_V2_CAPTURES,'accueil-v2-'+width+'.png'),fullPage:true});

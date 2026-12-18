@@ -411,3 +411,23 @@
   .rgl-redesign #page-home #home-boards :is(.board-head,.wishlist-filters) { flex:none; }
   .rgl-redesign #rgl-home-overview > section { display:flex; flex-direction:column; min-height:0; }
 }
+
+/* Essentiel : un catalogue, une géométrie et les mêmes surfaces dans les deux modules. */
+.rgl-redesign :is(#wishlist-rows,#journal-wishlist-rows).release-catalogue-rows { --release-card:var(--surface-raised); --release-art:clamp(60px,5vw,88px); }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .calendar-items { display:grid; gap:8px; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .calendar-group { background:transparent; border:0; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-row { background:var(--release-card); border:1px solid var(--hairline); border-radius:12px; padding:10px !important; gap:8px !important; grid-template-columns:var(--wishlist-date-column,) var(--release-art) minmax(0,1fr) auto !important; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-row:hover { background:var(--surface-hover); }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-thumb { width:var(--release-art); height:var(--release-art); aspect-ratio:1; border-radius:8px; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-name { font-size:15px; }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-plat { font-size:12px; }
+.rgl-redesign .wishlist-tags [data-wishlist-tag="collection"] { --tag-color:var(--semantic-gold); }
+.rgl-redesign .wishlist-tags [data-wishlist-tag="play"] { --tag-color:var(--semantic-blue); }
+@media (min-width:821px){
+  .rgl-redesign #page-home #home-boards > .board.wishlist { background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:12px; }
+}
+@media (max-width:820px){
+  .rgl-redesign :is(#wishlist-rows,#journal-wishlist-rows).release-catalogue-rows { --release-card:var(--surface); --release-art:62px; }
+  .rgl-redesign #page-home.rgl-home-list #home-boards > .board.wishlist { background:var(--canvas); border:0; padding:0; }
+  .rgl-redesign #journal-catalogue .board.wishlist { background:var(--canvas); }
+}

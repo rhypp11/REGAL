@@ -9,7 +9,9 @@
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not(.hidden)');
   const listBack = document.getElementById('rgl-home-list-back');
   const homeTitle = home.querySelector('.home-title-row h1');
-  const boardTitles = {arrivals:'Arrivages', wishlist:'Wishlist'};
+  const boardTitles = {arrivals:'Arrivages', wishlist:'Catalogue des sorties'};
+  const releaseHeading=home.querySelector('#home-boards .board.wishlist .board-head h2');
+  if(releaseHeading) releaseHeading.lastChild.textContent=boardTitles.wishlist;
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const calendar = icon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>');
   document.documentElement.classList.add('rgl-redesign');
@@ -128,7 +130,7 @@
     }
     previews.replaceChildren(
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
-      renderPreview('Wishlist','wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
+    renderPreview(boardTitles.wishlist,'wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
     );
   }
   function renderPreview(title,key,items,open){

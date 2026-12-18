@@ -49,22 +49,20 @@ async function check(browser,width,colorScheme){
  for(const view of ['home','journal']){
   if(view==='journal'){
    await page.evaluate(()=>goToPage('journal'));
-   if(mobile)await page.locator('[data-journal-view-button=queue]').click();
-   await page.locator('#journal-side [data-journal-tab=release]').click();
+   if(mobile)await page.locator('[data-journal-view-button=releases]').click();
+   else await page.locator('#journal-side [data-journal-tab=release]').click();
   }
   const board=page.locator(view==='home'?'#home-boards .board.wishlist':'#journal-catalogue .board.wishlist');
-  assert.equal(await board.locator('.wishlist-filters').count(),1);
+  assert.equal(await board.locator('.wishlist-filters:visible').count(),0);
   assert.equal(await board.locator('.board-row summary,.board-row button:not(.board-row-open)').count(),0);
-  assert.equal(await board.locator('[data-wishlist-filter=all]').getAttribute('aria-pressed'),'true');
+  assert.equal(await board.locator('.board-row').count(),3);
   await shot(view);
   if(process.env.SHOTS){
-   const rect=await board.locator('.wishlist-filters').boundingBox();
+   const rect=await board.boundingBox();
    images.push((await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:Math.min(555,page.viewportSize().height-rect.y)}})).toString('base64'));
   }
-  for(const [filter,n] of [['play',2],['collection',2],['all',3]]){
-   await board.locator('[data-wishlist-filter='+filter+']').click();
-   assert.equal(await board.locator('.board-row').count(),n);
-  }
+  assert.equal(await board.locator('[data-wishlist-tag=play]').count(),2);
+  assert.equal(await board.locator('[data-wishlist-tag=collection]').count(),2);
   const link=board.locator('.board-link');
   await link.evaluate(el=>el.addEventListener('click',e=>e.preventDefault(),{once:true}));
   await link.click();

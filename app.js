@@ -2536,7 +2536,7 @@ function wishlistGroupInfo(str){
     return { key:`month-${m}`, label:MONTH_NAMES_FULL[mi], color: MONTH_COLORS[mi], order:1 };
   }
   if(parsed.priority === 2) return {key:'__year__', label:'Année connue', color:null, order:2, loose:true};
-  return {key:'__none__', label:'Date à préciser', color:null, order:3, loose:true};
+  return {key:'__none__', label:window.RGL_GALLERY_ENABLED?'Date à confirmer':'Date à préciser', color:null, order:3, loose:true};
 }
 
 function wishlistIsReleased(str){
@@ -2553,14 +2553,18 @@ function comparePendingWishlistItems(a, b){
   return da.priority - db.priority || da.key.localeCompare(db.key) || (a.nom || '').localeCompare(b.nom || '');
 }
 
-const WISHLIST_TAG_LABELS = {collection:'Collection',play:'À jouer'};
+const WISHLIST_TAG_LABELS = {collection:window.RGL_GALLERY_ENABLED?'À acheter':'Collection',play:'À jouer'};
 const wishlistViews = [
   {rows:document.getElementById('wishlist-rows'),filter:'all',catalogue:false},
   ...(JOURNAL_ENABLED && window.RGL_GALLERY_ENABLED
     ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'all',catalogue:true}] : [])
 ];
 for(const view of wishlistViews){
-  if(view.catalogue) view.rows.before(document.querySelector('#home-boards .wishlist-filters').cloneNode(true));
+  if(window.RGL_GALLERY_ENABLED){
+    view.rows.classList.add('release-catalogue-rows');
+    if(!view.catalogue) view.rows.previousElementSibling.classList.add('hidden');
+    continue;
+  }
   const filters=view.rows.previousElementSibling.querySelectorAll('button');
   for(const button of filters) button.addEventListener('click', () => {
     view.filter = button.dataset.wishlistFilter;
@@ -2578,7 +2582,9 @@ function wishlistForHome(){
   return window.sharedReleases?.() || WISHLIST;
 }
 function wishlistTagsHtml(item){
-  return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+wishlistIntentions(item).map(tag =>
+  const tags=wishlistIntentions(item);
+  if(!tags.length && !item.wishlistDlc) return '';
+  return '<span class="wishlist-tags">'+(item.wishlistDlc?'<span class="wishlist-dlc-tag">DLC</span>':'')+tags.map(tag =>
     '<span data-wishlist-tag="'+tag+'">'+(WISHLIST_TAG_LABELS[tag])+'</span>'
   ).join('')+'</span>';
 }
@@ -2592,10 +2598,10 @@ function renderWishlist(){
 
 function renderWishlistView({rows:container,filter,catalogue}){
   container.replaceChildren();
-  const source=filter==='pending'?window.pendingReleases():wishlistForHome();
-  const items=filter==='all'||filter==='pending'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
+  const source=wishlistForHome();
+  const items=window.RGL_GALLERY_ENABLED||filter==='all'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
   if(items.length === 0){
-    container.innerHTML = WISHLIST.length
+    container.innerHTML = window.RGL_GALLERY_ENABLED ? '<div class="board-empty">Aucune sortie dans le catalogue.</div>' : WISHLIST.length
       ? '<div class="board-empty">Aucun jeu dans cette vue.</div>'
       : '<div class="board-empty">La wishlist est vide pour l’instant.</div>';
     return;
