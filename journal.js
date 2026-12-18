@@ -218,7 +218,7 @@
     if(done && redesign) return experienceRow(entry,platform);
     const status=done?'<span class="journal-row-status">'+completionBadge(entry.completion,redesign)+(entry.feeling?'<span class="journal-feeling">'+esc(feelings[entry.feeling]||'')+'</span>':'')+
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span>':'';
-    return '<button type="button" class="journal-row'+(done?' journal-completion-row':tracked?' journal-release-row':'')+'" data-journal-entry="'+esc(entry.id)+'"'+(['playing','backlog'].includes(entry.group)?' draggable="true" title="Glisser pour déplacer le jeu"':'')+'>'+
+    return '<button type="button" class="journal-row'+(done?' journal-completion-row':tracked?' journal-release-row':redesign?' journal-play-card':'')+'" data-journal-entry="'+esc(entry.id)+'"'+(['playing','backlog'].includes(entry.group)?' draggable="true" title="Glisser pour déplacer le jeu"':'')+'>'+
       (scheduled?day(entry):'')+
       gameThumb(entry,redesign)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+(!done?platform:'')+
       (!done&&linkedPurchase(entry)?(redesign?collectionMark:'<small class="journal-tag">Collection</small>'):'')+
@@ -397,7 +397,10 @@
       commit(entries);
       render();
       const row=[...$('journal-backlog').querySelectorAll('[data-journal-entry]')].find(item=>item.dataset.journalEntry===id);
-      row?.parentElement.querySelector('summary')?.focus({preventScroll:true});
+      if(redesign){
+        detail(entries[b]);
+        $('journal-detail-actions').querySelector('summary')?.focus({preventScroll:true});
+      }else row?.parentElement.querySelector('summary')?.focus({preventScroll:true});
     }catch(error){showToast(error.message);}
   }
   const sortByYear=new Map();
@@ -455,19 +458,16 @@
       const list = entries.filter(entry=>entry?.group===group);
       if(group==='release') list.sort((a,b)=>releaseSortKey(a).localeCompare(releaseSortKey(b)));
       $('journal-'+group).innerHTML = (group==='release'?calendar(list,releaseGroup):list.map(row).join('')) || '<p class="journal-empty">Aucun jeu.</p>';
-      if(group!=='release'){
+      if(group!=='release' && !redesign){
         const byId=new Map(list.map(entry=>[entry.id,entry]));
-        const generation=window.JTDAccountGeneration;
         const buttons=[...$('journal-'+group).querySelectorAll('.journal-row')];
-        for(const [index,button] of buttons.entries()){
+        for(const button of buttons){
           const entry=byId.get(button.dataset.journalEntry);
           const wrapper=document.createElement('div');
           wrapper.className='journal-queue-row';
           button.before(wrapper);
           const menu=sheetActions([
             ['Modifier la fiche', () => afterJournalDraft(()=>edit(entry,false,'full')), null, 'edit'],
-            ...(redesign && group==='backlog' && index>0?[['Monter',()=>moveBacklog(entry.id,-1,generation),null,'transfer']]:[]),
-            ...(redesign && group==='backlog' && index<buttons.length-1?[['Descendre',()=>moveBacklog(entry.id,1,generation),null,'transfer']]:[]),
             ['Ajouter une complétion', () => edit({...entry,group:'completed'},true), null, 'transfer'],
             ['Supprimer', () => {detail(entry);$('journal-delete').click();}, null, 'delete']
           ]);
@@ -1217,6 +1217,13 @@
         primary.textContent=entry.group==='playing'?'Terminer':'Commencer';
         primary.onclick=entry.group==='playing'?complete:()=>transition(entry,'playing',generation);
         if(entry.group==='playing') actions.push(['Remettre à faire',()=>transition(entry,'backlog',generation),null,'transfer']);
+        else{
+          const backlog=records().filter(item=>item?.group==='backlog');
+          const index=backlog.findIndex(item=>item.id===entry.id);
+          if(index>0) actions.push(['Monter',()=>moveBacklog(entry.id,-1,generation),null,'transfer']);
+          if(index>=0 && index<backlog.length-1) actions.push(['Descendre',()=>moveBacklog(entry.id,1,generation),null,'transfer']);
+          actions.push(['Ajouter une complétion',complete,null,'transfer']);
+        }
       }
       else actions.push(['Ajouter une complétion',complete,null,'transfer']);
     }
