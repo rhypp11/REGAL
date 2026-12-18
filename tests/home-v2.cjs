@@ -34,6 +34,25 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
+        const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
+        await arrivalCard.click();
+        const arrivalSheet=page.locator('#arrival-modal-overlay');
+        await arrivalSheet.waitFor({state:'visible'});
+        assert.deepEqual(await arrivalSheet.locator('.arrival-read-section h3').allTextContents(),['Livraison','Édition','Achat']);
+        assert.match(await arrivalSheet.locator('#a-context-summary').innerText(),/En attente[\s\S]*15\/06\/2027[\s\S]*Physique[\s\S]*59,90[\s\S]*Boutique démo/);
+        const arrivalArt=await arrivalSheet.locator('#a-identity-summary .identity-thumb').boundingBox();
+        assert.ok(Math.abs(arrivalArt.width-arrivalArt.height)<1);
+        assert.ok((await arrivalSheet.locator('#a-identity-summary .game-art-image').getAttribute('src')).endsWith('lighthouse.svg'));
+        assert.equal(await arrivalSheet.locator('#a-received-btn').isVisible(),true);
+        assert.equal(await arrivalSheet.locator('.board-sheet-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        await arrivalSheet.locator('#a-sheet-actions summary').click();
+        await arrivalSheet.locator('#a-edit-sheet').click();
+        await arrivalSheet.locator('#a-prix').fill('12,34');
+        await arrivalSheet.locator('#a-cancel-btn').click();
+        await page.getByRole('button',{name:'Abandonner',exact:true}).click();
+        assert.match(await arrivalSheet.locator('#a-context-summary').innerText(),/59,90/);
+        await arrivalSheet.locator('#a-back-btn').click();
+        assert.equal(await arrivalSheet.isVisible(),false);
         if(!mobile){
           const positions=await page.evaluate(()=>{
             const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,width:r.width};};

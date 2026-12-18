@@ -484,6 +484,20 @@
   font-size:clamp(22px,4vw,32px);
   line-height:1.18;
 }
+/* Essentiel — consultation d'un arrivage, distincte du formulaire. */
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-identity-summary { grid-template-columns:76px minmax(0,1fr); gap:12px; }
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-identity-summary .identity-thumb { display:grid; width:76px; height:76px; aspect-ratio:1; border-radius:8px; }
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-identity-summary .identity-copy strong { font-size:20px; overflow-wrap:anywhere; }
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing .form-section:has(#a-context-summary) > .sheet-section-title { display:none; }
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-context-summary { padding:0; border:0; background:none; gap:16px; }
+.arrival-read-section { display:grid; gap:8px; min-width:0; }
+.arrival-read-section h3 { margin:0; font-size:18px; font-weight:650; }
+.arrival-read-card { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:12px; margin:0; padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-raised); }
+.arrival-read-card > div { min-width:0; }
+.arrival-read-card dt { color:var(--ui-text-muted); font-size:12px; }
+.arrival-read-card dd { margin:4px 0 0; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.arrival-read-card dd svg { display:inline-block; width:18px; height:18px; vertical-align:middle; }
+.rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-received-btn { background:var(--action-primary); color:var(--action-primary-text); border-color:transparent; }
 :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .modal-primary-actions,
 :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .modal-secondary-actions {
   display:none;
