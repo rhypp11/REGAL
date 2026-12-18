@@ -67,15 +67,15 @@
 .rgl-redesign #page-home #arrivals-board .calendar-group-title strong::before { display:none; }
 .rgl-redesign #page-home #arrivals-board .calendar-items { gap:8px; }
 .rgl-redesign #page-home #arrivals-board .calendar-items .board-row {
-  grid-template-columns:52px minmax(0,1fr);
-  column-gap:10px;
+  grid-template-columns:minmax(0,1fr);
+  column-gap:0;
   min-height:0;
   padding:0;
   border-radius:0;
   background:transparent;
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card {
-  --arrival-card-square:clamp(64px,6.1vw,90px);
+  --arrival-card-square:clamp(66px,6.1vw,100px);
   position:relative;
   display:grid;
   grid-template-columns:var(--arrival-card-square) minmax(0,1fr);
@@ -85,16 +85,23 @@
   min-height:60px;
   padding:8px 10px;
   border:1px solid var(--ui-border);
-  border-radius:var(--ui-radius-md);
+  border-radius:12px;
   background:var(--ui-surface);
 }
 .rgl-redesign #page-home #arrivals-board .arrival-card:hover,
-.rgl-redesign #page-home #arrivals-board .arrival-card:focus-within { border-color:color-mix(in srgb,var(--arrival) 55%,var(--ui-border)); }
+.rgl-redesign #page-home #arrivals-board .arrival-card:focus-within { background:var(--surface-hover); }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-thumb { width:var(--arrival-card-square); height:auto; aspect-ratio:1; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-image-fallback img { width:28px !important; height:28px !important; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .board-info { min-width:0; }
-.rgl-redesign #page-home #arrivals-board .arrival-card .board-name { overflow-wrap:anywhere; }
+.rgl-redesign #page-home #arrivals-board .arrival-card .board-name { font-size:15px; overflow-wrap:anywhere; }
+.rgl-redesign #page-home #arrivals-board .arrival-card .board-plat { font-size:12px; }
 .rgl-redesign #page-home #arrivals-board .arrival-card .arrival-mobile-source { display:none; }
+.arrival-card-info { display:grid; min-width:0; gap:4px; }
+.arrival-card-info .board-name { font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
+.arrival-card-info .board-name > span { white-space:normal; overflow-wrap:anywhere; }
+.arrival-card-info :is(.board-plat,.arrival-card-edition,.arrival-card-date,.arrival-card-source) { color:var(--ui-text-muted); font-size:12px; overflow-wrap:anywhere; }
+.arrival-card-edition { display:flex; align-items:center; gap:5px; }
+.arrival-card-edition svg { flex:none; width:15px; height:15px; }
 @media(min-width:821px){
   /* Accueil V2 : statistiques compactes, arrivages au centre, wishlist à droite. */
   .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(12px,1.4vw,24px); }
@@ -201,8 +208,8 @@
   }
   .rgl-home-previews .rgl-preview-row:last-child { border-bottom:0; }
   .rgl-redesign #page-home #arrivals-board .calendar-items .board-row {
-    grid-template-columns:40px minmax(0,1fr) !important;
-    gap:7px !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:0 !important;
     padding:0;
   }
   .rgl-redesign #page-home #arrivals-board .calendar-day { width:38px; height:46px; }
@@ -224,6 +231,10 @@
   .rgl-preview-heading::after { content:'›'; margin-inline-start:auto; color:var(--ui-text-muted); font-size:23px; }
   .rgl-preview-row { display:flex; align-items:center; width:100%; min-width:0; gap:var(--ui-space-3); padding:var(--ui-space-2) 0; border:0; border-bottom:1px solid var(--ui-border); background:none; color:var(--ui-text); text-align:left; }
   .rgl-preview-row .board-thumb { position:relative; display:grid; place-items:center; width:68px; height:auto; aspect-ratio:1; flex:0 0 68px; border-radius:var(--ui-radius-sm); overflow:hidden; background:var(--ui-surface-raised); }
+  .rgl-preview-arrivals .rgl-preview-row { display:grid; grid-template-columns:62px minmax(0,1fr); gap:10px; align-items:center; padding:10px; margin-bottom:8px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface); }
+  .rgl-home-previews .rgl-preview-arrivals .rgl-preview-row:last-child { border-bottom:1px solid var(--ui-border); margin-bottom:0; }
+  .rgl-preview-arrivals .rgl-preview-row .board-thumb { width:62px; }
+  .rgl-preview-arrivals .rgl-preview-row:hover { background:var(--surface-hover); }
   .rgl-preview-row .game-art-backdrop { display:none; }
   .rgl-preview-row .artwork-format-fallback .game-art-backdrop { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(8px) brightness(.7); transform:scale(1.15); }
   .rgl-preview-row .game-art-image { position:absolute; z-index:1; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; }

@@ -1813,6 +1813,14 @@ function contextSummaryHtml(item, type){
     return `${bundleNameHtml(item)}<div class="context-summary-values">${bits}</div><button type="button" class="context-edit-btn" title="Modifier l'achat" aria-label="Modifier l'achat">${contextEditIcon()}</button>`;
   }
   if(type === 'arrival'){
+    if(window.RGL_GALLERY_ENABLED){
+      const field = (label,value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+      const section = (title,body) => `<section class="arrival-read-section"><h3>${title}</h3><dl class="arrival-read-card">${body}</dl></section>`;
+      return section('Livraison',field('Statut','En attente')+field('Date prévue',escapeHTML(arrivalDateLabel(item.date))))+
+        section('Édition',field('Support',MEDIA_ICONS.physical+' Physique')+
+          (item.collector||item.japanese ? field('Particularités',escapeHTML(arrivalEditionLabels(item).slice(1).join(' · '))) : ''))+
+        section('Achat',field('Prix payé',item.prix!=null?euros(item.prix):'—')+field('Source',escapeHTML(item.source||'—')));
+    }
     const bits = [
       `<span><small>Livraison prévue</small><strong>${escapeHTML(item.date ? dateFR(item.date) : '—')}</strong></span>`,
       `<span><small>Prix payé</small><strong>${item.prix != null ? euros(item.prix) : '—'}</strong></span>`,
@@ -2330,7 +2338,8 @@ function boardSheetActions(prefix, item){
   slot.replaceChildren();
   setBoardSheetViewing(prefix,!!item);
   if(!item) return;
-  document.getElementById(prefix+'-identity-summary').innerHTML = identitySummaryHtml(item);
+  document.getElementById(prefix+'-identity-summary').innerHTML = prefix==='a' && window.RGL_GALLERY_ENABLED
+    ? identitySummaryHtml({...item,collector:false,japanese:false},'',true) : identitySummaryHtml(item);
   document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.remove();
   document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.remove();
   slot.append(sheetActions([
@@ -2355,10 +2364,33 @@ function bindWishlistCard(row, id, label, catalogue){
 
 function arrivalDateLabel(date){
   const raw = String(date || '').trim();
+  if(window.RGL_GALLERY_ENABLED && (!raw || raw.toUpperCase()==='TBD')) return 'Date à confirmer';
   return raw ? parseWishlistDate(raw).label : 'Date à préciser';
 }
 
+function arrivalEditionLabels(item){
+  return ['Physique',...(item.collector?['Collector']:[]),...(item.japanese?['Japonaise']:[])];
+}
+
+function arrivalCardContentHtml(item,showSource=false){
+  const dateClass=parseWishlistDate(item.date).priority===0?'arrival-card-date':'arrival-card-date board-date-reminder';
+  return boardThumb(item,true)+`<div class="board-info arrival-card-info">
+    <div class="board-name"><span>${escapeHTML(item.nom)}</span></div>
+    <div class="board-plat">${getPlatformOptionIconHtml(item.plateforme)}<span>${escapeHTML(item.plateforme)}</span></div>
+    <div class="arrival-card-edition">${MEDIA_ICONS.physical}<span>${escapeHTML(arrivalEditionLabels(item).join(' · '))}</span></div>
+    <div class="${dateClass}">${escapeHTML(arrivalDateLabel(item.date))}</div>
+    ${showSource&&item.source?`<div class="arrival-card-source">${escapeHTML(item.source)}</div>`:''}
+  </div>`;
+}
+
 function arrivalRowHtml(item, showSource){
+  if(window.RGL_GALLERY_ENABLED){
+    const label='Ouvrir l’arrivage : '+item.nom+' · '+item.plateforme;
+    return `<div class="board-row arrival-essentiel-row" data-id="${escapeHTML(item.id)}" draggable="true"><div class="arrival-card">
+      <button type="button" class="board-row-open" aria-label="${escapeHTML(label)}" data-dialog-trigger="arrival:${escapeHTML(item.id)}"></button>
+      ${arrivalCardContentHtml(item,showSource)}
+    </div></div>`;
+  }
   const color = getPlatformColor(item.plateforme);
   const logo = getPlatformLogo(item.plateforme);
   const platIconHtml = logo
@@ -2409,12 +2441,12 @@ function renderArrivals(){
   const groupMap = new Map();
   sorted.forEach(item => {
     const rawDate = String(item.date || '');
-    const m = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const m = rawDate.match(window.RGL_GALLERY_ENABLED?/^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/:/^(\d{4})-(\d{2})-(\d{2})$/);
     const key = m ? `${m[1]}-${m[2]}` : '__none__';
     const monthIndex = m ? parseInt(m[2], 10) - 1 : null;
     const group = {
       key,
-      label: m ? MONTH_NAMES_FULL[monthIndex] : 'Sans date',
+      label: m ? MONTH_NAMES_FULL[monthIndex] : window.RGL_GALLERY_ENABLED?'Date à confirmer':'Sans date',
       year: m ? m[1] : '',
       color: m ? MONTH_COLORS[monthIndex] : null,
       loose: !m,

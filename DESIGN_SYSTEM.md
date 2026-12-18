@@ -397,3 +397,6 @@ Lot 2B : fiches Collection et Journal, cartes d’exemplaires indépendantes, DL
 
 Lot 2C : listes À jouer du Journal, cartes carrées indépendantes et consultation au clic ; déplacement manuel et complétion directe conservés dans le menu de fiche.
 
+
+Lot 2D : arrivages et aperçu mobile partagent le rendu des cartes, dates partielles lisibles, fiche compacte avec Livraison, Édition et Achat ; réception et édition inchangées.
+

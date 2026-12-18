@@ -153,7 +153,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');
         assert.equal(await page.locator('#cloud-sync-status').isVisible(),true);
         assert.equal(await page.locator('#home-boards').isVisible(),false);
-        assert.match(await page.locator('.rgl-preview-arrivals .rgl-preview-copy small:last-child').textContent(),/10\/12\/2026/);
+        assert.match(await page.locator('.rgl-preview-arrivals .arrival-card-date').textContent(),/10\/12\/2026/);
         assert.equal(await page.locator('.rgl-preview-arrivals .game-art-image').count(),1);
         const previewArt=page.locator('.rgl-preview-wishlist .game-art-image');
         await previewArt.scrollIntoViewIfNeeded();
