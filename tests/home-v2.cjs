@@ -42,7 +42,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(positions[0].width>=290&&positions[0].width<=310,'Statistics stay compact');
+            assert.ok(Math.abs(positions[0].width-Math.min(300,Math.max(252,width*.195)))<1,'Statistics use the shared desktop panel width');
             assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);

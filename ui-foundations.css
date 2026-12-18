@@ -55,9 +55,9 @@
   --ui-text-muted:var(--muted);
   --ui-accent:var(--accent);
   --ui-material-fill:color-mix(in srgb,var(--surface) 94%,transparent);
-  --ui-panel-shadow:none;
+  --ui-panel-shadow:0 0 0 transparent;
   --ui-floating-shadow:0 16px 48px #00000060;
-  --ui-edge-highlight:none;
+  --ui-edge-highlight:0 0 0 transparent;
 }
 button,input,select,textarea { font-family:var(--ui-font-sans); }
 .card-open-control {
