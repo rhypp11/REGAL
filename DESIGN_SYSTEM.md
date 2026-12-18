@@ -394,3 +394,6 @@ Lot 1 : fondations, palette, logo vectoriel, typographie système, actions commu
 Lot 2A : catalogue unique sans filtres d’intention, tags facultatifs, cartes harmonisées Accueil/Journal et accès direct Sorties sur mobile. Les fiches Collection/Journal, les listes À jouer et autres écrans seront repris dans les prochains sous-lots de consultation.
 
 Lot 2B : fiches Collection et Journal, cartes d’exemplaires indépendantes, DLC et mises à niveau séparés, association au niveau de l’identité et rubriques de complétion/évaluation/commentaire. Les ajouts contextuels restent dans le menu de la fiche en attendant le lot formulaires ; les listes À jouer seront traitées séparément.
+
+Lot 2C : listes À jouer du Journal, cartes carrées indépendantes et consultation au clic ; déplacement manuel et complétion directe conservés dans le menu de fiche.
+
