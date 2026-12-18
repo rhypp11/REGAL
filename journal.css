@@ -519,7 +519,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 @media(min-width:1051px){
   .rgl-redesign #page-journal {
     height:calc(100dvh - var(--topnav-h,64px)); padding:8px; gap:8px;
-    grid-template-columns:250px minmax(0,1fr) clamp(320px,28.5vw,456px);
+    grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr) clamp(320px,28.5vw,456px);
     grid-template-areas:'stats completed side'; grid-template-rows:minmax(0,1fr);
     align-items:stretch; align-content:stretch; overflow:hidden;
   }
@@ -723,14 +723,14 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 .journal-sheet-progress > div > * { display:block; }
 .journal-sheet-progress :is(small,div > span),.journal-association small { color:var(--ui-text-muted); }
 .journal-progress-symbol { display:grid; place-items:center; width:40px; height:40px; background:var(--ui-surface-raised); color:var(--ui-accent); border-radius:8px; }
-.journal-progress-symbol svg,.journal-association svg,.journal-sheet-notes svg { width:19px; height:19px; }
+.journal-progress-symbol svg,.journal-association svg,.journal-sheet-notes svg { width:20px; height:20px; flex:none; }
 .journal-association { display:grid; width:100%; min-height:44px; grid-template-columns:24px minmax(0,1fr) 16px; align-items:center; gap:10px; text-align:left; color:var(--ui-text); background:var(--secondary-control); border:0; border-radius:8px; padding:8px; cursor:pointer; }
 .journal-association small { display:block; }
 .journal-sheet-notes { display:grid; gap:6px; padding:0; margin:0; list-style:none; }
 .journal-sheet-notes li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:28px; }
 .journal-sheet-feeling { display:flex; justify-content:space-between; align-items:center; }
 .journal-sheet-feeling h3 { margin:0; }
-.rgl-redesign #journal-overlay.board-sheet-viewing #journal-complete { background:var(--action-primary); color:#082116; font-weight:700; }
+.rgl-redesign #journal-overlay.board-sheet-viewing #journal-complete { background:var(--action-primary); color:var(--action-primary-text); font-weight:700; }
 .journal-origin-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; border:0; }
 .journal-origin-tiles[hidden] { display:none; }
 .journal-origin-tiles legend { margin-bottom:8px; }

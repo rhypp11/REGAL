@@ -23,10 +23,10 @@ const server=createSandboxServer();
     };
    });
    assert.deepEqual(surfaces,{
-    stats:'rgb(30, 30, 30)',
-    journal:'rgb(38, 38, 38)',
-    modal:'rgb(38, 38, 38)',
-    raised:'rgb(54, 54, 54)',
+    stats:'rgb(32, 32, 32)',
+    journal:'rgb(32, 32, 32)',
+    modal:'rgb(32, 32, 32)',
+    raised:'rgb(48, 48, 48)',
    });
    for(const name of ['home','collection','cemetery','profile','new','wishlist','arrival','sale','platforms','drawer','import']){
     await page.evaluate(name=>{
@@ -48,9 +48,12 @@ const server=createSandboxServer();
      return {preview:window.JTD_PREVIEW_MODE,overflow:document.documentElement.scrollWidth>innerWidth,canvas:getComputedStyle(document.body).backgroundColor,header:getComputedStyle(document.querySelector('.topnav')).backgroundColor,headerImage:getComputedStyle(document.querySelector('.topnav')).backgroundImage,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),logo:logo.complete&&logo.naturalWidth>0,logoSource:logo.currentSrc,logoRight:rect.right,searchButtonLeft:document.getElementById('global-search-open').getBoundingClientRect().left,title:document.title};
     });
     assert.equal(state.preview,true);assert.equal(state.overflow,false,`${width} ${theme} ${name} overflow`);
-    assert.equal(state.canvas,'rgb(18, 18, 18)');
+    assert.equal(state.canvas,'rgb(16, 16, 16)');
     assert.ok(state.logoSource.includes(width<=360?'logo-regal-mark.svg':'brand-header.svg'),'Compact screens keep only the current logo mark');
-    assert.equal(state.header,'rgb(38, 38, 38)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#00ACC1');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
+    assert.equal(state.header,'rgb(32, 32, 32)');assert.equal(state.headerImage,'none');assert.equal(state.accent,'#00ACC1');assert.equal(state.logo,true);assert.ok(state.logoRight<=state.searchButtonLeft);assert.equal(state.title,({home:'Accueil',cemetery:'Ventes'})[name] || 'Collection');
+    const foundation=await page.evaluate(()=>{const root=getComputedStyle(document.documentElement),add=getComputedStyle(document.querySelector('#global-add-toggle'));return {font:root.getPropertyValue('--ui-font-sans').trim(),hover:root.getPropertyValue('--surface-hover').trim(),border:root.getPropertyValue('--hairline').trim(),logo:root.getPropertyValue('--logo-red').trim(),dlc:root.getPropertyValue('--semantic-green').trim(),primary:add.backgroundColor,ink:add.color};});
+    assert.match(foundation.font,/^system-ui/);
+    assert.deepEqual({...foundation,font:undefined},{font:undefined,hover:'#404040',border:'#464646',logo:'#F35A64',dlc:'#75D499',primary:'rgb(240, 240, 240)',ink:'rgb(21, 21, 21)'});
     await page.screenshot({path:path.join(os.tmpdir(),`jtd-regal-${width}-${theme}-${name}.png`),fullPage:true});
    }
    const branding=await page.evaluate(async()=>{
@@ -58,8 +61,8 @@ const server=createSandboxServer();
     const icons=await Promise.all([...manifest.icons.map(icon=>icon.src),document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')].map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve({src,width:img.naturalWidth,height:img.naturalHeight});img.onerror=()=>reject(Error(src));img.src=src;})));
     return {icons,themeColor:manifest.theme_color,backgroundColor:manifest.background_color,metaTheme:document.querySelector('meta[name="theme-color"]').content,loading:getComputedStyle(document.querySelector('.auth-loading .eyebrow')).backgroundImage,login:getComputedStyle(document.querySelector('.login-brand .eyebrow')).backgroundImage};
    });
-   assert.equal(branding.themeColor,'#262626');
-   assert.equal(branding.backgroundColor,'#121212');
+   assert.equal(branding.themeColor,'#202020');
+   assert.equal(branding.backgroundColor,'#101010');
    assert.equal(branding.metaTheme,branding.themeColor);
    assert.deepEqual(branding.icons.map(x=>[x.width,x.height]),[[192,192],[512,512],[180,180]]);
    assert.ok(branding.icons.every(x=>x.src.startsWith('logo-regal-')));assert.ok(branding.loading.includes('brand-header.svg'));assert.ok(branding.login.includes('brand-header.svg'));

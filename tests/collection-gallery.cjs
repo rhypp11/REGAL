@@ -571,7 +571,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const head=page.locator('#modal-overlay .gallery-sheet-header');
         const assertSurface=async()=>{
           for(const node of [head,page.locator('#modal-overlay > .modal'),...(width===390?[page.locator('#modal-overlay')]:[])]){
-            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
+            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(32, 32, 32)');
           }
         };
         const status=page.locator('#f-sheet-status');
