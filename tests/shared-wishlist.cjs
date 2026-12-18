@@ -20,7 +20,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await add.isVisible(),true);
  }
  await add.press('Enter');
- assert.equal(await page.locator('.topnav-add-options button:visible').count(),4);
+ assert.equal(await page.locator('.topnav-add-options button:visible').count(),5);
  await shot('ajout');
  await page.locator('#add-journal').press('Enter');
  await shot('choix-journal');

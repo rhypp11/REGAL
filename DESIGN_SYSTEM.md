@@ -400,3 +400,5 @@ Lot 2C : listes À jouer du Journal, cartes carrées indépendantes et consultat
 
 Lot 2D : arrivages et aperçu mobile partagent le rendu des cartes, dates partielles lisibles, fiche compacte avec Livraison, Édition et Achat ; réception et édition inchangées.
 
+
+Lot 2E : Pokédex — ajout universel, carte de consultation sans menu redondant (sauf catalogue indisponible pour permettre sa gestion), panneau de suivi de largeur commune et boîtes harmonisées ; données et catalogues inchangés.

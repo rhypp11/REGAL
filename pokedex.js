@@ -4,6 +4,10 @@
  document.getElementById('pokedex-nav').classList.remove('hidden');
  const $=id=>document.getElementById(id),esc=escapeHTML;
  const catalog=window.REGAL_POKEDEX_CATALOG;
+ const redesign=!!window.RGL_GALLERY_ENABLED,addDex=$('add-pokedex-btn');
+ addDex.hidden=!redesign;
+ $('dex-new').hidden=redesign;
+ const focusAdd=()=>$(redesign?'global-add-toggle':'dex-new').focus({preventScroll:true});
  const species=new Map(catalog.species.map(entry=>[entry.id,entry]));
  const labels=['À obtenir','À ranger','Rangé'];
  const regionNames={alola:'Alola',galar:'Galar',hisui:'Hisui',paldea:'Paldea'};
@@ -90,10 +94,14 @@
    const ids=new Set(isHome?[...catalog.species,...catalog.forms].map(e=>String(e.id)):(dex?.entries||[]).map(e=>String(e.id)));
    const values=Object.entries(tracker.states).filter(([id])=>ids.has(id)).map(([,state])=>state),done=values.filter(s=>s===2).length,pending=values.filter(s=>s===1).length,total=ids.size;
    const title=isHome?'Pokémon HOME'+(tracker.catalogId==='home-shiny'?' · Shiny':''):(choices.find(c=>c.id===tracker.choice)?.name||dex?.name.split(' — ')[0]||'Catalogue indisponible')+' — '+(dex?.name.split(' — ')[1]||tracker.catalogId);
-   return '<article class="dex-tracker-card"><button type="button" class="dex-tracker-open" data-tracker="'+esc(tracker.id)+'"><span class="dex-card-heading">'+iconHtml(tracker.catalogId,tracker.choice)+'<strong>'+esc(tracker.name)+'</strong></span><span class="dex-tracker-catalog">'+esc(title)+'</span><strong class="dex-tracker-total">'+(done+pending)+' / '+total+'</strong><span class="dex-card-legend">'+badges(total,pending,done)+'</span><span class="dex-progress-track" aria-hidden="true"><span class="dex-progress-home" style="width:'+done/total*100+'%"></span><span class="dex-progress-pending" style="width:'+pending/total*100+'%"></span></span></button></article>';
+   return '<article class="dex-tracker-card"><button type="button" class="dex-tracker-open" data-tracker="'+esc(tracker.id)+'"><span class="dex-card-heading">'+iconHtml(tracker.catalogId,tracker.choice)+'<strong>'+esc(tracker.name)+'</strong></span><span class="dex-tracker-catalog">'+esc(title)+'</span><strong class="dex-tracker-total">'+(done+pending)+' / '+total+'</strong><span class="dex-card-legend">'+badges(total,pending,done)+'</span><span class="dex-progress-track" aria-hidden="true"><span class="dex-progress-home" style="width:'+(total?done/total*100:0)+'%"></span><span class="dex-progress-pending" style="width:'+(total?pending/total*100:0)+'%"></span></span></button></article>';
   }).join(''):'<p class="dex-empty-library">Aucun Pokédex pour le moment.</p>';
   $('dex-tracker-list').querySelectorAll('.dex-tracker-card').forEach((card,index)=>{
-   const tracker=trackers[index],menu=trackerMenu(()=>tracker);
+   const tracker=trackers[index];
+   // Un catalogue absent doit rester administrable sans perdre sa progression.
+   if(redesign&&validCatalog(tracker.catalogId)) return;
+   card.classList.add('dex-card-has-menu');
+   const menu=trackerMenu(()=>tracker);
    menu.dataset.editTracker=tracker.id;
    menu.querySelector('summary').setAttribute('aria-label','Actions de '+tracker.name);
    card.append(menu);
@@ -119,7 +127,11 @@
   window.scrollTo(0,0);
   $('dex-back').focus({preventScroll:true});
  });
- $('dex-back').onclick=()=>{renderLibrary();window.scrollTo(0,0);$('dex-new').focus({preventScroll:true});};
+ $('dex-back').onclick=()=>{
+   const id=current?.id;renderLibrary();window.scrollTo(0,0);
+   const card=[...$('dex-tracker-list').querySelectorAll('[data-tracker]')].find(button=>button.dataset.tracker===id);
+   if(redesign&&card) card.focus({preventScroll:true});else focusAdd();
+  };
  let editorGeneration,editorRevision;
  let editingId=null,selectedChoice='home',proposedName='';
  const templates=[{id:'home',catalogId:'home',name:'HOME'},{id:'home-shiny',catalogId:'home-shiny',name:'HOME shiny'},...choices];
@@ -141,6 +153,7 @@
   renderChoices();JTDDialogs.open('dex-editor-overlay',{onDismiss:closeEditor,initialFocus:tracker?'#dex-name':'#dex-choice-search'});
  }
  $('dex-new').onclick=()=>openEditor();
+ addDex.onclick=()=>openEditor();
  $('dex-create-cancel').onclick=closeEditor;
  $('dex-choice-search').addEventListener('input',renderChoices);
  $('dex-choices').addEventListener('click',event=>{
@@ -160,7 +173,7 @@
     persist(trackers.filter(t=>t.id!==id),generation);
     if(fromEditor) closeEditor();
     renderLibrary();
-    $('dex-new').focus();
+    focusAdd();
    }catch {
     $(fromEditor?'dex-editor-error':current?'dex-error':'dex-library-error').textContent='Le Pokédex n’a pas pu être supprimé.';
    }
@@ -178,7 +191,7 @@
    persist(existing?trackers.map(t=>t.id===tracker.id?tracker:t):[...trackers,tracker],editorGeneration);
    closeEditor();$('dex-library-error').textContent='';
    if(existing&&current?.id===tracker.id){current=tracker;loadDex();currentMenu.querySelector('summary').focus();}
-   else {renderLibrary();const button=$('dex-tracker-list').querySelector('[data-tracker="'+tracker.id+'"]');if(existing) button.focus();else button.click();}
+   else {if(redesign&&!existing) goToPage('pokedex');renderLibrary();const button=$('dex-tracker-list').querySelector('[data-tracker="'+tracker.id+'"]');if(existing) button.focus();else button.click();}
   }catch {$('dex-editor-error').textContent='Le Pokédex n’a pas pu être enregistré dans ce navigateur.';}
  });
  function count(list){
@@ -188,7 +201,7 @@
  }
  function progress(list){
   const {pending,done,total}=count(list);
-  return '<div class="dex-progress-track" role="img" aria-label="'+done+' rangés, '+pending+' à ranger, '+(total-pending-done)+' à obtenir sur '+total+'"><span class="dex-progress-home" style="width:'+(done/total*100)+'%"></span><span class="dex-progress-pending" style="width:'+(pending/total*100)+'%"></span></div>';
+  return '<div class="dex-progress-track" role="img" aria-label="'+done+' rangés, '+pending+' à ranger, '+(total-pending-done)+' à obtenir sur '+total+'"><span class="dex-progress-home" style="width:'+((total?done/total*100:0))+'%"></span><span class="dex-progress-pending" style="width:'+((total?pending/total*100:0))+'%"></span></div>';
  }
  function sprite(entry){return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/'+(shiny?'shiny/':'')+entry.sprite+'.png';}
  // Regional catalogue numbers are independent of game generations, especially for remakes.
@@ -318,10 +331,10 @@
   displayed.clear();boxes.replaceChildren();entries=[];states={};current=null;loadError=false;
   $('pokedex-title').textContent='Pokédex';$('dex-subtitle').textContent='';$('dex-identity-icon').replaceChildren();
   $('dex-progress').replaceChildren();$('dex-legend').replaceChildren();$('dex-generation-list').replaceChildren();$('dex-create').reset();
-  $('dex-library-error').textContent='';$('dex-new').disabled=false;
+  $('dex-library-error').textContent='';$('dex-new').disabled=false;addDex.disabled=false;
   trackers=POKEDEX_TRACKERS;
   try {migratePreviewPrototype();}
-  catch(error){loadError=true;$('dex-new').disabled=true;$('dex-library-error').textContent='Les anciens Pokédex n’ont pas pu être repris. Les données d’origine sont conservées.';}
+  catch(error){loadError=true;$('dex-new').disabled=true;addDex.disabled=true;$('dex-library-error').textContent='Les anciens Pokédex n’ont pas pu être repris. Les données d’origine sont conservées.';}
   renderLibrary();
  };
  window.refreshPokedex();
