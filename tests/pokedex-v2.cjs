@@ -19,6 +19,12 @@ async function check(browser,url,width){
  });
  const open=async id=>page.locator('[data-tracker="'+id+'"]').click();
  const back=()=>page.locator('#dex-back').click();
+ assert.equal(await page.locator('#dex-new').isVisible(),false);
+ assert.equal(await page.locator('[data-edit-tracker]').count(),0);
+ await page.locator('#global-add-toggle').click();
+ await page.locator('#add-pokedex-btn').click();
+ await page.locator('#dex-editor-overlay').waitFor();
+ await page.locator('#dex-create-cancel').click();
  const link=async id=>decodeURIComponent(await page.locator('[data-pokemon="'+id+'"] a').getAttribute('href')).split('.fr/')[1];
  await open('home');
  const metrics=await page.evaluate(()=>{
@@ -30,6 +36,8 @@ async function check(browser,url,width){
    squares:[...document.querySelectorAll('.dex-grid>*')].every(el=>Math.abs(rect(el).height-rect(el).width)<1),
    grids:boxes.every(b=>b.querySelector('.dex-grid').children.length===30 && getComputedStyle(b.querySelector('.dex-grid')).gridTemplateRows.split(' ').length===5),
    double:rect(boxes[0]).top===rect(boxes[1]).top,
+   sidebar:rect(summary).width,
+   actions:rect(boxes[0].querySelector('summary')).width,
    split:rect(summary).bottom===rect(panel).bottom && rect(panel).bottom<=innerHeight && panel.scrollHeight>panel.clientHeight,
    body:document.documentElement.scrollHeight,slot:rect(document.querySelector('.dex-slot')).width
   };
@@ -39,6 +47,8 @@ async function check(browser,url,width){
  assert.ok(metrics.squares && metrics.grids);
  assert.equal(metrics.double,width>1100);
  assert.equal(metrics.split,width>820);
+ if(width>820)assert.ok(Math.abs(metrics.sidebar-Math.min(300,Math.max(252,width*.195)))<1);
+ assert.equal(metrics.actions,44);
  assert.equal(await page.locator('.dex-state-mark,.dex-content #dex-edit-current').count(),0);
  assert.equal(await page.locator('.dex-summary #dex-edit-current').count(),1);
  assert.equal(await page.locator('.dex-box-count').first().innerText(),'30 / 30');
@@ -58,6 +68,7 @@ async function check(browser,url,width){
  assert.equal(await last.locator('.dex-box-count').innerText(),'4 / 4');
  if(width>820)assert.equal(await page.evaluate(()=>window.scrollY),0);
  await back();
+ assert.equal(await page.locator('[data-tracker="home"]').evaluate(el=>el===document.activeElement),true);
  await open('home-shiny');
  assert.equal(await link(609),'Lugulabre/Génération_5#Localisations');
  assert.equal(await last.locator('.dex-box-count').innerText(),'0 / 4');
@@ -72,8 +83,9 @@ async function check(browser,url,width){
    await back();
   }
  }
- await page.locator('[data-edit-tracker="home-shiny"] summary').click();
- await page.locator('[data-edit-tracker="home-shiny"] .sheet-action-danger').click();
+ await open('home-shiny');
+ await page.locator('#dex-edit-current summary').click();
+ await page.locator('#dex-edit-current .sheet-action-danger').click();
  await page.locator('#confirm-modal-confirm-btn').click();
  assert.equal(await page.locator('[data-tracker="home-shiny"]').count(),0);
  await open('home');

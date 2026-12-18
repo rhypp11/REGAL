@@ -3543,6 +3543,7 @@ profileEditor.addEventListener('submit', event => {
 
 const globalAdd = document.getElementById('global-add');
 const globalAddToggle = document.getElementById('global-add-toggle');
+if(window.RGL_GALLERY_ENABLED) globalAddToggle.setAttribute('aria-label','Ajouter');
 const journalChoice=document.getElementById('add-journal');
 const addBack=document.getElementById('add-back');
 document.body.append(globalAdd);
@@ -3553,7 +3554,7 @@ for(const button of globalAdd.querySelectorAll('[data-icon]')){
 function showAddChoices(journal){
   globalAdd.querySelector('.topnav-add-options').hidden=journal;
   document.getElementById('add-journal-options').hidden=!journal;
-  document.getElementById('add-heading').textContent=journal?'Journal':'Ajouter un jeu';
+  document.getElementById('add-heading').textContent=journal?'Journal':window.RGL_GALLERY_ENABLED?'Ajouter':'Ajouter un jeu';
   addBack.hidden=!journal;
 }
 globalAddToggle.onclick=()=>{showAddChoices(false);globalAdd.showModal();};
