@@ -114,7 +114,6 @@
     const source=releaseSources.get(row);
     return source.modern===item && source.old;
   });
-  window.pendingReleases=()=>catalogue().filter(item=>item.wishlistTags===undefined);
   window.getJournalReleases=()=>records().filter(entry=>entry?.group==='release').map(entry=>({id:entry.id,nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit,date:entry.date}));
   const searchLocations={completed:'Terminé',playing:'En cours',backlog:'À faire',release:'Sorties'};
   window.getJournalSearchEntries=()=>records().filter(entry=>entry && (!redesign || entry.group!=='release') && Object.hasOwn(searchLocations,entry.group)).map(withPurchaseIdentity).map(entry=>({
@@ -444,14 +443,12 @@
       const current=completed.filter(entry=>entry.date.startsWith(today().slice(0,4)));
       $('journal-mobile-counts').innerHTML=completionHero(current,'mobile');
       renderWishlistView(wishlistViews.find(view=>view.catalogue));
-      const unresolved=window.pendingReleases();
-      $('journal-intentions-to-confirm').hidden=!unresolved.length;
       $('journal-lifetime-total').textContent=completed.length;
       $('journal-summary-lists').innerHTML=
         summary('En cours',playing?'<div class="journal-summary-playing-grid">'+playing+'</div>':'','queue','Tous les jeux')+
         summary('Derniers terminés',recent([...completed].sort((a,b)=>b.date.localeCompare(a.date))),'history','Historique')+
         summary('À faire',entries.filter(e=>e?.group==='backlog').slice(0,2).map(row).join(''),'queue','Voir le backlog')+
-        summary('Prochaines sorties',releases,'queue','Voir les sorties','data-journal-summary-side="release"');
+        summary('Prochaines sorties',releases,'releases','Voir les sorties');
     }
     $('journal-completed').innerHTML = calendar(history,completedGroup) || '<p class="journal-empty">Aucune complétion cette année.</p>';
     for(const group of redesign ? ['playing','backlog'] : ['playing','backlog','release']){
@@ -902,13 +899,6 @@
       }catch{if(current()) status.textContent='Catalogue indisponible. Tu peux saisir une adresse d’image.';}
     };
   }
-  function refreshOpenReleaseCatalogue(){
-    const catalogue=$('journal-release-catalogue-view');
-    if(!catalogue) return;
-    const body=$('journal-dialog-body'),scroll=body.scrollTop;
-    renderWishlistView({rows:catalogue,filter:'pending',catalogue:true});
-    body.scrollTop=scroll;
-  }
   function releaseDateField(prefix){
     return '<div class="field flexible-date-field"><span>Date de sortie</span><div class="date-mode" data-date-mode="'+prefix+'" role="group" aria-label="Précision de la date de sortie">'+
         ['date','month','year','tbd'].map((mode,index)=>'<button type="button" class="date-mode-btn" data-mode="'+mode+'">'+['Date','Mois','Année','À préciser'][index]+'</button>').join('')+
@@ -959,7 +949,6 @@
       commit(records().filter(row=>row!==old),wishlist);
     }catch(error){showToast(error.message);return;}
     renderWishlist();
-    refreshOpenReleaseCatalogue();
     callback(next && catalogue().find(row=>row.id===next.id));
   }
   let releaseEvents;
@@ -1045,7 +1034,7 @@
       };
       const play=()=>window.addJournalWishlistToBacklog(item.id,version,close);
       const actions=[['Modifier',()=>openReleaseSheet(item,true,version)]];
-      actions.push(['Supprimer',()=>confirmAction('Supprimer cette sortie du catalogue commun ?',()=>{
+      actions.push(['Supprimer',()=>confirmAction('Supprimer « '+item.nom+' » du catalogue ? Les jeux de la Collection et les expériences du Journal sont conservés.',()=>{
         changeRelease(item,version,null,close);
       })]);
       const commands=[];
@@ -1115,10 +1104,6 @@
     menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();menu.hidePopover();toggle.focus({preventScroll:true});}});
     toggle.addEventListener('click',()=>requestAnimationFrame(position));
     row.append(toggle,menu);
-  }
-  function openReleaseCatalogue(){
-    show('Intentions à confirmer','<div class="board wishlist"><div class="board-rows" id="journal-release-catalogue-view"></div></div>',{viewing:true});
-    refreshOpenReleaseCatalogue();
   }
   window.addJournalWishlistToBacklog=(id,version,onOpen)=> {
     const item=catalogue().find(entry=>entry.id===id);
@@ -1428,6 +1413,7 @@
     $('page-journal').dataset.journalView=view;
     document.querySelectorAll('[data-journal-view-button]').forEach(button=>
       button.setAttribute('aria-pressed',String(button.dataset.journalViewButton===view)));
+    if(redesign && (view==='queue'||view==='releases')) side=view==='releases'?'release':'backlog';
     if(side){
       $('journal-layout').dataset.side=side;
       syncTabs();
@@ -1437,7 +1423,6 @@
     setMobileView(button.dataset.journalViewButton);
   }));
   $('journal-sort').addEventListener('change',event=>{sortByYear.set($('journal-year').value,event.target.value);render();});
-  $('journal-intentions-to-confirm').addEventListener('click',openReleaseCatalogue);
   $('journal-report-open').addEventListener('click',()=>afterJournalDraft(openReport));
   $('journal-close').addEventListener('click',dismiss);
   $('journal-back').addEventListener('click',dismiss);
@@ -1528,7 +1513,10 @@
     if(tab){
       const layout=$('journal-layout'), target=tab.dataset.journalTab;
       if(!redesign) layout.dataset.tab=target;
-      if(target!=='completed') layout.dataset.side=target;
+      if(target!=='completed'){
+        layout.dataset.side=target;
+        if(redesign && mobileJournal.matches) setMobileView(target==='release'?'releases':'queue');
+      }
       syncTabs();
     }
   });
