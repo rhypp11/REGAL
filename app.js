@@ -1729,6 +1729,7 @@ function setIdentityEditor(prefix, item, compact){
     if(addon){
       actions.push(['Modifier le rattachement', () => gallery ? gallery.edit('link',game) : editCollectionSheet('f-parent-enabled'), null, 'link']);
     }else{
+      if(gallery) actions.push(['Ajouter un exemplaire', () => gallery.addEdition(game), null, 'transfer']);
       actions.push(['Ajouter ou rattacher un DLC', () => openCollectionContent(game, 'dlc'), null, 'dlc']);
       if(isSwitchUpgradeParent(game)){
         actions.push(['Ajouter ou rattacher une mise à niveau', () => openCollectionContent(game, 'upgrade'), null, 'upgrade']);

@@ -416,7 +416,7 @@ function collectionGameVersions(game){
     const toggle=menu.querySelector('summary');
     toggle.className='gallery-purchase-edit';
     toggle.setAttribute('aria-label','Actions de l’achat · '+[formatOf(copy),...editionLabels(copy)].join(' · '));
-    // Keep the overflow menu's three-dot symbol for edition actions.
+    toggle.innerHTML=contextEditIcon();
     return menu;
   }
   const chevron = '<svg class="detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
@@ -428,18 +428,6 @@ function collectionGameVersions(game){
     button.textContent=label;
     button.onclick=action;
     return button;
-  }
-  function addExtraControl(game){
-    if(!isSwitchUpgradeParent(game)) return detailButton('+ Ajouter',()=>openCollectionContent(game,'dlc'));
-    const menu=sheetActions([
-      ['Ajouter ou rattacher un DLC',()=>openCollectionContent(game,'dlc'),null,'dlc'],
-      ['Ajouter ou rattacher une mise à niveau',()=>openCollectionContent(game,'upgrade'),null,'upgrade']
-    ]);
-    const summary=menu.querySelector('summary');
-    summary.className='detail-link';
-    summary.setAttribute('aria-label','Ajouter un contenu additionnel');
-    summary.textContent='+ Ajouter';
-    return menu;
   }
   function detailSection(title, action){
     const group=document.createElement('section');
@@ -513,7 +501,7 @@ function collectionGameVersions(game){
     const {line,price,bundle}=purchaseMetadata(item);
     const title=addon ? (content ? item.nom : 'Contenu numérique') : editionTitle(item,canonical);
     info.innerHTML='<strong class="gallery-purchase-title gallery-format-heading">'+
-      (addon && content ? '<span class="detail-kind-icon" data-kind="'+item.contentType+'">'+contentIcon(item)+'</span>' : '')+
+      (addon && content ? '<span class="detail-kind-icon" data-kind="'+item.contentType+'">'+contentIcon(item)+'</span>' : symbol.outerHTML)+
       escapeHTML(title)+(addon ? '' : marks)+'</strong>'+
       (item.plateforme!==canonical.plateforme && !addon ? '<small>'+escapeHTML(item.plateforme)+'</small>' : '')+
       (line ? '<small class="gallery-purchase-details">'+escapeHTML(line)+'</small>' : '');
@@ -521,9 +509,9 @@ function collectionGameVersions(game){
     amount.className='detail-amount';
     amount.textContent=price;
     if(bundle) amount.classList.add('detail-amount-bundle');
-    if(content) row.insertAdjacentHTML('beforeend',detailArtwork(item));
-    else row.append(symbol);
-    row.append(info,amount);
+    row.insertAdjacentHTML('beforeend',detailArtwork(item));
+    info.append(amount);
+    row.append(info);
     if(content){
       const open=detailButton('Voir '+item.nom,()=>openRelatedSheet(item.id),'detail-chevron-button');
       open.setAttribute('aria-label',open.textContent);
@@ -543,12 +531,11 @@ function collectionGameVersions(game){
     // Bundle prices are shared between fiches and belong to the collection-wide total.
     const individual=items=>JTDData.uniquePurchases(items.filter(item=>JTDData.purchaseInfo(item)===item));
     const total=JTDData.purchaseTotal(individual([...copies,...children]));
-    if(total==null) return;
+    
     const summary=document.createElement('section');
     summary.className='detail-purchase-total';
     const breakdown=categories.map(([label,items])=>[label,JTDData.purchaseTotal(individual(items))]).filter(([,amount])=>amount!=null);
-    summary.innerHTML='<h3>Bilan des achats</h3><div class="detail-summary-total"><span>Total des achats individuels</span><strong>'+
-      escapeHTML(purchaseMoney({prix:total}))+'</strong></div>';
+    summary.innerHTML='<h3>Informations complémentaires</h3><p class="detail-purchase-counts">'+categories.map(([label,items])=>items.length+' '+label.toLocaleLowerCase('fr')).join(' · ')+'</p>'+ (total==null?'':'<div class="detail-summary-total"><span>Total des achats individuels</span><strong>'+escapeHTML(purchaseMoney({prix:total}))+'</strong></div>');
     if(breakdown.length>1){
       const bar=document.createElement('div');
       bar.className='detail-spending-bar';
@@ -635,21 +622,26 @@ function collectionGameVersions(game){
       const children=copies.flatMap(gameContents);
       const sorted=[...copies].sort((a,b)=>Number(JTDData.isDigital(a))-Number(JTDData.isDigital(b)));
       purchaseSection.append(groupingPanel(game));
-      const editions=detailSection('Mes éditions',detailButton('+ Ajouter',()=>addEdition(game)));
+      const editions=detailSection('Mes éditions');
+      editions.classList.add('detail-purchase-list');
       for(const copy of sorted) editions.append(purchaseRow(copy,{...canonical,plateforme:displayPlatform},{canDetach:copies.length>1}));
-      const extras=detailSection('Contenus additionnels',addExtraControl(game));
-      if(!children.length){
-        const empty=document.createElement('p');
-        empty.className='detail-empty';
-        empty.textContent='Aucun contenu additionnel';
-        extras.append(empty);
-      }
-      for(const child of children){
-        const block=document.createElement('div');
-        block.className='detail-content-block';
-        block.append(purchaseRow(child,canonical,{content:true}));
-        if(JTDData.isDLC(child)) block.append(progressionRow(child,'Progression du DLC'));
-        extras.append(block);
+      for(const [title,items] of [['DLC rattachés',children.filter(JTDData.isDLC)],['Mises à niveau',children.filter(item=>item.contentType==='upgrade')]]){
+        const extras=detailSection(title);
+        extras.classList.add('detail-purchase-list');
+        if(!items.length){
+          const empty=document.createElement('p');
+          empty.className='detail-empty';
+          empty.textContent=title==='DLC rattachés'?'Aucun DLC rattaché':'Aucune mise à niveau';
+          extras.append(empty);
+        }
+        for(const child of items){
+          const block=document.createElement('div');
+          block.className='detail-content-block';
+          block.append(purchaseRow(child,canonical,{content:true}));
+          if(JTDData.isDLC(child)) block.append(progressionRow(child,'Progression du DLC'));
+          else block.insertAdjacentHTML('beforeend','<small class="detail-upgrade-route">'+detailPlatform(game.plateforme)+' → '+detailPlatform(child.plateforme)+'</small>');
+          extras.append(block);
+        }
       }
       addPurchaseSummary(copies,children);
     }
@@ -665,7 +657,7 @@ function collectionGameVersions(game){
     row.dataset.completionId=game.id;
     const status=STATUS_OPTIONS.find(option=>option.key===getEffectiveStatus(game));
     row.innerHTML='<span class="detail-progress-icon" aria-hidden="true">'+(status?.icon || ICON_STATUS_TODO)+
-      '</span><span class="detail-progress-copy"><span class="detail-progress-label">'+label+'</span></span>';
+      '</span><span class="detail-progress-copy">'+(label?'<span class="detail-progress-label">'+label+'</span>':'')+'</span>';
     const linked=window.getLinkedJournalCompletion?.(game.id);
     const copy=row.querySelector('.detail-progress-copy');
     if(!linked){
@@ -690,7 +682,9 @@ function collectionGameVersions(game){
     const statusSection=byId('f-sheet-status');
     statusSection.replaceChildren();
     if(!isPlayablePurchase(game)) return;
-    statusSection.append(progressionRow(game,JTDData.isDLC(game)?'Progression du DLC':'Progression du jeu'));
+    const heading=document.createElement('h3');
+    heading.textContent='Complétion';
+    statusSection.append(heading,progressionRow(game,''));
   }
   function completionMenu(game){
     const change=key=>{
@@ -731,7 +725,7 @@ function collectionGameVersions(game){
   }
   window.RGLGallery={active:true,render:renderGallery,sheet:renderSheet,clearSheet,
     backFromSheet,resetSheetNavigation(){sheetTrail.length=0;},
-    edit,addonEditLabel,resetEditor,returnFromEditor,saveEditor,editingEdition:()=>editor?.scope==='edition',
+    edit,addEdition,addonEditLabel,resetEditor,returnFromEditor,saveEditor,editingEdition:()=>editor?.scope==='edition',
     refreshCompletion(){
       const game=sheetGame();
       if(!game || !overlay.classList.contains('gallery-sheet')) return;

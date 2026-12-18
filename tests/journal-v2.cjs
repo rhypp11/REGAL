@@ -144,6 +144,9 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await page.locator('#journal-side').isVisible(),true);
       }
       assert.equal(await page.getByRole('button',{name:/Voir dans ma collection/}).isVisible(),true);
+      assert.equal(await page.locator('.journal-sheet-identity [data-journal-association]').count(),1);
+      assert.deepEqual(await page.locator('.journal-sheet-section > h3').allTextContents(),['Complétion','Évaluation','Commentaire']);
+      assert.ok(await page.locator('.journal-progress-symbol svg').evaluate(svg=>svg.getBoundingClientRect().width<=20));
       assert.equal(await page.locator('.journal-sheet-notes > li').count(),5);
       assert.equal(await page.locator('.journal-sheet-date').isVisible(),true);
       await shot('journal-fiche');
