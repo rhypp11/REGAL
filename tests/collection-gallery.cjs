@@ -162,7 +162,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const wishlistTile=await page.locator('.rgl-preview-wishlist .board-thumb').boundingBox();
         assert.equal(wishlistTile.width,wishlistTile.height,'Wishlist uses a square even when only a banner is available');
         for(const [name,other] of [['arrivals','wishlist'],['wishlist','arrivals']]){
-          await page.locator('.rgl-preview-heading').filter({hasText:name==='arrivals'?'Arrivages':'Wishlist'}).click();
+          await page.locator('.rgl-preview-'+name+' .rgl-preview-heading').click();
           assert.equal(await page.locator('#page-home.rgl-home-list').count(),1);
           assert.equal(await page.locator('#home-boards-switcher').isVisible(),false);
           assert.equal(await page.locator('#home-boards .board.'+name).isVisible(),true);
