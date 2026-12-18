@@ -5,7 +5,7 @@
 - Dépôt principal : `rhypp11/REGAL`, branche principale : `main`.
 - REGAL est un site personnel de gestion de collection, wishlist, arrivages et cimetière (à vendre / vendus).
 - Répondre à Rom en français, simplement. Expliquer le résultat, les vérifications et les limites réelles.
-- Consulter [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) avant toute modification UI/UX et appliquer ses conventions.
+- Consulter [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), référentiel Essentiel V2 validé, avant toute modification UI/UX. Ses décisions explicites priment sur les anciens repères visuels ci-dessous ; conserver les règles métier. Le produit est sombre uniquement.
 - Lire le code actuel et les changements récents avant de modifier. Le dépôt fait foi pour l'implémentation ; ne pas supposer disposer de l'historique des conversations.
 - Une demande d'audit seule n'autorise pas les modifications. Une demande de correction ou d'implémentation autorise le travail sur une branche et la création d'une PR.
 

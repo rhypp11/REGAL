@@ -2,17 +2,18 @@
 
 :root {
   color-scheme: dark;
-  --ink: #0B1215;
-  --canvas: #121212;
-  --secondary-control: #14282D;
-  --selection-surface: #1C383F;
-  --detail-surface: #292929;
-  --sidebar-bg: #1E1E1E;
-  --surface: #262626;
-  --surface-raised: #363636;
-  --text: #F5F5F5;
+  --ink: #151515;
+  --canvas: #101010;
+  --secondary-control: #303030;
+  --selection-surface: #404040;
+  --detail-surface: #202020;
+  --sidebar-bg: #202020;
+  --surface: #202020;
+  --surface-raised: #303030;
+  --surface-hover: #404040;
+  --text: #F4F4F4;
   --muted: #AAAAAA;
-  --amber: #FFD740;
+  --amber: #F2C56A;
   --orange: #D4A189;
   --teal: #00ACC1;
   --accent: #00ACC1;
@@ -26,23 +27,29 @@
   --status-multi-fill: #A47AD8;
   --status-done-fill: #6DB653;
   --status-elsewhere-fill: #5A9ED3;
-  --hairline: rgba(255,255,255,.14);
-  --danger: #FF6B6B;
+  --hairline: #464646;
+  --danger: #FF777E;
   --status-todo: #F1D49F;
   --status-done: #B4D4A3;
   --status-elsewhere: #A8C9EA;
   --status-multi: #CAB7F0;
   --status-cyan: #92C5C1;
   --status-salmon: #D4A189;
-  --ui-rgb: 245,245,245;
-  --panel-rgb: 38,38,38;
-  --canvas-rgb: 18,18,18;
+  --ui-rgb: 244,244,244;
+  --panel-rgb: 32,32,32;
+  --canvas-rgb: 16,16,16;
   --accent-rgb: 0,172,193;
   --warm-rgb: 212,161,137;
-  --action-primary: #00C853;
+  --action-primary: #F0F0F0;
+  --action-primary-text: #151515;
+  --semantic-green: #75D499;
+  --semantic-gold: #F2C56A;
+  --semantic-blue: #8EAFFF;
+  --semantic-red: #FF777E;
+  --logo-red: #F35A64;
   --text-muted: #AAAAAA;
   --warning: #FFAB40;
-  --gradient-sam: linear-gradient(135deg,#00ACC1,#00C853);
+  --gradient-sam: var(--surface-raised);
 }
 
 * {
@@ -2272,10 +2279,10 @@ a {
 
 .btn {
   font-family: var(--ui-font-sans);
-  font-size: var(--ui-text-sm);
+  font-size: var(--ui-text-md);
   min-height: var(--ui-control-height-lg);
-  padding: 10px 16px;
-  border-radius: var(--ui-radius-md);
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-sm);
   cursor: pointer;
   border: 1px solid var(--hairline);
   background: none;
@@ -2284,7 +2291,7 @@ a {
 
 .btn-primary {
   background: var(--action-primary);
-  color: var(--ink);
+  color: var(--action-primary-text);
   border: none;
   font-weight: 600;
 }
@@ -2747,8 +2754,8 @@ textarea {
 .field select,
 .field textarea,
 .icon-select-trigger {
-  border-color: transparent;
-  border-radius: 10px;
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-sm);
 }
 
 .profile-menu {
@@ -2782,7 +2789,7 @@ textarea {
 }
 
 .modal h2 {
-  font-size: 20px;
+  font-size: var(--ui-text-section);
   letter-spacing: -.025em;
   margin-bottom: 2px;
 }
@@ -2834,7 +2841,7 @@ textarea {
 .field select,
 .field textarea,
 .icon-select-trigger {
-  min-height: 42px;
+  min-height: var(--ui-control-height-lg);
 }
 
 .field input,
@@ -2842,7 +2849,7 @@ textarea {
 .field textarea,
 .icon-select-trigger {
   padding: 10px 12px;
-  background: rgba(var(--ui-rgb),.045);
+  background: var(--surface-raised);
 }
 
 .input-with-suffix {

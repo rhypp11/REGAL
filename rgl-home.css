@@ -4,7 +4,7 @@
 .rgl-redesign #page-home .home-app { grid-template-columns:minmax(0,1fr); }
 #rgl-home-overview { margin-block:0 var(--ui-space-6); }
 .rgl-stat-track { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--ui-space-3); position:relative; }
-.rgl-stats-heading { margin:0 0 12px; font-size:17px; }
+.rgl-stats-heading { margin:0 0 12px; font-size:var(--ui-text-section); }
 .rgl-stat-card {
   --stat-tint:var(--teal);
   min-width:0;
@@ -100,7 +100,7 @@
   .rgl-redesign #page-home .home-main { box-sizing:border-box; width:100%; max-width:none; padding-inline:clamp(12px,1.4vw,24px); }
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
     display:grid;
-    grid-template-columns:clamp(250px,21vw,310px) minmax(0,1fr);
+    grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr);
     grid-template-areas:'heading heading' 'stats boards';
     grid-template-rows:auto minmax(0,1fr);
     align-items:start;

@@ -57,10 +57,10 @@
   width:100%;
   min-height:44px;
   justify-content:center;
-  color:var(--ink);
+  color:var(--action-primary-text);
   background:var(--action-primary);
   border:0;
-  border-radius:10px;
+  border-radius:var(--ui-radius-sm);
   padding:8px 10px;
 }
 .sheet-dialog .modal-edit-actions .modal-secondary-actions [data-modal-action="context"]:hover {

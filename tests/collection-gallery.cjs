@@ -70,7 +70,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await filters.isVisible(),false);
         assert.ok(overview.width > 1300,'Collection makes use of a wide desktop viewport');
         const filterWidth=(await sidebar.boundingBox()).width;
-        assert.ok(filterWidth>=240 && filterWidth<=260,'Desktop filter pane uses the validated width');
+        assert.ok(Math.abs(filterWidth-Math.min(300,Math.max(252,width*.195)))<1,'Desktop filter pane uses the shared width');
         const platformRow=sidebar.getByRole('button',{name:/PlayStation 4/});
         assert.equal(await platformRow.locator('.mini-logo').count(),1);
         await platformRow.click();
@@ -571,7 +571,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const head=page.locator('#modal-overlay .gallery-sheet-header');
         const assertSurface=async()=>{
           for(const node of [head,page.locator('#modal-overlay > .modal'),...(width===390?[page.locator('#modal-overlay')]:[])]){
-            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
+            assert.equal(await node.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(32, 32, 32)');
           }
         };
         const status=page.locator('#f-sheet-status');

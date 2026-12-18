@@ -69,7 +69,7 @@ const server=createSandboxServer({journal:true,gallery:true});
         await shot('journal-a-jouer');
         await tabs.getByRole('button',{name:'Historique'}).click();
       }else{
-        assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),250);
+        assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),Math.round(Math.min(300,Math.max(252,width*.195))));
         for(const pane of [sidebar,page.locator('[data-journal-panel=completed]'),page.locator('#journal-side')]){
           assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'auto');
         }
@@ -137,7 +137,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       await history.locator('[data-journal-entry=a]').click();
       assert.equal(await page.locator('#journal-overlay').isVisible(),true);
       assert.match(await page.locator('#journal-dialog-body').innerText(),/Chroniques d’Aster/);
-      assert.equal(await page.locator('#journal-overlay > .modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 41, 41)');
+      assert.equal(await page.locator('#journal-overlay > .modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(32, 32, 32)');
       if(!mobile){
         assert.equal(await page.locator('#journal-overlay').getAttribute('role'),'dialog');
         assert.equal(await page.locator('#journal-overlay').getAttribute('aria-modal'),'true');
