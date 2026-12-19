@@ -27,6 +27,29 @@ const server=createSandboxServer({journal:false,gallery:true});
           wishlist:[{id:'wish-with-banner',nom:'Jeu souhaité',plateforme:'Switch',image:banner}]}));
         applyNavigation({page:'collection',media:'all'});
       });
+      // The reference menu is an anchored vertical list; no duplicate add in a docked sheet.
+      const add=page.locator('#global-add-toggle');
+      await add.click();
+      const addMenu=page.locator('#global-add');
+      const addBounds=await addMenu.boundingBox(),trigger=await add.boundingBox();
+      assert.ok(addBounds.y>=trigger.y+trigger.height && addBounds.x>=0 && addBounds.x+addBounds.width<=width);
+      assert.equal(await addMenu.locator('.topnav-add-options button:visible').count(),4,'Journal hidden in this fixture');
+      assert.equal(await addMenu.locator('.topnav-add-options button:visible .add-row-icon').count(),4);
+      assert.equal(await addMenu.getByRole('button',{name:'Catalogue des sorties',exact:true}).isVisible(),true);
+      await page.screenshot({path:path.join(os.tmpdir(),`jtd-essentiel-add-${width}.png`)});
+      await page.keyboard.press('Escape');
+      assert.equal(await addMenu.isVisible(),false);
+      assert.equal(await add.evaluate(el=>document.activeElement===el),true);
+      const contextAdd=async(kind,label)=>{
+        if(await page.locator('#modal-overlay').evaluate(el=>el.classList.contains('collection-detail-docked'))){
+          await add.click();
+          await page.locator('#add-context').click();
+          await page.locator('#add-context-'+kind).click();
+        }else{
+          await page.locator('#gallery-sheet-actions summary').click();
+          await page.locator('#gallery-sheet-actions').getByRole('button',{name:label,exact:true}).click();
+        }
+      };
       const cards=page.locator('.gallery-grid .card');
       const overview=await page.locator('#collection-overview').boundingBox();
       const contextBanner=await page.locator('#platform-banner').boundingBox();
@@ -344,16 +367,14 @@ const server=createSandboxServer({journal:false,gallery:true});
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       const groups=page.locator('.gallery-purchase-group');
       assert.equal(await groups.count(),3);
-      await page.locator('#gallery-sheet-actions summary').click();
-      await page.locator('#gallery-sheet-actions').getByRole('button',{name:'Ajouter ou rattacher un DLC',exact:true}).click();
+      await contextAdd('dlc','Ajouter ou rattacher un DLC');
       const content=page.locator('#collection-content-overlay');
       assert.match(await content.locator('#collection-content-base').innerText(),/Chroniques d’Aster/);
       assert.equal(await content.getByRole('button',{name:/Extension 3DS/}).count(),0);
       await content.getByRole('button',{name:/Extension de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='addon').parentId),'switch');
       assert.deepEqual(await groups.locator('h3').allTextContents(),['Mes éditions','DLC rattachés','Mises à niveau']);
-      await page.locator('#gallery-sheet-actions summary').click();
-      await page.locator('#gallery-sheet-actions').getByRole('button',{name:'Ajouter ou rattacher une mise à niveau',exact:true}).click();
+      await contextAdd('upgrade','Ajouter ou rattacher une mise à niveau');
       await content.getByRole('button',{name:/Upgrade de test/}).click();
       assert.equal(await page.evaluate(()=>GAMES.find(item=>item.id==='upgrade').parentId),'switch');
       assert.deepEqual(await groups.locator('h3').allTextContents(),['Mes éditions','DLC rattachés','Mises à niveau']);
@@ -510,8 +531,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.getByRole('button',{name:'Retirer Contient une mise à niveau'}).count(),1);
       assert.equal(await page.evaluate(()=>GAMES.find(game=>game.id==='linked-dlc').parentId),'digital-base');
       await page.locator('[data-dialog-trigger="game:base"] .card-open-control').click();
-      await page.locator('#gallery-sheet-actions summary').click();
-      await page.locator('#gallery-sheet-actions').getByRole('button',{name:'Ajouter un exemplaire',exact:true}).click();
+      await contextAdd('edition','Ajouter un exemplaire');
       assert.equal(await page.locator('#f-nom').inputValue(),'Rive nord');
       await page.locator('#f-prix').fill('13,50');
       await page.locator('#save-btn').click();

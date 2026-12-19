@@ -1765,6 +1765,7 @@ function sheetActions(actions, id){
     button.type = 'button';
     button.innerHTML = sheetActionIcon(kind) + '<span>'+escapeHTML(label)+'</span>';
     if(kind === 'delete') button.classList.add('sheet-action-danger');
+    if(id==='f-game-actions' && ['transfer','dlc','upgrade'].includes(kind)) button.classList.add('sheet-context-add');
     if(buttonId) button.id = buttonId;
     button.onclick = () => {
       menu.open = false;
@@ -3543,26 +3544,95 @@ profileEditor.addEventListener('submit', event => {
 
 const globalAdd = document.getElementById('global-add');
 const globalAddToggle = document.getElementById('global-add-toggle');
-if(window.RGL_GALLERY_ENABLED) globalAddToggle.setAttribute('aria-label','Ajouter');
 const journalChoice=document.getElementById('add-journal');
+const contextChoice=document.getElementById('add-context');
 const addBack=document.getElementById('add-back');
+const addRedesign=!!window.RGL_GALLERY_ENABLED;
+let addContextId=null;
+let addView='root';
 document.body.append(globalAdd);
+if(addRedesign){
+  globalAddToggle.setAttribute('aria-label','Ajouter');
+  globalAddToggle.querySelector('span').textContent='Ajouter';
+}
 for(const button of globalAdd.querySelectorAll('[data-icon]')){
   const icon=document.querySelector(button.dataset.icon)?.cloneNode(true);
   if(icon){icon.setAttribute('aria-hidden','true');button.prepend(icon);}
 }
-function showAddChoices(journal){
-  globalAdd.querySelector('.topnav-add-options').hidden=journal;
-  document.getElementById('add-journal-options').hidden=!journal;
-  document.getElementById('add-heading').textContent=journal?'Journal':window.RGL_GALLERY_ENABLED?'Ajouter':'Ajouter un jeu';
-  addBack.hidden=!journal;
+if(addRedesign){
+  const entries=[
+    ['add-btn','Collection','Jeu, édition, DLC ou mise à niveau'],
+    ['add-journal','Journal','Jeu à faire, en cours ou terminé'],
+    ['add-wishlist-btn','Catalogue des sorties','Ajouter une sortie et ses intentions','calendar'],
+    ['add-arrival-btn','Arrivages','Jeu commandé ou en attente','package'],
+    ['add-pokedex-btn','Pokédex','Créer un suivi'],
+    ['add-context','Ajouter à ce jeu','Édition ou contenu additionnel','physical'],
+    ['add-context-edition','Édition','Ajouter un exemplaire','physical'],
+    ['add-context-dlc','DLC','Ajouter ou rattacher un DLC','dlc'],
+    ['add-context-upgrade','Mise à niveau','Ajouter ou rattacher une mise à niveau','upgrade']
+  ];
+  for(const [id,title,sub,kind] of entries){
+    const button=document.getElementById(id);
+    const icon=document.createElement('span');icon.className='add-row-icon';icon.setAttribute('aria-hidden','true');
+    const original=button.querySelector('svg');
+    if(kind==='calendar'||kind==='package'){
+      const path=kind==='calendar'?'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>':'<path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4m-9 4v10m-4-16 9 4"/>';
+      icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+    }else if(kind==='physical')icon.innerHTML=MEDIA_ICONS.physical;
+    else if(original)icon.append(original);else if(kind)icon.innerHTML=sheetActionIcon(kind);
+    const label=document.createElement('span');label.className='add-row-label';
+    const name=document.createElement('strong');name.textContent=title;
+    const hint=document.createElement('small');hint.textContent=sub;
+    label.append(name,hint);
+    const arrow=document.createElement('span');arrow.className='add-row-arrow';arrow.setAttribute('aria-hidden','true');
+    arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+    button.replaceChildren(icon,label,arrow);button.setAttribute('aria-label',title);
+  }
 }
-globalAddToggle.onclick=()=>{showAddChoices(false);globalAdd.showModal();};
-journalChoice.onclick=()=>{showAddChoices(true);globalAdd.querySelector('[data-journal-add]').focus();};
-addBack.onclick=()=>{showAddChoices(false);journalChoice.focus();};
+function currentAddContext(){
+  const overlay=document.getElementById('modal-overlay');
+  if(!addRedesign || navigationPage!=='collection' || overlay.classList.contains('hidden') || !overlay.classList.contains('collection-detail-docked') || !overlay.classList.contains('game-sheet-viewing')) return null;
+  const game=GAMES.find(item=>item.id===editingId);
+  return game&&!JTDData.isAddon(game)?game:null;
+}
+function showAddChoices(view='root'){
+  addView=view;
+  globalAdd.dataset.view=view;
+  globalAdd.querySelector('.topnav-add-options').hidden=view!=='root';
+  document.getElementById('add-journal-options').hidden=view!=='journal';
+  document.getElementById('add-context-options').hidden=view!=='context';
+  document.getElementById('add-heading').textContent=view==='journal'?'Journal':view==='context'?'Ajouter à ce jeu':addRedesign?'Ajouter':'Ajouter un jeu';
+  addBack.hidden=view==='root';
+}
+function openGlobalAdd(){
+  const game=currentAddContext();
+  addContextId=game?.id||null;
+  const title=document.getElementById('add-context-title');
+  title.textContent=game?.nom||'';
+  title.hidden=contextChoice.hidden=!game;
+  document.getElementById('add-context-upgrade').hidden=!game||!isSwitchUpgradeParent(game);
+  showAddChoices();
+  if(addRedesign)globalAdd.style.setProperty('--add-menu-top',Math.max(0,globalAddToggle.getBoundingClientRect().bottom+8)+'px');
+  globalAddToggle.setAttribute('aria-expanded','true');
+  globalAdd.showModal();
+  if(addRedesign)document.getElementById('add-btn').focus({preventScroll:true});
+}
+globalAddToggle.onclick=()=>{if(globalAdd.open)globalAdd.close();else openGlobalAdd();};
+globalAdd.addEventListener('close',()=>globalAddToggle.setAttribute('aria-expanded','false'));
+journalChoice.onclick=()=>{showAddChoices('journal');globalAdd.querySelector('[data-journal-add]').focus();};
+contextChoice.onclick=()=>{showAddChoices('context');document.getElementById('add-context-edition').focus();};
+addBack.onclick=()=>{const previous=addView;showAddChoices();(previous==='context'?contextChoice:journalChoice).focus();};
 globalAdd.addEventListener('click',event=>{
-  if(event.target===globalAdd || event.target.closest('#add-close,.topnav-add-options button:not(#add-journal),[data-journal-add]')) globalAdd.close();
+  if(event.target===globalAdd || event.target.closest('#add-close,.topnav-add-options button:not(#add-journal):not(#add-context),[data-journal-add],#add-context-options button')) globalAdd.close();
 },true);
+for(const [id,kind] of [['add-context-edition','edition'],['add-context-dlc','dlc'],['add-context-upgrade','upgrade']]){
+  document.getElementById(id).onclick=()=>{
+    const game=currentAddContext();
+    if(!game || game.id!==addContextId)return;
+    if(kind==='edition')window.RGLGallery.addEdition(game);
+    else if(kind!=='upgrade'||isSwitchUpgradeParent(game))openCollectionContent(game,kind);
+  };
+}
 
 document.getElementById('add-btn').addEventListener('click', () => openModal(null));
 document.getElementById('collection-filter-close').addEventListener('click', closeMobileDrawers);
