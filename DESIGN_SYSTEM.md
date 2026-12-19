@@ -404,3 +404,5 @@ Lot 2D : arrivages et aperçu mobile partagent le rendu des cartes, dates partie
 Lot 2E : Pokédex — ajout universel, carte de consultation sans menu redondant (sauf catalogue indisponible pour permettre sa gestion), panneau de suivi de largeur commune et boîtes harmonisées ; données et catalogues inchangés.
 
 Lot 3A : menu Ajouter conforme à la maquette (liste ancrée, pictogrammes, libellés, précisions, chevrons), Catalogue des sorties renommé et ajout contextualisé à une fiche Collection ancrée. Les accès contextuels des fiches modales restent disponibles tant que le shell est masqué, sans doublon visible.
+
+Lot 3B : formulaires Collection Essentiel (type de contenu / support distincts, identité plateforme puis nom, cartes de champs, Édition, Illustrations, Achat, choix individuel/bundle, fermeture et pied fixe). Les actions et rattachements réels sont réutilisés ; le cas japonais numérique existant reste compatible avec les données et le métier actuel.

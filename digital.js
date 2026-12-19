@@ -320,6 +320,7 @@ function updateDigitalFields(){
   updateBundleVisibility(digital);
   document.getElementById('f-parent-field').classList.toggle('hidden',!dlc);
   populateParentGames();
+  window.RGLCollectionForm?.sync();
 }
 function findBundleGames(id){
   return GAMES.filter(game=>game.purchaseBundle?.id === id);
@@ -331,6 +332,7 @@ function updateBundleVisibility(digital = document.getElementById('f-media').val
   document.getElementById('f-bundle-fields').classList.toggle('hidden',!bundled);
   document.getElementById('f-individual-fields').classList.toggle('hidden',bundled);
   document.getElementById('f-source-field').classList.toggle('hidden',digital || bundled);
+  window.RGLCollectionForm?.sync();
 }
 let newBundleDraft;
 let stagedBundleItems=[];
@@ -442,6 +444,7 @@ function openDigitalFields(game, content){
   if(content) setCollectionContentPlatform(content.platform);
   renderContentDetails(game);
   updateDigitalFields();
+  window.RGLCollectionForm?.reset();
 }
 function readDigitalFields(){
   const digital = editingCollection !== 'cemetery' && !convertingArrivalId && document.getElementById('f-media').value === 'digital';
