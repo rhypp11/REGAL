@@ -1,0 +1,74 @@
+/* Essentiel : un cadre, des sections et des choix visuels réutilisables. */
+.essentiel-collection-form .essentiel-form-section,.essentiel-collection-form .essentiel-identity-section { display:grid; gap:8px; min-width:0; }
+.essentiel-collection-form .essentiel-form-heading { margin:0; font-size:var(--ui-text-section); line-height:1.3; font-weight:650; }
+.essentiel-collection-form .essentiel-form-card { display:grid; gap:10px; min-width:0; padding:12px; border:1px solid var(--ui-border); border-radius:var(--ui-radius-md); background:var(--ui-surface-raised); }
+.essentiel-collection-form .essentiel-form-card.hidden { display:none; }
+.essentiel-collection-form .essentiel-field-label { display:block; font-size:12px; color:var(--ui-text-muted); margin-bottom:8px; }
+.essentiel-collection-form .essentiel-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.essentiel-collection-form #essentiel-type-section .essentiel-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.essentiel-collection-form .essentiel-choice { position:relative; min-width:0; min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:5px; padding:8px 4px; background:var(--ui-surface); border:1px solid var(--ui-border); border-radius:var(--ui-radius-sm); color:var(--ui-text-muted); font:600 12px/1.2 var(--ui-font-sans); cursor:pointer; }
+.essentiel-collection-form .essentiel-choice input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.essentiel-collection-form .essentiel-choice:has(input:checked) { color:var(--ui-text); border-color:var(--ui-text-muted); background:var(--selection-surface); }
+.essentiel-collection-form .essentiel-choice:has(input:checked)::after { content:'✓' / ''; position:absolute; right:6px; top:4px; font-size:12px; color:var(--ui-text); pointer-events:none; }
+.essentiel-collection-form .essentiel-choice:has(input:focus-visible) { outline:2px solid var(--ui-accent); outline-offset:2px; }
+.essentiel-collection-form .essentiel-choice:has(input:disabled) { cursor:default; opacity:.5; }
+.essentiel-collection-form .essentiel-choice:has(input:disabled:checked) { opacity:1; }
+.essentiel-collection-form .essentiel-choice input:disabled { cursor:default; }
+.essentiel-collection-form .essentiel-choice-icon { display:grid; place-items:center; }
+.essentiel-collection-form .essentiel-choice-icon svg { width:20px; height:20px; color:inherit; }
+.essentiel-collection-form #essentiel-type-section [data-value="dlc"] .essentiel-choice-icon { color:var(--semantic-green); }
+.essentiel-collection-form #essentiel-type-section [data-value="upgrade"] .essentiel-choice-icon { color:var(--semantic-blue); }
+.essentiel-collection-form #f-media-field .purchase-format-options,.essentiel-collection-form #f-purchase-mode { display:none; }
+.essentiel-collection-form #f-purchase-mode-field:not(.hidden) { display:grid; gap:8px; }
+.essentiel-collection-form .essentiel-form-card .field { margin:0; min-width:0; }
+.essentiel-collection-form .essentiel-form-card .field :is(input:not([type="checkbox"],[type="radio"]), select,textarea,.icon-select-trigger) { min-width:0; min-height:44px; border-radius:var(--ui-radius-sm); background:var(--ui-surface); font-size:14px; }
+.essentiel-collection-form .collection-identity-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.essentiel-collection-form #f-identity-editor { gap:10px; }
+.essentiel-collection-form #f-identity-editor #f-edit-hero:empty { display:none; }
+.essentiel-collection-form #f-image-options { margin:0; padding:0; border:0; min-width:0; }
+.essentiel-collection-form #f-image-options summary { min-height:44px; align-content:center; }
+.essentiel-collection-form #f-context-editor { gap:12px; min-width:0; }
+.essentiel-collection-form #f-individual-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.essentiel-collection-form #f-individual-fields.hidden { display:none; }
+.essentiel-collection-form #f-collector-field { padding:0; margin:0; }
+.essentiel-collection-form #f-collector-field .edition-options-label { font-size:12px; }
+.essentiel-collection-form #f-collector-field .identity-collector-control { min-height:44px; background:var(--ui-surface); border-radius:var(--ui-radius-sm); }
+.essentiel-collection-form #f-collector-field .identity-collector-control:has(input:checked) { border-color:var(--ui-text-muted); background:var(--selection-surface); }
+.essentiel-collection-form #f-collector-field .identity-collector-control:has(#f-collector:checked) .identity-collector-toggle-icon { color:var(--semantic-gold); }
+.essentiel-collection-form .essentiel-form-close { display:grid; place-items:center; flex:none; width:44px; height:44px; border:0; border-radius:8px; background:transparent; color:var(--ui-text); cursor:pointer; }
+.essentiel-collection-form .essentiel-form-close svg { width:20px; height:20px; }
+.essentiel-collection-form .essentiel-form-close:hover { background:var(--ui-surface-raised); }
+/* Preserve the read view and the scoped editor's domain restrictions. */
+.essentiel-collection-form.game-sheet-viewing :is(.essentiel-form-section,.essentiel-form-heading,.essentiel-form-close),
+.essentiel-collection-form:has(#f-media-field.hidden) #essentiel-type-section,
+.essentiel-collection-form[data-gallery-editor] #essentiel-type-section,
+.essentiel-collection-form #essentiel-associated-section:has(#f-digital-fields.hidden),
+.essentiel-collection-form[data-gallery-editor="identity"] :is(#essentiel-associated-section,#essentiel-edition-section),
+.essentiel-collection-form[data-gallery-editor="purchase"] #essentiel-associated-section,
+.essentiel-collection-form[data-gallery-editor="edition"] #essentiel-pictures-section,
+.essentiel-collection-form[data-gallery-editor="link"] :is(.essentiel-identity-section,#essentiel-edition-section,#essentiel-pictures-section,#f-quick-hide-fields) { display:none; }
+.essentiel-collection-form[data-gallery-editor="addon"] #essentiel-edition-section:has(#f-edition-options.hidden) { display:none; }
+.essentiel-collection-form:not(.game-sheet-viewing) .essentiel-identity-section { padding:0; border:0; }
+.essentiel-collection-form:not(.game-sheet-viewing) #f-quick-hide-fields { padding:0; border:0; }
+.essentiel-collection-form:not(.game-sheet-viewing) #f-media-section { gap:8px; }
+.essentiel-collection-form:not(.game-sheet-viewing) #game-sheet-purchase-title { font-size:var(--ui-text-section); margin:0; }
+.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body { display:flex; flex-direction:column; gap:16px; padding:12px; }
+.essentiel-collection-form:not(.game-sheet-viewing) .gallery-sheet-header { padding:8px 12px; border-bottom:1px solid var(--ui-border); min-height:58px; }
+.essentiel-collection-form:not(.game-sheet-viewing) #modal-title { font-size:18px; }
+.essentiel-collection-form:not(.game-sheet-viewing) .game-sheet-title > svg { display:none; }
+.essentiel-collection-form:not(.game-sheet-viewing) .modal-edit-actions { padding:12px; border-top:1px solid var(--ui-border); margin:0; }
+.essentiel-collection-form:not(.game-sheet-viewing) .modal-primary-actions { width:100%; }
+.essentiel-collection-form:not(.game-sheet-viewing) .modal-primary-actions :is(#save-btn,#cancel-btn) { flex:1; border-radius:8px; min-height:44px; }
+@media(min-width:821px){
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.collection-detail-docked):not(.cemetery-game-editor) > .modal { width:min(590px,calc(100vw - 24px)); max-width:590px; border-radius:16px; }
+}
+@media(max-width:820px){
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) > .modal { border-radius:0; }
+}
+@media(max-width:380px){
+  .essentiel-collection-form #f-individual-fields { grid-template-columns:minmax(0,1fr); }
+}
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-identity-fields { grid-template-columns:minmax(0,1fr); }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body { gap:16px; padding:12px; }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .essentiel-form-card .field :is(input:not([type="checkbox"],[type="radio"]), select,textarea,.icon-select-trigger) { border-radius:8px; }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) #f-image-options .switch-artwork-grid { min-width:0; }
