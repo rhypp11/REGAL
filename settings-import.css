@@ -1,0 +1,53 @@
+/* Essentiel — administration and import review, all existing commands retained. */
+#profile-menu { border-radius:16px; background:var(--ui-surface); border:1px solid var(--ui-border); }
+#profile-menu :is(.profile-group,.profile-maintenance) { border-top:0; border-radius:12px; background:var(--ui-surface-raised); padding:4px; margin:4px 8px; }
+#profile-menu :is(.profile-group,.profile-maintenance) h3 { font-size:12px; color:var(--ui-text-muted); margin:4px 8px; }
+#profile-menu .profile-menu-item { min-height:44px; border-radius:8px; font-size:14px; }
+#profile-menu .profile-menu-item:hover { background:var(--ui-surface-hover,var(--ui-surface)); }
+#profile-menu .profile-menu-sub { font-size:12px; }
+#profile-menu #profile-editor:not(.hidden) { padding:12px; margin:8px; border-radius:12px; border:1px solid var(--ui-border); background:var(--ui-surface-raised); }
+#profile-menu #profile-name-input { min-height:44px; border-radius:8px; background:var(--ui-surface); font-size:14px; }
+#profile-menu .profile-editor-actions .btn { flex:1; min-height:44px; border-radius:8px; }
+#platform-modal-overlay .platform-modal { width:min(590px,calc(100vw - 24px)); max-width:590px; gap:0; padding:0; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+#platform-modal-overlay .platform-modal-heading { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--ui-border); padding:12px; flex-shrink:0; }
+#platform-modal-overlay .platform-modal-heading h2 { font-size:18px; margin:0; }
+#new-platform-toggle { display:flex; align-items:center; gap:6px; justify-content:center; min-height:44px; border-radius:8px; padding:8px 12px; font:inherit; font-size:14px; font-weight:600; background:var(--ui-action-primary-bg,#fff); color:var(--ui-action-primary-text,#101010); border:1px solid transparent; }
+#new-platform-toggle svg { width:20px; height:20px; }
+#platform-modal-overlay .add-platform-row:not(.hidden) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 12px 0; padding:12px; background:var(--ui-surface-raised); border:1px solid var(--ui-border); border-radius:12px; flex-shrink:0; }
+.platform-new-name { display:grid; gap:6px; grid-column:1 / -1; min-width:0; font-size:14px; color:var(--ui-text-muted); }
+#platform-modal-overlay #new-platform-name { width:100%; min-width:0; min-height:44px; padding:8px; border-radius:8px; background:var(--ui-surface); font-size:14px; }
+#platform-modal-overlay .platform-rows { overflow:auto; min-height:0; padding:12px; display:grid; gap:8px; margin:0; align-content:start; }
+#platform-modal-overlay .platform-row { border:1px solid var(--ui-border); background:var(--ui-surface-raised); border-radius:12px; min-width:0; margin:0; }
+#platform-modal-overlay .platform-row-name { font-size:14px; color:var(--ui-text); }
+#platform-modal-overlay .platform-row .swatch-preview { border-radius:8px; }
+#platform-modal-overlay .platform-row .swatch-preview img { border-radius:8px; }
+#platform-modal-overlay .platform-row-editor { background:var(--ui-surface); border-radius:8px; }
+#platform-modal-overlay .platform-row-editor input { background:var(--ui-surface-raised); min-height:44px; border-radius:8px; }
+#platform-modal-overlay :is(.platform-save-btn,.platform-cancel-btn,.platform-delete-btn,#add-platform-btn,#cancel-add-platform-btn) { min-height:44px; border-radius:8px; }
+#platform-modal-overlay :is(.platform-save-btn,#add-platform-btn) { background:#fff; color:#101010; border:1px solid transparent; }
+#platform-modal-overlay .platform-modal-actions { margin:0; padding:12px; border-top:1px solid var(--ui-border); flex-shrink:0; }
+#platform-modal-overlay #close-platform-modal-btn { width:100%; min-height:44px; border-radius:8px; }
+:is(#deku-import-overlay,#cemetery-import-overlay) > .modal { display:flex; flex-direction:column; gap:10px; padding:0; border-radius:16px; overflow:hidden; }
+:is(#deku-import-overlay,#cemetery-import-overlay) > .modal > :is(p,.deku-import-toolbar) { margin:0 12px; font-size:14px; line-height:1.45; }
+:is(#deku-import-overlay,#cemetery-import-overlay) .secondaire-heading { min-height:56px; }
+:is(#deku-import-overlay,#cemetery-import-overlay) :is(#deku-import-rows,#cemetery-import-list) { padding:0 12px 8px; border:0; min-height:0; flex:1 1 auto; overflow:auto; }
+:is(#deku-import-overlay,#cemetery-import-overlay) :is(.deku-import-row,.cemetery-import-row) { border:1px solid var(--ui-border); border-radius:12px; padding:12px; background:var(--ui-surface-raised); margin:0 0 8px; }
+#cemetery-import-overlay .cemetery-import-row.needs-review { border-color:var(--ui-accent); }
+#cemetery-import-overlay .cemetery-import-review h3 { font-size:18px; }
+.deku-import-title strong,#cemetery-import-overlay .cemetery-import-identity strong { font-size:14px; }
+#deku-import-overlay .deku-import-title small,#deku-import-overlay .deku-import-row p { font-size:12px; }
+#deku-import-overlay .deku-import-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:12px; background:var(--ui-surface-raised); border:1px solid var(--ui-border); border-radius:12px; }
+#deku-import-overlay .deku-import-toolbar > label { font-size:14px; }
+#deku-import-overlay .deku-format-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#deku-import-overlay .deku-format-tiles button { min-height:56px; flex-direction:column; white-space:normal; padding:6px; gap:4px; font-size:13px; }
+:is(#deku-import-overlay,#cemetery-import-overlay) :is(select,input:not([type=checkbox])) { min-height:44px; font-size:14px; border-radius:8px; }
+#deku-import-overlay #deku-import-format.essentiel-native-choice { min-height:0!important; }
+:is(#deku-import-overlay,#cemetery-import-overlay) .modal-actions { margin:0; padding:12px; border-top:1px solid var(--ui-border); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:8px; flex-shrink:0; }
+:is(#deku-import-overlay,#cemetery-import-overlay) .modal-actions button { min-height:44px; border-radius:8px; white-space:normal; height:auto; min-width:0; overflow-wrap:anywhere; }
+@media (max-width:640px) {
+ #platform-modal-overlay .platform-modal,:is(#deku-import-overlay,#cemetery-import-overlay) > .modal { width:100%; max-width:none; border-radius:0; max-height:100dvh; }
+ #platform-modal-overlay .platform-modal { min-height:100dvh; }
+ #platform-modal-overlay .platform-rows { flex:1; }
+ #deku-import-overlay .deku-import-fields { margin-left:0; grid-template-columns:minmax(0,1fr); }
+ #deku-import-overlay .deku-format-tiles button { font-size:12px; }
+}

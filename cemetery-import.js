@@ -219,6 +219,7 @@
     }
   });
   $('cemetery-import-cancel').addEventListener('click',close);
+  $('cemetery-import-close').addEventListener('click',close);
   $('cemetery-import-apply').addEventListener('click',() => {
     if(accountGeneration !== (window.JTDAccountGeneration || 0)){ $('cemetery-import-error').textContent='Le compte a changé. Relance l’import depuis le bon compte.'; return; }
     const state = window.JTDGetCemeteryImportState();
