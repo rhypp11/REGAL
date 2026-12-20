@@ -295,6 +295,18 @@ window.updateCemeteryGame = (id, fields) => {
   return true;
 };
 let saleMode = 'pending';
+function saleChannelTiles(){
+  const select=saleEl('sale-channel'),field=select.closest('.field');
+  let group=field.querySelector('.essentiel-board-choices');
+  const sync=()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.value===select.value));};
+  if(!group){
+    const paths={'':'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 3 3v2m0 3h.01"/>',online:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',store:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-6h4v6"/>'};
+    group=document.createElement('div');group.className='essentiel-board-choices sale-channel-tiles';group.setAttribute('role','group');group.setAttribute('aria-label','Canal de vente');
+    for(const option of select.options){const b=document.createElement('button');b.type='button';b.dataset.value=option.value;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[option.value]+'</svg>';b.append(document.createTextNode(option.textContent));b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);}
+    select.classList.add('essentiel-native-choice');select.tabIndex=-1;select.setAttribute('aria-hidden','true');field.append(group);select.addEventListener('change',sync);
+  }
+  sync();return group.querySelector('[aria-pressed=true]');
+}
 
 function openSaleModal(id, mode){
   const item = (mode === 'new' ? GAMES : CEMETERY).find(g => g.id === id);
@@ -305,6 +317,8 @@ function openSaleModal(id, mode){
   saleEl('sale-modal-title').textContent = sold ? (group.length > 1 ? 'Vente en lot' : 'Vente') : saleMode === 'complete' ? 'Marquer vendu' : 'Préparer la vente';
   renderSaleIdentity(group, saleMode === 'pending' || sold);
   saleEl('sale-channel').value = item.saleChannel || '';
+  const channelFocus=saleChannelTiles();
+  saleEl('sale-close').onclick=()=>saleEl('sale-cancel').click();
   saleEl('sale-estimate').value = item.estimatedPrice ?? '';
   saleEl('sale-price').value = item.salePrice ?? '';
   saleEl('sale-error').textContent = '';
@@ -338,7 +352,7 @@ function openSaleModal(id, mode){
   updateSaleLot();
   openBoardEditor('sale-modal-overlay','sale',cancelSaleStep);
   saleEl('sale-modal-overlay').querySelector('.sale-sheet-body').scrollTop = 0;
-  saleEl(saleMode === 'complete' ? 'sale-price' : 'sale-channel').focus();
+  (saleMode === 'complete' ? saleEl('sale-price') : channelFocus)?.focus({preventScroll:true});
 }
 function closeSaleModal(){ window.JTDDialogs.close('sale-modal-overlay'); saleEditingId = null; }
 window.closeSaleModal = closeSaleModal;

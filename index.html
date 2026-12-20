@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_20.12.26-2">
-<meta name="regal-pull-request" content="162">
-<meta name="regal-build" content="46da8f35582827f68c8997cb">
+<meta name="regal-version" content="3_20.12.26-3">
+<meta name="regal-pull-request" content="163">
+<meta name="regal-build" content="141ac9ade75833e7e4aaa459">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="collection-form.css?v=essentiel-3b">
 <link rel="stylesheet" href="journal-form.css?v=essentiel-3c">
 <link rel="stylesheet" href="board-form.css?v=essentiel-3d">
+<link rel="stylesheet" href="secondary-dialogs.css?v=essentiel-4a">
 </head>
 <body>
 
@@ -73,7 +74,6 @@
     <h2 id="confirm-modal-title">Confirmer</h2>
     <p id="confirm-modal-message" class="confirm-modal-message"></p>
     <div class="modal-actions">
-      <div style="flex:1;"></div>
       <button class="btn btn-ghost" id="confirm-modal-cancel-btn">Annuler</button>
       <button class="btn btn-danger" id="confirm-modal-confirm-btn">Supprimer</button>
     </div>
@@ -665,15 +665,16 @@
 
 <div class="modal-overlay sheet-dialog hidden" id="collection-bundle-overlay" role="dialog" aria-modal="true" aria-labelledby="collection-bundle-title">
   <div class="modal collection-bundle-modal">
-    <button type="button" class="btn btn-ghost" id="collection-bundle-back">Retour</button>
-    <h2 id="collection-bundle-title" tabindex="-1"></h2>
+    <header class="sheet-dialog-heading secondaire-heading"><button type="button" class="secondary-close" id="collection-bundle-back" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h2 id="collection-bundle-title" tabindex="-1"></h2></header>
     <div id="collection-bundle-body"></div>
   </div>
 </div>
 
 <div class="modal-overlay sheet-dialog hidden" id="collection-content-overlay" role="dialog" aria-modal="true" aria-labelledby="collection-content-title">
   <div class="modal">
-    <h2 id="collection-content-title"></h2>
+    <header class="sheet-dialog-heading secondaire-heading"><h2 id="collection-content-title"></h2><button type="button" id="collection-content-close" class="secondary-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div class="secondary-dialog-body">
+    <div class="essentiel-board-card secondary-search-card">
     <p id="collection-content-base" class="content-parent-note hidden"></p>
     <label class="field hidden" id="collection-content-edition-field">Exemplaire de base
       <select id="collection-content-edition"></select>
@@ -684,6 +685,8 @@
     </div>
     <div id="collection-content-results" class="parent-search-results"></div>
     <p id="collection-content-empty" class="content-parent-note" role="status"></p>
+    </div>
+    </div>
     <div class="modal-actions">
       <button type="button" class="btn btn-ghost" id="collection-content-cancel">Annuler</button>
       <button type="button" class="btn btn-primary" id="collection-content-create"></button>
@@ -733,18 +736,21 @@
 </div>
 <div class="modal-overlay sheet-dialog hidden" id="sale-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sale-modal-title">
   <div class="modal">
-    <header class="sheet-dialog-heading"><h2 id="sale-modal-title">Mettre en vente</h2><div id="sale-sheet-actions"></div></header>
+    <header class="sheet-dialog-heading secondaire-heading"><h2 id="sale-modal-title">Mettre en vente</h2><div id="sale-sheet-actions"></div><button type="button" class="secondary-close" id="sale-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
     <div class="sale-sheet-body">
     <div id="sale-identity" class="game-sheet-hero"></div>
     <div id="sale-lot-section">
       <label class="sale-lot-switch" for="sale-lot-toggle"><span>Faire un lot</span><input type="checkbox" role="switch" id="sale-lot-toggle" aria-controls="sale-lot-options" aria-expanded="false"><span class="sale-switch-track" aria-hidden="true"></span></label>
       <div id="sale-lot-options" class="hidden"></div>
     </div>
-    <div class="form-section">
+    <div class="form-section secondary-sale-section">
+      <h3 class="essentiel-board-title">Vente</h3>
+      <div class="essentiel-board-card">
       <div class="field"><label for="sale-channel">Canal de vente</label><select id="sale-channel"><option value="">À définir</option><option value="online">En ligne</option><option value="store">En boutique</option></select></div>
       <div class="field-row">
         <div class="field" id="sale-estimate-field"><label for="sale-estimate">Prix estimé (€)</label><input id="sale-estimate" type="text" inputmode="decimal" placeholder="—"></div>
         <div class="field" id="sale-price-field"><label for="sale-price" id="sale-price-label">Prix réel (€)</label><input id="sale-price" type="text" inputmode="decimal" placeholder="—"></div>
+      </div>
       </div>
       <p id="sale-lot-count" class="sale-acquisition hidden" role="status"></p>
       <p id="sale-error" role="alert" class="sale-error"></p>
@@ -926,13 +932,13 @@
 </div>
 <script src="jtd-data.js?v=journal-intentions-2"></script>
 <script src="dialogs.js?v=ux-audit-1"></script>
-<script src="digital.js?v=essentiel-3b"></script>
+<script src="digital.js?v=essentiel-4a"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
 <script src="board-form.js?v=essentiel-3d"></script>
-<script src="app.js?v=essentiel-3d"></script>
+<script src="app.js?v=essentiel-4a"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=1"></script>
-<script src="cemetery.js?v=ux-audit-1"></script>
+<script src="cemetery.js?v=essentiel-4a"></script>
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>

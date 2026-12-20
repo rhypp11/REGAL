@@ -592,6 +592,9 @@ function confirmAction(message, onConfirm, opts){
   document.getElementById('confirm-modal-message').textContent = message;
   const confirmBtn = document.getElementById('confirm-modal-confirm-btn');
   confirmBtn.textContent = (opts && opts.confirmLabel) || 'Supprimer';
+  const destructive = ['Supprimer','Abandonner','Restaurer','Dissocier','Désactiver'].includes(confirmBtn.textContent);
+  confirmBtn.classList.toggle('btn-danger',destructive);
+  confirmBtn.classList.toggle('btn-primary',!destructive);
 
   const cleanup = () => {
     window.JTDDialogs.close('confirm-modal-overlay');

@@ -66,12 +66,16 @@ async function checkTrap(page,id){
    await page.locator('#f-nom').fill('Saisie fictive à conserver');assert.equal(await page.locator('#f-nom-error').isVisible(),false);
    await page.locator('#modal-overlay').click({position:{x:1,y:1}});assert.equal(await page.locator('#f-nom').inputValue(),'Saisie fictive à conserver');await page.keyboard.press('Escape');
    await page.locator('#confirm-modal-confirm-btn').click();
+   await page.evaluate(()=>confirmAction('Confirmation fictive',()=>{}, {title:'Continuer ?',confirmLabel:'Continuer'}));
+   assert.equal(await page.locator('#confirm-modal-confirm-btn').evaluate(b=>b.classList.contains('btn-primary')&&!b.classList.contains('btn-danger')),true);
+   await page.keyboard.press('Escape');
    // Confirmations cancel only themselves, and never execute deletion on Escape.
    const count=await page.evaluate(()=>GAMES.length);
    await page.evaluate(()=>openModal(GAMES[0].id));
    await page.locator('#f-game-actions summary').click();
    await page.locator('#f-game-actions').getByRole('button',{name:'Supprimer',exact:true}).click();
    assert.equal(await page.evaluate(()=>document.activeElement.id),'confirm-modal-cancel-btn','Confirmation starts on the safe action');
+   assert.equal(await page.locator('#confirm-modal-confirm-btn').evaluate(b=>b.classList.contains('btn-danger')&&!b.classList.contains('btn-primary')),true);
    await checkTrap(page,'confirm-modal-overlay');
    assert.equal(await page.evaluate(()=>document.activeElement.id),'confirm-modal-confirm-btn'); // checkTrap finishes at the last action
    await page.keyboard.press('Escape');assert.equal(await page.locator('#modal-overlay').isVisible(),true);assert.equal(await page.evaluate(()=>GAMES.length),count);await page.keyboard.press('Escape');
