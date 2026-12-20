@@ -1,0 +1,39 @@
+/* Essentiel — compact secondary dialogs, shared surfaces and actions. */
+#confirm-modal-overlay > .confirm-modal { width:min(440px,calc(100vw - 24px)); max-width:440px; border-radius:16px; padding:16px; gap:12px; }
+#confirm-modal-overlay #confirm-modal-title { font-size:18px; line-height:1.3; margin:0; }
+#confirm-modal-overlay .confirm-modal-message { font-size:14px; color:var(--ui-text-muted); line-height:1.5; }
+#confirm-modal-overlay .modal-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding-top:12px; border-top:1px solid var(--ui-border); }
+#confirm-modal-overlay .modal-actions button { min-width:0; min-height:44px; height:auto; border-radius:8px; white-space:normal; overflow-wrap:anywhere; }
+.secondary-close { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; color:var(--ui-text); border:0; border-radius:8px; background:transparent; cursor:pointer; }
+.secondary-close svg { width:20px; height:20px; }
+.secondary-close:hover { background:var(--ui-surface-raised); }
+.secondaire-heading { display:flex; align-items:center; gap:8px; margin:0; padding:8px 12px; border-bottom:1px solid var(--ui-border); flex-shrink:0; }
+.secondaire-heading h2 { flex:1; min-width:0; overflow-wrap:anywhere; font-size:18px; margin:0; line-height:1.3; }
+#collection-bundle-overlay > .modal,#collection-content-overlay > .modal,#sale-modal-overlay > .modal { gap:0; padding:0; border-radius:16px; }
+#collection-bundle-overlay > .modal,#collection-content-overlay > .modal { display:flex; flex-direction:column; width:min(590px,calc(100vw - 24px)); overflow:hidden; }
+#collection-bundle-body,.secondary-dialog-body { padding:12px; overflow:auto; overscroll-behavior:contain; min-height:0; }
+#collection-bundle-body { display:grid; gap:12px; }
+#collection-bundle-body > p { font-size:14px; margin:0; color:var(--ui-text-muted); }
+#collection-bundle-body > p:empty { display:none; }
+#collection-bundle-body h3 { font-size:18px; line-height:1.3; margin:0; }
+#collection-bundle-body .detail-panel { display:grid; gap:8px; padding:0; border:0; background:transparent; }
+#collection-bundle-body .detail-related-game { border:1px solid var(--ui-border); background:var(--ui-surface-raised); border-radius:12px; min-height:56px; padding:8px; }
+#collection-bundle-body .detail-summary-total { margin:0; padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-raised); }
+#collection-content-overlay .secondary-search-card { gap:8px; }
+#collection-content-overlay .content-parent-note { margin:0; }
+#collection-content-overlay .content-parent-note:empty { display:none; }
+#collection-content-overlay .parent-search-results:empty { display:none; }
+#collection-content-overlay .modal-actions,#sale-modal-overlay .modal-actions { flex-shrink:0; margin:0; padding:12px; border-top:1px solid var(--ui-border); }
+#collection-content-overlay .modal-actions .btn,#sale-modal-overlay .modal-primary-actions .btn { flex:1; min-width:0; min-height:44px; border-radius:8px; white-space:normal; }
+#sale-modal-overlay .sale-sheet-body { padding:12px; gap:12px; }
+#sale-modal-overlay .secondary-sale-section { display:grid; gap:8px; margin:0; padding:0; }
+#sale-modal-overlay .sale-channel-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#sale-modal-overlay .sale-channel-tiles button { min-height:56px; flex-direction:column; gap:4px; padding:6px; white-space:normal; }
+#sale-modal-overlay .modal-primary-actions { width:100%; }
+#sale-modal-overlay #sale-lot-section:not(.hidden) { padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-raised); }
+@media (max-width:560px) {
+  #collection-bundle-overlay > .modal,#collection-content-overlay > .modal,#sale-modal-overlay > .modal { width:100%; max-width:none; border-radius:0; }
+  #collection-content-overlay > .modal,#sale-modal-overlay > .modal { min-height:100dvh; max-height:100dvh; }
+  #collection-content-overlay .secondary-dialog-body { flex:1; }
+  #sale-modal-overlay .sale-channel-tiles button { font-size:12px; }
+}

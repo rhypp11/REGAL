@@ -410,3 +410,5 @@ Lot 3B : formulaires Collection Essentiel (type de contenu / support distincts, 
 Lot 3C : formulaires Journal — identité plateforme puis nom, choix visuels Jeu/DLC, support et statut, pictogrammes de complétion, sections d’évaluation et commentaire, fermeture et pied harmonisés ; règles de liaison et de dates préservées.
 
 - Lot 3D : formulaires Sorties, Arrivages et Pokédex harmonisés (cartes de champs, ordre identité, intentions et catalogue), sans modifier les données ni les transitions métier.
+
+Lot 4A : dialogues secondaires — confirmation neutre ou destructive selon l’action, vente (canal visuel, prix), rattachement de contenu et consultation du bundle harmonisés, sans changer les transitions ou les données.

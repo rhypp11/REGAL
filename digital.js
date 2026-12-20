@@ -606,6 +606,7 @@ function openCollectionContent(game, kind){
   add.textContent = kind === 'dlc' ? 'Créer un DLC' : 'Créer une mise à niveau';
   add.onclick = create;
   document.getElementById('collection-content-cancel').onclick = close;
+    document.getElementById('collection-content-close').onclick = close;
   search.parentElement.classList.toggle('hidden',!parent);
   base.classList.remove('hidden');
   document.getElementById('collection-content-edition-field').classList.toggle('hidden',eligible.length<2);
