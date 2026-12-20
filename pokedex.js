@@ -143,6 +143,7 @@
   $('dex-choices').innerHTML=list.map(t=>'<button type="button" class="dex-choice" data-dex-choice="'+t.id+'" aria-pressed="'+String(t.id===selectedChoice)+'">'+iconHtml(t.catalogId,t.id)+'<span>'+esc(t.name)+'</span></button>').join('')||'<p>Aucun Pokédex trouvé.</p>';
  }
  function openEditor(tracker=null){
+  if(redesign) EssentielBoards.dex();
   editorGeneration=window.JTDAccountGeneration;editorRevision=revision;
   editingId=tracker?.id||null;selectedChoice=tracker?.choice||tracker?.catalogId||'home';
   $('dex-create').reset();$('dex-picker').classList.toggle('hidden',!!tracker);

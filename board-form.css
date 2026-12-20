@@ -1,0 +1,32 @@
+/* Essentiel - secondary form sections, keeping read-only sheets intact. */
+.essentiel-board-title { font-size:18px; line-height:1.3; font-weight:650; margin:4px 0 0; }
+.essentiel-board-card { display:grid; gap:10px; min-width:0; padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-raised); }
+.essentiel-board-card .field { margin:0; min-width:0; }
+.essentiel-board-card :is(input:not([type=checkbox],[type=radio]),select,textarea,.icon-select-trigger) { min-width:0; min-height:44px; border-radius:8px; background:var(--ui-surface); font-size:14px; }
+.essentiel-board-form :is(.game-identity-editor,.context-editor):not(.hidden),.essentiel-board-release,.essentiel-dex-form #dex-create,.essentiel-dex-form #dex-picker:not(.hidden) { display:grid; gap:8px; min-width:0; }
+.essentiel-board-form .form-section:has(.context-editor:not(.hidden)) > .essentiel-context-title { display:none; }
+.essentiel-board-form .edition-options { padding:0; margin:0; }
+.essentiel-board-form .identity-collector-control { min-height:44px; background:var(--ui-surface); border-radius:8px; }
+.essentiel-board-form .identity-collector-control:has(input:checked) { border-color:var(--ui-text-muted); background:var(--selection-surface); }
+.essentiel-board-form .identity-collector-control:has(input[id$="collector"]:checked) .identity-collector-toggle-icon { color:var(--semantic-gold); }
+.essentiel-board-close { display:none; flex:none; width:44px; height:44px; place-items:center; border:0; border-radius:8px; color:var(--ui-text); background:transparent; cursor:pointer; }
+.essentiel-board-close svg,.essentiel-board-choices svg,.essentiel-board-release .wishlist-tag-fields svg { width:20px; height:20px; }
+.essentiel-board-close:hover { background:var(--ui-surface-raised); }
+.essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden)) .essentiel-board-close,.essentiel-dex-form .essentiel-board-close { display:grid; }
+.essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden)) .modal-primary-actions { width:100%; }
+.essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden)) .modal-primary-actions > button,.essentiel-board-release footer > button,.essentiel-dex-form .modal-actions > button { flex:1; min-height:44px; border-radius:8px; }
+.essentiel-board-release > .journal-sheet-panel { display:grid; gap:8px; padding:0; background:transparent; }
+.essentiel-board-release > .journal-sheet-panel > .essentiel-board-title { margin:4px 0 0; font-size:18px; }
+.essentiel-board-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.essentiel-board-choices button,.essentiel-board-release .wishlist-tag-fields label { display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--ui-border); background:var(--ui-surface); color:var(--ui-text); border-radius:8px; min-width:0; min-height:44px; padding:8px; font:inherit; font-size:14px; cursor:pointer; }
+.essentiel-board-choices button[aria-pressed=true],.essentiel-board-release .wishlist-tag-fields label:has(input:checked) { background:var(--selection-surface); border-color:var(--ui-text-muted); }
+.essentiel-board-choices button[aria-pressed=true] svg,.essentiel-board-release .wishlist-tag-fields label:has(input:checked) svg { color:var(--ui-accent); }
+.essentiel-native-choice { position:absolute!important; width:1px!important; height:1px!important; min-height:0!important; opacity:0!important; pointer-events:none; }
+.essentiel-board-release .wishlist-tag-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; border:0; }
+.essentiel-board-release .wishlist-tag-fields legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.essentiel-board-release footer { display:flex; gap:8px; padding-top:12px; border-top:1px solid var(--ui-border); }
+.essentiel-dex-form .modal-actions { border-top:1px solid var(--ui-border); padding-top:12px; }
+.essentiel-dex-form #dex-choices { margin:0; }
+.essentiel-dex-form .dex-choice { border-radius:8px; font-size:14px; }
+.essentiel-dex-form .dex-choice[aria-pressed=true] { border-color:var(--ui-text-muted); box-shadow:inset 0 0 0 1px var(--ui-accent); }
+@media (max-width:400px) { .essentiel-board-release .wishlist-tag-fields label { gap:4px; padding:6px; font-size:13px; } .essentiel-board-release .wishlist-tag-fields svg { width:16px; height:16px; } }

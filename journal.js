@@ -991,6 +991,7 @@
       iconSelectify('release-platform',getPlatformOptionIconHtml,releaseEvents.signal);
       fields.kind.value=item.wishlistDlc?'dlc':'game';
       bindReleaseDate('shared-release',item.date||'TBD');
+      if(redesign) EssentielBoards.release(form);
       const signature=()=>JSON.stringify([...new FormData(form),getFlexibleDate('shared-release')]);
       const initial=signature();
       dirty=()=>signature()!==initial;

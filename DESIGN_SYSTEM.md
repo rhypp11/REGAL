@@ -408,3 +408,5 @@ Lot 3A : menu Ajouter conforme à la maquette (liste ancrée, pictogrammes, libe
 Lot 3B : formulaires Collection Essentiel (type de contenu / support distincts, identité plateforme puis nom, cartes de champs, Édition, Illustrations, Achat, choix individuel/bundle, fermeture et pied fixe). Les actions et rattachements réels sont réutilisés ; le cas japonais numérique existant reste compatible avec les données et le métier actuel.
 
 Lot 3C : formulaires Journal — identité plateforme puis nom, choix visuels Jeu/DLC, support et statut, pictogrammes de complétion, sections d’évaluation et commentaire, fermeture et pied harmonisés ; règles de liaison et de dates préservées.
+
+- Lot 3D : formulaires Sorties, Arrivages et Pokédex harmonisés (cartes de champs, ordre identité, intentions et catalogue), sans modifier les données ni les transitions métier.

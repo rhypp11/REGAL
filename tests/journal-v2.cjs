@@ -195,6 +195,11 @@ const server=createSandboxServer({journal:true,gallery:true});
       const releaseSheet=page.locator('#journal-release-overlay');
       await releaseSheet.locator('.journal-release-menu-toggle').click();
       await releaseSheet.getByRole('button',{name:'Modifier',exact:true}).click();
+      assert.equal(await releaseSheet.locator('.essentiel-board-release').count(),1);
+      assert.deepEqual(await releaseSheet.locator('.essentiel-board-release .essentiel-board-title').allTextContents(),['Type de contenu','Identité','Illustrations','Sortie','Intentions']);
+      await releaseSheet.locator('.essentiel-board-choices [data-value=dlc]').click();
+      assert.equal(await releaseSheet.locator('#release-kind').inputValue(),'dlc');
+      await releaseSheet.locator('.essentiel-board-choices [data-value=game]').click();
       const square=releaseSheet.locator('[name=square]');
       await square.fill('https://example.test/manuel.png');
       for(const [name,platform,provider] of [['Introuvable','PC',''],['Muramasa','PC','Steam'],['Astro Bot','PlayStation 5','PlayStation Store'],['Atelier fictif','Switch 2','Nintendo']]){
