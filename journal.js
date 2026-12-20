@@ -117,7 +117,7 @@
   window.getJournalReleases=()=>records().filter(entry=>entry?.group==='release').map(entry=>({id:entry.id,nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit,date:entry.date}));
   const searchLocations={completed:'Terminé',playing:'En cours',backlog:'À faire',release:'Sorties'};
   window.getJournalSearchEntries=()=>records().filter(entry=>entry && (!redesign || entry.group!=='release') && Object.hasOwn(searchLocations,entry.group)).map(withPurchaseIdentity).map(entry=>({
-    id:entry.id,nom:entry.name,plateforme:entry.platform,searchSupport:formats[entry.format]||'',location:searchLocations[entry.group]
+    id:entry.id,nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,searchSupport:formats[entry.format]||'',location:searchLocations[entry.group]
   }));
   window.openJournalEntry=id=>{
     const entry=records().find(item=>item?.id===id && Object.hasOwn(searchLocations,item.group));

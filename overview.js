@@ -11,12 +11,13 @@
   function search(){
     const query = searchKey(searchInput.value.trim());
     results.replaceChildren();
+    searchStatus.classList.remove('essentiel-empty-state');
     if(!query){ searchStatus.textContent = ''; return; }
     const releases=wishlistForHome();
     const sources = [
       [GAMES, () => 'Collection', openModal],
       [ARRIVALS, () => 'Arrivages', openArrivalModal],
-      [releases, () => 'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
+      [releases, () => window.RGL_GALLERY_ENABLED?'Catalogue des sorties':'Wishlist', id=>window.openJournalRelease?.(id)||openWishlistModal(id)],
       [CEMETERY, item => item.saleStatus === 'sold' ? 'Ventes · Vendu' : 'Ventes · À vendre', openSaleModal]
     ];
     if(JOURNAL_ENABLED) sources.push([window.getJournalSearchEntries(), item => 'Journal · '+item.location, window.openJournalEntry]);
@@ -33,6 +34,7 @@
     searchStatus.textContent = matches.length === 0 ? 'Aucun jeu trouvé.'
       : matches.length > limit ? `${limit} résultats affichés sur ${matches.length}`
       : `${matches.length} résultat${matches.length > 1 ? 's' : ''}`;
+    searchStatus.classList.toggle('essentiel-empty-state',matches.length===0);
     for(const {item, location, open, release} of matches.slice(0,limit)){
       const row = document.createElement('li');
       const button = document.createElement('button');
@@ -40,7 +42,9 @@
       button.className = 'overview-search-result';
       const support = item.searchSupport ?? (release ? (item.wishlistDlc?'DLC':'') : JTDData.isDigital(item) ? 'Numérique' : 'Physique');
       const type = JTDData.isAddon(item) ? ' · '+contentKind(item) : '';
-      button.innerHTML = `<strong>${escapeHTML(item.nom)}</strong><small>${[item.plateforme,support+type,location(item)].filter(Boolean).map(escapeHTML).join(' · ')}</small>`;
+      const art=purchaseArtwork(item,true);
+      const image=art.image?`<span class="overview-search-art${gameImageClass(art)}">${gameImageHtml(art,'',false,'lazy')}</span>`:`<span class="overview-search-art overview-search-placeholder">${MEDIA_ICONS.game}</span>`;
+      button.innerHTML = `${image}<span class="overview-search-copy"><small class="overview-search-platform">${escapeHTML(item.plateforme||'')}</small><strong>${escapeHTML(item.nom)}</strong><small class="overview-search-location">${[support+type,location(item)].filter(Boolean).map(escapeHTML).join(' · ')}</small></span><span class="overview-search-chevron" aria-hidden="true"></span>`;
       button.addEventListener('click',()=>open(item.id));
       row.append(button);
       results.append(row);
@@ -53,6 +57,7 @@
     JTDDialogs.open(searchDialog,{onDismiss:closeSearch,initialFocus:'#global-search-input'});
   });
   byId('global-search-close').addEventListener('click',closeSearch);
+  byId('global-search-header-close').addEventListener('click',closeSearch);
   searchInput.addEventListener('input',search);
   searchInput.addEventListener('keydown',event=>{
     if(event.key !== 'Enter' || event.isComposing) return;
@@ -78,7 +83,7 @@
     const undated = all.filter(item=>!purchaseYear(item)).length;
     const excluded = undated ? '<p class="overview-note">'+quantity(undated)+' sans date, hors bilan annuel.</p>' : '';
     const items = all.filter(item => purchaseYear(item) === year.value);
-    if(!items.length){ report.innerHTML = '<p class="overview-note">Aucun achat daté pour cette année.</p>'+excluded; return; }
+    if(!items.length){ report.innerHTML = '<p class="overview-note essentiel-empty-state">Aucun achat daté pour cette année.</p>'+excluded; return; }
     const platforms = new Map();
     for(const item of items){
       const platform = [...item.platforms].sort((a,b)=>a.localeCompare(b,'fr')).join(' · ');
@@ -86,7 +91,7 @@
       platforms.get(platform).push(item);
     }
     const missing = items.filter(item=>item.prix == null).length;
-    report.innerHTML = `<div class="purchase-report-total"><span>${quantity(items.length)}</span><strong>${totals(items)}</strong></div>
+    report.innerHTML = `<div class="purchase-report-total"><span><small>Total des achats</small><span>${quantity(items.length)}</span></span><strong>${totals(items)}</strong></div><h3 class="essentiel-board-title">Par plateforme</h3>
       <ul class="overview-list">${[...platforms].sort(([a],[b])=>a.localeCompare(b,'fr')).map(([platform,games])=>
         `<li class="purchase-report-platform"><span><strong>${escapeHTML(platform)}</strong><small>${quantity(games.length)}</small></span><span>${totals(games)}</span></li>`
       ).join('')}</ul>${missing ? `<p class="overview-note">${quantity(missing)} sans prix renseigné.</p>` : ''}${excluded}`;
@@ -102,4 +107,5 @@
   });
   year.addEventListener('change',renderReport);
   byId('purchase-report-close').addEventListener('click',closeReport);
+  byId('purchase-report-header-close').addEventListener('click',closeReport);
 })();

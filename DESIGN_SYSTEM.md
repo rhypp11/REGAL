@@ -414,3 +414,5 @@ Lot 3C : formulaires Journal — identité plateforme puis nom, choix visuels Je
 Lot 4A : dialogues secondaires — confirmation neutre ou destructive selon l’action, vente (canal visuel, prix), rattachement de contenu et consultation du bundle harmonisés, sans changer les transitions ou les données.
 
 Lot 4B : paramètres du profil, gestion des plateformes et écrans de vérification des imports Deku Deals et ventes alignés sur les composants Essentiel ; aucune modification des règles de sauvegarde, restauration, filtrage ou dédoublonnage.
+
+Lot 4C : recherche transversale (jaquettes existantes, plateforme avant titre, provenance et support), bilan des achats et états vides harmonisés. Les sources de recherche, l’ordre des résultats et les calculs des achats restent inchangés.

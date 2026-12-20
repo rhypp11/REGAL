@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_20.12.26-4">
-<meta name="regal-pull-request" content="164">
-<meta name="regal-build" content="ae17483b081d07a13086a1ff">
+<meta name="regal-version" content="3_20.12.26-5">
+<meta name="regal-pull-request" content="165">
+<meta name="regal-build" content="90ebdc6d40f1af5874055648">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="board-form.css?v=essentiel-3d">
 <link rel="stylesheet" href="secondary-dialogs.css?v=essentiel-4a">
 <link rel="stylesheet" href="settings-import.css?v=essentiel-4b">
+<link rel="stylesheet" href="overview-essentiel.css?v=essentiel-4c">
 </head>
 <body>
 
@@ -911,22 +912,30 @@
 </div>
 <div class="modal-overlay sheet-dialog hidden" id="global-search-overlay" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
   <div class="modal overview-modal">
-    <h2 id="global-search-title">Rechercher dans les listes</h2>
+    <header class="sheet-dialog-heading secondaire-heading"><h2 id="global-search-title">Rechercher dans les listes</h2><button type="button" class="secondary-close" id="global-search-header-close" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div class="essentiel-overview-body">
+    <div class="essentiel-board-card">
     <div class="field">
       <label for="global-search-input">Titre du jeu</label>
       <input type="search" id="global-search-input" placeholder="Chercher un jeu…" autocomplete="off">
     </div>
+    </div>
     <p class="overview-note" id="global-search-status" role="status"></p>
     <ul id="global-search-results" class="overview-list"></ul>
+    </div>
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="global-search-close">Fermer</button></div>
   </div>
 </div>
 <div class="modal-overlay sheet-dialog hidden" id="purchase-report-overlay" role="dialog" aria-modal="true" aria-labelledby="purchase-report-title">
   <div class="modal overview-modal">
-    <h2 id="purchase-report-title">Bilan des achats</h2>
+    <header class="sheet-dialog-heading secondaire-heading"><h2 id="purchase-report-title">Bilan des achats</h2><button type="button" class="secondary-close" id="purchase-report-header-close" aria-label="Fermer le bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div class="essentiel-overview-body">
+    <div class="essentiel-board-card">
     <div class="field"><label for="purchase-report-year">Année</label><select id="purchase-report-year"></select></div>
-    <p class="overview-note">Achats de la Collection et du Cimetière.</p>
+    <p class="overview-note">Achats de la Collection et des Ventes.</p>
+    </div>
     <div id="purchase-report-results"></div>
+    </div>
     <div class="modal-actions"><button type="button" class="btn btn-ghost" id="purchase-report-close">Fermer</button></div>
   </div>
 </div>
@@ -935,22 +944,22 @@
 <script src="digital.js?v=essentiel-4a"></script>
 <script src="switch-artwork.js?v=artwork-ux-1"></script>
 <script src="board-form.js?v=essentiel-3d"></script>
-<script src="app.js?v=essentiel-4a"></script>
+<script src="app.js?v=essentiel-4c"></script>
 <script src="deku-data.js?v=1"></script>
 <script src="deku-import.js?v=essentiel-4b"></script>
 <script src="cemetery.js?v=essentiel-4a"></script>
 <script src="cemetery-import.js?v=essentiel-4b"></script>
-<script src="overview.js?v=journal-archive-1"></script>
+<script src="overview.js?v=essentiel-4c"></script>
 <script src="journal-import.js?v=1"></script>
 <script src="journal-form.js?v=essentiel-3c"></script>
-<script src="journal.js?v=essentiel-3d"></script>
+<script src="journal.js?v=essentiel-4c"></script>
 <script src="store-catalogue.js?v=release-artwork-1"></script>
 <script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
 <script src="pokedex.js?v=essentiel-3d"></script>
 <script src="collection-gallery.js?v=collection-panel-1"></script>
 <script src="collection-form.js?v=essentiel-3b"></script>
-<script src="rgl-home.js?v=essentiel-2d"></script>
+<script src="rgl-home.js?v=essentiel-4c"></script>
 <script src="lifecycle.js?v=json-exports-1"></script>
 <script>
   if(!window.JTD_PREVIEW_MODE){
