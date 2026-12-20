@@ -85,7 +85,7 @@ const server = createSandboxServer();
     assert.match(await page.locator('#cemetery-import-summary').textContent(),/0 ajout\(s\) direct\(s\).*2 correspondance/);
     for(const action of await page.locator('.cemetery-import-row[data-kind="match"] .cemetery-import-action select:not(.cemetery-import-source)').all()) await action.selectOption('skip');
     assert.equal(await page.locator('#cemetery-import-apply').isDisabled(),true,'a repeated import cannot add duplicate rows');
-    await page.locator('#cemetery-import-cancel').click();
+    await page.locator('#cemetery-import-close').click();
     const lotBackup={app:'Jeux Tout Doux',version:4,data:{cemetery:[
       {id:'import-lot-1',nom:'Lot importé A',plateforme:'PS4',saleStatus:'sold',saleId:'sheet-lot-1',saleOrder:1,salePrice:42.5},
       {id:'import-lot-2',nom:'Lot importé B',plateforme:'PS4',saleStatus:'sold',saleId:'sheet-lot-1',saleOrder:1,salePrice:42.5}

@@ -33,8 +33,9 @@
       rows=parsed.rows.map(row=>({...row,id:crypto.randomUUID(),plateforme:GAMES.find(g=>JTDData.importPlatform(g.plateforme)===row.plateforme)?.plateforme || allPlatformNames().find(p=>JTDData.importPlatform(p)===row.plateforme) || (row.plateforme==='Nintendo Switch 2'?'Switch 2':row.plateforme),selected:true,parentId:null}));
       ignored=parsed.ignored;generation=accountGeneration;snapshot=fingerprint();
       $('deku-import-format').value='digital';
+      syncFormatTiles();
       $('deku-import-error').textContent='';document.getElementById('profile-menu').classList.add('hidden');closeMobileDrawers();render();
-      window.JTDDialogs.open('deku-import-overlay',{onDismiss:close,initialFocus:'#deku-import-format'});
+      window.JTDDialogs.open('deku-import-overlay',{onDismiss:close,initialFocus:'.deku-format-tiles [aria-pressed="true"]'});
     }catch(error){showToast(error.message || 'Import Deku Deals impossible.');}
   });
   $('deku-import-rows').addEventListener('change',event=>{
@@ -44,8 +45,14 @@
     if(field==='parentId' && row.parentId){const parent=[...GAMES,...rows].find(g=>g.id===row.parentId);if(parent && JTDData.importPlatform(parent.plateforme)===JTDData.importPlatform(row.plateforme))row.plateforme=parent.plateforme;}
     render();
   });
-  $('deku-import-format').onchange=render;
+  const format=$('deku-import-format');
+  const tiles=document.createElement('div');tiles.className='essentiel-board-choices deku-format-tiles';tiles.setAttribute('role','group');tiles.setAttribute('aria-label','Achats à importer');
+  for(const option of format.options){const b=document.createElement('button');b.type='button';b.dataset.value=option.value;b.innerHTML=MEDIA_ICONS[option.value==='all'?'all':option.value];b.append(document.createTextNode(option.textContent));b.onclick=()=>{format.value=option.value;format.dispatchEvent(new Event('change',{bubbles:true}));};tiles.append(b);}
+  format.classList.add('essentiel-native-choice');format.tabIndex=-1;format.setAttribute('aria-hidden','true');format.after(tiles);
+  function syncFormatTiles(){for(const b of tiles.children)b.setAttribute('aria-pressed',String(b.dataset.value===format.value));}
+  syncFormatTiles();format.onchange=()=>{syncFormatTiles();render();};
   $('deku-import-cancel').onclick=close;
+  $('deku-import-close').onclick=close;
   $('deku-import-apply').onclick=()=>{
     const error=$('deku-import-error');
     if(generation!==(window.JTDAccountGeneration || 0) || fingerprint()!==snapshot){error.textContent='Les données ou la session ont changé. Relance l’import pour actualiser l’aperçu.';return;}

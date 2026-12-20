@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_20.12.26-3">
-<meta name="regal-pull-request" content="163">
-<meta name="regal-build" content="141ac9ade75833e7e4aaa459">
+<meta name="regal-version" content="3_20.12.26-4">
+<meta name="regal-pull-request" content="164">
+<meta name="regal-build" content="ae17483b081d07a13086a1ff">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="journal-form.css?v=essentiel-3c">
 <link rel="stylesheet" href="board-form.css?v=essentiel-3d">
 <link rel="stylesheet" href="secondary-dialogs.css?v=essentiel-4a">
+<link rel="stylesheet" href="settings-import.css?v=essentiel-4b">
 </head>
 <body>
 
@@ -774,10 +775,10 @@
       <div>
         <h2 id="platform-modal-title">Plateformes</h2>
       </div>
-      <button type="button" class="platform-new-btn" id="new-platform-toggle">+ Ajouter</button>
+      <button type="button" class="platform-new-btn btn btn-primary" id="new-platform-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter</span></button>
     </div>
     <div class="add-platform-row hidden" id="add-platform-row">
-      <input type="text" id="new-platform-name" aria-label="Nom de la nouvelle plateforme" placeholder="Nom de la nouvelle plateforme...">
+      <label class="platform-new-name" for="new-platform-name"><span>Nom de la plateforme</span><input type="text" id="new-platform-name" placeholder="Nom de la nouvelle plateforme..."></label>
       <button type="button" class="add-platform-cancel" id="cancel-add-platform-btn">Annuler</button>
       <button type="button" id="add-platform-btn">Ajouter</button>
     </div>
@@ -791,13 +792,12 @@
 
 <div class="modal-overlay hidden" id="cemetery-import-overlay" role="dialog" aria-modal="true" aria-labelledby="cemetery-import-title">
   <div class="modal cemetery-import-modal">
-    <h2 id="cemetery-import-title">Importer au cimetière</h2>
+    <header class="sheet-dialog-heading secondaire-heading"><h2 id="cemetery-import-title">Importer au cimetière</h2><button type="button" class="secondary-close" id="cemetery-import-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
     <p class="cemetery-import-help">Vérifie les exemplaires avant l’ajout. « Gain » est le prix encaissé ; « Valeur » reste une estimation. Les autres listes ne sont pas remplacées.</p>
     <div id="cemetery-import-list" class="cemetery-import-list"></div>
     <p id="cemetery-import-summary" class="cemetery-note" role="status"></p>
     <p id="cemetery-import-error" class="cemetery-import-error" role="alert"></p>
     <div class="modal-actions">
-      <div style="flex:1;"></div>
       <button type="button" class="btn btn-ghost" id="cemetery-import-cancel">Annuler</button>
       <button type="button" class="btn btn-primary" id="cemetery-import-apply">Ajouter au cimetière</button>
     </div>
@@ -879,9 +879,9 @@
     (location.hostname.includes('--') && location.hostname.endsWith('.web.app'));
 </script>
 <div class="modal-overlay sheet-dialog hidden" id="deku-import-overlay" role="dialog" aria-modal="true" aria-labelledby="deku-import-title"><div class="modal deku-import-modal">
-<h2 id="deku-import-title">Importer Deku Deals</h2>
+<header class="sheet-dialog-heading secondaire-heading"><h2 id="deku-import-title">Importer Deku Deals</h2><button type="button" class="secondary-close" id="deku-import-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
 <p class="deku-import-intro">Ajout uniquement. Les achats déjà présents ne seront pas modifiés. Vérifie les types proposés ; les DLC pourront être rattachés plus tard.</p>
-<div class="deku-import-toolbar"><label>Achats à importer<select id="deku-import-format"><option value="digital">Numérique</option><option value="physical">Physique</option><option value="all">Physique et numérique</option></select></label></div>
+<div class="deku-import-toolbar"><label for="deku-import-format">Achats à importer</label><select id="deku-import-format"><option value="digital">Numérique</option><option value="physical">Physique</option><option value="all">Physique et numérique</option></select></div>
 <p id="deku-import-ignored"></p>
 <div id="deku-import-rows"></div><p id="deku-import-error" role="alert"></p>
 <p id="deku-import-summary" role="status"></p>
@@ -937,9 +937,9 @@
 <script src="board-form.js?v=essentiel-3d"></script>
 <script src="app.js?v=essentiel-4a"></script>
 <script src="deku-data.js?v=1"></script>
-<script src="deku-import.js?v=1"></script>
+<script src="deku-import.js?v=essentiel-4b"></script>
 <script src="cemetery.js?v=essentiel-4a"></script>
-<script src="cemetery-import.js?v=account-pokedex-1"></script>
+<script src="cemetery-import.js?v=essentiel-4b"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
 <script src="journal-form.js?v=essentiel-3c"></script>
