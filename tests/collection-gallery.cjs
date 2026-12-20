@@ -78,6 +78,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       await form.locator('#f-nom').fill('Brouillon de test');
       const geometry=await form.locator('.modal').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
       assert.ok(geometry.scroll<=geometry.width+1);
+      const alignment=await form.locator('.gallery-sheet-header').evaluate(el=>{const title=el.querySelector('#modal-title').getBoundingClientRect(),close=el.querySelector('#essentiel-form-close').getBoundingClientRect();return {sameRow: Math.abs((title.top+title.height/2)-(close.top+close.height/2))<8, right:close.left>=title.right-1};});
+      assert.ok(alignment.sameRow&&alignment.right,'Essentiel header title and close share one row');
       await page.screenshot({path:path.join(os.tmpdir(),"jtd-essentiel-collection-form-"+width+".png")});
       await form.locator('#essentiel-form-close').click();
       await page.locator('#confirm-modal-confirm-btn').click();

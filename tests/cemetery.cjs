@@ -30,6 +30,7 @@ const server = createSandboxServer();
       await page.locator('.card').filter({hasText:'Fire Emblem'}).click();
       await page.locator('#f-game-actions summary').click();await page.locator('#f-sell-btn').click();
       await page.locator('#sale-modal-overlay').waitFor({state:'visible'});
+      if(width<=560){const gap=await page.locator('#sale-modal-overlay > .modal').evaluate(el=>el.getBoundingClientRect().bottom-el.querySelector('.modal-actions').getBoundingClientRect().bottom);assert.ok(gap>=-1&&gap<24,'Sale actions remain at the bottom of the mobile dialog');}
       assert.equal(await page.evaluate(()=>GAMES.some(g=>g.id==='test-fe')),true,'Opening preparation keeps the game in Collection');
       assert.equal(await page.locator('#sale-price').isVisible(),false);
       await page.locator('#sale-estimate').fill('25');
