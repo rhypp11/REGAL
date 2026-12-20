@@ -176,7 +176,7 @@
     if(!sorted.length){
       const empty=document.createElement('p');
       empty.className='rgl-preview-empty';
-      empty.textContent=key==='arrivals' ? 'Aucun arrivage prévu' : 'La wishlist est vide';
+      empty.textContent=key==='arrivals' ? 'Aucun arrivage prévu' : 'Aucune sortie dans le catalogue';
       section.append(empty);
     }
     return section;

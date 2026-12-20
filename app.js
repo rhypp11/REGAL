@@ -1489,7 +1489,7 @@ function render(){
     empty.className = 'empty-state';
     empty.style.gridColumn = '1 / -1';
     empty.innerHTML = GAMES.length === 0
-      ? '<div class="big">Ta collection est vide</div>Ajoute ton premier jeu avec « Ajouter un jeu ».'
+      ? '<div class="big">Ta collection est vide</div>Ajoute ton premier jeu avec « Ajouter ».'
       : `<div class="big">Aucun jeu ne correspond</div>Essaie d'élargir tes filtres ou ta recherche.`;
     grid.appendChild(empty);
     return;
