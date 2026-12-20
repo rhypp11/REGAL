@@ -2011,6 +2011,7 @@ function openCollectionCard(id){
   }else open();
 }
 function openBoardEditor(id, prefix, close){
+  if(window.RGL_GALLERY_ENABLED && (prefix==='a'||prefix==='w')) EssentielBoards.board(id,prefix);
   boardEditorSnapshots.set(id, boardEditorSnapshot(id, prefix));
   if(id==='modal-overlay' && document.getElementById(id).classList.contains('collection-detail-docked')){
     const overlay=document.getElementById(id);

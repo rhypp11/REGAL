@@ -47,6 +47,8 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await arrivalSheet.locator('.board-sheet-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
         await arrivalSheet.locator('#a-sheet-actions summary').click();
         await arrivalSheet.locator('#a-edit-sheet').click();
+        assert.deepEqual(await arrivalSheet.locator('.essentiel-board-title').allTextContents(),['Identité','Édition','Achat','Livraison','Illustrations']);
+        assert.equal(await arrivalSheet.locator('#a-identity-editor .essentiel-board-card').first().locator('#a-plateforme').count(),1);
         await arrivalSheet.locator('#a-prix').fill('12,34');
         await arrivalSheet.locator('#a-cancel-btn').click();
         await page.getByRole('button',{name:'Abandonner',exact:true}).click();
@@ -119,6 +121,16 @@ const server=createSandboxServer({journal:true,gallery:true});
         }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow');
         if(process.env.HOME_V2_CAPTURES) await page.screenshot({path:path.join(process.env.HOME_V2_CAPTURES,'accueil-v2-'+width+'.png'),fullPage:true});
+        await page.evaluate(()=>goToPage('pokedex'));
+        await page.waitForFunction(()=>!document.getElementById('add-pokedex-btn').disabled);
+        await page.evaluate(()=>document.getElementById('add-pokedex-btn').click());
+        const dex=page.locator('#dex-editor-overlay');
+        await dex.waitFor({state:'visible'});
+        assert.deepEqual(await dex.locator('.essentiel-board-title').allTextContents(),['Nom du suivi','Catalogue']);
+        await dex.locator('[data-dex-choice="home-shiny"]').click();
+        assert.equal(await dex.locator('[data-dex-choice="home-shiny"]').getAttribute('aria-pressed'),'true');
+        await dex.getByRole('button',{name:'Fermer',exact:true}).click();
+        assert.equal(await dex.isVisible(),false);
         assert.deepEqual(errors,[]);
         console.log('PASS Accueil V2 sandbox',width,'dark');
       }finally{await context.close();}
