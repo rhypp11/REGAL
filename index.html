@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_19.12.26-1">
-<meta name="regal-pull-request" content="160">
-<meta name="regal-build" content="b5d71746283dc74453ceffdc">
+<meta name="regal-version" content="3_20.12.26-1">
+<meta name="regal-pull-request" content="161">
+<meta name="regal-build" content="691a56ecdfb89b83d02398a3">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="journal.css?v=essentiel-2a">
 <link rel="stylesheet" href="add-catalogue.css?v=artwork-ux-1">
 <link rel="stylesheet" href="collection-form.css?v=essentiel-3b">
+<link rel="stylesheet" href="journal-form.css?v=essentiel-3c">
 </head>
 <body>
 
@@ -886,6 +887,7 @@
       <button type="button" class="board-sheet-back hidden" id="journal-back" aria-label="Retour">←</button>
       <div class="game-sheet-title" data-sheet-icon=".topnav-nav [data-page=journal] .nav-tab-icon"><h2 id="journal-dialog-title" tabindex="-1">Journal</h2></div>
       <div class="board-sheet-menu" id="journal-dialog-actions"></div>
+      <button type="button" id="essentiel-journal-close" aria-label="Fermer" onclick="document.getElementById('journal-close').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <div class="board-sheet-body" id="journal-dialog-body"></div>
     <div class="modal-actions modal-edit-actions" id="journal-actions">
@@ -932,7 +934,8 @@
 <script src="cemetery-import.js?v=account-pokedex-1"></script>
 <script src="overview.js?v=journal-archive-1"></script>
 <script src="journal-import.js?v=1"></script>
-<script src="journal.js?v=essentiel-2a"></script>
+<script src="journal-form.js?v=essentiel-3c"></script>
+<script src="journal.js?v=essentiel-3c"></script>
 <script src="store-catalogue.js?v=release-artwork-1"></script>
 <script src="add-catalogue.js?v=release-artwork-1"></script>
 <script src="pokedex-data.js?v=account-pokedex-1"></script>
