@@ -640,7 +640,7 @@
         updateKind();
       }
     }
-    if(redesign) applyEssentielJournalForm(form,{...MEDIA_ICONS,backlog:statIcon('<path d="M5 21V4m0 1h14l-3 5 3 5H5"/>'),playing:statIcon('<path d="m8 5 12 7-12 7Z"/>'),...Object.fromEntries(Object.entries(completionIcons).map(([key,path])=>[key,statIcon(path)]))});
+    if(redesign) applyEssentielJournalForm(form,{...MEDIA_ICONS,backlog:statIcon('<path d="M5 21V4m0 1h14l-3 5 3 5H5"/>'),playing:statIcon('<path d="m8 5 12 7-12 7Z"/>'),...Object.fromEntries(Object.entries(completionIcons).map(([key,path])=>[key,statIcon(path)]))},{commentOnly});
     fillArtworkFields('j',entry);
     const platformValue=()=>elements.platform.value===customPlatform?elements.platformCustom.value.trim():elements.platform.value;
     const updatePlatform=()=> $('journal-custom-platform').classList.toggle('hidden',elements.platform.value!==customPlatform);

@@ -418,3 +418,9 @@ Lot 4B : paramètres du profil, gestion des plateformes et écrans de vérificat
 Lot 4C : recherche transversale (jaquettes existantes, plateforme avant titre, provenance et support), bilan des achats et états vides harmonisés. Les sources de recherche, l’ordre des résultats et les calculs des achats restent inchangés.
 
 Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’alignement de la fermeture des formulaires Collection, du pied de vente sur mobile et des noms longs de plateformes. Aucun changement métier.
+
+
+### Essentiel V2.1 — saisies progressives
+
+- Collection : achat individuel par défaut ; le contrôle « Achat en bundle » remplace les deux tuiles, uniquement lorsque ce mode est disponible. Les champs usuels précèdent le contrôle ; le choix et la création du bundle restent inchangés. Les illustrations se replient après Achat, avec un résumé.
+- Journal : la complétion privilégie résultat, date et ressenti. Les évaluations détaillées, les informations complémentaires et le commentaire se déplient sur demande, avec indication des valeurs renseignées ; l’édition dédiée du commentaire reste ouverte. Les champs ne sont ni supprimés ni désactivés lorsqu’une rubrique est repliée.

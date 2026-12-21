@@ -1,5 +1,5 @@
 /* Essentiel Journal: layout adapters around the existing editor fields. */
-function applyEssentielJournalForm(form, glyphs){
+function applyEssentielJournalForm(form, glyphs,{commentOnly=false}={}){
   const editor=form.querySelector('#journal-game-editor');
   const manual=form.querySelector('#journal-manual-fields');
   if(!editor||!manual)return;
@@ -7,6 +7,20 @@ function applyEssentielJournalForm(form, glyphs){
   const heading=(label)=>{const h=document.createElement('h3');h.className='essentiel-journal-heading';h.textContent=label;return h;};
   const card=(className,...nodes)=>{const el=document.createElement('div');el.className='essentiel-journal-card '+className;el.append(...nodes.filter(Boolean));return el;};
   const field=name=>form.elements[name]?.closest('.field');
+  // Native disclosures leave the original controls in FormData and keep drafts intact.
+  function disclosure(type,label,nodes,status,open=false){
+    const details=document.createElement('details');details.className='essentiel-journal-disclosure';details.dataset.disclosure=type;details.open=open;
+    const summary=document.createElement('summary'),title=document.createElement('span'),hint=document.createElement('span');
+    title.textContent=label;hint.className='essentiel-journal-disclosure-status';summary.append(title,hint);details.append(summary,card('essentiel-disclosure-body',...nodes));
+    const sync=()=>{hint.textContent=status();};
+    form.addEventListener('input',sync,true);form.addEventListener('change',sync,true);details.addEventListener('toggle',sync);queueMicrotask(sync);
+    return details;
+  }
+  const value=name=>form.elements[name]?.value||'';
+  const ratingCount=()=>[...form.querySelectorAll('input[name^="note"]:checked')].filter(input=>input.value).length;
+  const infoStatus=()=>['precision','recommendedBy','service'].some(name=>value(name).trim())||['multiplayer','replayed'].some(name=>form.elements[name]?.checked)||['subscription','family','loan','emulation'].includes(value('access'))?'Renseignées':'Facultatif';
+  form.addEventListener('invalid',event=>{const details=event.target.closest('.essentiel-journal-disclosure');if(details)details.open=true;},true);
+
   const type=manual.querySelector('fieldset:has([name="kind"])');
   const platform=field('platform'),name=field('name'),custom=form.querySelector('#journal-custom-platform'),support=field('format');
   const art=manual.querySelector('.journal-artwork-panel');
@@ -26,7 +40,7 @@ function applyEssentielJournalForm(form, glyphs){
     if(support){const supportCard=card('',support);identity.after(heading('Support'),supportCard);supportCard.classList.add('essentiel-support-card');}
     if(oldRow&&!oldRow.children.length)oldRow.remove();
   }
-  if(art){const h=art.querySelector('h3');if(h)h.textContent='Illustrations';const contents=[...art.children].filter(el=>el!==h);art.append(card('',...contents));}
+  if(art){const h=art.querySelector('h3');const contents=[...art.children].filter(el=>el!==h);h?.remove();art.append(disclosure('artwork','Illustrations',contents,()=>value('image').trim()||form.querySelector('#j-square-image')?.value.trim()?'Renseignées':'Facultatif'));}
   const source=form.querySelector('.journal-origin-tiles');if(source)source.classList.add('essentiel-journal-origin');
   function visualSelect(select,icons){
     if(!select||select.tagName!=='SELECT')return;
@@ -58,12 +72,33 @@ function applyEssentielJournalForm(form, glyphs){
       icon.innerHTML=glyphs[label.querySelector('input').value]||'';
       label.insertBefore(icon,label.querySelector('span'));
     }
-    const parent=dates.parentElement;const block=card('essentiel-journal-progress',result,dates);parent.prepend(block);
+    const parent=dates.parentElement,feeling=form.querySelector('fieldset:has([name=feeling])');
+    const block=card('essentiel-journal-progress',result,dates,feeling);parent.prepend(block);
     const title=parent.querySelector('.form-section-title');if(title)block.before(title);
   }
   const play=form.querySelector('.journal-play-options');
-  if(play){const title=play.querySelector('h3');if(title)title.textContent='Informations complémentaires';play.querySelector('.journal-optional-fields')?.classList.add('essentiel-journal-card');}
   const ratings=form.querySelector('.journal-direct-ratings');
-  if(ratings){const children=[...ratings.children];ratings.append(heading('Évaluation'),card('',...children));if(play)play.before(ratings);}
-  const comment=field('comment');if(comment){const section=comment.parentElement;section.prepend(heading('Commentaire'));comment.classList.add('essentiel-journal-card');}
+  if(ratings&&ratings.children.length){
+    const children=[...ratings.children];
+    ratings.replaceWith(disclosure('ratings','Évaluation détaillée',children,()=>{
+      const count=ratingCount();return count?count+' / 5 critères renseignés':'Non renseignée';
+    }));
+  }
+  if(play){
+    const fields=play.querySelector('.journal-optional-fields');
+    if(fields){
+      const details=disclosure('information','Informations complémentaires',[fields],infoStatus);
+      play.replaceWith(details);
+      // Ratings are consulted before the optional metadata.
+      const evaluation=form.querySelector('[data-disclosure="ratings"]');if(evaluation)evaluation.after(details);
+    }
+  }
+  const comment=field('comment');
+  if(comment){const section=comment.parentElement;section.append(disclosure('comment','Commentaire',[comment],()=>value('comment').trim()?'Renseigné':'Facultatif',commentOnly));}
+  // The status stays directly visible when creating a backlog entry; its optional metadata is collapsed.
+  if(context&&!result&&form.elements.group){
+    const optional=[field('precision'),field('recommendedBy'),field('access'),form.querySelector('#journal-service')].filter(Boolean);
+    if(optional.length)context.after(disclosure('information','Informations complémentaires',optional,infoStatus));
+  }
+
 }
