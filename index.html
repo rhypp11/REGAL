@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="3_21.12.26-1">
+<meta name="regal-version" content="3_21.12.26-2">
 <meta name="regal-pull-request" content="167">
-<meta name="regal-build" content="d1ddc76fc3929901cb20c8ce">
+<meta name="regal-build" content="19a577cd745f98be6d2d5c93">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -112,13 +112,6 @@
           <button type="button" id="add-wishlist-btn" data-icon="#home-boards .wishlist .board-head-icon">Wishlist</button>
           <button type="button" id="add-arrival-btn" data-icon="#home-boards .arrivals .board-head-icon">Arrivages</button>
           <button type="button" id="add-pokedex-btn" data-icon="#pokedex-nav svg" hidden>Pokédex</button>
-          <div id="add-context-title" hidden></div>
-          <button type="button" id="add-context" hidden>Ajouter à ce jeu</button>
-        </div>
-        <div id="add-context-options" hidden>
-          <button type="button" id="add-context-edition">Édition</button>
-          <button type="button" id="add-context-dlc">DLC</button>
-          <button type="button" id="add-context-upgrade">Mise à niveau</button>
         </div>
         <div id="add-journal-options" hidden>
           <button type="button" data-journal-add="completed">Complétion</button>
@@ -523,11 +516,9 @@
     </div>
     <div class="grid" id="grid"></div>
   </main>
-  <aside id="collection-detail-pane" aria-label="Fiche Collection" hidden></aside>
 </div>
 </div>
 
-<div id="collection-detail-home" hidden></div>
 <div class="modal-overlay sheet-dialog hidden" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <header class="gallery-sheet-header">

@@ -138,11 +138,11 @@ Traduire ces noms dans les conventions du dépôt. **Une seule définition effec
 
 ### 3.2 Panneaux PC
 
-Les panneaux gauches pour filtres/statistiques ont **la même largeur** d'un onglet à l'autre. Variable commune : `clamp(252px, 19.5vw, 300px)` (252 px à 1024, ~281 à 1440, 300 à 1920).
+Les panneaux gauches pour filtres/statistiques ont **la même largeur** d'un onglet à l'autre. Jusqu’à 1439 px : `clamp(252px, 19.5vw, 300px)`. À partir de 1440 px : `clamp(320px, 20vw, 420px)`. Les corps et métadonnées gagnent un pixel sur ces grands écrans.
 
 Les panneaux droits Accueil/Journal partagent `clamp(315px, 31vw, 560px)`. Les panneaux adhèrent aux bords et défilent indépendamment de la zone centrale. Chaque zone autorise le contenu à se réorganiser (`min-width:0`, `min-height:0`).
 
-Fiche Collection à droite sur grand PC (~420 px, 450 px sur très grand écran). Sur écran intermédiaire, superposition/plein écran si nécessaire pour ne pas écraser la galerie.
+Fiche Collection centrée en superposition sur PC (760 px, 840 px à partir de 1440 px), comme les autres fiches : la galerie et sa position ne changent pas. Éditeurs Collection et Journal de 720 à 800 px sur PC. Sur mobile, les fiches restent plein écran.
 
 ### 3.3 Mobile
 
@@ -424,3 +424,5 @@ Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’
 
 - Collection : achat individuel par défaut ; le contrôle « Achat en bundle » remplace les deux tuiles, uniquement lorsque ce mode est disponible. Les champs usuels précèdent le contrôle ; le choix et la création du bundle restent inchangés. Les illustrations se replient après Achat, avec un résumé.
 - Journal : la complétion privilégie résultat, date et ressenti. Les évaluations détaillées, les informations complémentaires et le commentaire se déplient sur demande, avec indication des valeurs renseignées ; l’édition dédiée du commentaire reste ouverte. Les champs ne sont ni supprimés ni désactivés lorsqu’une rubrique est repliée.
+
+- Confort grand écran : jaquettes Collection d’au moins 200 px à partir de 1280 px, avec une largeur cible croissante jusqu’à 260 px. Dans le résumé Journal mobile, une carte En cours par ligne, titre limité à deux lignes.

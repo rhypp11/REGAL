@@ -442,3 +442,13 @@
   .rgl-redesign #page-home.rgl-home-list #home-boards > .board.wishlist { background:var(--canvas); border:0; padding:0; }
   .rgl-redesign #journal-catalogue .board.wishlist { background:var(--canvas); }
 }
+
+@media(min-width:1440px){
+  .rgl-redesign #page-home #rgl-home-overview { padding:18px; }
+  .rgl-redesign #page-home .rgl-stat-card { padding:18px 0; }
+  .rgl-redesign #page-home .rgl-stat-card h2 { font-size:var(--ui-text-section); }
+  .rgl-redesign #page-home .rgl-stat-card h3,.rgl-redesign #page-home .rgl-stat-legend,.rgl-redesign #page-home .rgl-stat-legend dt { font-size:var(--ui-text-md); }
+  .rgl-redesign #page-home .rgl-stat-legend { gap:8px; }
+  .rgl-redesign #page-home .rgl-stat-total { font-size:30px; }
+  .rgl-redesign #page-home .rgl-stat-bar { height:8px; margin-block:12px; }
+}

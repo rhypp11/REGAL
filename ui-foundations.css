@@ -28,6 +28,8 @@
   --ui-radius-xl:20px;
   --ui-radius-pill:999px;
   --ui-sidebar-width:clamp(252px,19.5vw,300px);
+  --ui-editor-width:720px;
+  --ui-detail-width:760px;
   --ui-page-gutter:12px;
   --ui-page-gutter-mobile:12px;
   --ui-section-gap:24px;
@@ -326,3 +328,13 @@ html.dialog-scroll-lock body {
   overscroll-behavior:none;
 }
 html.dialog-scroll-lock :is(.modal-overlay,.modal,.collection-sheet-body) { overscroll-behavior:contain; }
+
+/* Large desktop scale, independent of browser zoom. Smaller viewports retain Essentiel V2. */
+@media(min-width:1440px){
+  :root { --ui-sidebar-width:clamp(320px,20vw,420px); }
+  html.rgl-redesign {
+    --ui-editor-width:800px; --ui-detail-width:840px;
+    --ui-text-xs:13px; --ui-text-sm:13px; --ui-text-md:15px; --ui-text-lg:17px;
+    --ui-text-section:19px; --ui-text-title:28px;
+  }
+}

@@ -39,7 +39,7 @@
 .essentiel-journal-form :is(.journal-artwork-panel,.journal-play-options,.journal-direct-ratings) { margin-top:12px; min-width:0; }
 .essentiel-journal-form .journal-direct-ratings { gap:0; }
 .essentiel-journal-form textarea { width:100%; resize:vertical; }
-@media(min-width:821px){#journal-overlay:has(.essentiel-journal-form) > .modal { width:min(590px,calc(100vw - 24px)); max-width:590px; }}
+@media(min-width:821px){#journal-overlay:has(.essentiel-journal-form) > .modal { width:min(var(--ui-editor-width),calc(100vw - 24px)); max-width:var(--ui-editor-width); }}
 @media(max-width:820px){#journal-overlay:has(.essentiel-journal-form) > .modal { border-radius:0; }}
 .essentiel-journal-form .journal-context-fields { grid-template-columns:minmax(0,1fr); margin:0; }
 .essentiel-journal-form [data-visual="kind"] { padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-raised); }
@@ -57,3 +57,8 @@
 .essentiel-journal-form .journal-artwork-panel { margin-top:4px; }
 .essentiel-journal-form .journal-rating-options { min-width:0; }
 @media(max-width:390px){.essentiel-journal-form [data-disclosure="ratings"] .journal-rating-buttons { grid-template-columns:repeat(4,minmax(0,1fr)); }}
+
+@media(min-width:1440px){
+  .essentiel-journal-form .essentiel-journal-card .field :is(input:not([type="checkbox"],[type="radio"]), select,textarea,.icon-select-trigger) { font-size:var(--ui-text-md); }
+  .essentiel-journal-form .essentiel-journal-visual .journal-rating-buttons label,.essentiel-journal-form .essentiel-journal-option { font-size:var(--ui-text-sm); }
+}

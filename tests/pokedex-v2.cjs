@@ -47,7 +47,7 @@ async function check(browser,url,width){
  assert.ok(metrics.squares && metrics.grids);
  assert.equal(metrics.double,width>1100);
  assert.equal(metrics.split,width>820);
- if(width>820)assert.ok(Math.abs(metrics.sidebar-Math.min(300,Math.max(252,width*.195)))<1);
+ if(width>820)assert.ok(Math.abs(metrics.sidebar-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1);
  assert.equal(metrics.actions,44);
  assert.equal(await page.locator('.dex-state-mark,.dex-content #dex-edit-current').count(),0);
  assert.equal(await page.locator('.dex-summary #dex-edit-current').count(),1);

@@ -9,7 +9,7 @@ const server=createSandboxServer({journal:true,gallery:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.JTD_CHROME,headless:true,args:['--no-sandbox']});
   try{
-    for(const [width,height] of [[1920,1080],[1440,810],[1024,768],[390,844],[320,760]]){
+    for(const [width,height] of [[2560,1440],[1920,1080],[1440,810],[1024,768],[390,844],[320,760]]){
       const context=await sandboxContext(browser,{viewport:{width,height},colorScheme:'dark'});
       const page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
@@ -63,7 +63,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(Math.abs(positions[0].width-Math.min(300,Math.max(252,width*.195)))<1,'Statistics use the shared desktop panel width');
+            assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
             assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);

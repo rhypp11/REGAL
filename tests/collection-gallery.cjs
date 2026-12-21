@@ -41,14 +41,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await addMenu.isVisible(),false);
       assert.equal(await add.evaluate(el=>document.activeElement===el),true);
       const contextAdd=async(kind,label)=>{
-        if(await page.locator('#modal-overlay').evaluate(el=>el.classList.contains('collection-detail-docked'))){
-          await add.click();
-          await page.locator('#add-context').click();
-          await page.locator('#add-context-'+kind).click();
-        }else{
-          await page.locator('#gallery-sheet-actions summary').click();
-          await page.locator('#gallery-sheet-actions').getByRole('button',{name:label,exact:true}).click();
-        }
+        await page.locator('#gallery-sheet-actions summary').click();
+        await page.locator('#gallery-sheet-actions').getByRole('button',{name:label,exact:true}).click();
       };
       // Essentiel form: order, independent kind/support, draft and bundle behavior.
       await add.click();await page.locator('#add-btn').click();
@@ -140,7 +134,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await filters.isVisible(),false);
         assert.ok(overview.width > 1300,'Collection makes use of a wide desktop viewport');
         const filterWidth=(await sidebar.boundingBox()).width;
-        assert.ok(Math.abs(filterWidth-Math.min(300,Math.max(252,width*.195)))<1,'Desktop filter pane uses the shared width');
+        assert.ok(Math.abs(filterWidth-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Desktop filter pane uses the shared width');
         const platformRow=sidebar.getByRole('button',{name:/PlayStation 4/});
         assert.equal(await platformRow.locator('.mini-logo').count(),1);
         await platformRow.click();
@@ -262,16 +256,29 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('#test-scroll-space').evaluate(el=>el.remove());
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Collection'}).click();
       }
+      const gridBefore=await page.locator('.gallery-grid').first().boundingBox();
       await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
       if(width===1440){
-        const pane=page.locator('#collection-detail-pane');
-        assert.equal(await pane.isVisible(),true);
-        assert.equal(await pane.locator('#modal-overlay').getAttribute('role'),'region');
-        assert.equal(await sidebar.evaluate(el=>el.inert),false);
-        assert.equal(await page.locator('#page-collection .main').evaluate(el=>el.inert),false);
-        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),false);
+        const overlay=page.locator('#modal-overlay'),box=await overlay.locator('> .modal').boundingBox();
+        assert.equal(await overlay.getAttribute('role'),'dialog');
+        assert.equal(await overlay.getAttribute('aria-modal'),'true');
+        assert.ok(Math.abs((box.x+box.width/2)-width/2)<20,'The sheet is centered');
+        assert.equal(await sidebar.evaluate(el=>!!el.closest('[inert]')),true);
+        assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dialog-scroll-lock')),true);
+        assert.equal((await page.locator('.gallery-grid').first().boundingBox()).width,gridBefore.width,'Opening a sheet does not reflow the gallery');
+        await page.locator('#gallery-sheet-back').click();
+        assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').evaluate(el=>document.activeElement===el),true);
+        // QHD check: more usable width without resetting collection filtering.
+        await page.setViewportSize({width:2560,height:1440});
+        assert.ok((await sidebar.boundingBox()).width>=419);
+        assert.ok((await page.locator('.gallery-grid .card-banner').first().boundingBox()).width>=259);
+        await add.click();await page.locator('#add-btn').click();
+        assert.ok((await form.locator('> .modal').boundingBox()).width>=790);
+        await form.locator('#essentiel-form-close').click();
+        await page.setViewportSize({width:1440,height:900});
         await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').click();
         assert.equal(await page.evaluate(()=>editingId),'ps4');
+        await page.locator('#gallery-sheet-back').click();
         await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
         assert.equal(await page.evaluate(()=>editingId),'switch');
       }
@@ -454,8 +461,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       if(width===1440){
         const icon=await iconField.boundingBox();
         const banner=await bannerField.boundingBox();
-        const pane=await page.locator('#collection-detail-pane').boundingBox();
-        for(const field of [icon,banner]) assert.ok(field.x>=pane.x && field.x+field.width<=pane.x+pane.width, 'Artwork inputs fit in the detail pane');
+        const pane=await page.locator('#modal-overlay > .modal').boundingBox();
+        for(const field of [icon,banner]) assert.ok(field.x>=pane.x && field.x+field.width<=pane.x+pane.width, 'Artwork inputs fit in the centered dialog');
         assert.ok(icon.x>=banner.x+banner.width-1 || banner.x>=icon.x+icon.width-1 || icon.y>=banner.y+banner.height-1 || banner.y>=icon.y+icon.height-1, 'Artwork inputs do not overlap');
       }
       const artwork=await page.evaluate(()=>[new URL('preview-assets/garden.svg',location.href).href,new URL('preview-assets/lighthouse.svg',location.href).href]);

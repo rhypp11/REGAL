@@ -40,7 +40,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
           {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true,completion:'achievements',feeling:'neutral'},
           {...base,id:'d',name:'Les Jardins du Nord',date:(Number(year)-1)+'-03-19'},
-          {...base,id:'queue',group:'playing',name:'La Tour de cristal'},
+          {...base,id:'queue',group:'playing',name:'La Tour de cristal – une très longue édition Nintendo Switch 2 avec un titre particulièrement long'},
           {...base,id:'backlog',group:'backlog',name:'Les Montagnes d’Ambre',precision:'Proposé par Camille'}
           ,{...base,id:'archive-only',group:'release',name:'Muramasa : édition archive',platform:'PC',date:'TBD'}
         ]}]}));
@@ -62,14 +62,16 @@ const server=createSandboxServer({journal:true,gallery:true});
         const summaryBounds=await sidebar.boundingBox();
         assert.ok(summaryBounds.x>=0 && summaryBounds.x+summaryBounds.width<=width);
         const tile=await sidebar.locator('.journal-summary-playing').boundingBox();
-        assert.ok(tile.width<=114);
+        const grid=await sidebar.locator('.journal-summary-playing-grid').boundingBox();
+        assert.ok(Math.abs(tile.width-grid.width)<1,'A playing card fills the mobile summary');
+        assert.equal(await sidebar.locator('.journal-summary-playing strong').evaluate(el=>getComputedStyle(el).webkitLineClamp),'2');
         await shot('journal-resume');
         await tabs.getByRole('button',{name:'À jouer'}).click();
         assert.equal(await page.locator('#journal-playing').isVisible(),true);
         await shot('journal-a-jouer');
         await tabs.getByRole('button',{name:'Historique'}).click();
       }else{
-        assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),Math.round(Math.min(300,Math.max(252,width*.195))));
+        assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),Math.round((width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195)))));
         for(const pane of [sidebar,page.locator('[data-journal-panel=completed]'),page.locator('#journal-side')]){
           assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'auto');
         }
