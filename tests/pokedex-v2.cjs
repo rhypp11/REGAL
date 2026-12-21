@@ -20,6 +20,7 @@ async function check(browser,url,width){
  const open=async id=>page.locator('[data-tracker="'+id+'"]').click();
  const back=()=>page.locator('#dex-back').click();
  assert.equal(await page.locator('#dex-new').isVisible(),false);
+ assert.ok((await page.locator('#dex-library > .dex-heading').boundingBox()).height<=1,'No redundant library title row');
  assert.equal(await page.locator('[data-edit-tracker]').count(),0);
  await page.locator('#global-add-toggle').click();
  await page.locator('#add-pokedex-btn').click();
@@ -47,7 +48,7 @@ async function check(browser,url,width){
  assert.ok(metrics.squares && metrics.grids);
  assert.equal(metrics.double,width>1100);
  assert.equal(metrics.split,width>820);
- if(width>820)assert.ok(Math.abs(metrics.sidebar-Math.min(300,Math.max(252,width*.195)))<1);
+ if(width>820)assert.ok(Math.abs(metrics.sidebar-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1);
  assert.equal(metrics.actions,44);
  assert.equal(await page.locator('.dex-state-mark,.dex-content #dex-edit-current').count(),0);
  assert.equal(await page.locator('.dex-summary #dex-edit-current').count(),1);

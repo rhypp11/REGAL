@@ -8,7 +8,7 @@
     const root=document.documentElement;
     if(locked && !scrollLock){
       scrollLock={x:window.scrollX,y:window.scrollY};
-      root.style.setProperty('--dialog-page-width',root.clientWidth+'px');
+      root.style.setProperty('--dialog-page-width',document.body.getBoundingClientRect().width+'px');
       root.style.setProperty('--dialog-page-top',-scrollLock.y+'px');
       root.style.setProperty('--dialog-page-left',-scrollLock.x+'px');
       root.classList.add('dialog-scroll-lock');

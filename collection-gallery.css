@@ -422,7 +422,7 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   top:auto; bottom:12px !important;
 }
 @media(min-width:821px){
-  #modal-overlay.gallery-sheet.game-sheet-viewing > .modal { width:min(760px,calc(100vw - 48px)); max-width:760px; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing > .modal { width:min(var(--ui-detail-width),calc(100vw - 48px)); max-width:var(--ui-detail-width); }
 }
 #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary .identity-copy strong {
   font-size:clamp(22px,3vw,28px); font-weight:700;
@@ -557,7 +557,6 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 
 .rgl-redesign #collection-sidebar :is(.plat-item,.toggle-chip)[aria-pressed="true"] { background:var(--selection-surface); }
 #collection-overview-toggle,.collection-overview-actions .btn-ghost { background:var(--secondary-control); }
-#collection-detail-pane[hidden] { display:none; }
 @media(min-width:1280px){
   .rgl-redesign #page-collection .app {
     height:calc(100dvh - var(--topnav-h,64px)); min-height:0;
@@ -565,10 +564,7 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
     grid-template-rows:auto minmax(0,1fr);
     gap:12px; padding:14px 16px;
   }
-  .rgl-redesign #page-collection .app:has(#collection-detail-pane:not([hidden])) {
-    grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr) clamp(380px,25vw,440px);
-  }
-  .rgl-redesign #page-collection .app > :is(#collection-sidebar,.main,#collection-detail-pane) {
+  .rgl-redesign #page-collection .app > :is(#collection-sidebar,.main) {
     min-height:0; height:100%; min-width:0; overscroll-behavior:contain;
   }
   .rgl-redesign #page-collection .app > :is(#collection-sidebar,.main) {
@@ -579,43 +575,8 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
   }
   .rgl-redesign #page-collection .app > .main { padding:0 6px 12px 0; }
   .rgl-redesign #page-collection .app > .main > * { flex-shrink:0; }
-  .rgl-redesign #page-collection .gallery-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr)); gap:16px; }
-  .rgl-redesign #page-collection .app > #collection-detail-pane { grid-column:3; overflow:hidden; }
-  #modal-overlay.collection-detail-docked {
-    position:static; inset:auto; display:flex; align-items:stretch; justify-content:stretch;
-    width:100%; height:100%; padding:0; background:none; backdrop-filter:none; overflow:hidden;
-  }
-  #modal-overlay.collection-detail-docked > .modal,
-  #modal-overlay.collection-detail-docked.gallery-sheet.game-sheet-viewing > .modal {
-    display:flex; flex-direction:column; width:100%; height:100%; max-width:none; max-height:none;
-    min-width:0; min-height:0; margin:0; padding:12px; border:0; border-radius:12px;
-    background:var(--detail-surface); box-shadow:none; overflow:hidden;
-  }
-  #modal-overlay.collection-detail-docked .gallery-sheet-header {
-    position:static; flex:none; margin:0; padding:0 0 6px; background:var(--detail-surface);
-  }
-  #modal-overlay.collection-detail-docked .collection-sheet-body {
-    flex:1; min-height:0; overflow:auto; overscroll-behavior:contain;
-    margin:0; padding:8px 4px; gap:14px; scrollbar-gutter:stable;
-  }
-  #modal-overlay.collection-detail-docked #f-identity-summary .identity-copy strong { font-size:22px; }
-  #modal-overlay.collection-detail-docked .detail-panel { padding-inline:8px; }
-  #modal-overlay.collection-detail-docked .gallery-purchase-row {
-    grid-template-columns:32px minmax(0,1fr) auto 44px; gap:5px;
-  }
-  #modal-overlay.collection-detail-docked .detail-panel .gallery-purchase-row:not(:has(.gallery-purchase-menu,.detail-chevron-button)) {
-    grid-template-columns:32px minmax(0,1fr) auto;
-  }
-  #modal-overlay.collection-detail-docked .detail-content-block .gallery-purchase-row {
-    grid-template-columns:44px minmax(0,1fr) auto 44px;
-  }
-  #modal-overlay.collection-detail-docked .detail-amount { font-size:12px; }
-  #modal-overlay.collection-detail-docked .detail-support-icon svg { width:24px; height:24px; }
-  #modal-overlay.collection-detail-docked :is(.collection-identity-fields,.purchase-format-options) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #modal-overlay.collection-detail-docked .switch-artwork-grid { grid-template-columns:minmax(0,1fr); }
-  #modal-overlay.collection-detail-docked .switch-artwork-grid .switch-square-field { box-shadow:inset 0 1px var(--ui-border); }
-  #modal-overlay.collection-detail-docked .switch-artwork-grid input { min-width:0; max-width:100%; }
-  #modal-overlay.collection-detail-docked .modal-actions { flex:none; }
+  .rgl-redesign #page-collection .gallery-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(200px,10.5vw,260px)),1fr)); gap:18px; }
+
 }
 
 /* Essentiel : une surface par achat, titres hors des cartes. */
@@ -643,4 +604,30 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 @media(max-width:390px){
   #modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row { grid-template-columns:48px minmax(0,1fr) 44px; gap:8px; }
   #modal-overlay.gallery-sheet .detail-panel .gallery-purchase-row:not(:has(.gallery-purchase-menu,.detail-chevron-button)) { grid-template-columns:48px minmax(0,1fr); }
+}
+
+@media(min-width:1440px){
+  #grid[data-view="rgl"] .card-open-control { font-size:var(--ui-text-lg); }
+  .gallery-platform-label { font-size:var(--ui-text-sm); }
+}
+
+/* When the statistics are closed, do not reserve an empty row above the gallery. */
+.rgl-redesign #collection-overview:has(#collection-overview-stats[hidden]) { display:none; }
+.rgl-redesign #collection-overview #collection-overview-stats { margin-top:0; }
+.rgl-redesign #collection-overview { margin-bottom:0; }
+@media(min-width:1280px){
+  .rgl-redesign #page-collection .app:has(#collection-overview-stats[hidden]) { grid-template-rows:minmax(0,1fr); }
+}
+/* Pair compatible choices; keep long labels legible, with independent pressed states. */
+.rgl-redesign #collection-sidebar #format-toggles,
+.rgl-redesign #collection-sidebar #content-type-options,
+.rgl-redesign #collection-sidebar #collection-possessions:not(:empty) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+}
+.rgl-redesign #collection-sidebar #content-type-options { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
+.rgl-redesign #collection-sidebar #content-type-options [data-content-type="upgrade"] { grid-column:1 / -1; }
+.rgl-redesign #collection-sidebar :is(#format-toggles,#content-type-options,#collection-possessions) .toggle-chip { min-width:0; min-height:44px; gap:6px; }
+.rgl-redesign #collection-sidebar :is(#content-type-options,#collection-possessions) .toggle-chip > span { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:359px){
+  .rgl-redesign #collection-sidebar :is(#content-type-options,#collection-possessions:not(:empty)) { grid-template-columns:minmax(0,1fr); }
 }

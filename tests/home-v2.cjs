@@ -9,7 +9,7 @@ const server=createSandboxServer({journal:true,gallery:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.JTD_CHROME,headless:true,args:['--no-sandbox']});
   try{
-    for(const [width,height] of [[1920,1080],[1440,810],[1024,768],[390,844],[320,760]]){
+    for(const [width,height] of [[2560,1440],[1920,1080],[1440,810],[1024,768],[390,844],[320,760]]){
       const context=await sandboxContext(browser,{viewport:{width,height},colorScheme:'dark'});
       const page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
@@ -32,6 +32,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
         assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
@@ -63,7 +64,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(Math.abs(positions[0].width-Math.min(300,Math.max(252,width*.195)))<1,'Statistics use the shared desktop panel width');
+            assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
             assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
@@ -131,6 +132,10 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await dex.locator('[data-dex-choice="home-shiny"]').getAttribute('aria-pressed'),'true');
         await dex.getByRole('button',{name:'Fermer',exact:true}).click();
         assert.equal(await dex.isVisible(),false);
+        await page.evaluate(()=>goToPage('cemetery'));
+        assert.ok((await page.locator('#page-cemetery .cemetery-title-row').boundingBox()).height<=1,'No redundant sales title row');
+        assert.equal(await page.locator('#cemetery-view-controls > #global-filter-toggle').count(),1);
+        assert.equal(await page.locator('#cemetery-view-controls > #global-filter-toggle').isVisible(),width<=1100);
         assert.deepEqual(errors,[]);
         console.log('PASS Accueil V2 sandbox',width,'dark');
       }finally{await context.close();}

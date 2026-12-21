@@ -182,14 +182,14 @@ html:not([data-journal-enabled]) #global-add #add-journal { display:none; }
 .rgl-redesign #global-add::backdrop { background:transparent; }
 .rgl-redesign #global-add[data-view="root"] header { display:none; }
 .rgl-redesign #global-add:not([data-view="root"]) header { margin:0 0 4px; }
-.rgl-redesign #global-add :is(.topnav-add-options,#add-context-options,#add-journal-options):not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
-.rgl-redesign #global-add :is(.topnav-add-options,#add-context-options,#add-journal-options) button:not([hidden]) {
+.rgl-redesign #global-add :is(.topnav-add-options,#add-journal-options):not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
+.rgl-redesign #global-add :is(.topnav-add-options,#add-journal-options) button:not([hidden]) {
   display:flex; text-align:left; align-items:center; gap:10px; padding:10px;
   min-height:54px; background:transparent; border-radius:var(--ui-radius-sm);
 }
-.rgl-redesign #global-add :is(.topnav-add-options,#add-context-options,#add-journal-options) button:hover { background:var(--ui-surface-raised); }
-.rgl-redesign #global-add :is(.topnav-add-options,#add-context-options,#add-journal-options) button:focus-visible { background:var(--ui-surface-raised); outline-offset:-2px; }
-.rgl-redesign #global-add [hidden],#global-add #add-context[hidden],#global-add #add-context-options[hidden],#global-add #add-context-title[hidden] { display:none; }
+.rgl-redesign #global-add :is(.topnav-add-options,#add-journal-options) button:hover { background:var(--ui-surface-raised); }
+.rgl-redesign #global-add :is(.topnav-add-options,#add-journal-options) button:focus-visible { background:var(--ui-surface-raised); outline-offset:-2px; }
+.rgl-redesign #global-add [hidden] { display:none; }
 html.rgl-redesign:not([data-journal-enabled]) #global-add #add-journal { display:none; }
 .rgl-redesign #global-add .add-row-icon { width:34px; height:34px; border-radius:var(--ui-radius-sm); display:grid; place-items:center; flex:none; background:var(--ui-surface-raised); color:var(--ui-text); }
 .rgl-redesign #global-add .add-row-icon svg { width:20px; height:20px; color:inherit; }
@@ -198,5 +198,3 @@ html.rgl-redesign:not([data-journal-enabled]) #global-add #add-journal { display
 .rgl-redesign #global-add .add-row-label small { display:block; font-size:var(--ui-text-sm); margin-top:3px; color:var(--ui-text-muted); font-weight:400; }
 .rgl-redesign #global-add .add-row-arrow { flex:none; display:grid; place-items:center; color:var(--ui-text-muted); }
 .rgl-redesign #global-add .add-row-arrow svg { width:18px; height:18px; color:inherit; }
-.rgl-redesign #add-context-title:not([hidden]) { padding:10px 10px 3px; margin-top:4px; border-top:1px solid var(--ui-border); color:var(--ui-text-muted); font-size:12px; font-weight:650; overflow-wrap:anywhere; }
-.rgl-redesign #modal-overlay.collection-detail-docked.game-sheet-viewing .sheet-context-add { display:none; }

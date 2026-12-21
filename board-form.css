@@ -30,3 +30,8 @@
 .essentiel-dex-form .dex-choice { border-radius:8px; font-size:14px; }
 .essentiel-dex-form .dex-choice[aria-pressed=true] { border-color:var(--ui-text-muted); box-shadow:inset 0 0 0 1px var(--ui-accent); }
 @media (max-width:400px) { .essentiel-board-release .wishlist-tag-fields label { gap:4px; padding:6px; font-size:13px; } .essentiel-board-release .wishlist-tag-fields svg { width:16px; height:16px; } }
+
+@media(min-width:821px){
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden)) > .modal,
+  .rgl-redesign #journal-release-overlay:has(.essentiel-board-release) > .modal { width:min(var(--ui-editor-width),calc(100vw - 24px)); max-width:var(--ui-editor-width); }
+}

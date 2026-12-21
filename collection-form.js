@@ -49,19 +49,27 @@
     ['physical','Physique',MEDIA_ICONS.physical],['digital','Numérique',MEDIA_ICONS.digital]
   ]);
   $('f-media-field').append(support);
-  const supportLabel=document.createElement('span');supportLabel.className='essentiel-field-label';supportLabel.textContent='Support';
-  $('f-media-field').prepend(supportLabel);
   makeCard(edition,format,$('f-edition-options'));
   const pictures=makeSection('essentiel-pictures-section','Illustrations',purchase);
-  makeCard(pictures,$('f-image-options'));
+  purchase.after(pictures);
+  const imageOptions=$('f-image-options'),imageSummary=imageOptions.querySelector('summary');
+  pictures.querySelector('h3').remove();
+  imageSummary.id='essentiel-pictures-section-title';imageSummary.textContent='Illustrations';
+  const imageStatus=document.createElement('span');imageStatus.className='essentiel-disclosure-status';imageSummary.append(imageStatus);
+  makeCard(pictures,imageOptions);
   purchase.classList.add('essentiel-purchase-section');
   contextEditor.classList.add('essentiel-form-card');
-  const mode=choiceGroup('essentiel-purchase-mode','Type d’achat',[
-    ['individual','Individuel',glyph('<path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/>')],
-    ['bundle','Bundle',glyph('<path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4m-9 4v10"/>')]
-  ]);
-  $('f-purchase-mode-field').append(mode);
-  const close=document.createElement('button');close.type='button';close.className='essentiel-form-close';close.id='essentiel-form-close';close.setAttribute('aria-label','Fermer');close.innerHTML=glyph('<path d="m6 6 12 12M18 6 6 18"/>');close.onclick=()=>$('cancel-btn').click();
+  // A single optional switch drives the original purchase mode select.
+  const modeField=$('f-purchase-mode-field'), modeSelect=$('f-purchase-mode');
+  modeField.querySelector('label').hidden=true;
+  const mode=document.createElement('label');
+  mode.className='essentiel-bundle-toggle';
+  const bundleToggle=document.createElement('input');bundleToggle.type='checkbox';bundleToggle.id='essentiel-bundle-toggle';bundleToggle.setAttribute('aria-controls','f-bundle-fields');
+  mode.append(bundleToggle,document.createTextNode('Achat en bundle'));
+  modeField.append(mode);
+  contextEditor.insertBefore($('f-individual-fields'),modeField);
+  contextEditor.insertBefore($('f-source-field'),modeField);
+   const close=document.createElement('button');close.type='button';close.className='essentiel-form-close';close.id='essentiel-form-close';close.setAttribute('aria-label','Fermer');close.innerHTML=glyph('<path d="m6 6 12 12M18 6 6 18"/>');close.onclick=()=>$('cancel-btn').click();
   overlay.querySelector('.gallery-sheet-header').append(close);
   let gameSupport='physical';
   function selectMedia(value){
@@ -74,16 +82,17 @@
   support.addEventListener('change',event=>{
     if(event.target.checked && $('f-content-type').value==='game')selectMedia(event.target.value);
   });
-  mode.addEventListener('change',event=>{
-    if(!event.target.checked)return;
-    $('f-purchase-mode').value=event.target.value;
-    $('f-purchase-mode').dispatchEvent(new Event('change',{bubbles:true}));
+  bundleToggle.addEventListener('change',()=>{
+    modeSelect.value=bundleToggle.checked?'bundle':'individual';
+    modeSelect.dispatchEvent(new Event('change',{bubbles:true}));
   });
   const mark=(group,value)=>group.querySelectorAll('input').forEach(input=>{input.checked=input.value===value;});
   function sync(){
     const kind=$('f-content-type').value,media=$('f-media').value;
     if(kind==='game')gameSupport=media;
-    mark(type,kind);mark(support,media);mark(mode,$('f-purchase-mode').value);
+    mark(type,kind);mark(support,media);bundleToggle.checked=modeSelect.value==='bundle';
+    bundleToggle.disabled=modeField.classList.contains('hidden');
+    imageStatus.textContent=[$('f-image'),$('f-square-image')].some(field=>field?.value.trim())?'Renseignées':'Facultatif';
     support.querySelectorAll('input').forEach(input=>{input.disabled=kind!=='game';});
     // Legacy Japanese digital purchases represent a supported region/account case.
     // Do not change their persisted semantics in a visual migration.
@@ -91,5 +100,6 @@
     $('f-japanese').disabled=kind!=='game';
   }
   function reset(){gameSupport=$('f-media').value;sync();}
+  imageOptions.addEventListener('input',sync,true);imageOptions.addEventListener('change',sync,true);
   window.RGLCollectionForm={sync,reset};sync();
 })();
