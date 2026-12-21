@@ -338,3 +338,11 @@ html.dialog-scroll-lock :is(.modal-overlay,.modal,.collection-sheet-body) { over
     --ui-text-section:19px; --ui-text-title:28px;
   }
 }
+
+/* The active navigation tab already identifies the main page. Retain accessible headings. */
+.rgl-redesign :is(#page-home:not(.rgl-home-list) .home-heading,
+  #page-collection .collection-overview-heading,#page-cemetery .cemetery-title-row,
+  #dex-library > .dex-heading) {
+  position:absolute; width:1px; height:1px; min-height:0; margin:0; padding:0;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}

@@ -108,12 +108,12 @@
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
     display:grid;
     grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr);
-    grid-template-areas:'heading heading' 'stats boards';
-    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:'stats boards';
+    grid-template-rows:minmax(0,1fr);
     align-items:start;
     gap:8px;
   }
-  .rgl-redesign #page-home .home-heading { grid-area:heading; }
+  
   .rgl-redesign #page-home #home-boards { grid-area:boards; min-width:0; }
   .rgl-redesign #rgl-home-overview {
     grid-area:stats;
@@ -165,7 +165,7 @@
 @media(min-width:821px) and (max-width:1130px){
   .rgl-redesign #page-home:not(.rgl-home-list) .home-main {
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:'heading' 'stats' 'boards';
+    grid-template-areas:'stats' 'boards';
   }
   .rgl-redesign #rgl-home-overview { padding:10px 12px; }
   .rgl-redesign .rgl-stat-track { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }

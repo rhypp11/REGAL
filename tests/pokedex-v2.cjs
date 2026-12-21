@@ -20,6 +20,7 @@ async function check(browser,url,width){
  const open=async id=>page.locator('[data-tracker="'+id+'"]').click();
  const back=()=>page.locator('#dex-back').click();
  assert.equal(await page.locator('#dex-new').isVisible(),false);
+ assert.ok((await page.locator('#dex-library > .dex-heading').boundingBox()).height<=1,'No redundant library title row');
  assert.equal(await page.locator('[data-edit-tracker]').count(),0);
  await page.locator('#global-add-toggle').click();
  await page.locator('#add-pokedex-btn').click();

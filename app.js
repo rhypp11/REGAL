@@ -3729,7 +3729,10 @@ function goToPage(page, push = true){
   document.title = {home:'Accueil',collection:'Collection',cemetery:'Ventes',pokedex:'Pokédex',journal:'Journal'}[navigationPage];
   document.getElementById('page-cemetery').classList.toggle('hidden', navigationPage !== 'cemetery');
   if(navigationPage === 'cemetery') window.renderCemetery?.();
-  if(navigationPage === 'cemetery') document.getElementById('cemetery-heading-actions').append(mobileFilterToggle);
+  if(navigationPage === 'cemetery'){
+    if(window.RGL_GALLERY_ENABLED) document.getElementById('cemetery-view-controls').prepend(mobileFilterToggle);
+    else document.getElementById('cemetery-heading-actions').append(mobileFilterToggle);
+  }
   if(navigationPage === 'home') document.getElementById('home-heading-actions').append(mobileFilterToggle);
   if(navigationPage === 'journal') placeJournalControls();
   mobileFilterToggle.setAttribute('aria-label', navigationPage === 'collection' ? 'Afficher les filtres' : 'Afficher les statistiques');

@@ -32,6 +32,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
         assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
@@ -131,6 +132,10 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await dex.locator('[data-dex-choice="home-shiny"]').getAttribute('aria-pressed'),'true');
         await dex.getByRole('button',{name:'Fermer',exact:true}).click();
         assert.equal(await dex.isVisible(),false);
+        await page.evaluate(()=>goToPage('cemetery'));
+        assert.ok((await page.locator('#page-cemetery .cemetery-title-row').boundingBox()).height<=1,'No redundant sales title row');
+        assert.equal(await page.locator('#cemetery-view-controls > #global-filter-toggle').count(),1);
+        assert.equal(await page.locator('#cemetery-view-controls > #global-filter-toggle').isVisible(),width<=1100);
         assert.deepEqual(errors,[]);
         console.log('PASS Accueil V2 sandbox',width,'dark');
       }finally{await context.close();}

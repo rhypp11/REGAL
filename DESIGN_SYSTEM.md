@@ -426,3 +426,5 @@ Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’
 - Journal : la complétion privilégie résultat, date et ressenti. Les évaluations détaillées, les informations complémentaires et le commentaire se déplient sur demande, avec indication des valeurs renseignées ; l’édition dédiée du commentaire reste ouverte. Les champs ne sont ni supprimés ni désactivés lorsqu’une rubrique est repliée.
 
 - Confort grand écran : jaquettes Collection d’au moins 200 px à partir de 1280 px, avec une largeur cible croissante jusqu’à 260 px. Dans le résumé Journal mobile, une carte En cours par ligne, titre limité à deux lignes.
+
+- Navigation : pas de titre de page redondant sur les onglets principaux (Accueil, Collection, Journal, Ventes, liste des Pokédex) ; conserver les intitulés des sous-vues, des fiches et les commandes utiles. En Collection, aucune ligne réservée aux statistiques repliées ; les filtres Nature et Possessions sont disposés par paires lorsque la largeur le permet, sans réduire les cibles de 44 px.

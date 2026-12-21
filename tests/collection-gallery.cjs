@@ -92,9 +92,8 @@ const server=createSandboxServer({journal:false,gallery:true});
       await form.waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>GAMES.some(game=>game.nom==='Brouillon de test')),false);
       const cards=page.locator('.gallery-grid .card');
-      const overview=await page.locator('#collection-overview').boundingBox();
-      const contextBanner=await page.locator('#platform-banner').boundingBox();
-      assert.ok(overview.y + overview.height <= contextBanner.y, 'Statistics appear above the platform banner');
+      const overview=page.locator('#collection-overview');
+      assert.equal(await overview.isVisible(),false,'Collapsed statistics reserve no header row');
       assert.equal(await page.locator('.collection-overview-count:visible').count(),0);
       assert.equal(await page.locator('#collection-overview-add').count(),0);
       assert.equal(await page.locator('.gallery-platform-label').first().isVisible(),true);
@@ -113,9 +112,12 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('#collection-overview-stats').isVisible(),false);
       await statsToggle.click();
       assert.equal(await page.locator('#collection-overview-stats').isVisible(),true);
+      const statsBox=await overview.boundingBox(),contextBanner=await page.locator('#platform-banner').boundingBox();
+      assert.ok(statsBox.y+statsBox.height<=contextBanner.y,'Expanded statistics appear above the platform banner');
       await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
       assert.equal(await statsToggle.getAttribute('aria-expanded'),'true');
       await statsToggle.click();
+      assert.equal(await overview.isVisible(),false);
       if(width===390){
         await page.locator('#search-input').fill('Aster');
         assert.equal(await filters.locator('..').locator('#results-reset-btn').isVisible(),true);
@@ -126,15 +128,27 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await sidebar.getByRole('button',{name:'Numérique',exact:true}).getAttribute('aria-pressed'),'true');
         assert.equal(await sidebar.isVisible(),true,'Support changes leave the mobile drawer open');
         await sidebar.getByRole('button',{name:'Tout',exact:true}).click();
+        for(const id of ['content-type-options','format-toggles','collection-possessions']){
+          const options=sidebar.locator('#'+id+' .toggle-chip');
+          const first=await options.nth(0).boundingBox(),second=await options.nth(1).boundingBox();
+          assert.ok(Math.abs(first.y-second.y)<1 && first.x+first.width<=second.x+1,'Two filter choices share a row: '+id);
+          assert.ok(first.height>=44 && second.height>=44,'Filter targets remain 44px tall');
+        }
         await page.screenshot({path:path.join(os.tmpdir(),`jtd-collection-filter-drawer-${width}.png`)});
         await page.getByRole('button',{name:'Fermer les filtres'}).click();
         assert.equal(await sidebar.isVisible(),false);
       }
       if(width===1440){
         assert.equal(await filters.isVisible(),false);
-        assert.ok(overview.width > 1300,'Collection makes use of a wide desktop viewport');
+        assert.ok((await page.locator('#page-collection .app').boundingBox()).width > 1300,'Collection makes use of a wide desktop viewport');
         const filterWidth=(await sidebar.boundingBox()).width;
         assert.ok(Math.abs(filterWidth-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Desktop filter pane uses the shared width');
+        for(const id of ['content-type-options','format-toggles','collection-possessions']){
+          const options=sidebar.locator('#'+id+' .toggle-chip');
+          const first=await options.nth(0).boundingBox(),second=await options.nth(1).boundingBox();
+          assert.ok(Math.abs(first.y-second.y)<1 && first.x+first.width<=second.x+1,'Two filter choices share a row: '+id);
+          assert.ok(first.height>=44 && second.height>=44,'Filter targets remain 44px tall');
+        }
         const platformRow=sidebar.getByRole('button',{name:/PlayStation 4/});
         assert.equal(await platformRow.locator('.mini-logo').count(),1);
         await platformRow.click();
