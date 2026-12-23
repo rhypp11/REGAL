@@ -195,7 +195,13 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(new Set(cards.map(card=>card.color)).size,3,'Section headings retain their accent colors');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
-        assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
+        const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
+        const recent=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').last();
+        assert.equal(await playing.locator('h2').innerText(),'En cours');
+        assert.equal(await recent.locator('h2').innerText(),'Derniers achats');
+        const playingBox=await playing.boundingBox(), recentBox=await recent.boundingBox();
+        assert.ok(playingBox.x+playingBox.width < wishlist.x && playingBox.y===wishlist.y,'Dashboard activity and release catalogue start at the same height');
+        assert.ok(playingBox.y+playingBox.height<=arrivals.y && arrivals.y+arrivals.height<=recentBox.y,'Arrivals sit between current games and recent purchases');
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
