@@ -84,6 +84,26 @@
     const legend=entries.map(entry=>'<div><dt><i style="background:'+entry.color+'" aria-hidden="true"></i>'+entry.label+'</dt><dd>'+entry.count+'</dd></div>').join('');
     return '<div class="rgl-stat-bar" aria-hidden="true">'+segments+'</div><dl class="rgl-stat-legend">'+legend+'</dl>';
   }
+  const boards=document.getElementById('home-boards');
+  const arrivalsBoard=document.getElementById('arrivals-board');
+  const center=document.createElement('div');center.className='rgl-dashboard-main';
+  boards.insertBefore(center,arrivalsBoard);center.append(arrivalsBoard);
+  const desktopPlaying=document.createElement('section');desktopPlaying.className='rgl-dashboard-activity';
+  const desktopRecent=document.createElement('section');desktopRecent.className='rgl-dashboard-activity';
+  center.prepend(desktopPlaying);center.append(desktopRecent);
+  function activity(section,title,items,action){
+    section.replaceChildren();
+    const header=document.createElement('header'),heading=document.createElement('h2'),link=document.createElement('button');
+    heading.textContent=title;link.type='button';link.className='rgl-report';link.textContent='Tout voir';link.onclick=action;header.append(heading,link);section.append(header);
+    const list=document.createElement('div');list.className='rgl-dashboard-tiles';
+    for(const item of items){
+      const button=document.createElement('button');button.type='button';button.className='rgl-dashboard-tile';
+      const copy=document.createElement('span');copy.innerHTML='<small>'+escapeHTML(item.platform||'')+'</small><strong>'+escapeHTML(item.name||'')+'</strong>';
+      button.innerHTML=item.art;button.append(copy);button.onclick=item.open;list.append(button);
+    }
+    if(!items.length){const empty=document.createElement('p');empty.className='rgl-preview-empty';empty.textContent='Aucun jeu à afficher.';list.append(empty);}
+    section.append(list);return section;
+  }
   function refresh(){
     const games=GAMES.filter(game=>!JTDData.isAddon(game));
     const digital=games.filter(JTDData.isDigital).length;
@@ -120,17 +140,24 @@
         '<dl class="rgl-spending-support">'+spendingBySupport+'</dl>','<button type="button" class="rgl-report">Bilan annuel</button>')+
       stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
         '<strong class="rgl-stat-total">'+completed.length+' terminé'+(completed.length===1?'':'s')+'</strong>',
-        (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>')+
-        (completed.length ? '<h3>Terminés par support</h3>'+breakdown(formats(completed.length,completedDigital)) : ''));
+        (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'));
     if(track.dataset.content!==stats){
       track.innerHTML=stats;
       track.dataset.content=stats;
       track.querySelector('.rgl-report').onclick=()=>document.getElementById('purchase-report-open')?.click();
       if(track.children[activeSlide]) track.scrollLeft=track.children[activeSlide].offsetLeft;
     }
+    const playing=window.RGLHomePlaying?.() || [];
+    const recent=[...games].filter(game=>JTDData.purchaseInfo(game).date).sort((a,b)=>String(JTDData.purchaseInfo(b).date).localeCompare(String(JTDData.purchaseInfo(a).date))).slice(0,4).map(game=>({name:game.nom,platform:game.plateforme,art:boardThumb(game,true),open:()=>openModal(game.id)}));
+    activity(desktopPlaying,'En cours',playing,()=>navigate('journal'));
+    activity(desktopRecent,'Derniers achats',recent,()=>navigate('collection'));
+    const mobilePlaying=document.createElement('section');mobilePlaying.className='rgl-dashboard-activity';
+    const mobileRecent=document.createElement('section');mobileRecent.className='rgl-dashboard-activity';
     previews.replaceChildren(
+      activity(mobilePlaying,'En cours',playing,()=>navigate('journal')),
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
-    renderPreview(boardTitles.wishlist,'wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
+      activity(mobileRecent,'Derniers achats',recent,()=>navigate('collection')),
+      renderPreview(boardTitles.wishlist,'wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
     );
   }
   function renderPreview(title,key,items,open){
