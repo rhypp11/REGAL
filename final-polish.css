@@ -41,6 +41,7 @@
     margin-inline-end:0;
     padding:4px 12px 12px;
   }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body { margin-inline-end:-18px; padding-inline-end:30px; }
   #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body > .form-section:has(#f-identity-summary),
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .board-sheet-body > .form-section:has(.game-identity-summary),
   .universal-sheet > .journal-sheet-identity {
