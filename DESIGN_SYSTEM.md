@@ -142,7 +142,7 @@ Les panneaux gauches pour filtres/statistiques ont **la même largeur** d'un ong
 
 Les panneaux droits Accueil/Journal partagent `clamp(315px, 31vw, 560px)`. Les panneaux adhèrent aux bords et défilent indépendamment de la zone centrale. Chaque zone autorise le contenu à se réorganiser (`min-width:0`, `min-height:0`).
 
-Fiche Collection centrée en superposition sur PC (760 px, 840 px à partir de 1440 px), comme les autres fiches : la galerie et sa position ne changent pas. Éditeurs Collection et Journal de 720 à 800 px sur PC. Sur mobile, les fiches restent plein écran.
+Fiches de consultation Collection, Journal, Catalogue des sorties/Wishlist et Arrivages centrées et larges sur PC (à partir de 1024 px, jusqu'à 1440 px de largeur). Composition commune : identité du jeu à gauche (42 %, bannière si disponible, titre, plateforme et informations d'identité existantes), données propres au module à droite (58 %), séparateur discret. Aucune nouvelle donnée obligatoire ni métadonnée fictive. La galerie et sa position ne changent pas. Les formulaires d'édition et les écrans plus étroits conservent leurs dimensions et leur disposition verticale ; sur mobile, les fiches conservent leur présentation actuelle.
 
 ### 3.3 Mobile
 

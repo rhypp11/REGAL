@@ -972,6 +972,7 @@
     overlay.querySelector('.board-sheet-back').onclick=editing&&item.id?()=>dirty()?confirmAction('Les modifications de la sortie seront perdues.',()=>openReleaseSheet(item,false,version),{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'}):openReleaseSheet(item,false,version):dismiss;
     const heading=title.parentElement;
     heading.querySelectorAll('.journal-release-menu-toggle,.journal-release-menu').forEach(el=>el.remove());
+    overlay.classList.toggle('universal-release-viewing',!editing);
     title.textContent=editing?(item.id?'Modifier la sortie':'Ajouter une sortie'):'Fiche de sortie';
     if(editing){
       body.innerHTML='<form class="journal-release-form"><section class="journal-sheet-panel"><h3>Jeu</h3>'+
@@ -1024,11 +1025,11 @@
       };
     }else{
       const link=safeURL(item.lien);
-      body.innerHTML='<div class="journal-sheet">'+journalSheetIdentity({name:item.nom,platform:item.plateforme,image:item.image,
-        squareImage:item.squareImage,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''})+
+      body.innerHTML='<div class="journal-sheet universal-sheet">'+journalSheetIdentity({name:item.nom,platform:item.plateforme,image:item.image,
+        squareImage:item.squareImage,imageFit:item.imageFit,squareImageFit:item.squareImageFit,format:item.wishlistDlc?'extension':''},'',true)+'<div class="universal-sheet-context">'+
         '<section class="journal-sheet-panel"><h3>Date de sortie</h3>'+esc(parseWishlistDate(item.date).label)+
         (link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Voir le lien</a></p>':'')+'</section>'+
-        '<section class="journal-sheet-panel"><h3>Intentions</h3>'+(selected.length?wishlistTagsHtml(item):'Aucune')+'</section><footer></footer></div>';
+        '<section class="journal-sheet-panel"><h3>Intentions</h3>'+(selected.length?wishlistTagsHtml(item):'Aucune')+'</section><footer></footer></div></div>';
       const order=()=>{
         try{checkedSource(item,version);}catch(error){showToast(error.message);return;}
         close();
@@ -1152,10 +1153,11 @@
       detail(next);
     }catch(error){showToast(error.message);}
   }
-  function journalSheetIdentity(entry,association=''){
+  function journalSheetIdentity(entry,association='',desktop=false){
     const platform=entry.platform?getPlatformOptionIconHtml(entry.platform)+esc(entry.platform):'';
     const support=MEDIA_ICONS[entry.format==='extension'?'dlc':entry.format]||'';
-    return '<header class="journal-sheet-identity">'+gameThumb(entry,true)+'<div><h3>'+esc(entry.name)+'</h3>'+
+    const banner=desktop?sheetArtworkHtml(entry,false,'universal-sheet-banner'):'';
+    return '<header class="journal-sheet-identity">'+banner+gameThumb(entry,true)+'<div><h3>'+esc(entry.name)+'</h3>'+
       (platform?'<span class="journal-sheet-platform">'+platform+'</span>':'')+
       '<span class="journal-sheet-support">'+support+esc(formats[entry.format]||'')+
       (accessLabel(entry)?' · '+esc(accessLabel(entry)):'')+'</span></div>'+association+'</header>';
@@ -1173,7 +1175,7 @@
     const notes=done && entry.notes?.some(Boolean)?'<ul class="journal-sheet-notes">'+criteria.map((label,index)=>
       '<li>'+ratingIcons[index]+'<span>'+label+'</span>'+score(entry.notes?.[index],label)+'</li>'
     ).join('')+'</ul>':'<p class="journal-sheet-empty">Aucune évaluation renseignée.</p>';
-    return '<div class="journal-sheet">'+journalSheetIdentity(entry,association)+
+    return '<div class="journal-sheet universal-sheet">'+journalSheetIdentity(entry,association,true)+'<div class="universal-sheet-context">'+
       '<section class="journal-sheet-section"><h3>'+(playable?'Complétion':'Sortie')+'</h3><div class="journal-sheet-panel journal-sheet-progress"><span class="journal-progress-symbol">'+statusIcon+'</span><div><strong>'+esc(status)+'</strong>'+
       (entry.date && (done || !playable)?'<span class="journal-sheet-date" aria-label="'+(entry.estimated?'Date approximative':'Date')+'">'+esc(dateLabel(entry))+'</span>':'')+
       (entry.precision?'<span>'+esc(entry.precision)+'</span>':'')+
@@ -1182,7 +1184,7 @@
       (done && feelings[entry.feeling]?'<span class="journal-sheet-feeling">Ressenti : '+esc(feelings[entry.feeling])+'</span>':'')+
       '</div>'+(done?completionBadge(entry.completion,true):'')+'</div></section>'+
       (playable?'<section class="journal-sheet-section"><h3>Évaluation</h3><div class="journal-sheet-panel">'+notes+'</div></section>'+
-      '<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel">'+(entry.comment?'<p class="journal-comment">'+esc(entry.comment)+'</p>':'<p class="journal-sheet-empty">Aucun commentaire renseigné.</p>')+'</div></section>':'')+'</div>';
+      '<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel">'+(entry.comment?'<p class="journal-comment">'+esc(entry.comment)+'</p>':'<p class="journal-sheet-empty">Aucun commentaire renseigné.</p>')+'</div></section>':'')+'</div></div>';
   }
   function detail(entry){
     entry=withPurchaseIdentity(entry);

@@ -392,6 +392,8 @@ function collectionGameVersions(game){
     return panel;
   }
   function clearSheet(){
+    const context=overlay.querySelector('.universal-sheet-context');
+    if(context) context.replaceWith(...context.children);
     overlay.classList.remove('gallery-sheet','gallery-sheet-purchases-visible');
     purchaseSection.classList.add('hidden');
     purchaseSection.replaceChildren();
@@ -650,6 +652,10 @@ function collectionGameVersions(game){
     purchaseSection.classList.remove('hidden');
     overlay.classList.add('gallery-sheet-purchases-visible');
     renderCompletion(game);
+    const context=document.createElement('div');
+    context.className='universal-sheet-context';
+    statusSection.before(context);
+    context.append(statusSection,purchaseSection,byId('f-content-details'));
   }
   function progressionRow(game,label){
     const row=document.createElement('div');

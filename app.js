@@ -2300,6 +2300,10 @@ function boardSheetActions(prefix, item){
   if(!item) return;
   document.getElementById(prefix+'-identity-summary').innerHTML = prefix==='a' && window.RGL_GALLERY_ENABLED
     ? identitySummaryHtml({...item,collector:false,japanese:false},'',true) : identitySummaryHtml(item);
+  if(window.RGL_GALLERY_ENABLED){
+    const art=sheetArtworkHtml(item,false,'universal-sheet-banner');
+    if(art) document.getElementById(prefix+'-identity-summary').insertAdjacentHTML('afterbegin',art);
+  }
   document.querySelector('#'+prefix+'-identity-summary .identity-edit-btn')?.remove();
   document.querySelector('#'+prefix+'-context-summary .context-edit-btn')?.remove();
   slot.append(sheetActions([
