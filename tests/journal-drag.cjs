@@ -73,7 +73,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await editor.getByRole('group',{name:'Origine du jeu'}).locator('label').filter({hasText:'Nouveau jeu'}).click();
   const date=await editor.locator('[name="date"]').boundingBox();
   const visuals=await editor.locator('.journal-artwork-panel').boundingBox();
-  assert.ok(date.y>visuals.y,'Completion fields follow the game identity');
+  assert.ok(width>=1024?date.x>=visuals.x+visuals.width:date.y>visuals.y,'Completion fields sit beside identity on PC and below it on mobile');
   await page.locator('#journal-close').click();
   const geometry=await completion.evaluate(row=>{
    const box=selector=>row.querySelector(selector).getBoundingClientRect();
