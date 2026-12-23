@@ -478,6 +478,7 @@
     }
   }
   window.renderJournal = render;
+  window.RGLHomePlaying=()=>records().map(withPurchaseIdentity).filter(entry=>entry.group==='playing').slice(0,4).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),open:()=>afterJournalDraft(()=>detail(entry))}));
   const select = (name,options,value) => '<select id="journal-field-'+name+'" name="'+name+'">'+Object.entries(options).map(([key,label])=>
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
   const field = (label,content) => {
@@ -1183,7 +1184,7 @@
       (entry.replayed||isMultiplayer(entry)?'<span>'+[entry.replayed?'Rejoué':'',isMultiplayer(entry)?modes[entry.mode]||'Multijoueur':''].filter(Boolean).join(' · ')+'</span>':'')+
       (done && feelings[entry.feeling]?'<span class="journal-sheet-feeling">Ressenti : '+esc(feelings[entry.feeling])+'</span>':'')+
       '</div>'+(done?completionBadge(entry.completion,true):'')+'</div></section>'+
-      (playable?'<section class="journal-sheet-section"><h3>Évaluation</h3><div class="journal-sheet-panel">'+notes+'</div></section>'+
+      (playable?'<section class="journal-sheet-section rgl-evaluation-section"><h3>Évaluation</h3><details class="journal-sheet-panel rgl-read-disclosure"><summary>Afficher les notes</summary>'+notes+'</details></section>'+
       '<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel">'+(entry.comment?'<p class="journal-comment">'+esc(entry.comment)+'</p>':'<p class="journal-sheet-empty">Aucun commentaire renseigné.</p>')+'</div></section>':'')+'</div></div>';
   }
   function detail(entry){
