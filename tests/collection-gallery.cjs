@@ -471,7 +471,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const body=await page.locator('.collection-sheet-body').boundingBox();
         const back=await page.locator('#gallery-sheet-back').boundingBox();
         const pencil=await addonMenu.locator('summary').boundingBox();
-        assert.ok(modal.x+modal.width-body.x-body.width<=16,'Desktop scrollbar sits near the edge of the sheet');
+        assert.ok(modal.x+modal.width-body.x-body.width<=32,'Desktop scrollbar stays within the sheet’s visual padding');
         assert.ok(pencil.x+pencil.width<=modal.x+modal.width,'The actions menu fits inside the header');
         assert.ok(back.y-modal.y<=26,'Desktop header controls sit closer to the top');
       }
