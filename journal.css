@@ -774,7 +774,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 }
 #journal-release-overlay .sheet-dialog-heading { display:flex; align-items:center; gap:8px; }
 #journal-release-title { flex:1; margin:0; font-size:18px; }
-#journal-release-overlay footer { display:flex; justify-content:flex-end; gap:8px; }
+#journal-release-overlay footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
 
 /* Essentiel : séparation identité / complétion / évaluation / commentaire. */
 .journal-sheet-section { display:grid; gap:8px; min-width:0; }

@@ -1041,13 +1041,12 @@
       if(selected.includes('collection')) commands.push(['Commander',order]);
       if(selected.includes('play')) commands.push(['Ajouter au backlog',play]);
       if(navigationPage==='journal') commands.reverse();
-      if(commands.length){
-        const [label,action]=commands.shift();
+      commands.forEach(([label,action],index)=>{
         const button=document.createElement('button');
-        button.type='button';button.className='btn btn-primary';button.textContent=label;button.onclick=action;
+        button.type='button';button.className=index?'btn btn-ghost':'btn btn-primary';button.textContent=label;button.onclick=action;
         body.querySelector('footer').append(button);
-      }
-      releaseMenu(heading,item,actions.concat(commands));
+      });
+      releaseMenu(heading,item,actions);
     }
     body.scrollTop=0;
     JTDDialogs.open(overlay.id,{onDismiss:()=>overlay.querySelector('.board-sheet-back').click(),initialFocus:'#journal-release-title'});
