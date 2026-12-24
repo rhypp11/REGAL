@@ -68,7 +68,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
             assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
-            assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
+            assert.ok(positions[1].width/positions[2].width>1.45,'Dashboard gives visual priority to the central activity');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);

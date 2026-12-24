@@ -57,6 +57,13 @@
   imageSummary.id='essentiel-pictures-section-title';imageSummary.textContent='Illustrations';
   const imageStatus=document.createElement('span');imageStatus.className='essentiel-disclosure-status';imageSummary.append(imageStatus);
   makeCard(pictures,imageOptions);
+  // Common identity column: the original controls stay in the same form.
+  const identityColumn=document.createElement('div');identityColumn.className='rgl-editor-identity';
+  const contextColumn=document.createElement('div');contextColumn.className='rgl-editor-context';
+  body.insertBefore(identityColumn,typeSection);
+  identityColumn.append(pictures,typeSection,identitySection,associated);
+  body.insertBefore(contextColumn,edition);
+  contextColumn.append(edition,purchase);
   purchase.classList.add('essentiel-purchase-section');
   contextEditor.classList.add('essentiel-form-card');
   // A single optional switch drives the original purchase mode select.

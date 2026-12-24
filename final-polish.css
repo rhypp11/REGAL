@@ -130,70 +130,205 @@
   }
 }
 
-/* Essentiel — tableau de bord et formulaires progressifs. */
 
-.rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row { border-radius:14px; }
-.rgl-read-disclosure summary { cursor:pointer; font-weight:650; min-height:36px; padding-block:8px; }
-.rgl-read-disclosure > ul,.rgl-read-disclosure > p { margin-top:12px; }
-.rgl-dashboard-main { min-width:0; display:grid; gap:12px; align-content:start; }
-.rgl-dashboard-activity { border-radius:18px; padding:14px; background:var(--ui-surface); min-width:0; }
-.rgl-dashboard-activity > header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
-.rgl-dashboard-activity h2 { font-size:18px; margin:0; }
-.rgl-dashboard-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.rgl-dashboard-tile { display:grid; grid-template-columns:clamp(54px,5vw,86px) minmax(0,1fr); align-items:center; min-width:0; gap:10px; padding:9px; border:0; border-radius:12px; background:var(--ui-surface-raised); color:var(--ui-text); text-align:left; font:inherit; cursor:pointer; }
-.rgl-dashboard-tile .board-thumb { width:100%; height:auto; aspect-ratio:1; border-radius:9px; }
-.rgl-dashboard-tile > span:last-child { display:grid; min-width:0; gap:4px; }
-.rgl-dashboard-tile small { font-size:12px; color:var(--ui-text-muted); }
-.rgl-dashboard-tile strong { overflow-wrap:anywhere; font-size:14px; }
+/* Essentiel V4 : composition, surfaces et hiérarchie. */
+.rgl-redesign {
+  --rgl-panel-radius:18px;
+  --rgl-card-radius:14px;
+  --rgl-dialog-radius:24px;
+  --rgl-panel-padding:clamp(16px,1.25vw,22px);
+  --rgl-panel-gap:clamp(14px,1.2vw,20px);
+}
+.rgl-dashboard-main { min-width:0; display:grid; gap:var(--rgl-panel-gap); align-content:start; }
+.rgl-dashboard-activity { border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); background:var(--ui-surface); min-width:0; }
+.rgl-dashboard-activity > header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+.rgl-dashboard-activity h2 { font-size:18px; font-weight:650; margin:0; }
+.rgl-dashboard-activity .rgl-report { color:var(--ui-accent); background:none; border:0; font-size:13px; font-weight:550; }
+.rgl-dashboard-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.rgl-dashboard-tile { display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); align-items:center; min-width:0; gap:0; padding:0; border:0; border-radius:var(--rgl-card-radius); overflow:hidden; background:var(--ui-surface-raised); color:var(--ui-text); text-align:left; font:inherit; cursor:pointer; }
+.rgl-redesign :is(#home-boards,#rgl-home-overview) .rgl-dashboard-tile > .board-thumb { width:100%; height:auto; max-width:none; aspect-ratio:1; border-radius:0; align-self:stretch; flex:none; }
+.rgl-dashboard-tile > span:last-child { display:grid; min-width:0; gap:5px; padding:12px; }
+.rgl-dashboard-tile small { font-size:13px; color:var(--ui-text-muted); }
+.rgl-dashboard-tile strong { overflow-wrap:anywhere; font-size:15px; font-weight:650; line-height:1.35; }
 .rgl-dashboard-tile:hover { background:var(--surface-hover); }
+.rgl-dashboard-activity .rgl-preview-empty { grid-column:1/-1; margin:0; padding:18px; text-align:center; background:none; border:0; color:var(--ui-text-muted); }
+.rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.rgl-dashboard-gallery .rgl-dashboard-tile { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
+.rgl-dashboard-gallery .rgl-dashboard-tile > span:last-child { padding:12px; }
 .rgl-home-list .rgl-dashboard-activity { display:none; }
 .rgl-home-list[data-board-view=wishlist] .rgl-dashboard-main { display:none; }
-.rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board { background:var(--ui-surface); border-radius:18px; padding:14px; }
-.rgl-redesign #page-home:not(.rgl-home-list) #rgl-home-overview,.rgl-redesign #page-home #home-boards>.board.wishlist { border-radius:18px; }
-.rgl-redesign :is(#f-identity-summary,#a-identity-summary,#w-identity-summary,.universal-sheet .journal-sheet-identity):not(.hidden) { border-radius:18px; background:var(--ui-surface-raised); }
-@media(min-width:1024px){
-  #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary:not(.hidden),
-  .rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-identity-summary,
-  .rgl-redesign #wishlist-modal-overlay.board-sheet-viewing #w-identity-summary { padding:16px; }
-  .universal-sheet>.journal-sheet-identity { padding:16px; margin-inline-end:18px; }
-  .universal-sheet-banner { border-radius:12px; }
-  .rgl-redesign .universal-sheet-context .journal-sheet-panel { border-radius:16px; }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) > .modal,
-  .rgl-redesign #journal-overlay:has(#journal-form)>.modal,
-  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing)>.modal { width:min(1220px,94vw); max-width:1220px; border-radius:24px; }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) .collection-sheet-body {
-    display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); gap:12px 20px; align-items:start; align-content:start; grid-auto-flow:dense;
-  }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body > :is(#essentiel-type-section,.essentiel-identity-section,#essentiel-pictures-section,#essentiel-associated-section) { grid-column:1; min-width:0; }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body > :is(#essentiel-edition-section,#f-quick-hide-fields) { grid-column:2; min-width:0; }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body > p { grid-column:1/-1; }
-  .rgl-redesign #journal-overlay #journal-form.essentiel-journal-form { display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); align-items:start; align-content:start; gap:12px 20px; }
-  #journal-form.essentiel-journal-form > .journal-game-section { grid-column:1; grid-row:1/span 3; min-width:0; padding:16px; border-radius:18px; background:var(--ui-surface-raised); }
-  #journal-form.essentiel-journal-form > .form-section:not(.journal-game-section) { grid-column:2; min-width:0; }
-  #journal-form.essentiel-journal-form > #journal-error { grid-column:1/-1; }
-  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body {
-    display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); gap:18px; align-items:start;
-  }
-  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body>.form-section { min-width:0; margin-top:0; }
-  .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form { grid-template-columns:minmax(0,42fr) minmax(0,58fr); align-items:start; }
-  .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form>.modal-actions { grid-column:1/-1; }
-}
+.rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board { background:var(--ui-surface); border:0; border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); }
+.rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .arrival-card { background:var(--ui-surface-raised); border:0; border-radius:var(--rgl-card-radius); --arrival-card-square:clamp(58px,4.7vw,72px); }
+.rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board .arrival-card:hover { background:var(--surface-hover); }
+.rgl-redesign :is(#home-boards,#journal-catalogue) .release-catalogue-rows .board-row { border-color:transparent; border-radius:var(--rgl-card-radius); }
+.rgl-redesign .rgl-stat-caption { display:block; font-size:13px; color:var(--ui-text-muted); margin:4px 0 12px; }
+.rgl-redesign #page-home .rgl-stat-card { border:0; box-shadow:none; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); }
+.rgl-redesign #page-home .rgl-stat-total,.rgl-redesign #page-home .rgl-spending-total { font-size:clamp(30px,2.4vw,36px); letter-spacing:-.03em; }
+.rgl-redesign #page-home .rgl-stat-card h2 { font-size:18px; color:var(--ui-text); font-weight:650; margin:0 0 14px; }
+.rgl-redesign #page-home .rgl-stat-card h2 svg { color:var(--stat-tint); }
+.rgl-redesign #page-home .rgl-stat-card:nth-child(3) .rgl-stat-total { color:var(--ui-accent); }
+.rgl-redesign #page-home .rgl-stat-card h3 { font-size:14px; }
+.rgl-redesign #page-home .rgl-journal-home-counts { border-top:1px solid var(--ui-border); padding-top:12px; }
+.rgl-redesign #page-home .rgl-stat-journal-link { color:var(--ui-accent); border:0; background:none; }
+.rgl-redesign #page-home .rgl-stat-legend { font-size:14px; gap:8px; }
+.rgl-redesign #page-home .rgl-stat-legend dt { font-size:inherit; }
 @media(min-width:821px){
- .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:12px; }
- .rgl-redesign #page-home:not(.rgl-home-list) #rgl-home-overview { background:transparent; padding:0; }
- .rgl-redesign #page-home .rgl-stat-track { display:grid; gap:10px; }
- .rgl-redesign #page-home .rgl-stat-card { padding:14px; border:0; border-radius:18px; background:var(--ui-surface); }
- .rgl-redesign #page-home .rgl-stat-card+.rgl-stat-card { border:0; }
+  .rgl-redesign #page-home:not(.rgl-home-list) .home-main { gap:var(--rgl-panel-gap); padding:var(--rgl-panel-gap); }
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1.9fr) minmax(275px,1fr); gap:var(--rgl-panel-gap); align-items:start; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #rgl-home-overview { background:transparent; padding:0; border-radius:0; }
+  .rgl-redesign #page-home .rgl-stats-heading { display:none; }
+  .rgl-redesign #page-home .rgl-stat-track { display:grid; gap:var(--rgl-panel-gap); align-content:start; }
+  .rgl-redesign #page-home .rgl-stat-card { padding:var(--rgl-panel-padding); }
+  .rgl-redesign #page-home .rgl-stat-card+.rgl-stat-card { border:0; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards>.board.wishlist { padding:var(--rgl-panel-padding); border:0; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); max-height:100%; }
+  .rgl-redesign #page-home #home-boards .board-head h2 { font-size:18px; font-weight:650; }
 }
 @media(min-width:1131px){
- .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main { height:100%; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+ .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main { max-height:100%; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
  .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main #arrivals-board { display:block; min-height:auto; overflow:visible; }
  .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main #arrivals-rows { max-height:330px; overflow:auto; }
+}
+@media(min-width:821px) and (max-width:1130px){
+ .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1fr) minmax(275px,.7fr); }
 }
 @media(min-width:821px) and (max-width:960px){
  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:820px){
- .rgl-dashboard-tile { grid-template-columns:48px minmax(0,1fr); padding:8px; gap:6px; }
+ .rgl-redesign .rgl-dashboard-activity { padding:14px; }
+ .rgl-dashboard-tile { grid-template-columns:44% minmax(0,1fr); }
+ .rgl-dashboard-tile > span:last-child { padding:8px; }
  .rgl-dashboard-tile strong { font-size:13px; }
+ .rgl-dashboard-tile small { font-size:12px; }
+ .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Journal: the experience is the focus, details remain in the sheet. */
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row {
+ grid-template-columns:var(--journal-square) minmax(0,1fr) auto; grid-template-areas:'art title status'; gap:12px;
+ padding:10px; min-height:76px; border:0; border-radius:var(--rgl-card-radius); background:var(--ui-surface-raised);
+}
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row:hover { background:var(--surface-hover); }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row > .board-thumb { border-radius:11px; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-title strong { font-size:15px; font-weight:650; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-platform { flex-wrap:wrap; gap:5px; font-size:13px; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-platform .journal-row-precision,
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-experience-icons,
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-comment-mark { display:none; }
+.rgl-redesign .journal-experience-date { display:inline-flex; align-items:center; gap:3px; padding:2px 6px; border-radius:6px; background:var(--surface-hover); color:var(--ui-text-muted); font:inherit; font-size:12px; white-space:nowrap; }
+.rgl-redesign .journal-experience-date strong { font:inherit !important; color:inherit; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status { display:flex; flex-direction:row-reverse; gap:10px; align-items:center; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status > span:empty { display:none; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status .journal-completion-badge { font-size:13px; font-weight:650; color:var(--badge-color); white-space:nowrap; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status .journal-completion-badge svg { display:none; }
+.rgl-redesign :is(#journal-completed,#journal-summary) .journal-feeling { font-size:22px; }
+.rgl-redesign #journal-completed .calendar-group-title { color:var(--ui-text); }
+.rgl-redesign #journal-completed .calendar-group-title strong { font-size:17px; }
+.rgl-redesign #journal-completed .calendar-group-head::after { display:none; }
+.rgl-redesign #journal-completed .calendar-group-head { margin:20px 0 10px; }
+.rgl-redesign #journal-completed .calendar-group-head .calendar-group-count { color:var(--ui-text-muted); }
+.rgl-redesign #journal-completed .journal-calendar-table { display:grid; gap:8px; }
+.rgl-redesign #journal-completed .journal-calendar .journal-row { border:0; }
+.rgl-redesign #page-journal #journal-sidebar,.rgl-redesign #page-journal .journal-side { border:0; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); }
+.rgl-redesign #page-journal .journal-side .journal-queue-row { border:0; border-radius:var(--rgl-card-radius); background:var(--ui-surface-raised); margin:0 0 8px; }
+.rgl-redesign #page-journal .journal-side .journal-queue-row .journal-row { border:0; padding:10px; }
+.rgl-redesign #page-journal .journal-stats-total { background:none; padding:0 0 16px; }
+.rgl-redesign #page-journal .journal-stats-total > strong { color:var(--ui-accent); font-size:36px; }
+.rgl-redesign #page-journal .journal-stat-section h3 { color:var(--ui-text); font-size:15px; }
+.rgl-redesign #page-journal .rgl-journal-stat-optional { border:0; border-top:1px solid var(--ui-border); padding:12px 0 0; margin-top:12px; }
+.rgl-redesign #page-journal .rgl-journal-stat-optional > summary { cursor:pointer; padding:8px 0; font-size:14px; color:var(--ui-text-muted); }
+@media(min-width:1051px){
+ .rgl-redesign #page-journal { gap:var(--rgl-panel-gap); padding:var(--rgl-panel-gap); grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr) clamp(280px,23vw,420px); }
+ .rgl-redesign #page-journal [data-journal-panel="completed"] { background:var(--ui-surface); border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); align-self:start; max-height:100%; }
+ .rgl-redesign #page-journal #journal-sidebar,.rgl-redesign #page-journal .journal-side { padding:var(--rgl-panel-padding); align-self:start; max-height:100%; }
+}
+@media(max-width:820px){
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row { gap:8px; padding:8px; min-height:68px; background:var(--ui-surface); }
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-platform { font-size:12px; }
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status .journal-completion-badge { font-size:12px; }
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-feeling { font-size:19px; }
+}
+@media(max-width:365px){
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-row-status { gap:5px; }
+ .rgl-redesign :is(#journal-completed,#journal-summary) .journal-title strong { font-size:14px; }
+}
+
+/* Universal identity is one card; right-side context is a clear sequence of surfaces. */
+.rgl-read-disclosure summary { cursor:pointer; font-weight:650; min-height:36px; padding-block:8px; }
+.rgl-read-disclosure > ul,.rgl-read-disclosure > p { margin-top:12px; }
+.rgl-redesign :is(#f-identity-summary,#a-identity-summary,#w-identity-summary,.universal-sheet .journal-sheet-identity):not(.hidden) { border-radius:20px; background:var(--ui-surface-raised); border:0; }
+.rgl-redesign .universal-sheet .journal-sheet-panel { border:0; background:var(--ui-surface-raised); border-radius:16px; padding:16px; }
+.rgl-redesign .universal-sheet .journal-sheet-section > h3 { font-size:18px; margin:0 0 10px; }
+.rgl-redesign .universal-sheet .journal-sheet-section { margin:0; }
+.rgl-redesign .universal-sheet .journal-sheet-identity h3 { font-size:clamp(22px,1.8vw,30px); line-height:1.2; margin:0 0 12px; }
+.rgl-editor-identity,.rgl-editor-context { display:contents; }
+.rgl-redesign :is(.essentiel-form-card,.essentiel-journal-card,.essentiel-journal-disclosure,.essentiel-board-card) { border:0; border-radius:16px; background:var(--ui-surface-raised); }
+.rgl-redesign :is(.essentiel-form-card,.essentiel-journal-card,.essentiel-board-card) .field :is(input:not([type=checkbox],[type=radio]),select,textarea,.icon-select-trigger) { border-radius:12px; font-size:14px; background:var(--surface-hover); border-color:transparent; }
+.rgl-redesign :is(.essentiel-form-card,.essentiel-journal-card,.essentiel-board-card) .field :is(input,textarea,select):focus-visible { border-color:var(--ui-accent); }
+.rgl-redesign :is(.essentiel-choice,.essentiel-journal-option,.essentiel-journal-visual .journal-rating-buttons label,.essentiel-journal-origin label,.essentiel-board-choices button) { border-radius:12px; font-size:14px; border-color:transparent; background:var(--surface-hover); }
+.rgl-redesign :is(.essentiel-choice:has(input:checked),.essentiel-journal-option[aria-pressed=true],.essentiel-journal-visual .journal-rating-buttons label:has(input:checked),.essentiel-journal-origin label:has(input:checked),.essentiel-board-choices button[aria-pressed=true]) { border-color:var(--ui-accent); background:color-mix(in srgb,var(--ui-accent) 15%,var(--ui-surface-raised)); color:var(--ui-text); }
+.rgl-redesign :is(.essentiel-collection-form,.essentiel-journal-form,.essentiel-board-form) .field { font-size:14px; }
+.rgl-redesign :is(.essentiel-form-heading,.essentiel-journal-heading,.essentiel-board-title) { font-size:18px; font-weight:650; }
+@media(min-width:1024px){
+  :is(#modal-overlay.gallery-sheet.game-sheet-viewing,#journal-overlay.board-sheet-viewing:not(.journal-report-viewing),#arrival-modal-overlay.board-sheet-viewing,#wishlist-modal-overlay.board-sheet-viewing,#journal-release-overlay.universal-release-viewing) > .modal { width:min(1220px,calc(100vw - 48px)); max-width:1220px; border-radius:var(--rgl-dialog-radius); }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body,
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .board-sheet-body,
+  .universal-sheet { gap:22px; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .collection-sheet-body,
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .board-sheet-body { padding:16px 22px 22px; margin:0; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing .rgl-editor-identity > .form-section:has(#f-identity-summary),
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .board-sheet-body > .form-section:has(.game-identity-summary),
+  .universal-sheet > .journal-sheet-identity { grid-column:1; grid-row:1; padding:0; margin:0; }
+  .universal-sheet-context,.rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .board-sheet-body > .form-section:has(.context-summary) { padding:0; border:0; gap:20px; min-height:0; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary:not(.hidden),
+  .rgl-redesign #arrival-modal-overlay.board-sheet-viewing #a-identity-summary,
+  .rgl-redesign #wishlist-modal-overlay.board-sheet-viewing #w-identity-summary,
+  .universal-sheet > .journal-sheet-identity { padding:0; overflow:hidden; background:var(--ui-surface-raised); }
+  .universal-sheet-banner,#modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary .identity-thumb { border-radius:0; }
+  #modal-overlay.gallery-sheet.game-sheet-viewing #f-identity-summary .identity-copy,
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).board-sheet-viewing .game-identity-summary .identity-copy { padding:4px 18px 18px; gap:12px; }
+  #modal-overlay.gallery-sheet #f-identity-summary .identity-copy > .gallery-sheet-platform { display:flex; width:100%; padding:12px 0 0; border-top:1px solid var(--ui-border); font-size:14px; }
+  #modal-overlay.gallery-sheet #f-identity-summary .identity-copy > .gallery-sheet-platform::before { content:'Plateforme'; color:var(--ui-text-muted); margin-inline-end:auto; font-size:13px; }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts { display:grid; gap:0; border-top:1px solid var(--ui-border); }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--ui-border); font-size:14px; }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div > span:first-child { color:var(--ui-text-muted); font-size:13px; }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts :is(.journal-sheet-platform,.journal-sheet-support) { color:var(--ui-text); justify-content:flex-end; text-align:right; }
+  .rgl-redesign .universal-sheet-context > .journal-sheet-section:has(.rgl-read-disclosure) { order:3; }
+  .rgl-redesign .universal-sheet-context > .journal-sheet-section:has(.rgl-read-disclosure) > h3 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .rgl-redesign .universal-sheet .journal-sheet-identity > div { min-width:0; }
+  .rgl-redesign :is(#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing),#journal-overlay:has(.essentiel-journal-form),#arrival-modal-overlay.essentiel-board-form:not(.board-sheet-viewing),#wishlist-modal-overlay.essentiel-board-form:not(.board-sheet-viewing)) .modal-primary-actions { width:auto; justify-content:flex-end; margin-inline-start:auto; }
+  .rgl-redesign :is(#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing),#journal-overlay:has(.essentiel-journal-form),#arrival-modal-overlay.essentiel-board-form:not(.board-sheet-viewing),#wishlist-modal-overlay.essentiel-board-form:not(.board-sheet-viewing)) .modal-primary-actions > button { flex:0 0 auto; min-width:112px; padding-inline:20px; border-radius:12px; }
+  .rgl-redesign :is(#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing),#journal-overlay:has(.essentiel-journal-form),#arrival-modal-overlay.essentiel-board-form:not(.board-sheet-viewing),#wishlist-modal-overlay.essentiel-board-form:not(.board-sheet-viewing)) .modal-primary-actions > [data-modal-action=save] { min-width:140px; }
+
+  .universal-sheet > .journal-sheet-identity > div { padding:4px 18px 16px; }
+  .universal-sheet > .journal-sheet-identity > .journal-association { margin:0 16px 16px; width:calc(100% - 32px); }
+  .rgl-redesign .universal-sheet .journal-sheet-platform,.rgl-redesign .universal-sheet .journal-sheet-support { font-size:14px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) > .modal,
+  .rgl-redesign #journal-overlay:has(#journal-form)>.modal,
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden))>.modal,
+  .rgl-redesign #journal-release-overlay:has(.essentiel-board-release)>.modal { width:min(1220px,94vw); max-width:1220px; border-radius:var(--rgl-dialog-radius); }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) .collection-sheet-body,
+  .rgl-redesign #journal-overlay #journal-form.essentiel-journal-form,
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body { display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); gap:22px; align-items:start; align-content:start; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) .collection-sheet-body { padding:22px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity { display:grid; grid-column:1; gap:14px; background:var(--ui-surface-raised); border-radius:20px; padding:18px; min-width:0; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity:has(> :not(.hidden)) { align-self:start; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-context { display:grid; grid-column:2; gap:20px; min-width:0; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity .essentiel-form-card { padding:0; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity #essentiel-pictures-section .essentiel-form-card { padding:0; background:var(--ui-surface); }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity #f-image-options summary { min-height:100px; padding:14px; border-radius:16px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-context .essentiel-form-card { padding:16px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body > p { grid-column:1/-1; }
+  .rgl-redesign #journal-overlay:has(.essentiel-journal-form) #journal-dialog-body { padding:22px; }
+  .rgl-redesign #journal-dialog-body .essentiel-journal-form > .journal-game-section { grid-column:1; grid-row:1/span 3; min-width:0; padding:18px; gap:12px; border-radius:20px; background:var(--ui-surface-raised); align-self:start; }
+  .rgl-redesign #journal-dialog-body .essentiel-journal-form > .journal-game-section :is(.essentiel-journal-card,.essentiel-journal-origin) { padding:0; border:0; background:transparent; }
+  .rgl-redesign #journal-form.essentiel-journal-form > .form-section:not(.journal-game-section) { grid-column:2; min-width:0; }
+  .rgl-redesign #journal-form.essentiel-journal-form > #journal-error { grid-column:1/-1; }
+  .rgl-redesign .essentiel-journal-form .journal-artwork-panel { order:-1; }
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body { padding:22px; }
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body>.form-section { min-width:0; margin-top:0; }
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body>.form-section:has(.game-identity-editor:not(.hidden)) { background:var(--ui-surface-raised); border:0; border-radius:20px; padding:18px; }
+  .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .game-identity-editor .essentiel-board-card { padding:0; }
+  .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form { grid-template-columns:minmax(0,42fr) minmax(0,58fr); align-items:start; }
+  .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form>.modal-actions { grid-column:1/-1; }
 }

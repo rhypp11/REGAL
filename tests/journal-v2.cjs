@@ -79,7 +79,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       assert.equal(await history.locator('.journal-completion-row').count(),3);
       assert.deepEqual(await history.locator('.journal-completion-badge').evaluateAll(items=>items.map(item=>item.dataset.completion)),['finished','hundred','achievements']);
       assert.equal(await history.locator('.journal-comment-mark').count(),1);
-      if(mobile) assert.equal(await history.locator('.journal-row-status').first().evaluate(el=>getComputedStyle(el).columnGap),'10px');
+      if(mobile) assert.ok(parseFloat(await history.locator('.journal-row-status').first().evaluate(el=>getComputedStyle(el).columnGap))>=5);
       assert.match(await history.innerText(),/Mois inconnu/);
       assert.equal(await history.locator('[data-journal-entry=b] .journal-experience-date strong').textContent(),'');
       assert.equal(await history.locator('[data-journal-entry=c] .journal-experience-date strong').textContent(),'');

@@ -187,12 +187,17 @@ const server=createSandboxServer({journal:false,gallery:true});
         const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage,
-          color:getComputedStyle(card.querySelector('h2')).color
+          color:getComputedStyle(card.querySelector('h2')).color,
+          iconColor:getComputedStyle(card.querySelector('h2 svg')).color,
+          surface:getComputedStyle(card).backgroundColor,
+          radius:parseFloat(getComputedStyle(card).borderRadius)
         })));
         assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
         assert.equal(new Set(cards.map(card=>card.y)).size,3);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
-        assert.equal(new Set(cards.map(card=>card.color)).size,3,'Section headings retain their accent colors');
+        assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
+        assert.equal(new Set(cards.map(card=>card.iconColor)).size,3,'Icons retain restrained semantic colors');
+        assert.ok(cards.every(card=>card.surface==='rgb(32, 32, 32)'&&card.radius>=18),'Statistics use the rounded panel surface');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
@@ -230,7 +235,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.match(await page.locator('.rgl-spending-support dd').first().innerText(),/12/);
         assert.equal(await page.locator('.rgl-spending-support small').last().innerText(),'1 avec prix');
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
-        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Journal'}).click();
         await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
         const nav=page.locator('#rgl-mobile-nav');
         assert.deepEqual(await nav.getByRole('button').allTextContents(),['Accueil','Collection','Pokédex']);

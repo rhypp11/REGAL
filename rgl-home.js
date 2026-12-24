@@ -53,7 +53,7 @@
     if(homeBoardView && navigationPage==='home') document.title=homeTitle.textContent;
   }
 
-  const labels=['Collection','Achats','Statuts'];
+  const labels=['Collection','Achats',window.REGAL_JOURNAL_ENABLED?'Journal':'Statuts'];
   let activeSlide=0;
   function updatePagination(){
     const left=track.getBoundingClientRect().left;
@@ -93,6 +93,7 @@
   center.prepend(desktopPlaying);center.append(desktopRecent);
   function activity(section,title,items,action){
     section.replaceChildren();
+    section.classList.toggle('rgl-dashboard-gallery',title==='Derniers achats');
     const header=document.createElement('header'),heading=document.createElement('h2'),link=document.createElement('button');
     heading.textContent=title;link.type='button';link.className='rgl-report';link.textContent='Tout voir';link.onclick=action;header.append(heading,link);section.append(header);
     const list=document.createElement('div');list.className='rgl-dashboard-tiles';
@@ -132,19 +133,21 @@
     ];
     const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
       .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
+    const journalSummary=window.RGLHomeSummary?.();
     const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
-      '<strong class="rgl-stat-total">'+games.length+' jeu'+(games.length===1?'':'x')+'</strong>',breakdown(formats(games.length,digital))+
+      '<strong class="rgl-stat-total">'+games.length+'</strong><span class="rgl-stat-caption">Jeux possédés</span>',breakdown(formats(games.length,digital))+
         '<h3>Contenus additionnels</h3>'+breakdown(contentTypes))+
       stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),
         '<strong class="rgl-spending-total">'+spending(priced)+'</strong>',
         '<dl class="rgl-spending-support">'+spendingBySupport+'</dl>','<button type="button" class="rgl-report">Bilan annuel</button>')+
-      stat('Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
-        '<strong class="rgl-stat-total">'+completed.length+' terminé'+(completed.length===1?'':'s')+'</strong>',
-        (statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'));
+      stat(journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
+        '<strong class="rgl-stat-total">'+(journalSummary?journalSummary.completed:completed.length)+'</strong><span class="rgl-stat-caption">Jeux terminés</span>',
+        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'');
     if(track.dataset.content!==stats){
       track.innerHTML=stats;
       track.dataset.content=stats;
       track.querySelector('.rgl-report').onclick=()=>document.getElementById('purchase-report-open')?.click();
+      const journalLink=track.querySelector('.rgl-stat-journal-link');if(journalLink)journalLink.onclick=()=>navigate('journal');
       if(track.children[activeSlide]) track.scrollLeft=track.children[activeSlide].offsetLeft;
     }
     const playing=window.RGLHomePlaying?.() || [];

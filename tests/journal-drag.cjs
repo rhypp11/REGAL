@@ -77,12 +77,13 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await page.locator('#journal-close').click();
   const geometry=await completion.evaluate(row=>{
    const box=selector=>row.querySelector(selector).getBoundingClientRect();
-   return {titleX:box('.journal-title').x,platformX:box('.journal-row-platform').x,tagX:box('.journal-experience-icons').x,
+   return {titleX:box('.journal-title').x,platformX:box('.journal-row-platform').x,dateX:box('.journal-experience-date').x,
     titleBottom:box('.journal-title > strong').bottom,platformY:box('.journal-row-platform').y,artWidth:box('.board-thumb').width,artHeight:box('.board-thumb').height};
   });
   assert.equal(geometry.artWidth,geometry.artHeight);
   assert.equal(geometry.platformX,geometry.titleX);
-  assert.equal(geometry.tagX,geometry.titleX);
+  assert.ok(geometry.dateX>=geometry.platformX,'Date is a compact tag beside the platform');
+  assert.equal(await completion.locator('.journal-experience-icons').isVisible(),false,'Secondary metadata belongs to the detail sheet');
   assert.ok(geometry.platformY>=geometry.titleBottom);
   if(width<=820){
    const row=await completion.boundingBox();

@@ -201,8 +201,8 @@
     const month=exact?MONTH_NAMES_FULL[Number(entry.date.slice(5,7))-1]?.slice(0,3):'';
     const feeling=feelings[entry.feeling] || '';
     return '<button type="button" class="journal-row journal-completion-row" data-journal-entry="'+esc(entry.id)+'">'+
-      '<span class="journal-experience-date" title="'+esc(dateLabel(entry))+'"><strong aria-hidden="true">'+date+'</strong>'+(month?'<small aria-hidden="true">'+esc(month)+'.</small>':'')+'<span class="sr-only">'+esc(dateLabel(entry))+'</span></span>'+
-      gameThumb(entry,true)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+platform+
+      gameThumb(entry,true)+'<span class="journal-title"><strong>'+esc(entry.name)+'</strong>'+
+      platform.replace('</small>','<span class="journal-experience-date" title="'+esc(dateLabel(entry))+'"><strong aria-hidden="true">'+date+'</strong>'+(month?'<span aria-hidden="true">'+esc(month)+'.</span>':'<span aria-hidden="true">'+esc(dateLabel(entry))+'</span>')+'<span class="sr-only">'+esc(dateLabel(entry))+'</span></span></small>')+
       '<span class="journal-experience-icons">'+meta+'</span></span>'+
       '<span class="journal-row-status">'+
       (entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'<span></span>')+
@@ -322,14 +322,14 @@
     const formatCount=countBy('format'), accessCount=countBy('access'), feelingCount=countBy('feeling');
     const breakdown=Object.entries(completions).map(([key,label],index)=>stat(label,counts.get(key)||0,'<i style="background:'+colors[index]+'"></i>')).join('');
     const hero=redesign?completionHero(entries):ring+breakdown;
-    return section('Complétions',hero)+
-      section('Plateformes',platforms||'<p class="journal-empty">Aucune plateforme.</p>')+
-      section('Supports',Object.entries(formats).map(([key,label])=>stat(label,formatCount.get(key)||0,MEDIA_ICONS[key==='extension'?'dlc':key])).join(''))+
-      section('Accès',Object.entries(access).map(([key,label])=>stat(label,accessCount.get(key)||0,accessIcons[key])).join(''))+
-      (redesign ? section('Expériences',stat('Replays',entries.filter(e=>e.replayed).length,replayIcon)+
-        stat('Multijoueur',entries.filter(isMultiplayer).length,multiplayerIcon))+
-        section('Abonnements',[...countBy('service',entries.filter(e=>e.access==='subscription'))].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+
-        section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join('')) : '');
+    const main=section('Complétions',hero)+section('Plateformes',platforms||'<p class="journal-empty">Aucune plateforme.</p>');
+    const extra=section('Supports',Object.entries(formats).map(([key,label])=>stat(label,formatCount.get(key)||0,MEDIA_ICONS[key==='extension'?'dlc':key])).join(''))+
+      section('Accès',Object.entries(access).map(([key,label])=>stat(label,accessCount.get(key)||0,accessIcons[key])).join(''));
+    if(!redesign)return main+extra;
+    return main+section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join(''))+
+      '<details class="rgl-journal-stat-optional"><summary>Statistiques détaillées</summary>'+extra+
+      section('Expériences',stat('Replays',entries.filter(e=>e.replayed).length,replayIcon)+stat('Multijoueur',entries.filter(isMultiplayer).length,multiplayerIcon))+
+      section('Abonnements',[...countBy('service',entries.filter(e=>e.access==='subscription'))].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+'</details>';
   }
   function completedExperiences(entries){
     return entries.filter(entry=>entry?.group==='completed' && /^\d{4}(?:-\d{2}){0,2}$/.test(entry.date));
@@ -478,6 +478,10 @@
     }
   }
   window.renderJournal = render;
+  window.RGLHomeSummary=()=>{
+    const entries=records(),year=today().slice(0,4);
+    return {year,completed:completedExperiences(entries).filter(entry=>entry.date.startsWith(year)).length,playing:entries.filter(entry=>entry.group==='playing').length,backlog:entries.filter(entry=>entry.group==='backlog').length};
+  };
   window.RGLHomePlaying=()=>records().map(withPurchaseIdentity).filter(entry=>entry.group==='playing').slice(0,4).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),open:()=>afterJournalDraft(()=>detail(entry))}));
   const select = (name,options,value) => '<select id="journal-field-'+name+'" name="'+name+'">'+Object.entries(options).map(([key,label])=>
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
@@ -1158,10 +1162,13 @@
     const platform=entry.platform?getPlatformOptionIconHtml(entry.platform)+esc(entry.platform):'';
     const support=MEDIA_ICONS[entry.format==='extension'?'dlc':entry.format]||'';
     const banner=desktop?sheetArtworkHtml(entry,false,'universal-sheet-banner'):'';
-    return '<header class="journal-sheet-identity">'+banner+gameThumb(entry,true)+'<div><h3>'+esc(entry.name)+'</h3>'+
-      (platform?'<span class="journal-sheet-platform">'+platform+'</span>':'')+
-      '<span class="journal-sheet-support">'+support+esc(formats[entry.format]||'')+
-      (accessLabel(entry)?' · '+esc(accessLabel(entry)):'')+'</span></div>'+association+'</header>';
+    const platformValue=platform?'<span class="journal-sheet-platform">'+platform+'</span>':'';
+    const supportValue='<span class="journal-sheet-support">'+support+esc(formats[entry.format]||'')+
+      (accessLabel(entry)?' · '+esc(accessLabel(entry)):'')+'</span>';
+    const facts=desktop?'<div class="rgl-identity-facts">'+(platform?'<div><span>Plateforme</span>'+platformValue+'</div>':'')+
+      '<div><span>Nature</span><strong>'+(entry.kind==='dlc'?'DLC':'Jeu')+'</strong></div>'+
+      (entry.format||accessLabel(entry)?'<div><span>Support</span>'+supportValue+'</div>':'')+'</div>':platformValue+supportValue;
+    return '<header class="journal-sheet-identity">'+banner+gameThumb(entry,true)+'<div><h3>'+esc(entry.name)+'</h3>'+facts+'</div>'+association+'</header>';
   }
   function redesignedDetail(entry,purchase){
     const done=entry.group==='completed';
@@ -1184,7 +1191,7 @@
       (entry.replayed||isMultiplayer(entry)?'<span>'+[entry.replayed?'Rejoué':'',isMultiplayer(entry)?modes[entry.mode]||'Multijoueur':''].filter(Boolean).join(' · ')+'</span>':'')+
       (done && feelings[entry.feeling]?'<span class="journal-sheet-feeling">Ressenti : '+esc(feelings[entry.feeling])+'</span>':'')+
       '</div>'+(done?completionBadge(entry.completion,true):'')+'</div></section>'+
-      (playable?'<section class="journal-sheet-section rgl-evaluation-section"><h3>Évaluation</h3><details class="journal-sheet-panel rgl-read-disclosure"><summary>Afficher les notes</summary>'+notes+'</details></section>'+
+      (playable?'<section class="journal-sheet-section rgl-evaluation-section"><h3>Évaluation</h3><details class="journal-sheet-panel rgl-read-disclosure"><summary>Évaluation détaillée</summary>'+notes+'</details></section>'+
       '<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel">'+(entry.comment?'<p class="journal-comment">'+esc(entry.comment)+'</p>':'<p class="journal-sheet-empty">Aucun commentaire renseigné.</p>')+'</div></section>':'')+'</div></div>';
   }
   function detail(entry){
