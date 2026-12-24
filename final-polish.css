@@ -332,3 +332,9 @@
   .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form { grid-template-columns:minmax(0,42fr) minmax(0,58fr); align-items:start; }
   .rgl-redesign #journal-release-overlay:not(.universal-release-viewing) .journal-release-form>.modal-actions { grid-column:1/-1; }
 }
+
+/* Keep mobile preview artwork square even with long labels and narrow viewports. */
+@media (max-width:820px) {
+  .rgl-redesign #page-home .rgl-home-previews .rgl-preview-row .board-thumb { width:68px; height:68px; min-height:68px; max-height:68px; flex:0 0 68px; }
+  .rgl-redesign #page-home .rgl-home-previews .rgl-preview-arrivals .rgl-preview-row .board-thumb { width:62px; height:62px; min-height:62px; max-height:62px; flex:0 0 62px; }
+}
