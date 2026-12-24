@@ -235,7 +235,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.match(await page.locator('.rgl-spending-support dd').first().innerText(),/12/);
         assert.equal(await page.locator('.rgl-spending-support small').last().innerText(),'1 avec prix');
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
-        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Journal'}).click();
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Statuts'}).click();
         await page.waitForFunction(()=>document.querySelector('.rgl-stat-pagination button:last-child').getAttribute('aria-pressed')==='true');
         const nav=page.locator('#rgl-mobile-nav');
         assert.deepEqual(await nav.getByRole('button').allTextContents(),['Accueil','Collection','Pokédex']);
