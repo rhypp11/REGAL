@@ -94,12 +94,13 @@
   function activity(section,title,items,action){
     section.replaceChildren();
     section.classList.toggle('rgl-dashboard-gallery',title==='Derniers achats');
+    section.classList.toggle('rgl-dashboard-playing',title==='En cours');
     const header=document.createElement('header'),heading=document.createElement('h2'),link=document.createElement('button');
     heading.textContent=title;link.type='button';link.className='rgl-report';link.textContent='Tout voir';link.onclick=action;header.append(heading,link);section.append(header);
     const list=document.createElement('div');list.className='rgl-dashboard-tiles';
     for(const item of items){
       const button=document.createElement('button');button.type='button';button.className='rgl-dashboard-tile';
-      const copy=document.createElement('span');copy.innerHTML='<small>'+escapeHTML(item.platform||'')+'</small><strong>'+escapeHTML(item.name||'')+'</strong>';
+      const copy=document.createElement('span');copy.innerHTML='<strong>'+escapeHTML(item.name||'')+'</strong>'+(item.platform?'<small class="rgl-activity-platform">'+getPlatformOptionIconHtml(item.platform)+'<span>'+escapeHTML(item.platform)+'</span></small>':'');
       button.innerHTML=item.art;button.append(copy);button.onclick=item.open;list.append(button);
     }
     if(!items.length){const empty=document.createElement('p');empty.className='rgl-preview-empty';empty.textContent='Aucun jeu à afficher.';list.append(empty);}

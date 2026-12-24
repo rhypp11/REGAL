@@ -347,3 +347,52 @@
   .rgl-redesign .rgl-dashboard-activity:not(.rgl-dashboard-gallery) .rgl-dashboard-tile { grid-template-columns:68px minmax(0,1fr); }
   .rgl-redesign #rgl-home-overview .rgl-dashboard-activity:not(.rgl-dashboard-gallery) .rgl-dashboard-tile > .board-thumb { width:68px; height:68px; min-height:68px; max-height:68px; align-self:center; }
 }
+
+
+/* Shared game-card scale: focus on the active game, not on viewport width. */
+.rgl-redesign {
+  --rgl-playing-art:clamp(80px,6vw,88px);
+  --rgl-backlog-art:clamp(60px,4.5vw,72px);
+}
+.rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tiles {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap:8px;
+}
+.rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tile,
+.rgl-redesign #journal-side .journal-play-card {
+  grid-template-columns:var(--rgl-playing-art) minmax(0,1fr);
+  align-items:center; gap:12px; padding:10px; min-width:0;
+  border:0; border-radius:var(--rgl-card-radius); background:var(--ui-surface-raised);
+}
+.rgl-redesign :is(#home-boards,#rgl-home-overview) .rgl-dashboard-playing .rgl-dashboard-tile > .board-thumb,
+.rgl-redesign #journal-playing .journal-play-card > .board-thumb {
+  width:var(--rgl-playing-art); height:var(--rgl-playing-art); min-height:0; max-height:none;
+  aspect-ratio:1; border-radius:10px; align-self:center;
+}
+.rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tile > span:last-child { padding:0; gap:4px; }
+.rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tile strong,
+.rgl-redesign #journal-playing .journal-play-card .journal-title strong {
+  font-size:clamp(15px,1.1vw,16px); line-height:1.35; font-weight:650; overflow-wrap:anywhere;
+}
+.rgl-redesign .rgl-activity-platform { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:13px; }
+.rgl-activity-platform .icon-select-icon { width:15px; height:15px; object-fit:contain; }
+.rgl-activity-platform .icon-select-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; }
+.rgl-redesign #journal-playing .journal-play-card .journal-row-platform { font-size:13px; }
+.rgl-redesign #journal-backlog .journal-play-card { grid-template-columns:var(--rgl-backlog-art) minmax(0,1fr); gap:10px; }
+.rgl-redesign #journal-backlog .journal-play-card > .board-thumb { width:var(--rgl-backlog-art); height:var(--rgl-backlog-art); aspect-ratio:1; border-radius:10px; }
+.rgl-redesign #journal-side .journal-play-card:hover,
+.rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tile:hover { background:var(--surface-hover); }
+@media(max-width:820px) {
+  .rgl-redesign { --rgl-playing-art:68px; --rgl-backlog-art:60px; }
+  .rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tiles { grid-template-columns:minmax(0,1fr); }
+  .rgl-redesign .rgl-dashboard-playing .rgl-dashboard-tile,
+  .rgl-redesign #journal-side .journal-play-card { grid-template-columns:var(--rgl-playing-art) minmax(0,1fr); }
+  .rgl-redesign #journal-backlog .journal-play-card { grid-template-columns:var(--rgl-backlog-art) minmax(0,1fr); }
+  .rgl-redesign .journal-summary-playing {
+    grid-template-columns:var(--rgl-playing-art) minmax(0,1fr); border-radius:var(--rgl-card-radius);
+    background:var(--ui-surface); padding:10px;
+  }
+  .rgl-redesign .journal-summary-playing > .board-thumb {
+    width:var(--rgl-playing-art); height:var(--rgl-playing-art); border-radius:10px;
+  }
+}

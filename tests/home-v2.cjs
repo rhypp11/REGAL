@@ -35,6 +35,12 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
+        const homePlaying=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-playing .rgl-dashboard-tile').first();
+        const activeGeometry=await homePlaying.locator('.board-thumb').boundingBox();
+        assert.ok(activeGeometry && Math.abs(activeGeometry.width-activeGeometry.height)<1);
+        assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
+        assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
+
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
         await arrivalCard.click();
         const arrivalSheet=page.locator('#arrival-modal-overlay');
@@ -104,6 +110,11 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#journal-catalogue,[data-journal-tab=release]').count(),0);
           const playing=page.locator('[data-journal-drop=playing]'), backlog=page.locator('[data-journal-drop=backlog]');
           assert.ok(await playing.isVisible() && await backlog.isVisible());
+          const journalArt=await playing.locator('.journal-play-card > .board-thumb').first().boundingBox();
+          const backlogArt=await backlog.locator('.journal-play-card > .board-thumb').first().boundingBox();
+          assert.ok(Math.abs(journalArt.width-activeGeometry.width)<1,'Same artwork size on Home and Journal');
+          assert.ok(backlogArt.width<journalArt.width,'Backlog is more compact');
+
           const upper=await playing.boundingBox(), lower=await backlog.boundingBox();
           assert.ok(lower.y>=upper.y+upper.height+8,'Separate cards with a visible gap');
           assert.equal(await page.locator('#journal-side').evaluate(el=>getComputedStyle(el).overflowY),'visible');
@@ -126,6 +137,9 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#journal-catalogue,[data-journal-tab=release]').count(),0);
           await tabs.getByRole('button',{name:'En cours',exact:true}).click();
           assert.equal(await page.locator('#journal-playing').isVisible(),true);
+          const journalArt=await page.locator('#journal-playing .journal-play-card > .board-thumb').first().boundingBox();
+          assert.ok(Math.abs(journalArt.width-activeGeometry.width)<1,'Same mobile artwork size');
+
           assert.equal(await page.locator('#journal-backlog').isVisible(),false);
           await tabs.getByRole('button',{name:'À faire',exact:true}).click();
           assert.equal(await page.locator('#journal-playing').isVisible(),false);
