@@ -73,8 +73,19 @@ const server=createSandboxServer({journal:true,gallery:true});
       }else{
         assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),Math.round((width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195)))));
         for(const pane of [sidebar,page.locator('[data-journal-panel=completed]'),page.locator('#journal-side')]){
-          assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'auto');
+          assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'visible','Journal columns follow the document scroll');
         }
+        await page.evaluate(()=>{
+          const spacer=document.createElement('div');
+          spacer.id='journal-scroll-fixture';
+          spacer.style.height='2000px';
+          document.querySelector('#journal-completed').append(spacer);
+          window.scrollTo({top:750,behavior:'instant'});
+        });
+        assert.ok(await page.evaluate(()=>scrollY>=700),'Long history scrolls with the document');
+        assert.equal(await history.evaluate(el=>el.scrollTop),0);
+        await page.evaluate(()=>{document.querySelector('#journal-scroll-fixture').remove();window.scrollTo({top:0,behavior:'instant'});});
+
       }
       assert.equal(await history.locator('.journal-completion-row').count(),3);
       assert.deepEqual(await history.locator('.journal-completion-badge').evaluateAll(items=>items.map(item=>item.dataset.completion)),['finished','hundred','achievements']);

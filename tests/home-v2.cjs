@@ -88,6 +88,21 @@ const server=createSandboxServer({journal:true,gallery:true});
           const homeCard=page.locator('#wishlist-rows [data-id=w-exact]');
           const appearance=el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.borderColor,style.borderRadius,style.padding,el.querySelector('.board-name').textContent,el.querySelector('.wishlist-tags').textContent];};
           const homeStyle=await homeCard.evaluate(appearance);
+          for(const selector of ['.home-app','.home-main','#rgl-home-overview','.rgl-stat-track','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
+            const pane=page.locator('#page-home '+selector);
+            assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'visible','No nested vertical scroller: '+selector);
+          }
+          // Force a long list, and verify scrolling anywhere moves the document rather than a dashboard pane.
+          await page.evaluate(()=>{
+            const spacer=document.createElement('div');
+            spacer.id='home-scroll-fixture';
+            spacer.style.height='2000px';
+            document.querySelector('#arrivals-rows').append(spacer);
+            window.scrollTo({top:750,behavior:'instant'});
+          });
+          assert.ok(await page.evaluate(()=>scrollY>=700),'Long arrivals scroll with the page');
+          assert.equal(await page.locator('#arrivals-rows').evaluate(el=>el.scrollTop),0);
+          await page.evaluate(()=>{document.querySelector('#home-scroll-fixture').remove();window.scrollTo({top:0,behavior:'instant'});});
           await page.evaluate(()=>goToPage('journal'));
           await page.locator('[data-journal-tab="release"]').click();
           assert.deepEqual(await page.locator('#journal-wishlist-rows [data-id=w-exact]').evaluate(appearance),homeStyle);

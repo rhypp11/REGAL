@@ -1100,7 +1100,7 @@ function updateCollectionScrollContext(){
   const nav = document.querySelector('.topnav').getBoundingClientRect();
   const heading = banner.getBoundingClientRect();
   const main = document.querySelector('#page-collection .main').getBoundingClientRect();
-  const top = Math.max(0, nav.bottom, window.RGLGallery?.active && collectionDesktopScroll.matches ? main.top : 0);
+  const top = Math.max(0, nav.bottom);
   const show = heading.bottom <= top;
   context.classList.toggle('hidden', !show);
   if(!show) return;
@@ -1975,7 +1975,6 @@ function withBoardEditorChanges(id, prefix, action, transfer = false){
   );
 }
 
-const collectionDesktopScroll=matchMedia('(min-width:1280px)');
 function openCollectionCard(id){
   window.RGLGallery?.resetSheetNavigation();
   openModal(id);

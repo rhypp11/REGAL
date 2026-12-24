@@ -80,6 +80,6 @@ Ces repères décrivent les choix actuels ; une nouvelle instruction explicite d
 
 Pour la Collection, utiliser la largeur disponible sur les écrans 16:9. Afficher les logos configurés et les noms de plateformes en couleur neutre. Réserver l’aplat exact de la plateforme au bandeau principal et à son rappel figé. Les statistiques sont repliées par défaut et la commande du bandeau mémorise leur visibilité localement.
 
-Pour la Collection, suivre DESIGN_SYSTEM.md : filtres et galerie ont un defilement independant sur PC. La fiche de consultation ou edition est un dialogue centre qui ne modifie pas la galerie.
+Pour la Collection, suivre DESIGN_SYSTEM.md : filtres et galerie suivent le même défilement du document sur PC. La fiche de consultation ou edition est un dialogue centre qui ne modifie pas la galerie.
 
 Pour le Journal V2, consulter `.github/design/journal/maquettes.html`, `SPECIFICATION.md` et `CRITERES_ACCEPTATION.md` dans le même dossier. L’historique et les fiches utilisent des illustrations carrées. Réutiliser les logos configurés et les pictogrammes de ReGaL, et vérifier les captures aux quatre tailles prévues dans la recette.

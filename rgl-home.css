@@ -109,7 +109,7 @@
     display:grid;
     grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr);
     grid-template-areas:'stats boards';
-    grid-template-rows:minmax(0,1fr);
+    grid-template-rows:auto;
     align-items:start;
     gap:8px;
   }
@@ -120,7 +120,7 @@
     min-width:0;
     margin:0;
     padding:12px;
-    align-self:stretch;
+    align-self:start;
     border:0;
     border-radius:var(--ui-radius-lg);
     background:var(--ui-sidebar);
@@ -411,16 +411,12 @@
   }
   .rgl-redesign #page-home .rgl-stat-card h2 svg { color:var(--stat-tint); }
 }
-@media(min-width:1131px){
-  .rgl-redesign #page-home .home-app { height:calc(100dvh - var(--topnav-h)); min-height:0; grid-template-rows:minmax(0,1fr); overflow:hidden; }
-  .rgl-redesign #page-home:not(.rgl-home-list) .home-main { padding:8px; align-items:stretch; min-height:0; overflow:hidden; }
-  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { align-items:stretch; min-height:0; grid-template-rows:minmax(0,1fr); }
-  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards > .board,
-  .rgl-redesign #page-home #rgl-home-overview { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+/* Desktop dashboard: every column grows with its contents; the document scrolls. */
+@media(min-width:821px){
+  .rgl-redesign #page-home .home-app { height:auto; grid-template-rows:auto; overflow:visible; }
+  .rgl-redesign #page-home .home-main { overflow:visible; }
   .rgl-redesign #page-home #home-boards .board-rows,
-  .rgl-redesign #page-home .rgl-stat-track { display:block; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-  .rgl-redesign #page-home #home-boards :is(.board-head,.wishlist-filters) { flex:none; }
-  .rgl-redesign #rgl-home-overview > section { display:flex; flex-direction:column; min-height:0; }
+  .rgl-redesign #page-home .rgl-stat-track { max-height:none; overflow:visible; }
 }
 
 /* Essentiel : un catalogue, une géométrie et les mêmes surfaces dans les deux modules. */

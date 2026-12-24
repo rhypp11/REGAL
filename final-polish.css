@@ -180,13 +180,11 @@
   .rgl-redesign #page-home .rgl-stat-track { display:grid; gap:var(--rgl-panel-gap); align-content:start; }
   .rgl-redesign #page-home .rgl-stat-card { padding:var(--rgl-panel-padding); }
   .rgl-redesign #page-home .rgl-stat-card+.rgl-stat-card { border:0; }
-  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards>.board.wishlist { padding:var(--rgl-panel-padding); border:0; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); max-height:100%; }
+  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards>.board.wishlist { padding:var(--rgl-panel-padding); border:0; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); }
   .rgl-redesign #page-home #home-boards .board-head h2 { font-size:18px; font-weight:650; }
 }
 @media(min-width:1131px){
- .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main { max-height:100%; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
  .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main #arrivals-board { display:block; min-height:auto; overflow:visible; }
- .rgl-redesign #page-home:not(.rgl-home-list) .rgl-dashboard-main #arrivals-rows { max-height:330px; overflow:auto; }
 }
 @media(min-width:821px) and (max-width:1130px){
  .rgl-redesign #page-home:not(.rgl-home-list) #home-boards { grid-template-columns:minmax(0,1fr) minmax(275px,.7fr); }
@@ -239,8 +237,8 @@
 .rgl-redesign #page-journal .rgl-journal-stat-optional > summary { cursor:pointer; padding:8px 0; font-size:14px; color:var(--ui-text-muted); }
 @media(min-width:1051px){
  .rgl-redesign #page-journal { gap:var(--rgl-panel-gap); padding:var(--rgl-panel-gap); grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr) clamp(280px,23vw,420px); }
- .rgl-redesign #page-journal [data-journal-panel="completed"] { background:var(--ui-surface); border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); align-self:start; max-height:100%; }
- .rgl-redesign #page-journal #journal-sidebar,.rgl-redesign #page-journal .journal-side { padding:var(--rgl-panel-padding); align-self:start; max-height:100%; }
+ .rgl-redesign #page-journal [data-journal-panel="completed"] { background:var(--ui-surface); border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); align-self:start; }
+ .rgl-redesign #page-journal #journal-sidebar,.rgl-redesign #page-journal .journal-side { padding:var(--rgl-panel-padding); align-self:start; }
 }
 @media(max-width:820px){
  .rgl-redesign :is(#journal-completed,#journal-summary) .journal-completion-row { gap:8px; padding:8px; min-height:68px; background:var(--ui-surface); }
