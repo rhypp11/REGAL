@@ -122,8 +122,6 @@
   $('dex-library').classList.add('hidden');
   $('dex-detail').classList.remove('hidden');
   loadDex();
-  boxes.closest('.dex-content').scrollTop=0;
-  $('dex-detail').querySelector('.dex-summary').scrollTop=0;
   window.scrollTo(0,0);
   $('dex-back').focus({preventScroll:true});
  });

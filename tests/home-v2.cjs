@@ -35,6 +35,12 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
+        const homePlaying=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-playing .rgl-dashboard-tile').first();
+        const activeGeometry=await homePlaying.locator('.board-thumb').boundingBox();
+        assert.ok(activeGeometry && Math.abs(activeGeometry.width-activeGeometry.height)<1);
+        assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
+        assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
+
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
         await arrivalCard.click();
         const arrivalSheet=page.locator('#arrival-modal-overlay');
@@ -68,7 +74,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           if(width>=1131){
             assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
             assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
-            assert.ok(positions[1].width/positions[2].width<1.13,'Content panels have comparable widths');
+            assert.ok(positions[1].width/positions[2].width>1.45,'Dashboard gives visual priority to the central activity');
           }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
@@ -85,19 +91,33 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#home-boards .wishlist-filters').isVisible(),false);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           assert.equal(await page.locator('#wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
-          const homeCard=page.locator('#wishlist-rows [data-id=w-exact]');
-          const appearance=el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.borderColor,style.borderRadius,style.padding,el.querySelector('.board-name').textContent,el.querySelector('.wishlist-tags').textContent];};
-          const homeStyle=await homeCard.evaluate(appearance);
-          await page.evaluate(()=>goToPage('journal'));
-          await page.locator('[data-journal-tab="release"]').click();
-          assert.deepEqual(await page.locator('#journal-wishlist-rows [data-id=w-exact]').evaluate(appearance),homeStyle);
-          assert.equal(await page.locator('#journal-wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
-          assert.equal(await page.locator('#journal-catalogue .wishlist-filters').count(),0);
-          const release=page.locator('#journal-wishlist-rows .board-row .board-thumb').first();
-          if(await release.count()){
-            const rect=await release.boundingBox();
-            assert.ok(Math.abs(rect.width-rect.height)<1,'Journal right panel uses square release covers');
+          for(const selector of ['.home-app','.home-main','#rgl-home-overview','.rgl-stat-track','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
+            const pane=page.locator('#page-home '+selector);
+            assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'visible','No nested vertical scroller: '+selector);
           }
+          // Force a long list, and verify scrolling anywhere moves the document rather than a dashboard pane.
+          await page.evaluate(()=>{
+            const spacer=document.createElement('div');
+            spacer.id='home-scroll-fixture';
+            spacer.style.height='2000px';
+            document.querySelector('#arrivals-rows').append(spacer);
+            window.scrollTo({top:750,behavior:'instant'});
+          });
+          assert.ok(await page.evaluate(()=>scrollY>=700),'Long arrivals scroll with the page');
+          assert.equal(await page.locator('#arrivals-rows').evaluate(el=>el.scrollTop),0);
+          await page.evaluate(()=>{document.querySelector('#home-scroll-fixture').remove();window.scrollTo({top:0,behavior:'instant'});});
+          await page.evaluate(()=>goToPage('journal'));
+          assert.equal(await page.locator('#journal-catalogue,[data-journal-tab=release]').count(),0);
+          const playing=page.locator('[data-journal-drop=playing]'), backlog=page.locator('[data-journal-drop=backlog]');
+          assert.ok(await playing.isVisible() && await backlog.isVisible());
+          const journalArt=await playing.locator('.journal-play-card > .board-thumb').first().boundingBox();
+          const backlogArt=await backlog.locator('.journal-play-card > .board-thumb').first().boundingBox();
+          assert.ok(Math.abs(journalArt.width-activeGeometry.width)<1,'Same artwork size on Home and Journal');
+          assert.ok(backlogArt.width<journalArt.width,'Backlog is more compact');
+
+          const upper=await playing.boundingBox(), lower=await backlog.boundingBox();
+          assert.ok(lower.y>=upper.y+upper.height+8,'Separate cards with a visible gap');
+          assert.equal(await page.locator('#journal-side').evaluate(el=>getComputedStyle(el).overflowY),'visible');
         }else{
           assert.equal(await page.locator('#home-boards').isVisible(),false,'Home keeps its preview-first mobile route');
           assert.equal(await page.locator('.rgl-preview-arrivals .rgl-preview-row').count(),2);
@@ -108,20 +128,22 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.ok((await page.locator('.rgl-preview-arrivals').innerText()).includes('Arrivage exact fictif'),'Mobile preview retains arrival details');
           await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
           assert.equal(await page.locator('#home-boards .board.wishlist').isVisible(),true);
-          const appearance=el=>{const style=getComputedStyle(el);return [style.backgroundColor,style.borderColor,style.borderRadius,style.padding,el.querySelector('.board-name').textContent,el.querySelector('.wishlist-tags').textContent];};
-          const homeStyle=await page.locator('#wishlist-rows [data-id=w-exact]').evaluate(appearance);
           await page.locator('#rgl-home-list-back').click();
           assert.equal(await page.locator('.rgl-preview-arrivals').isVisible(),true);
           await page.evaluate(()=>goToPage('journal'));
           const tabs=page.locator('.journal-mobile-views');
           assert.equal(await tabs.locator('button').count(),4);
-          await tabs.getByRole('button',{name:'Sorties',exact:true}).click();
-          assert.equal(await page.locator('#journal-catalogue').isVisible(),true);
-          assert.equal(await page.locator('#journal-view-controls').isVisible(),false);
-          assert.deepEqual(await page.locator('#journal-wishlist-rows [data-id=w-exact]').evaluate(appearance),homeStyle);
-          await tabs.getByRole('button',{name:'À jouer',exact:true}).click();
-          assert.equal(await page.locator('#journal-catalogue').isVisible(),false);
+          assert.deepEqual(await tabs.locator('button').allTextContents(),['Résumé','Historique','En cours','À faire']);
+          assert.equal(await page.locator('#journal-catalogue,[data-journal-tab=release]').count(),0);
+          await tabs.getByRole('button',{name:'En cours',exact:true}).click();
           assert.equal(await page.locator('#journal-playing').isVisible(),true);
+          const journalArt=await page.locator('#journal-playing .journal-play-card > .board-thumb').first().boundingBox();
+          assert.ok(Math.abs(journalArt.width-activeGeometry.width)<1,'Same mobile artwork size');
+
+          assert.equal(await page.locator('#journal-backlog').isVisible(),false);
+          await tabs.getByRole('button',{name:'À faire',exact:true}).click();
+          assert.equal(await page.locator('#journal-playing').isVisible(),false);
+          assert.equal(await page.locator('#journal-backlog').isVisible(),true);
         }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow');
         if(process.env.HOME_V2_CAPTURES) await page.screenshot({path:path.join(process.env.HOME_V2_CAPTURES,'accueil-v2-'+width+'.png'),fullPage:true});

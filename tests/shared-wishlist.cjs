@@ -45,22 +45,12 @@ async function check(browser,width,colorScheme){
   renderWishlist();
  });
  if(mobile)await page.locator('.rgl-preview-wishlist .rgl-preview-heading').click();
- const images=[];
- for(const view of ['home','journal']){
-  if(view==='journal'){
-   await page.evaluate(()=>goToPage('journal'));
-   if(mobile)await page.locator('[data-journal-view-button=releases]').click();
-   else await page.locator('#journal-side [data-journal-tab=release]').click();
-  }
-  const board=page.locator(view==='home'?'#home-boards .board.wishlist':'#journal-catalogue .board.wishlist');
+ const view='home';
+ const board=page.locator('#home-boards .board.wishlist');
   assert.equal(await board.locator('.wishlist-filters:visible').count(),0);
   assert.equal(await board.locator('.board-row summary,.board-row button:not(.board-row-open)').count(),0);
   assert.equal(await board.locator('.board-row').count(),3);
   await shot(view);
-  if(process.env.SHOTS){
-   const rect=await board.boundingBox();
-   images.push((await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:Math.min(555,page.viewportSize().height-rect.y)}})).toString('base64'));
-  }
   assert.equal(await board.locator('[data-wishlist-tag=play]').count(),2);
   assert.equal(await board.locator('[data-wishlist-tag=collection]').count(),2);
   const link=board.locator('.board-link');
@@ -68,14 +58,9 @@ async function check(browser,width,colorScheme){
   await link.click();
   assert.equal(await page.locator('#journal-release-overlay').isVisible(),false);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- }
- if(images.length){
-  const pair=await context.newPage();
-  await pair.setContent('<style>body{display:flex;gap:20px;background:#121212;color:white;font:16px sans-serif}img{display:block;margin-top:12px}</style>'+images.map((img,i)=>'<div>'+(i?'Journal · Sorties':'Accueil · Wishlist')+'<img src="data:image/png;base64,'+img+'"></div>').join(''));
-  await pair.locator('img').first().waitFor();
-  await pair.locator('body').evaluate(el=>el.style.cssText='width:max-content;height:max-content');
-  await pair.locator('body').screenshot({path:process.env.SHOTS+'/'+width+'-'+colorScheme+'-comparaison.png'});
- }
+ await page.evaluate(()=>goToPage('journal'));
+ assert.equal(await page.locator('#journal-catalogue,[data-journal-tab=release]').count(),0);
+ assert.equal(await page.locator('#wishlist-rows .board-row').count(),3);
  assert.deepEqual(errors,[]);
  console.log('PASS',width,colorScheme);
  await context.close();

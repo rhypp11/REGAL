@@ -94,7 +94,7 @@ function applyEssentielJournalForm(form, glyphs,{commentOnly=false}={}){
     }
   }
   const comment=field('comment');
-  if(comment){const section=comment.parentElement;section.append(disclosure('comment','Commentaire',[comment],()=>value('comment').trim()?'Renseigné':'Facultatif',commentOnly));}
+  if(comment){comment.classList.add('essentiel-journal-card','rgl-visible-comment');}
   // The status stays directly visible when creating a backlog entry; its optional metadata is collapsed.
   if(context&&!result&&form.elements.group){
     const optional=[field('precision'),field('recommendedBy'),field('access'),form.querySelector('#journal-service')].filter(Boolean);
