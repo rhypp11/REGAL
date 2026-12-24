@@ -229,7 +229,7 @@
 .rgl-redesign #journal-completed .journal-calendar .journal-row { border:0; }
 .rgl-redesign #page-journal #journal-sidebar,
 .rgl-redesign #page-journal .journal-side .journal-backlog-group { border:0; border-radius:var(--rgl-panel-radius); background:var(--ui-surface); }
-.rgl-redesign #page-journal .journal-side { border:0; background:transparent; padding:0; }
+.rgl-redesign #page-journal .journal-side { border:0; background:transparent; padding:0; overflow:visible; height:auto; max-height:none; }
 .rgl-redesign #journal-side [data-journal-panel="backlog"] { display:grid; gap:var(--rgl-panel-gap); margin:0; }
 .rgl-redesign #page-journal .journal-side .journal-backlog-group { padding:var(--rgl-panel-padding); margin:0; }
 .rgl-redesign #page-journal .journal-side .journal-backlog-group + .journal-backlog-group { margin:0; border:0; padding:var(--rgl-panel-padding); }
