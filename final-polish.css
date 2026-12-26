@@ -396,3 +396,54 @@
     width:var(--rgl-playing-art); height:var(--rgl-playing-art); border-radius:10px;
   }
 }
+
+/* Identity card: a readable full-width facts area below the cover and title. */
+@media(max-width:1023px) {
+  .rgl-redesign .universal-sheet > .journal-sheet-identity {
+    grid-template-columns:clamp(72px,23vw,88px) minmax(0,1fr);
+    gap:14px; padding:16px; align-items:center;
+  }
+  .rgl-redesign .universal-sheet > .journal-sheet-identity > .board-thumb {
+    grid-column:1; grid-row:1; width:100%; height:auto; aspect-ratio:1; border-radius:12px;
+  }
+  .rgl-redesign .universal-sheet > .journal-sheet-identity > div { display:contents; }
+  .rgl-redesign .universal-sheet > .journal-sheet-identity h3 {
+    grid-column:2; grid-row:1; margin:0; min-width:0;
+    font-size:clamp(20px,5.5vw,24px); line-height:1.28; overflow-wrap:anywhere;
+  }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts {
+    grid-column:1/-1; display:grid; border-top:1px solid var(--ui-border); min-width:0;
+  }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    min-width:0; padding:10px 0; border-bottom:1px solid var(--ui-border); font-size:14px;
+  }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div:last-child { border-bottom:0; }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div > span:first-child { flex:none; color:var(--ui-text-muted); font-size:13px; }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .rgl-identity-facts > div > :last-child {
+    min-width:0; justify-content:flex-end; color:var(--ui-text); text-align:right; overflow-wrap:anywhere;
+  }
+  .rgl-redesign .universal-sheet .journal-sheet-identity .journal-association {
+    grid-column:1/-1; justify-self:stretch; width:100%; margin:0; min-height:44px;
+    border-radius:12px;
+  }
+}
+
+/* Pokédex: match the floating statistics panels on Home and Journal. */
+@media(min-width:821px) {
+  .rgl-redesign #dex-detail {
+    padding:var(--rgl-panel-gap); gap:var(--rgl-panel-gap); align-items:start;
+  }
+  .rgl-redesign #dex-detail > .dex-summary {
+    background:var(--ui-surface); border:0; border-radius:var(--rgl-panel-radius);
+    padding:var(--rgl-panel-padding); gap:20px; align-self:start; overflow:visible;
+  }
+  .rgl-redesign #dex-detail > .dex-content { padding:0 0 var(--rgl-panel-gap); overflow:visible; }
+  .rgl-redesign .dex-summary h2 { font-size:15px; color:var(--ui-text); font-weight:650; }
+  .rgl-redesign #dex-progress strong { font-size:clamp(30px,2.4vw,36px); }
+  .rgl-redesign .dex-summary .dex-progress-track { height:7px; border-radius:99px; }
+  .rgl-redesign .dex-summary .dex-legend { gap:10px; }
+  .rgl-redesign .dex-summary .dex-count-badge { font-size:14px; }
+  .rgl-redesign #dex-generations { padding-top:18px; }
+  .rgl-redesign .dex-generation > div:first-child { font-size:13px; }
+}

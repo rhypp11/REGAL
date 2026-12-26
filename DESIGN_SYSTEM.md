@@ -146,10 +146,13 @@ Les cartes En cours partagent une même échelle entre Accueil et Journal : visu
 
 Fiches de consultation Collection, Journal, Catalogue des sorties/Wishlist et Arrivages centrées et larges sur PC (à partir de 1024 px, jusqu'à 1440 px de largeur). Composition commune : identité du jeu à gauche (42 %, bannière si disponible, titre, plateforme et informations d'identité existantes), données propres au module à droite (58 %), séparateur discret. Aucune nouvelle donnée obligatoire ni métadonnée fictive. La galerie et sa position ne changent pas. Les formulaires d'édition et les écrans plus étroits conservent leurs dimensions et leur disposition verticale ; sur mobile, les fiches conservent leur présentation actuelle.
 
+Sur PC, le panneau de progression du Pokédex reprend les marges, le rayon et la surface du panneau de statistiques du Journal, sans fond coupé ni scroll imbriqué.
+
 ### 3.3 Mobile
 
 - Seuil de référence : ≤ 820 px ; adapter si la structure du dépôt l'exige, sans modifier le résultat à 320 et 390 px.
 - Navigation basse stable, filtres Collection accessibles en panneau coulissant, refermable sans perdre la sélection ; fiches/éditeurs plein écran avec entête et commandes visibles.
+- Dans la fiche Journal, la jaquette et le titre sont côte à côte ; les informations d’identité occupent la pleine largeur dessous, et l’association à la Collection reste une commande pleine largeur.
 - Pas de défilement horizontal global. Seuls les carrousels conçus pour cela défilent horizontalement. Safe areas, clavier et pied fixe ne doivent pas masquer les champs/actions.
 - Ne pas miniaturiser la version desktop : empiler, faire passer à la ligne, changer le conteneur. Préserver la taille des cibles et la lisibilité.
 

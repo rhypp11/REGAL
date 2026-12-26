@@ -173,6 +173,19 @@ const server=createSandboxServer({journal:true,gallery:true});
       const identityBounds=await page.locator('#journal-dialog-body .journal-sheet-identity').boundingBox();
       const contextBounds=await page.locator('#journal-dialog-body .journal-sheet-section').first().boundingBox();
       assert.ok(mobile?contextBounds.y>=identityBounds.y+identityBounds.height:contextBounds.x>=identityBounds.x+identityBounds.width-1,'Journal context follows the responsive identity');
+      if(mobile){
+        const identity=page.locator('#journal-dialog-body .journal-sheet-identity');
+        const art=await identity.locator('.board-thumb').boundingBox();
+        const title=await identity.locator('h3').boundingBox();
+        const facts=await identity.locator('.rgl-identity-facts').boundingBox();
+        const association=await identity.locator('.journal-association').boundingBox();
+        assert.ok(art.width>=72 && Math.abs(art.width-art.height)<1);
+        assert.ok(title.x>=art.x+art.width+10,'Title sits comfortably beside the cover');
+        assert.ok(facts.y>=Math.max(art.y+art.height,title.y+title.height)+10,'Identity facts start below both cover and title');
+        assert.ok(facts.width>=identityBounds.width-34,'Identity facts use the full inner width');
+        assert.ok(association.width>=identityBounds.width-34 && association.height>=44);
+        assert.equal(await identity.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+      }
       assert.deepEqual(await page.locator('.journal-sheet-section > h3').allTextContents(),['Complétion','Évaluation','Commentaire']);
       assert.ok(await page.locator('.journal-progress-symbol svg').evaluate(svg=>svg.getBoundingClientRect().width<=20));
       assert.equal(await page.locator('.journal-sheet-notes > li').count(),5);

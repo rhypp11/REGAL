@@ -157,6 +157,24 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.equal(await dex.locator('[data-dex-choice="home-shiny"]').getAttribute('aria-pressed'),'true');
         await dex.getByRole('button',{name:'Fermer',exact:true}).click();
         assert.equal(await dex.isVisible(),false);
+        if(!mobile){
+          await page.evaluate(()=>{
+            POKEDEX_TRACKERS=[{id:'pokedex-layout',catalogId:'home',name:'Suivi fictif',states:{1:1,2:2}}];
+            refreshPokedex();
+          });
+          await page.locator('[data-tracker="pokedex-layout"]').click();
+          const summary=page.locator('.dex-summary');
+          const detail=page.locator('#dex-detail');
+          const statsArea=await summary.boundingBox(), layout=await detail.boundingBox();
+          const boxes=await page.locator('.dex-content').boundingBox();
+          assert.ok(statsArea.x>=layout.x+12 && statsArea.y>=layout.y+12,'Statistics keep an outer gutter');
+          assert.ok(boxes.x>=statsArea.x+statsArea.width+12,'Rounded panel is separated from boxes');
+          assert.ok(parseFloat(await summary.evaluate(el=>getComputedStyle(el).borderTopLeftRadius))>=16);
+          assert.equal(await summary.evaluate(el=>getComputedStyle(el).overflowY),'visible');
+          assert.equal(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+          assert.equal(await page.locator('.dex-content').evaluate(el=>getComputedStyle(el).overflowY),'visible');
+          await page.locator('#dex-back').click();
+        }
         await page.evaluate(()=>goToPage('cemetery'));
         assert.ok((await page.locator('#page-cemetery .cemetery-title-row').boundingBox()).height<=1,'No redundant sales title row');
         assert.equal(await page.locator('#cemetery-view-controls > #global-filter-toggle').count(),1);
