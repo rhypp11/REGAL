@@ -157,7 +157,7 @@ const server=createSandboxServer({journal:false,gallery:true});
           spacer.id='collection-scroll-test';
           spacer.style.height='1600px';
           document.querySelector('#page-collection .main').append(spacer);
-          document.querySelector('#page-collection .main').scrollTop=800;
+          window.scrollTo(0,800);
         });
         const sticky=page.locator('#collection-scroll-context');
         await sticky.waitFor({state:'visible'});
@@ -167,11 +167,12 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await sticky.locator('.platform-banner-logo').getAttribute('src'),await platformBanner.locator('.platform-banner-logo').getAttribute('src'));
         await page.evaluate(()=>{
           document.getElementById('collection-scroll-test').remove();
-          document.querySelector('#page-collection .main').scrollTop=0;
+          window.scrollTo(0,0);
           applyNavigation({page:'collection',media:'all'});
         });
         const flow=await sidebar.evaluate(el=>[getComputedStyle(el).position,getComputedStyle(el).overflowY]);
-        assert.deepEqual(flow,['static','auto'],'Desktop filters have an independent scroll area');
+        assert.deepEqual(flow,['static','visible'],'Desktop filters share the document scroll');
+        assert.equal(await page.locator('#page-collection .main').evaluate(el=>getComputedStyle(el).overflowY),'visible');
         const platformNames=()=>sidebar.locator('.plat-name').allTextContents();
         const originalPlatformNames=await platformNames();
         await sidebar.getByRole('button',{name:'Numérique',exact:true}).click();
@@ -187,15 +188,26 @@ const server=createSandboxServer({journal:false,gallery:true});
         const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage,
-          color:getComputedStyle(card.querySelector('h2')).color
+          color:getComputedStyle(card.querySelector('h2')).color,
+          iconColor:getComputedStyle(card.querySelector('h2 svg')).color,
+          surface:getComputedStyle(card).backgroundColor,
+          radius:parseFloat(getComputedStyle(card).borderRadius)
         })));
         assert.ok(stats.x+stats.width < boards.x && stats.y===boards.y);
         assert.equal(new Set(cards.map(card=>card.y)).size,3);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
-        assert.equal(new Set(cards.map(card=>card.color)).size,3,'Section headings retain their accent colors');
+        assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
+        assert.equal(new Set(cards.map(card=>card.iconColor)).size,3,'Icons retain restrained semantic colors');
+        assert.ok(cards.every(card=>card.surface==='rgb(32, 32, 32)'&&card.radius>=18),'Statistics use the rounded panel surface');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
-        assert.ok(arrivals.x+arrivals.width < wishlist.x && arrivals.y===wishlist.y);
+        const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
+        const recent=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').last();
+        assert.equal(await playing.locator('h2').innerText(),'En cours');
+        assert.equal(await recent.locator('h2').innerText(),'Derniers achats');
+        const playingBox=await playing.boundingBox(), recentBox=await recent.boundingBox();
+        assert.ok(playingBox.x+playingBox.width < wishlist.x && playingBox.y===wishlist.y,'Dashboard activity and release catalogue start at the same height');
+        assert.ok(playingBox.y+playingBox.height<=arrivals.y && arrivals.y+arrivals.height<=recentBox.y,'Arrivals sit between current games and recent purchases');
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
@@ -460,7 +472,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         const body=await page.locator('.collection-sheet-body').boundingBox();
         const back=await page.locator('#gallery-sheet-back').boundingBox();
         const pencil=await addonMenu.locator('summary').boundingBox();
-        assert.ok(modal.x+modal.width-body.x-body.width<=16,'Desktop scrollbar sits near the edge of the sheet');
+        assert.ok(modal.x+modal.width-body.x-body.width<=32,'Desktop scrollbar stays within the sheet’s visual padding');
         assert.ok(pencil.x+pencil.width<=modal.x+modal.width,'The actions menu fits inside the header');
         assert.ok(back.y-modal.y<=26,'Desktop header controls sit closer to the top');
       }

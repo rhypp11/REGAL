@@ -1100,7 +1100,7 @@ function updateCollectionScrollContext(){
   const nav = document.querySelector('.topnav').getBoundingClientRect();
   const heading = banner.getBoundingClientRect();
   const main = document.querySelector('#page-collection .main').getBoundingClientRect();
-  const top = Math.max(0, nav.bottom, window.RGLGallery?.active && collectionDesktopScroll.matches ? main.top : 0);
+  const top = Math.max(0, nav.bottom);
   const show = heading.bottom <= top;
   context.classList.toggle('hidden', !show);
   if(!show) return;
@@ -1975,7 +1975,6 @@ function withBoardEditorChanges(id, prefix, action, transfer = false){
   );
 }
 
-const collectionDesktopScroll=matchMedia('(min-width:1280px)');
 function openCollectionCard(id){
   window.RGLGallery?.resetSheetNavigation();
   openModal(id);
@@ -2312,12 +2311,12 @@ function boardSheetActions(prefix, item){
   ]));
 }
 
-function bindWishlistCard(row, id, label, catalogue){
+function bindWishlistCard(row, id, label){
   const primary = document.createElement('button');
   primary.type = 'button';
   primary.className = 'board-row-open';
   primary.setAttribute('aria-label','Consulter '+label);
-  primary.dataset.dialogTrigger = (catalogue?'catalogue:':'wishlist:')+id;
+  primary.dataset.dialogTrigger = 'wishlist:'+id;
   row.append(primary);
   row.addEventListener('click',event=>{
     if(!event.target.closest('.board-link')){
@@ -2551,15 +2550,11 @@ function comparePendingWishlistItems(a, b){
 }
 
 const WISHLIST_TAG_LABELS = {collection:window.RGL_GALLERY_ENABLED?'À acheter':'Collection',play:'À jouer'};
-const wishlistViews = [
-  {rows:document.getElementById('wishlist-rows'),filter:'all',catalogue:false},
-  ...(JOURNAL_ENABLED && window.RGL_GALLERY_ENABLED
-    ? [{rows:document.getElementById('journal-wishlist-rows'),filter:'all',catalogue:true}] : [])
-];
+const wishlistViews = [{rows:document.getElementById('wishlist-rows'),filter:'all'}];
 for(const view of wishlistViews){
   if(window.RGL_GALLERY_ENABLED){
     view.rows.classList.add('release-catalogue-rows');
-    if(!view.catalogue) view.rows.previousElementSibling.classList.add('hidden');
+    view.rows.previousElementSibling.classList.add('hidden');
     continue;
   }
   const filters=view.rows.previousElementSibling.querySelectorAll('button');
@@ -2589,11 +2584,11 @@ function wishlistTagsHtml(item){
 function renderWishlist(){
   renderHomeStats();
   wireWishlistDropZone();
-  for(const view of wishlistViews) if(!view.catalogue || navigationPage!=='journal') renderWishlistView(view);
+  for(const view of wishlistViews) renderWishlistView(view);
   if(navigationPage==='journal') window.renderJournal?.();
 }
 
-function renderWishlistView({rows:container,filter,catalogue}){
+function renderWishlistView({rows:container,filter}){
   container.replaceChildren();
   const source=wishlistForHome();
   const items=window.RGL_GALLERY_ENABLED||filter==='all'?source:source.filter(item=>wishlistIntentions(item).includes(filter));
@@ -2614,7 +2609,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
     row.className = 'board-row' + (released ? ' wishlist-row-released' : '');
     row.dataset.id = item.id;
     row.style.setProperty('--spine', color);
-    row.draggable = !catalogue && (!window.RGL_GALLERY_ENABLED || wishlistIntentions(item).includes('collection'));
+    row.draggable = !window.RGL_GALLERY_ENABLED || wishlistIntentions(item).includes('collection');
     if(row.draggable) row.title = 'Glisse ce jeu vers les Arrivages pour le basculer';
     const linkHtml = safeURL(item.lien)
       ? `<a class="board-link" href="${escapeHTML(safeURL(item.lien))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(item.lien)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5"></path><path d="m10 14 10-10"></path><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"></path></svg><span>Voir le lien</span></a>`
@@ -2635,7 +2630,7 @@ function renderWishlistView({rows:container,filter,catalogue}){
       </div>
       ${linkHtml}
     `;
-    bindWishlistCard(row,item.id,item.nom,catalogue);
+    bindWishlistCard(row,item.id,item.nom);
     if(!row.draggable) return row;
     row.addEventListener('dragstart', () => {
       homeDragWishlistId = item.id;
@@ -3117,8 +3112,7 @@ document.getElementById('a-received-btn').addEventListener('click', () => {
 /* Un clic en dehors de la fenêtre d'édition d'un arrivage ne la ferme plus (évite les pertes accidentelles) */
 
 document.getElementById('add-wishlist-btn').addEventListener('click', () => {
-  const view = wishlistViews.find(view => view.catalogue);
-  const tag = navigationPage === 'journal' && view ? (view.filter === 'collection' ? 'collection' : 'play') : undefined;
+  const tag = navigationPage === 'journal' && window.RGL_GALLERY_ENABLED ? 'play' : undefined;
   if(!window.openJournalRelease?.(null,true,tag||'collection')) openWishlistModal(null, tag);
 });
 document.getElementById('w-cancel-btn').addEventListener('click', () => withBoardEditorChanges('wishlist-modal-overlay', 'w', dismissWishlistModal));

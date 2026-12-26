@@ -559,16 +559,14 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 #collection-overview-toggle,.collection-overview-actions .btn-ghost { background:var(--secondary-control); }
 @media(min-width:1280px){
   .rgl-redesign #page-collection .app {
-    height:calc(100dvh - var(--topnav-h,64px)); min-height:0;
+    height:auto; min-height:calc(100dvh - var(--topnav-h,64px));
     grid-template-columns:var(--ui-sidebar-width) minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr);
+    grid-template-rows:auto auto;
     gap:12px; padding:14px 16px;
   }
   .rgl-redesign #page-collection .app > :is(#collection-sidebar,.main) {
-    min-height:0; height:100%; min-width:0; overscroll-behavior:contain;
-  }
-  .rgl-redesign #page-collection .app > :is(#collection-sidebar,.main) {
-    overflow:auto; scrollbar-gutter:stable;
+    min-height:0; height:auto; min-width:0; overflow:visible;
+    align-self:start;
   }
   .rgl-redesign #page-collection .app > #collection-sidebar {
     background:var(--ui-sidebar); border:0; padding:14px;
@@ -616,7 +614,7 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 .rgl-redesign #collection-overview #collection-overview-stats { margin-top:0; }
 .rgl-redesign #collection-overview { margin-bottom:0; }
 @media(min-width:1280px){
-  .rgl-redesign #page-collection .app:has(#collection-overview-stats[hidden]) { grid-template-rows:minmax(0,1fr); }
+  .rgl-redesign #page-collection .app:has(#collection-overview-stats[hidden]) { grid-template-rows:auto; }
 }
 /* Pair compatible choices; keep long labels legible, with independent pressed states. */
 .rgl-redesign #collection-sidebar #format-toggles,

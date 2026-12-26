@@ -140,14 +140,19 @@ Traduire ces noms dans les conventions du dépôt. **Une seule définition effec
 
 Les panneaux gauches pour filtres/statistiques ont **la même largeur** d'un onglet à l'autre. Jusqu’à 1439 px : `clamp(252px, 19.5vw, 300px)`. À partir de 1440 px : `clamp(320px, 20vw, 420px)`. Les corps et métadonnées gagnent un pixel sur ces grands écrans.
 
-Les panneaux droits Accueil/Journal partagent `clamp(315px, 31vw, 560px)`. Les panneaux adhèrent aux bords et défilent indépendamment de la zone centrale. Chaque zone autorise le contenu à se réorganiser (`min-width:0`, `min-height:0`).
+Les panneaux droits Accueil/Journal partagent `clamp(315px, 31vw, 560px)`. Le catalogue des sorties est disponible uniquement à l’Accueil. Le Journal présente En cours et À faire dans deux cartes distinctes sur PC et deux onglets sur mobile. Les pages Accueil, Collection, Journal et Pokédex défilent avec le document : les colonnes grandissent naturellement, sans défilement vertical imbriqué. Les dialogues et tiroirs mobiles gardent leur propre défilement si nécessaire, et le carrousel de statistiques reste horizontal sur mobile.
+
+Les cartes En cours partagent une même échelle entre Accueil et Journal : visuel carré de 80–88 px sur PC et 68 px sur mobile, titre puis plateforme, surface arrondie. Les cartes À faire restent un peu plus compactes (60–72 px sur PC, 60 px sur mobile). Les aperçus ne grandissent pas de manière disproportionnée avec la largeur de l’écran.
 
 Fiches de consultation Collection, Journal, Catalogue des sorties/Wishlist et Arrivages centrées et larges sur PC (à partir de 1024 px, jusqu'à 1440 px de largeur). Composition commune : identité du jeu à gauche (42 %, bannière si disponible, titre, plateforme et informations d'identité existantes), données propres au module à droite (58 %), séparateur discret. Aucune nouvelle donnée obligatoire ni métadonnée fictive. La galerie et sa position ne changent pas. Les formulaires d'édition et les écrans plus étroits conservent leurs dimensions et leur disposition verticale ; sur mobile, les fiches conservent leur présentation actuelle.
+
+Sur PC, le panneau de progression du Pokédex reprend les marges, le rayon et la surface du panneau de statistiques du Journal, sans fond coupé ni scroll imbriqué.
 
 ### 3.3 Mobile
 
 - Seuil de référence : ≤ 820 px ; adapter si la structure du dépôt l'exige, sans modifier le résultat à 320 et 390 px.
 - Navigation basse stable, filtres Collection accessibles en panneau coulissant, refermable sans perdre la sélection ; fiches/éditeurs plein écran avec entête et commandes visibles.
+- Dans la fiche Journal, la jaquette et le titre sont côte à côte ; les informations d’identité occupent la pleine largeur dessous, et l’association à la Collection reste une commande pleine largeur.
 - Pas de défilement horizontal global. Seuls les carrousels conçus pour cela défilent horizontalement. Safe areas, clavier et pied fixe ne doivent pas masquer les champs/actions.
 - Ne pas miniaturiser la version desktop : empiler, faire passer à la ligne, changer le conteneur. Préserver la taille des cibles et la lisibilité.
 
