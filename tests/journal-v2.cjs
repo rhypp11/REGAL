@@ -8,7 +8,7 @@ const server=createSandboxServer({journal:true,gallery:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.JTD_CHROME,headless:true});
   try{
-    for(const [width,height] of [[1920,1080],[1440,810],[390,844],[320,760]]){
+    for(const [width,height] of [[1920,1080],[1440,810],[390,844],[320,760],[2560,1440]]){
       const context=await sandboxContext(browser,{viewport:{width,height}});
       const page=await context.newPage();
       const errors=[];
@@ -38,7 +38,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           {...base,id:'legacy-release',group:'release',name:'Sortie importée',date:(Number(year)+1)+'-09'},
           {...base,id:'a',name:'Chroniques d’Aster',collectionId:'owned-game',date:year+'-10-28',feeling:'gem',notes:['A','S','A','B','S+'],comment:'Un monde à retrouver.'},
           {...base,id:'b',name:'Les Échos du rivage',date:year+'-10-15',estimated:true,platform:'PC',format:'digital',access:'family',completion:'hundred',replayed:true},
-          {...base,id:'c',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true,completion:'achievements',feeling:'neutral'},
+          {...base,id:'c',squareImage:'',name:'Les archives de l’Observatoire du bout du monde',date:year+'-01-01',yearOnly:true,completion:'achievements',feeling:'neutral'},
           {...base,id:'d',name:'Les Jardins du Nord',date:(Number(year)-1)+'-03-19'},
           {...base,id:'queue',group:'playing',name:'La Tour de cristal – une très longue édition Nintendo Switch 2 avec un titre particulièrement long'},
           {...base,id:'backlog',group:'backlog',name:'Les Montagnes d’Ambre',precision:'Proposé par Camille'}
@@ -88,6 +88,15 @@ const server=createSandboxServer({journal:true,gallery:true});
 
       }
       assert.equal(await history.locator('.journal-completion-row').count(),3);
+      const completionDistribution=sidebar.locator(mobile?'#journal-mobile-counts .journal-completion-distribution':'#journal-stats .journal-completion-distribution');
+      assert.equal(await completionDistribution.locator('span').count(),3);
+      if(!mobile) {
+        const first=await history.locator('[data-journal-entry=a]').boundingBox();
+        const second=await history.locator('[data-journal-entry=b]').boundingBox();
+        assert.ok(width===2560?Math.abs(first.y-second.y)<1:second.y>=first.y+first.height);
+        assert.equal(await history.locator('[data-journal-entry=c] .board-thumb').count(),1);
+      }
+
       assert.deepEqual(await history.locator('.journal-completion-badge').evaluateAll(items=>items.map(item=>item.dataset.completion)),['finished','hundred','achievements']);
       assert.equal(await history.locator('.journal-comment-mark').count(),1);
       if(mobile) assert.ok(parseFloat(await history.locator('.journal-row-status').first().evaluate(el=>getComputedStyle(el).columnGap))>=5);
@@ -149,11 +158,14 @@ const server=createSandboxServer({journal:true,gallery:true});
       const chart=report.locator('.journal-report-chart li');
       assert.equal(await chart.count(),12);
       assert.equal(await chart.nth(9).locator('b').textContent(),'2');
+      assert.match(await report.locator('.journal-report-unknown').innerText(),/1 expérience sans mois connu/);
+      assert.equal(await chart.nth(0).locator('i').evaluate(el=>el.style.getPropertyValue('--fraction')),'0%');
       assert.equal(await report.locator('.journal-stats-total strong').textContent(),'3');
       if(!mobile) assert.ok((await report.locator('.journal-modal').boundingBox()).width>=1100);
       await shot('journal-bilan');
       await period.selectOption('all');
       assert.equal(await chart.count(),2);
+      assert.equal(await report.locator('.journal-report-unknown').count(),0);
       assert.equal(await report.locator('.journal-stats-total strong').textContent(),'4');
       await page.locator('#journal-back').click();
       if(mobile) await tabs.getByRole('button',{name:'Historique'}).click();
