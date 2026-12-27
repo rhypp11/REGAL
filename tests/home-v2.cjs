@@ -52,6 +52,14 @@ const server=createSandboxServer({journal:true,gallery:true});
 
         const recent=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-gallery .rgl-dashboard-tile');
         assert.equal(await recent.count(),4);
+        for(const tile of await recent.all()){
+          const layout=await tile.evaluate(el=>{
+            const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.lastElementChild.getBoundingClientRect(),row=el.getBoundingClientRect();
+            return {width:art.width,height:art.height,gap:copy.x-art.right,copyRight:copy.right,rowRight:row.right};
+          });
+          assert.ok(Math.abs(layout.width-(mobile?60:72))<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
+          assert.ok(layout.gap>=8&&layout.gap<=12&&layout.copyRight<=layout.rowRight,'Recent purchase text sits beside its artwork');
+        }
         for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
           const frame=recent.nth(index).locator('.board-thumb');
           await frame.scrollIntoViewIfNeeded();
@@ -74,6 +82,18 @@ const server=createSandboxServer({journal:true,gallery:true});
 
 
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
+        if(mobile){
+          for(const row of await page.locator('.rgl-preview-arrivals .rgl-preview-row').all()){
+            const layout=await row.evaluate(el=>{
+              const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.querySelector('.arrival-card-info'),r=copy.getBoundingClientRect(),style=getComputedStyle(copy);
+              return {gap:r.x-art.right,column:style.gridColumnStart,columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,alignment:style.textAlign,children:[...copy.children].map(child=>Math.abs(child.getBoundingClientRect().x-r.x)<1)};
+            });
+            assert.equal(layout.columns,2,'Arrival preview must not create an implicit third column');
+            assert.equal(layout.column,'2');
+            assert.ok(layout.gap>=8&&layout.gap<=12&&layout.children.every(Boolean),'All arrival labels align immediately beside the artwork');
+            assert.equal(layout.alignment,'left');
+          }
+        }
         await arrivalCard.click();
         const arrivalSheet=page.locator('#arrival-modal-overlay');
         await arrivalSheet.waitFor({state:'visible'});

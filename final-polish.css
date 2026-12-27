@@ -152,9 +152,12 @@
 .rgl-dashboard-tile strong { overflow-wrap:anywhere; font-size:15px; font-weight:650; line-height:1.35; }
 .rgl-dashboard-tile:hover { background:var(--surface-hover); }
 .rgl-dashboard-activity .rgl-preview-empty { grid-column:1/-1; margin:0; padding:18px; text-align:center; background:none; border:0; color:var(--ui-text-muted); }
-.rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.rgl-dashboard-gallery .rgl-dashboard-tile { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
-.rgl-dashboard-gallery .rgl-dashboard-tile > span:last-child { padding:12px; }
+/* Recent purchases are a compact list, not a second collection gallery. */
+.rgl-redesign .rgl-dashboard-gallery { --rgl-recent-art:72px; }
+.rgl-redesign .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; }
+.rgl-redesign .rgl-dashboard-gallery .rgl-dashboard-tile { grid-template-columns:var(--rgl-recent-art) minmax(0,1fr); align-items:center; gap:10px; padding:8px; }
+.rgl-redesign :is(#home-boards,#rgl-home-overview) .rgl-dashboard-gallery .rgl-dashboard-tile > .board-thumb { width:var(--rgl-recent-art); height:var(--rgl-recent-art); min-height:0; max-height:none; border-radius:8px; align-self:center; }
+.rgl-dashboard-gallery .rgl-dashboard-tile > span:last-child { padding:0; gap:4px; }
 .rgl-home-list .rgl-dashboard-activity { display:none; }
 .rgl-home-list[data-board-view=wishlist] .rgl-dashboard-main { display:none; }
 .rgl-redesign #page-home:not(.rgl-home-list) #arrivals-board { background:var(--ui-surface); border:0; border-radius:var(--rgl-panel-radius); padding:var(--rgl-panel-padding); }
@@ -198,7 +201,8 @@
  .rgl-dashboard-tile > span:last-child { padding:8px; }
  .rgl-dashboard-tile strong { font-size:13px; }
  .rgl-dashboard-tile small { font-size:12px; }
- .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .rgl-redesign .rgl-dashboard-gallery { --rgl-recent-art:60px; }
+ .rgl-redesign .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:minmax(0,1fr); }
 }
 
 /* Journal: the experience is the focus, details remain in the sheet. */
