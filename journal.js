@@ -270,9 +270,13 @@
   function completionHero(entries,mode='desktop'){
     const counts={finished:0,hundred:0,achievements:0};
     for(const entry of entries) counts[Object.hasOwn(counts,entry.completion)?entry.completion:'finished']++;
+    const colors=['var(--status-done)','var(--amber)','var(--status-multi)'];
+    const values=Object.values(counts);
+    const distribution='<div class="journal-completion-distribution" aria-hidden="true">'+values.map((count,index)=>
+      count?'<span style="flex:'+count+';background:'+colors[index]+'"></span>':'').join('')+'</div>';
     return '<div class="journal-stats-total'+(mode==='mobile'?' journal-stats-current':'')+'">'+
-      '<div class="journal-stats-number"><strong>'+entries.length+'</strong><span>Terminés</span></div><div class="journal-stats-breakdown">'+
-      ['Fini','100 %','Succès'].map((label,index)=>'<div><b style="color:'+['var(--status-done)','var(--amber)','var(--status-multi)'][index]+'">'+counts[Object.keys(counts)[index]]+'</b><small>'+label+'</small></div>').join('')+'</div></div>';
+      '<div class="journal-stats-number"><strong>'+entries.length+'</strong><span>Terminés</span></div>'+distribution+'<div class="journal-stats-breakdown">'+
+      ['Fini','100 %','Succès'].map((label,index)=>'<div><b style="color:'+colors[index]+'">'+values[index]+'</b><small>'+label+'</small></div>').join('')+'</div></div>';
   }
   const ratingIcons=[
     statIcon('<path d="M4 5h16v11H9l-5 4z"/>'),
@@ -325,7 +329,7 @@
     const extra=section('Supports',Object.entries(formats).map(([key,label])=>stat(label,formatCount.get(key)||0,MEDIA_ICONS[key==='extension'?'dlc':key])).join(''))+
       section('Accès',Object.entries(access).map(([key,label])=>stat(label,accessCount.get(key)||0,accessIcons[key])).join(''));
     if(!redesign)return main+extra;
-    return main+section('Ressentis',Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join(''))+
+    return main+section('Ressentis','<div class="journal-feeling-distribution">'+Object.entries(feelings).map(([key,emoji])=>stat(emoji,feelingCount.get(key)||0)).join('')+'</div>')+
       '<details class="rgl-journal-stat-optional"><summary>Statistiques détaillées</summary>'+extra+
       section('Expériences',stat('Replays',entries.filter(e=>e.replayed).length,replayIcon)+stat('Multijoueur',entries.filter(isMultiplayer).length,multiplayerIcon))+
       section('Abonnements',[...countBy('service',entries.filter(e=>e.access==='subscription'))].map(([label,count])=>stat(label,count,accessIcons.subscription)).join('') || '<p class="journal-empty">Aucun abonnement.</p>')+'</details>';
@@ -347,11 +351,12 @@
       if(counts.has(key)) counts.set(key,counts.get(key)+1);
     }
     const max=Math.max(1,...counts.values());
-    return '<ol class="journal-report-chart">'+periods.map(([key,label],index)=>{
+    const unknownMonth=period==='all'?0:entries.filter(entry=>entry.yearOnly || /^\d{4}$/.test(entry.date)).length;
+    return '<ol class="journal-report-chart'+(period==='all'?'':' journal-report-months')+'">'+periods.map(([key,label],index)=>{
       const count=counts.get(key);
       const color=period==='all'?'var(--ui-accent)':MONTH_COLORS[index];
-      return '<li><span>'+label+'</span><span class="journal-report-track" aria-hidden="true"><i style="--bar:'+color+';width:'+count/max*100+'%"></i></span><b>'+count+'</b></li>';
-    }).join('')+'</ol>';
+      return '<li><span>'+label+'</span><span class="journal-report-track" aria-hidden="true"><i style="--bar:'+color+';--fraction:'+count/max*100+'%"></i></span><b>'+count+'</b></li>';
+    }).join('')+'</ol>'+(unknownMonth?'<p class="journal-report-unknown">'+unknownMonth+(unknownMonth===1?' expérience sans mois connu, incluse':' expériences sans mois connu, incluses')+' dans le total.</p>':'');
   }
   function openReport(){
     const entries=completedExperiences(records().map(withPurchaseIdentity));
@@ -435,7 +440,7 @@
       const recent=list=>list.slice(0,3).map(row).join('');
       const playing=entries.filter(entry=>entry?.group==='playing').slice(0,3).map(entry=>
         '<button type="button" class="journal-summary-playing" data-journal-entry="'+esc(entry.id)+'">'+
-        gameThumb(entry,true)+'<strong>'+esc(entry.name)+'</strong></button>'
+        gameThumb(entry,true)+'<span class="journal-summary-playing-title"><strong>'+esc(entry.name)+'</strong><small>'+esc(entry.platform||'')+'</small></span></button>'
       ).join('');
       const current=completed.filter(entry=>entry.date.startsWith(today().slice(0,4)));
       $('journal-mobile-counts').innerHTML=completionHero(current,'mobile');

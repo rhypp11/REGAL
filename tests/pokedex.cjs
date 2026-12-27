@@ -8,8 +8,10 @@ const server=createSandboxServer();
  try {
   for(const width of [320,390,1440]) for(const theme of ['light','dark']){
    const context=await sandboxContext(browser,{viewport:{width,height:1000},colorScheme:theme,reducedMotion:'reduce'});
-   await context.route('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/**',route=>route.continue());
-   await context.route('https://www.pokepedia.fr/**',route=>route.continue());
+   // Exercise real sprite URLs without depending on the external CDN in the sandbox.
+   const spriteFixture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR5sAAAAASUVORK5CYII=','base64');
+   await context.route('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/**',route=>route.fulfill({contentType:'image/png',body:spriteFixture}));
+   await context.route('https://www.pokepedia.fr/**',route=>route.request().resourceType()==='image'?route.fulfill({contentType:'image/png',body:spriteFixture}):route.abort());
    await context.addInitScript(()=>{if(!localStorage.getItem('dex-test-seeded')){localStorage.setItem('jtd:sandbox-pokedex-prototype:kanto:v1',JSON.stringify({1:1}));localStorage.setItem('dex-test-seeded','1');}});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/#pokedex');

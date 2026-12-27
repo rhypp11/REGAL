@@ -627,7 +627,7 @@ dl.journal-context-fields { padding:10px 12px; border:1px solid var(--ui-border)
 .journal-report-chart li { display:grid; grid-template-columns:80px minmax(0,1fr) 28px; align-items:center; gap:6px; }
 .journal-report-chart li b { text-align:right; }
 .journal-report-track { height:6px; overflow:hidden; border-radius:5px; background:var(--ui-surface-raised); }
-.journal-report-track i { display:block; height:100%; background:var(--bar); }
+.journal-report-track i { display:block; width:var(--fraction); height:100%; background:var(--bar); }
 .journal-report-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .journal-report-stats .journal-stats-total { padding:0; }
 .journal-report-highlights { margin-bottom:12px; }
