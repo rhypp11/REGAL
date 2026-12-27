@@ -84,7 +84,9 @@ Pour la Collection, suivre DESIGN_SYSTEM.md : filtres et galerie suivent le mêm
 
 Pour le Journal V2, consulter `.github/design/journal/maquettes.html`, `SPECIFICATION.md` et `CRITERES_ACCEPTATION.md` dans le même dossier. L’historique et les fiches utilisent des illustrations carrées. Réutiliser les logos configurés et les pictogrammes de ReGaL, et vérifier les captures aux quatre tailles prévues dans la recette.
 
-## Roadmap produit validée par Rom — 28/12/2026
+## Roadmap produit V4 validée par Rom — 28/12/2026
+
+Ces cinq chantiers constituent la version majeure 4. La version actuelle reste la V3 jusqu'au lancement de la V4. À partir de la V4, adopter le format visible `Version 4 (Build 172 - 28.12.26)` (exemple illustratif) : numéro de build = numéro réel de la PR, date = date du build à l'heure de Paris au format JJ.MM.AA. Adapter le générateur et ses vérifications lors du passage en V4 ; ne pas incrémenter la majeure ni modifier le format actuel dans cette PR documentaire.
 
 Objectif : ReGaL reste un référentiel personnel de collection et de complétion, simple à utiliser. Moins de saisie, davantage de données automatiques, sans alourdir l'interface. Consulter cette roadmap avant de proposer des évolutions ; elle ne constitue pas une autorisation d'implémenter sans demande.
 
