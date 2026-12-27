@@ -234,7 +234,7 @@
   .rgl-preview-arrivals .rgl-preview-row { display:grid; grid-template-columns:62px minmax(0,1fr); gap:10px; align-items:center; padding:10px; margin-bottom:8px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface); }
   .rgl-home-previews .rgl-preview-arrivals .rgl-preview-row:last-child { border-bottom:1px solid var(--ui-border); margin-bottom:0; }
   .rgl-preview-arrivals .rgl-preview-row .board-thumb { width:62px; }
-  .rgl-preview-arrivals .rgl-preview-row .arrival-card-info { grid-column:2; grid-row:1; align-self:center; justify-self:stretch; align-items:flex-start; text-align:left; }
+  .rgl-preview-arrivals .rgl-preview-row .arrival-card-info { grid-column:2; grid-row:1; align-self:center; justify-self:stretch; display:flex; flex-direction:column; align-items:stretch; justify-content:center; text-align:left; }
   .rgl-preview-arrivals .arrival-card-info .board-plat { flex-wrap:wrap; white-space:normal; }
   .rgl-preview-arrivals .rgl-preview-row:hover { background:var(--surface-hover); }
   .rgl-preview-row .game-art-backdrop { display:none; }
