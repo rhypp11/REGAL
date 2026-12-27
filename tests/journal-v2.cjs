@@ -93,7 +93,11 @@ const server=createSandboxServer({journal:true,gallery:true});
       if(!mobile) {
         const first=await history.locator('[data-journal-entry=a]').boundingBox();
         const second=await history.locator('[data-journal-entry=b]').boundingBox();
-        assert.ok(width===2560?Math.abs(first.y-second.y)<1:second.y>=first.y+first.height);
+        assert.ok(second.y>=first.y+first.height && Math.abs(first.x-second.x)<1 && Math.abs(first.width-second.width)<1,'History remains a full-width chronological list on every desktop');
+        const statsBounds=await sidebar.boundingBox();
+        const bottom=await sidebar.locator('#journal-report-open').boundingBox();
+        assert.ok(statsBounds.y+statsBounds.height>=height-30,'Statistics extend to the bottom of the viewport');
+        assert.ok(statsBounds.y+statsBounds.height-(bottom.y+bottom.height)<35,'The detailed report action anchors the statistics panel');
         assert.equal(await history.locator('[data-journal-entry=c] .board-thumb').count(),1);
       }
 

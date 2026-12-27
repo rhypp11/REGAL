@@ -19,6 +19,15 @@ const server=createSandboxServer({journal:true,gallery:true});
         await page.evaluate(()=>{
           const asset=name=>new URL('preview-assets/'+name+'.svg',location.href).href;
           const art={image:asset('garden'),squareImage:asset('lighthouse'),squareImageFit:'cover'};
+          // Distinct fixtures for the four recent purchases: all artwork paths, not just the thumbnail shell.
+          const purchase={plateforme:'Switch 2',format:'Physique'};
+          GAMES.unshift(
+            {...purchase,id:'recent-contain',nom:'Achat démo contain',date:'2099-12-04',squareImage:asset('garden'),squareImageFit:'contain'},
+            {...purchase,id:'recent-cover',nom:'Achat démo cover',date:'2099-12-03',squareImage:asset('lighthouse'),squareImageFit:'cover'},
+            {...purchase,id:'recent-banner',nom:'Achat démo bannière',date:'2099-12-02',image:asset('mountains'),imageFit:'cover'},
+            {...purchase,id:'recent-fallback',nom:'Achat démo sans image',date:'2099-12-01'}
+          );
+
           ARRIVALS=[
             {id:'a-exact',nom:'Arrivage exact fictif',plateforme:'Switch 2',date:'2027-06-15',prix:59.90,source:'Boutique démo',...art},
             {id:'a-month',nom:'Arrivage au mois fictif',plateforme:'PC',date:'2027-07',prix:0,...art},
@@ -40,6 +49,29 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok(activeGeometry && Math.abs(activeGeometry.width-activeGeometry.height)<1);
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
+
+        const recent=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-gallery .rgl-dashboard-tile');
+        assert.equal(await recent.count(),4);
+        for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
+          const frame=recent.nth(index).locator('.board-thumb');
+          await frame.scrollIntoViewIfNeeded();
+          const art=await frame.evaluate(el=>{
+            const foreground=el.querySelector('.game-art-image'), backdrop=el.querySelector('.game-art-backdrop');
+            const r=el.getBoundingClientRect(), f=foreground.getBoundingClientRect();
+            const style=getComputedStyle(foreground), bg=getComputedStyle(backdrop);
+            return {square:Math.abs(r.width-r.height)<1,
+              aligned:Math.abs(r.x-f.x)<1&&Math.abs(r.y-f.y)<1&&Math.abs(r.width-f.width)<1&&Math.abs(r.height-f.height)<1,
+              fit:style.objectFit,transform:style.transform, backdropPosition:bg.position, backdropDisplay:bg.display};
+          });
+          assert.ok(art.square&&art.aligned,'The foreground fills its frame without cutting or swapping halves: '+width+'px');
+          assert.equal(art.fit,fit);
+          assert.equal(art.transform,'none');
+          assert.equal(art.backdropPosition,'absolute','Backdrop never participates in thumbnail flex layout');
+          assert.equal(art.backdropDisplay==='none',fit==='cover');
+        }
+        assert.equal(await recent.nth(3).locator('.game-art-image').count(),0);
+        assert.equal(await recent.nth(3).locator('.board-image-fallback').isVisible(),true);
+
 
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
         await arrivalCard.click();
