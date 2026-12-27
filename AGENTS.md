@@ -83,3 +83,17 @@ Pour la Collection, utiliser la largeur disponible sur les écrans 16:9. Affiche
 Pour la Collection, suivre DESIGN_SYSTEM.md : filtres et galerie suivent le même défilement du document sur PC. La fiche de consultation ou edition est un dialogue centre qui ne modifie pas la galerie.
 
 Pour le Journal V2, consulter `.github/design/journal/maquettes.html`, `SPECIFICATION.md` et `CRITERES_ACCEPTATION.md` dans le même dossier. L’historique et les fiches utilisent des illustrations carrées. Réutiliser les logos configurés et les pictogrammes de ReGaL, et vérifier les captures aux quatre tailles prévues dans la recette.
+
+## Roadmap produit validée par Rom — 28/12/2026
+
+Objectif : ReGaL reste un référentiel personnel de collection et de complétion, simple à utiliser. Moins de saisie, davantage de données automatiques, sans alourdir l'interface. Consulter cette roadmap avant de proposer des évolutions ; elle ne constitue pas une autorisation d'implémenter sans demande.
+
+1. **Enrichissement automatique (prioritaire)** — conserver la recherche Nintendo et étudier son extension multiplateforme : nom, illustration carrée, bannière, date de sortie (notamment pour comparer avec l'achat), autres métadonnées utiles si disponibles automatiquement. Étudier IGDB, SteamGridDB et Steam selon faisabilité, conditions d'utilisation et couverture ; aucune source supplémentaire n'est encore choisie. Préférer un lien vers la fiche HowLongToBeat correspondante à une intégration complexe ; ne pas inventer de correspondance certaine en cas d'ambiguïté. Ne pas imposer de saisie supplémentaire.
+2. **Mode Galerie** — proposer un affichage alternatif centré sur les jaquettes, sans informations superflues, avec les filtres existants et ouverture de la fiche au clic. Réutiliser les données existantes ; ne pas imposer de nouveaux visuels à saisir.
+3. **Statistiques et bilan** — améliorer la lisibilité du bilan ; privilégier un graphique en anneau pour les répartitions par plateforme, avec pourcentage et effectif accessibles au survol ou au toucher. Réserver les barres aux évolutions temporelles lorsqu'elles sont pertinentes.
+4. **Ressenti et Journal** — améliorer l'ergonomie de la saisie des notes et critères existants (dont graphismes), ainsi que leur restitution. Le Journal sert principalement à cataloguer les jeux terminés. Vérifier le statut Abandonné existant ; En pause reste une option secondaire, non indispensable. Ne pas ajouter de suivi de sessions ni de favoris redondants avec le ressenti.
+5. **Ouverture des données** — faciliter le partage volontaire de la collection, du Journal et de l'historique avec ChatGPT : export structuré JSON/CSV en premier lieu (réutiliser l'existant si possible), puis étudier un lien sécurisé ou un connecteur MCP authentifié en lecture seule. Ne jamais exposer publiquement les données ni donner accès à la production depuis la sandbox.
+
+Hors périmètre : les JTD Awards restent dans Google Sheets ; les recommandations de prochain jeu, priorités et ambiances relèvent de ChatGPT, pas de ReGaL. Ne pas transformer le backlog en moteur de recommandation interne. Les choix techniques restent à valider avant implémentation.
+
+Maintenir cette section à jour lorsque Rom valide une évolution de la roadmap ; distinguer les orientations validées des fonctionnalités effectivement livrées.
