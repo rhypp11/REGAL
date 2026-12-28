@@ -1,0 +1,22 @@
+# ReGaL V4 — expérimentation IGDB
+PR expérimentale, sans changement de la version applicative V3, sans accès à Firebase Auth/Firestore ou collection réelle. Le moteur de recherche Nintendo reste inchangé.
+
+## Validation
+- Page statique sandbox : /experiments/igdb/ (fixtures intégralement fictives). Elle ne charge aucune API ni script Firebase.
+- `node --test tests/igdb-poc.test.cjs` : rapprochement par plateforme, titres alternatifs, DLC/remakes, dates partielles, patch non destructif.
+- `node scripts/igdb-poc.cjs` : huit titres publics (DS, Switch, Switch 2, PS5, PC, SNES, GBA et DLC). Seulement des compteurs de correspondances et de métadonnées dans la sortie. Sans identifiants, le test réseau est explicitement ignoré.
+- Les correspondances exactes sont évaluées strictement : un résultat ambigu ou un alias de plateforme non identifié peut produire un non-match. Ce n'est pas une mesure exhaustive du catalogue.
+- Une jaquette verticale peut servir de solution de repli dans un cadre carré en contain, mais n'est pas une image native carrée ; les artworks ne garantissent pas le 16:9.
+
+## Configuration gratuite
+1. Activer la double authentification Twitch. Créer une application confidentielle « ReGaL » sur https://dev.twitch.tv/console/apps avec URL de redirection http://localhost.
+2. Générer le secret client. Dans GitHub : Settings > Secrets and variables > Actions > New repository secret. Ajouter IGDB_CLIENT_ID et IGDB_CLIENT_SECRET. Ne jamais les partager dans le chat, le code, un fichier public ou une URL.
+3. Relancer le workflow IGDB proof of concept de cette PR via Re-run all jobs après avoir ajouté les secrets (ou nouveau commit sur cette branche). Le workflow_dispatch ne devient accessible qu'une fois le workflow présent sur main.
+4. Aucun déploiement de données IGDB réelles, aucun changement de facturation, aucun service serveur. Utiliser uniquement les runners standard dans les quotas gratuits existants ; aucune exécution planifiée.
+
+## Conditions
+https://api-docs.igdb.com/ (FAQ cache et usage non commercial) ; https://legal.twitch.com/legal/developer-agreement (conditions de stockage et redistribution) ; https://www.igdb.com/partners (mise en garde sur la distribution de dataset, dumps réservés aux partenaires).
+L'API est annoncée gratuite pour les usages non commerciaux ; le cache dans une application est encouragé dans la FAQ. Cela ne garantit pas la redistribution d'un index téléchargeable dans le dépôt public ou Firebase Hosting public. Ne publier aucun résultat brut ni image IGDB réelle dans la POC. Avant la V4, confirmer les conditions applicables au cache personnel et à toute redistribution ; envisager un index réduit et privé importé localement, pas un dump complet. Conserver les références externes et la provenance, mettre à jour/supprimer les données obsolètes. Ne pas exposer les dates d'achat, comptes ou autres données personnelles au fournisseur.
+
+## Suite (après validation)
+Mesurer la couverture réelle, définir une stratégie privée de stockage, réutiliser les champs image/squareImage/releaseDate, adapter la normalisation et les exports, puis seulement intégrer au moteur commun. La simulation n'écrit nulle part et ne remplace jamais la collection réelle.

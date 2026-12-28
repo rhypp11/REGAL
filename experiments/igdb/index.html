@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReGaL · Prototype IGDB</title>
+<style>
+:root{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;background:#101010;color:#f4f4f4}*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:20px 12px}h1{font-size:26px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}p{margin:8px 0;color:#aaa}a{color:#8eafff}section{background:#202020;border:1px solid #464646;border-radius:12px;padding:12px;min-width:0}label{display:block;color:#aaa;margin-bottom:4px}input,select,button{font:inherit;color:inherit;background:#303030;border:1px solid #464646;border-radius:8px;padding:10px;min-height:44px;width:100%}button{text-align:left;cursor:pointer}button:hover{background:#404040}button[aria-pressed=true]{border-color:#00acc1}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #00acc1;outline-offset:2px}.filters{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;margin:16px 0}.layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{margin:0 0 8px}.result strong,.result small{display:block}.result small,dt{color:#aaa;font-size:12px}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}dd{margin:0;overflow-wrap:anywhere}.preview{display:grid;grid-template-columns:84px 1fr;gap:8px;margin:12px 0}.art{background:#303030;border:1px dashed #464646;border-radius:8px;display:grid;place-items:center;color:#aaa;text-align:center;padding:8px;font-size:12px;min-height:84px}.square{aspect-ratio:1}.banner{aspect-ratio:16/9}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101010;padding:12px;border-radius:8px}footer{margin-top:16px;color:#aaa} @media(max-width:700px){.filters,.layout{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>ReGaL · Prototype IGDB</h1><p id="notice">Sandbox indépendante — exclusivement des jeux fictifs, aucune connexion Firebase.</p>
+<div id="demo" hidden>
+<div class="filters"><div><label for="platform">Plateforme</label><select id="platform"><option value="">Toutes</option></select></div><div><label for="region">Région de sortie</label><select id="region"><option>Europe</option><option>Japan</option><option>Worldwide</option></select></div><div><label for="query">Nom du jeu</label><input id="query" placeholder="Chroniques du rivage, Jardins…" value="Chroniques du rivage"></div></div>
+<div class="layout"><section><h2>Correspondances</h2><p id="count" role="status"></p><div id="results"></div></section><section><h2>Fiche proposée</h2><div id="detail"><p>Sélectionne un jeu.</p></div></section></div>
+<footer>Source future : <a href="https://www.igdb.com/" rel="noopener noreferrer">IGDB</a>. Cette démonstration ne contient aucune donnée extraite de l’API ; Nintendo et la collection actuelle ne sont pas modifiés.</footer>
+</div></main>
+<script src="catalogue.js"></script><script src="fixtures.js"></script><script>
+(function(){
+if(!/^(localhost|127\.0\.0\.1|jtd-sandbox-rhypp11(?:--[a-z0-9-]+)?\.web\.app)$/.test(location.hostname)){document.getElementById('notice').textContent='Cette expérience est limitée à la sandbox.';return;}
+const {normalize,search,release,patch}=IGDBPrototype,rows=IGDBFixtures.map(normalize),$=id=>document.getElementById(id);
+$('demo').hidden=false;
+const platforms=new Map(rows.flatMap(r=>r.platforms.map(p=>[p.id,p.name])));
+for(const [id,name] of platforms)$('platform').add(new Option(name,id));
+let selected=null,selectedPlatform=null;
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
+function detail(){
+ const box=$('detail');box.replaceChildren();if(!selected){box.append(node('p','Sélectionne un jeu.'));return;}
+ const r=selected,p=selectedPlatform,d=release({release_dates:r.releases},p.id,$('region').value);
+ box.append(node('h2',r.name));
+ const arts=node('div','');arts.className='preview';for(const [name,cls] of [['Carré non fourni','square'],['Bannière non fournie','banner']]){const art=node('div',name);art.className='art '+cls;arts.append(art);}box.append(arts);
+ let dl=node('dl','');for(const [label,value] of [['Plateforme',p.name],['Type',r.kind],['Date de sortie',d?.date||'Non renseignée'],['Région',d?.region||'Non renseignée'],['Titre alternatif',r.aliases.join(', ')||'—'],['Jeu parent',rows.find(x=>x.id===r.parent)?.name||'—']]){const div=node('div','');div.append(node('dt',label),node('dd',value));dl.append(div);}box.append(dl);
+ box.append(node('h2','Simulation d’enrichissement'));
+ const existing={id:'simulation',nom:'Titre personnalisé',date:'2026-12-20',prix:39,image:'Visuel personnalisé',comment:'Mon avis'};
+ box.append(node('p','Champs proposés uniquement :'),node('pre',JSON.stringify(patch(existing,r,p.id,$('region').value),null,2)),node('p','Titre, achat, prix, visuel existant et commentaire préservés. Rien n’est enregistré.'));
+}
+function render(){
+ selected=null;selectedPlatform=null;const results=$('results');results.replaceChildren();const hits=search(rows,$('query').value,$('platform').value);
+ $('count').textContent=hits.length+' jeu(x) fictif(s) correspondant(s)';
+ for(const r of hits){for(const p of r.platforms.filter(p=>!$('platform').value||p.id===Number($('platform').value))){const b=node('button','');b.type='button';b.className='result';b.setAttribute('aria-pressed','false');b.append(node('strong',r.name),node('small',p.name+' · '+r.kind));b.onclick=()=>{results.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');selected=r;selectedPlatform=p;detail();};results.append(b);}}
+ detail();
+}
+$('query').addEventListener('input',render);$('platform').addEventListener('change',render);$('region').addEventListener('change',detail);render();
+})();
+</script></body></html>
