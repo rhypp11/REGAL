@@ -604,6 +604,12 @@ function collectionGameVersions(game){
     identity.querySelector('.identity-edit-btn')?.remove();
     const platformLine=identity.querySelector('.identity-copy > span');
     platformLine?.classList.add('gallery-sheet-platform');
+    const releaseDate=canonical.releaseDate || copies.find(copy=>copy.releaseDate)?.releaseDate;
+    if(/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(releaseDate || '')){
+      const release=document.createElement('small');release.className='identity-detail';
+      release.textContent='Sortie : '+dateFR(releaseDate);
+      identity.querySelector('.identity-copy')?.append(release);
+    }
     const color=getPlatformColor(displayPlatform);
     identity.style.setProperty('--detail-platform',color);
     const fallback=platformLine?.querySelector('.identity-platform-dot');

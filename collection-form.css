@@ -95,3 +95,16 @@
   .essentiel-collection-form .essentiel-form-card .field :is(input:not([type="checkbox"],[type="radio"]), select,textarea,.icon-select-trigger) { font-size:var(--ui-text-md); }
   .essentiel-collection-form .essentiel-choice { font-size:var(--ui-text-sm); }
 }
+
+/* Same reading and tab order on desktop and handheld; the purchase remains separate from the catalogue. */
+.essentiel-collection-form .igdb-demo-picker { display:grid; gap:8px; min-width:0; }
+.essentiel-collection-form .igdb-demo-picker.hidden { display:none; }
+.essentiel-collection-form .igdb-demo-picker .btn { min-height:44px; width:100%; text-align:center; }
+.essentiel-collection-form .igdb-demo-status { margin:0; color:var(--ui-text-muted); font-size:12px; line-height:1.4; }
+.essentiel-collection-form .igdb-demo-results { display:grid; gap:6px; min-width:0; }
+.essentiel-collection-form .igdb-demo-results:empty { display:none; }
+.essentiel-collection-form .igdb-demo-result { display:flex; text-align:left; align-items:center; gap:10px; min-height:56px; padding:8px; border:1px solid var(--ui-border); border-radius:8px; background:var(--ui-surface); color:var(--ui-text); cursor:pointer; }
+.essentiel-collection-form .igdb-demo-result img { width:48px; height:48px; object-fit:contain; border-radius:6px; flex:none; }
+.essentiel-collection-form .igdb-demo-result span { min-width:0; display:grid; gap:3px; overflow-wrap:anywhere; }
+.essentiel-collection-form .igdb-demo-result small { color:var(--ui-text-muted); font-size:12px; }
+.essentiel-collection-form .igdb-demo-result:focus-visible { outline:2px solid var(--ui-accent); outline-offset:2px; }

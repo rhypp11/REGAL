@@ -1,0 +1,56 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
+const server=createSandboxServer({gallery:true});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({headless:true,executablePath:process.env.JTD_CHROME,args:['--no-sandbox']});
+  try {
+    for(const width of [320,390,1440]){
+      const context=await sandboxContext(browser,{viewport:{width,height:900}});
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      await page.goto('http://127.0.0.1:'+server.address().port);
+      await page.locator('#app-shell').waitFor({state:'visible'});
+      await page.evaluate(()=>{openModal(null);populatePlatformSelect('f-plateforme','PlayStation 5',['PlayStation 5','PC']);});
+      const form=page.locator('#modal-overlay');
+      await form.waitFor();
+      const order=await form.locator(':is(#essentiel-type-section,#f-identity-editor,#essentiel-edition-section,#f-quick-hide-fields,#essentiel-pictures-section):visible').evaluateAll(elements=>elements.map(el=>({id:el.id,top:el.getBoundingClientRect().top})));
+      assert.deepEqual(order.map(x=>x.id),['essentiel-type-section','f-identity-editor','essentiel-edition-section','f-quick-hide-fields','essentiel-pictures-section']);
+      assert.ok(order.every((x,i)=>i===0||x.top>order[i-1].top),'Identical vertical section order at '+width);
+      const manual=await page.evaluate(()=>new URL('preview-assets/lighthouse.svg',location.href).href);
+      await page.locator('#f-image').evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));},manual);
+      await form.locator('#f-prix').fill('24,50');
+      await form.locator('#f-date').fill('2026-12-28');
+      await form.locator('#f-source').fill('Boutique fictive');
+      await form.locator('#f-nom').fill('Les Jardins de verre');
+      await form.getByRole('button',{name:'Rechercher dans IGDB (démo)'}).click();
+      await form.locator('.igdb-demo-result').filter({hasText:'Les Jardins de verre'}).click();
+      assert.equal(await form.locator('#f-igdb-demo-release-date').inputValue(),'2024-10-10');
+      assert.equal(await form.locator('#f-image').inputValue(),manual,'Existing manual artwork retained');
+      assert.ok(await form.locator('#f-square-image').inputValue());
+      assert.equal(await form.locator('#f-prix').inputValue(),'24,50');
+      assert.equal(await form.locator('#f-date').inputValue(),'2026-12-28');
+      assert.equal(await form.locator('#f-source').inputValue(),'Boutique fictive');
+      assert.ok(await form.locator('.modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'No horizontal overflow');
+      await page.screenshot({path:'/tmp/regal-igdb-form-'+width+'.png'});
+      await form.locator('#f-nom').fill('Titre manuel');
+      assert.equal(await form.locator('#f-igdb-demo-release-date').inputValue(),'');
+      assert.equal(await form.locator('#f-image').inputValue(),manual);
+      assert.equal(await form.locator('#f-square-image').inputValue(),'');
+      await form.locator('#f-nom').fill('Les Jardins de verre');
+      await form.getByRole('button',{name:'Rechercher dans IGDB (démo)'}).click();
+      await form.locator('.igdb-demo-result').filter({hasText:'Les Jardins de verre'}).click();
+      await form.locator('#save-btn').click();
+      await page.waitForFunction(()=>GAMES.some(game=>game.nom==='Les Jardins de verre'));
+      const item=await page.evaluate(()=>GAMES.find(game=>game.nom==='Les Jardins de verre'));
+      assert.equal(item.releaseDate,'2024-10-10');
+      assert.equal(item.date,'2026-12-28');assert.equal(item.prix,24.5);assert.equal(item.source,'Boutique fictive');
+      assert.equal(item.image,manual);assert.ok(item.squareImage);
+      await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
+      assert.equal(await page.evaluate(()=>GAMES.find(game=>game.nom==='Les Jardins de verre')?.releaseDate),'2024-10-10');
+      assert.deepEqual(errors,[]);
+      await context.close();console.log('PASS IGDB demo form',width);
+    }
+  }finally{await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

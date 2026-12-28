@@ -1997,6 +1997,7 @@ function setPurchaseDate(date = ''){
 }
 
 function openModal(id, collection = 'games', content = null){
+  window.RGLIgdbDemo?.reset();
   window.RGLGallery?.resetEditor();
   editingCollection = collection === 'cemetery' ? 'cemetery' : 'games';
   const items = editingCollection === 'cemetery' ? CEMETERY : GAMES;
@@ -2059,6 +2060,7 @@ function openModal(id, collection = 'games', content = null){
 }
 
 function closeModal(){
+  window.RGLIgdbDemo?.reset();
   window.RGLGallery?.resetEditor();
   window.RGLGallery?.resetSheetNavigation();
   document.getElementById('receipt-status-note').classList.add('hidden');
@@ -2090,7 +2092,7 @@ function saveModal({stageBundle=false}={}){
   if(!nom){ window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
   if(!plateforme){ window.JTDDialogs.error('f-plateforme','Choisis une plateforme.'); return; }
   const owned = GAMES.find(game => game.id === editingId);
-  const fields = {nom, plateforme, collector, japanese, image, imageFit, ...artwork};
+  const fields = {nom, plateforme, collector, japanese, image, imageFit, ...artwork, ...window.RGLIgdbDemo?.read()};
   try {
     Object.assign(fields, readDigitalFields());
     Object.assign(fields, readPurchaseFields(JTDData.isDigital(fields)));
@@ -2111,6 +2113,7 @@ function saveModal({stageBundle=false}={}){
     document.getElementById('f-nom').value = '';
     document.getElementById('f-image').value = '';
     fillArtworkFields('f',null);
+    window.RGLIgdbDemo?.reset();
     document.getElementById('f-collector').checked = false;
     document.getElementById('f-japanese').checked = false;
     document.getElementById('f-parent-enabled').checked = false;

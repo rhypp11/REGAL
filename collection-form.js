@@ -61,9 +61,9 @@
   const identityColumn=document.createElement('div');identityColumn.className='rgl-editor-identity';
   const contextColumn=document.createElement('div');contextColumn.className='rgl-editor-context';
   body.insertBefore(identityColumn,typeSection);
-  identityColumn.append(pictures,typeSection,identitySection,associated);
+  identityColumn.append(typeSection,identitySection,associated);
   body.insertBefore(contextColumn,edition);
-  contextColumn.append(edition,purchase);
+  contextColumn.append(edition,purchase,pictures);
   purchase.classList.add('essentiel-purchase-section');
   contextEditor.classList.add('essentiel-form-card');
   // A single optional switch drives the original purchase mode select.
@@ -105,8 +105,9 @@
     // Do not change their persisted semantics in a visual migration.
     $('f-collector').disabled=media==='digital';
     $('f-japanese').disabled=kind!=='game';
+    window.RGLIgdbDemo?.sync();
   }
-  function reset(){gameSupport=$('f-media').value;sync();}
+  function reset(){gameSupport=$('f-media').value;sync();window.RGLIgdbDemo?.reset();}
   imageOptions.addEventListener('input',sync,true);imageOptions.addEventListener('change',sync,true);
   window.RGLCollectionForm={sync,reset};sync();
 })();

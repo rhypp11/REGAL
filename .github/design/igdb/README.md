@@ -1,5 +1,8 @@
 # ReGaL V4 — expérimentation IGDB
-PR expérimentale, sans changement de la version applicative V3, sans accès à Firebase Auth/Firestore ou collection réelle. Le moteur de recherche Nintendo reste inchangé.
+PR expérimentale V4, sans accès à Firebase Auth/Firestore ou collection réelle. Le moteur de recherche Nintendo reste inchangé.
+
+## Intégration de démonstration
+Le formulaire Collection existant reste le seul formulaire. Ordre commun PC/mobile : type, identité (plateforme puis nom), rattachement si applicable, édition et achat, illustrations repliées. IGDB : bouton de recherche disponible uniquement dans la sandbox, moteur et catalogue fictif existants, visuels issus de preview-assets. Préremplissage sans écraser les visuels manuels, date de sortie distincte de l'achat et sauvegardée uniquement dans le stockage local sandbox. Aucune donnée IGDB réelle n'est publiée, aucun secret n'est envoyé dans le navigateur. Les recherches Nintendo restent inchangées. Le test réel à huit titres a réussi (8 correspondances, 8 jaquettes, 8 artworks, 6 dates Europe/Monde) mais n'est pas une API accessible directement depuis le navigateur.
 
 ## Validation
 - Page statique sandbox : /experiments/igdb/ (fixtures intégralement fictives). Elle ne charge aucune API ni script Firebase.
@@ -19,4 +22,4 @@ https://api-docs.igdb.com/ (FAQ cache et usage non commercial) ; https://legal.t
 L'API est annoncée gratuite pour les usages non commerciaux ; le cache dans une application est encouragé dans la FAQ. Cela ne garantit pas la redistribution d'un index téléchargeable dans le dépôt public ou Firebase Hosting public. Ne publier aucun résultat brut ni image IGDB réelle dans la POC. Avant la V4, confirmer les conditions applicables au cache personnel et à toute redistribution ; envisager un index réduit et privé importé localement, pas un dump complet. Conserver les références externes et la provenance, mettre à jour/supprimer les données obsolètes. Ne pas exposer les dates d'achat, comptes ou autres données personnelles au fournisseur.
 
 ## Suite (après validation)
-Mesurer la couverture réelle, définir une stratégie privée de stockage, réutiliser les champs image/squareImage/releaseDate, adapter la normalisation et les exports, puis seulement intégrer au moteur commun. La simulation n'écrit nulle part et ne remplace jamais la collection réelle.
+Mesurer la couverture réelle, définir une stratégie privée de stockage, réutiliser les champs image/squareImage/releaseDate, adapter la normalisation et les exports, puis seulement intégrer au moteur commun. La simulation autonome n'écrit nulle part ; le formulaire de démo sauvegarde uniquement en sandbox et ne remplace jamais la collection réelle.

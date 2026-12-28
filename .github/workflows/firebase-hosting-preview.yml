@@ -89,6 +89,9 @@ jobs:
       - name: Check grouped RGL gallery and game sheets
         run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/collection-gallery.cjs
 
+      - name: Check IGDB sandbox form at 320, 390 and 1440 px
+        run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/igdb-form.cjs
+
       - name: Check collection cards on mobile
         run: NODE_PATH="$RUNNER_TEMP/jtd-browser/node_modules" JTD_CHROME="$(command -v google-chrome)" node tests/collection-layout.cjs
 
