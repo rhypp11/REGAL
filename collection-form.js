@@ -60,8 +60,8 @@
   // Common identity column: the original controls stay in the same form.
   const identityColumn=document.createElement('div');identityColumn.className='rgl-editor-identity';
   const contextColumn=document.createElement('div');contextColumn.className='rgl-editor-context';
-  body.insertBefore(identityColumn,typeSection);
-  identityColumn.append(typeSection,identitySection,associated);
+  typeSection.after(identityColumn);
+  identityColumn.append(identitySection,associated);
   body.insertBefore(contextColumn,edition);
   contextColumn.append(edition,purchase,pictures);
   purchase.classList.add('essentiel-purchase-section');

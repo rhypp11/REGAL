@@ -20,16 +20,19 @@
   button.textContent='Rechercher dans IGDB (démo)';button.setAttribute('aria-controls','igdb-demo-results');
   const status=document.createElement('p');status.className='igdb-demo-status';status.setAttribute('role','status');
   const results=document.createElement('div');results.id='igdb-demo-results';results.className='igdb-demo-results';
+  const card=document.createElement('section');card.className='igdb-selected-card';card.hidden=true;card.setAttribute('aria-label','Jeu rattaché à IGDB');
   const date=document.createElement('input');date.type='hidden';date.id='f-igdb-demo-release-date';
-  section.append(button,status,results,date);
+  section.append(button,status,results,card,date);
   name.closest('.collection-identity-fields').after(section);
   let selected=null, automatic=new Map(), searchContext='';
   function setField(input,value){
     input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function invalidate(clearArt=true){
-    if(clearArt) for(const [input,value] of automatic) if(input.value===value)setField(input,'');
+    const previous=[...automatic];
     selected=null;automatic.clear();date.value='';searchContext='';results.replaceChildren();button.removeAttribute('aria-expanded');
+    card.replaceChildren();card.hidden=true;button.hidden=false;status.classList.remove('is-announcement');
+    if(clearArt) for(const [input,value] of previous) if(input.value===value)setField(input,'');
   }
   function reset(){
     invalidate(false);status.textContent='Catalogue fictif : « Chroniques du rivage » ou « Les Jardins de verre ».';
@@ -46,6 +49,30 @@
   function resetSelection(){
     invalidate();status.textContent='Catalogue fictif — recherche à relancer.';
   }
+  const labels={'Main Game':'Jeu','Remake':'Remake','Expanded Game':'Édition étendue','DLC Add-on':'DLC'};
+  function renderSelected(row,release){
+    const header=document.createElement('div');header.className='igdb-selected-header';
+    const linked=document.createElement('strong');linked.textContent='✓ Jeu rattaché · IGDB (démo)';
+    const detach=document.createElement('button');detach.type='button';detach.textContent='Dissocier';
+    detach.setAttribute('aria-label','Dissocier le jeu IGDB');
+    detach.onclick=()=>{resetSelection();status.textContent='Jeu dissocié. Tu peux rechercher à nouveau ou saisir manuellement.';name.focus({preventScroll:true});};
+    header.append(linked,detach);
+    const main=document.createElement('div');main.className='igdb-selected-main';
+    const art=picture(row,'square');
+    const visual=document.createElement(art?'img':'span');visual.className='igdb-selected-art';
+    if(art){visual.src=art;visual.alt='';}else visual.textContent='Sans visuel';
+    const copy=document.createElement('div');copy.className='igdb-selected-copy';
+    const title=document.createElement('h4');title.textContent=row.name;copy.append(title);
+    const line=value=>{const p=document.createElement('p');p.textContent=value;copy.append(p);};
+    line([platform.value,labels[row.kind]||row.kind].join(' · '));
+    line(release?.date?'Sortie : '+dateFR(release.date)+' · '+(release.region==='Worldwide'?'Monde':release.region):'Date de sortie indisponible');
+    const companies=[...new Set((row.companies||[]).map(company=>company.name).filter(Boolean))];
+    if(companies.length)line(companies.join(' · '));
+    const parent=rows.find(candidate=>candidate.id===row.parent||candidate.id===row.versionParent);
+    if(parent)line('Jeu de référence : '+parent.name);
+    main.append(visual,copy);card.replaceChildren(header,main);
+    card.hidden=false;button.hidden=true;status.classList.add('is-announcement');
+  }
   function select(row,id){
     if(!allowed() || id!==platformId() || !matchesKind(row) || searchContext!==context())return;
     invalidate();
@@ -61,7 +88,8 @@
       }
     }
     const source=release?.date?'Sortie : '+dateFR(release.date)+' · '+(release.region==='Worldwide'?'Monde':release.region):'Date de sortie indisponible';
-    status.textContent='Sélection fictive · '+source;
+    status.textContent='Jeu rattaché à IGDB (démo) · '+source;
+    renderSelected(row,release);
     name.focus({preventScroll:true});
   }
   function search(){
@@ -81,7 +109,6 @@
       const copy=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');
       title.textContent=row.name;
       const release=engine.release({release_dates:row.releases},id,'Europe');
-      const labels={'Main Game':'Jeu','Remake':'Remake','Expanded Game':'Édition étendue','DLC Add-on':'DLC'};
       detail.textContent=[platform.value,labels[row.kind]||row.kind,release?.date&&dateFR(release.date)].filter(Boolean).join(' · ');
       copy.append(title,detail);choice.append(copy);choice.onclick=()=>select(row,id);results.append(choice);
     }

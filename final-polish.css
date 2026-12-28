@@ -366,6 +366,16 @@
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body { display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); gap:22px; align-items:start; align-content:start; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) > .modal { width:min(680px,calc(100vw - 48px)); max-width:680px; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body { padding:20px; }
+  /* The complete editor uses the width available, while scoped edits keep their compact dialog. */
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) > .modal { width:min(1060px,calc(100vw - 48px)); max-width:1060px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .collection-sheet-body {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-content:start; align-items:start; gap:20px 24px; padding:20px 24px;
+  }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .collection-sheet-body > :is(#essentiel-type-section,p) { grid-column:1/-1; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .rgl-editor-identity { display:grid; grid-column:1; gap:20px; min-width:0; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .rgl-editor-context { display:grid; grid-column:2; gap:18px; min-width:0; border-left:1px solid var(--ui-border); padding-left:24px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .collection-sheet-body > :is(#f-content-details,#f-sheet-status):empty { display:none; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor):not([data-gallery-editor]) .collection-sheet-body > :is(#f-content-details,#f-sheet-status) { grid-column:1/-1; }
   .rgl-redesign #journal-overlay:has(.essentiel-journal-form) #journal-dialog-body { padding:22px; }
   .rgl-redesign #journal-dialog-body .essentiel-journal-form > .journal-game-section { grid-column:1; grid-row:1/span 3; min-width:0; padding:18px; gap:12px; border-radius:20px; background:var(--ui-surface-raised); align-self:start; }
   .rgl-redesign #journal-dialog-body .essentiel-journal-form > .journal-game-section :is(.essentiel-journal-card,.essentiel-journal-origin) { padding:0; border:0; background:transparent; }
@@ -490,4 +500,17 @@
   .rgl-redesign .dex-summary .dex-count-badge { font-size:14px; }
   .rgl-redesign #dex-generations { padding-top:18px; }
   .rgl-redesign .dex-generation > div:first-child { font-size:13px; }
+}
+
+/* Collection entry: one dialog surface, with individual field controls and one meaningful game card. */
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .essentiel-form-card {
+  background:transparent; border:0; border-radius:0; padding:0; box-shadow:none;
+}
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) #essentiel-pictures-section .essentiel-form-card { padding:0; }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) #essentiel-pictures-section { border-top:1px solid var(--ui-border); }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) #f-image-options summary { min-height:44px; }
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .essentiel-form-section,
+#modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .essentiel-identity-section { gap:8px; }
+@media(max-width:1023px) {
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body { gap:18px; }
 }

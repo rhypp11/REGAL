@@ -300,7 +300,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.ok((await page.locator('.gallery-grid .card-banner').first().boundingBox()).width>=259);
         await add.click();await page.locator('#add-btn').click();
         const editorWidth=(await form.locator('> .modal').boundingBox()).width;
-        assert.ok(editorWidth>=580 && editorWidth<=700,'Compact desktop form remains readable on QHD');
+        assert.ok(editorWidth>=1000 && editorWidth<=1080,'Wide desktop form remains readable on QHD');
         await form.locator('#essentiel-form-close').click();
         await page.setViewportSize({width:1440,height:900});
         await page.locator('[data-dialog-trigger="game:ps4"] .card-open-control').click();
