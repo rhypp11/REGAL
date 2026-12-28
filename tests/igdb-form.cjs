@@ -1,5 +1,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {seal}=require('../scripts/igdb-preview.cjs');
+const {normalize}=require('../experiments/igdb/catalogue.js');
+const fixtures=require('../experiments/igdb/fixtures.js');
 const {createSandboxServer,sandboxContext}=require('./sandbox.cjs');
 const server=createSandboxServer({gallery:true});
 (async()=>{
@@ -15,6 +18,27 @@ const server=createSandboxServer({gallery:true});
       await page.evaluate(()=>{openModal(null);populatePlatformSelect('f-plateforme','PlayStation 5',['PlayStation 5','PC']);});
       const form=page.locator('#modal-overlay');
       await form.waitFor();
+      if(width===1440){
+        const pass='synthetic browser test phrase only';
+        const sample=fixtures.map(normalize);
+        const box=await seal(sample,pass);
+        await page.route('**/igdb-preview.enc.json',route=>route.fulfill({json:box}));
+        await form.getByRole('button',{name:'Déverrouiller le catalogue IGDB réel'}).click();
+        await form.locator('#igdb-preview-passphrase').fill('incorrect passphrase');
+        await form.getByRole('button',{name:'Déverrouiller',exact:true}).click();
+        await form.getByText('Déverrouillage impossible.',{exact:false}).waitFor();
+        await form.locator('#igdb-preview-passphrase').fill(pass);
+        await form.getByRole('button',{name:'Déverrouiller',exact:true}).click();
+        await form.getByRole('button',{name:'Rechercher dans IGDB',exact:true}).waitFor();
+        await form.locator('#f-nom').fill('Les Jardins de verre');
+        await form.getByRole('button',{name:'Rechercher dans IGDB',exact:true}).click();
+        await form.locator('.igdb-demo-result').filter({hasText:'Les Jardins de verre'}).click();
+        assert.match(await form.getByRole('region',{name:'Jeu rattaché à IGDB'}).innerText(),/Jeu rattaché · IGDB/);
+        await form.getByRole('button',{name:'Dissocier le jeu IGDB'}).click();
+        await form.getByRole('button',{name:'Revenir au catalogue fictif'}).click();
+        await form.locator('#f-nom').fill('');
+        assert.equal(await form.locator('#igdb-preview-passphrase').inputValue(),'');
+      }
       const order=await form.locator(':is(#essentiel-type-section,#f-identity-editor,#essentiel-edition-section,#f-quick-hide-fields,#essentiel-pictures-section):visible').evaluateAll(elements=>elements.map(el=>({id:el.id,top:el.getBoundingClientRect().top,left:el.getBoundingClientRect().left})));
       assert.deepEqual(order.map(x=>x.id),['essentiel-type-section','f-identity-editor','essentiel-edition-section','f-quick-hide-fields','essentiel-pictures-section']);
       if(width<1024){

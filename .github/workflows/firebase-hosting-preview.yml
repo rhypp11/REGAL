@@ -23,6 +23,8 @@ jobs:
         run: |
           node scripts/build-release.cjs --check
           node --test tests/release.test.cjs
+          node --test tests/igdb-secure.test.cjs
+          node --check igdb-form-demo.js
           node --check pokedex.js
           node --check jtd-data.js
           node --check app.js
@@ -179,6 +181,14 @@ jobs:
         run: |
           npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-jeux-tout-doux "echo Firestore rules compiled"
 
+      - name: Generate encrypted IGDB preview sample
+        if: github.event.pull_request.head.ref == 'experiment/igdb-v4'
+        env:
+          IGDB_CLIENT_ID: ${{ secrets.IGDB_CLIENT_ID }}
+          IGDB_CLIENT_SECRET: ${{ secrets.IGDB_CLIENT_SECRET }}
+          IGDB_PREVIEW_PASSPHRASE: ${{ secrets.IGDB_PREVIEW_PASSPHRASE }}
+        run: node scripts/igdb-preview.cjs
+
       - name: Deploy isolated preview site
         id: deploy
         env:
@@ -213,6 +223,11 @@ jobs:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         run: |
           echo "Checking sandbox entry point"
+          if [ -f igdb-preview.enc.json ]; then
+            curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$PREVIEW_URL/igdb-preview.enc.json" > "$RUNNER_TEMP/igdb-preview.enc.json"
+            cmp igdb-preview.enc.json "$RUNNER_TEMP/igdb-preview.enc.json"
+            echo "Encrypted IGDB sample verified"
+          fi
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$PREVIEW_URL/" > /tmp/preview.html
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$PREVIEW_URL/app.js" > /tmp/app.js
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 "$PREVIEW_URL/firebase.js" > /tmp/firebase.js

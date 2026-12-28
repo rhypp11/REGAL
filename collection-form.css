@@ -126,3 +126,6 @@
   .essentiel-collection-form .igdb-selected-main { grid-template-columns:96px minmax(0,1fr); }
   .essentiel-collection-form .igdb-selected-art { width:96px; }
 }
+.essentiel-collection-form .igdb-unlock { display:grid; gap:6px; min-width:0; }
+.essentiel-collection-form .igdb-unlock label { font-size:12px; color:var(--ui-text-muted); }
+.essentiel-collection-form .igdb-unlock input { min-height:44px; width:100%; min-width:0; }
