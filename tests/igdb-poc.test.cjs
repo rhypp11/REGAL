@@ -23,8 +23,15 @@ test('enrichissement non destructif et plateforme incompatible',()=>{
  assert.equal(JSON.stringify(existing),before);
  assert.deepEqual(api.patch(existing,rows[0],2,'Europe'),{});
 });
-test('image verticale non présentée comme carrée native et pas de screenshot inventé',()=>{
- const r=api.normalize({id:42,name:'Fictif',cover:{image_id:'abc'},artworks:[{image_id:'def'}]});
- assert.equal(r.cover,r.squareCover);assert.ok(r.banner.endsWith('/def.jpg'));assert.equal(r.screenshot,null);
+test('choix de proportions : une jaquette verticale ne remplit pas automatiquement le carré',()=>{
+ const r=api.normalize({id:42,name:'Fictif',cover:{image_id:'abc',width:600,height:900},artworks:[
+  {image_id:'portrait',width:400,height:800},{image_id:'wide',width:1920,height:1080},{image_id:'square',width:512,height:512}],
+  screenshots:[{image_id:'screen',width:1600,height:900},{image_id:'unknown'},{image_id:'wide',width:1920,height:1080}]});
+ assert.ok(r.cover.endsWith('/abc.jpg'));assert.ok(r.squareCover.endsWith('/square.jpg'));assert.ok(r.banner.endsWith('/wide.jpg'));
+ assert.equal(r.artworkChoices.length,6);
+ assert.equal(api.rankArtwork(r.artworkChoices,'banner')[0].compatible,true);
+ assert.equal(api.rankArtwork(r.artworkChoices,'square')[0].kind,'artwork');
+ const portrait=api.normalize({cover:{image_id:'portrait',width:200,height:400},artworks:[{image_id:'unknown'}]});
+ assert.equal(portrait.squareCover,null);assert.equal(portrait.banner,null);assert.equal(portrait.screenshot,null);
  assert.equal(api.normalize({cover:{image_id:'../unsafe'}}).cover,null);
 });

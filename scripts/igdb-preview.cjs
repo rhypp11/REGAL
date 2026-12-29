@@ -8,11 +8,11 @@ const titles=[
  'Atelier Yumia: The Alchemist of Memories & the Envisioned Land','Chrono Trigger','Mother 3',
  'The Witcher 3: Wild Hunt - Blood and Wine','Star Ocean: The Second Story R','Inscryption','Octopath Traveler II',
  'Xenoblade Chronicles 3','Fire Emblem: Three Houses','Metaphor: ReFantazio','Final Fantasy VII Remake Intergrade',
- 'Final Fantasy VII Rebirth','Dragon Quest III HD-2D Remake','Live A Live','The Legend of Zelda: Echoes of Wisdom',
+ 'Final Fantasy VII Rebirth','Final Fantasy XVI','Dragon Quest III HD-2D Remake','Live A Live','The Legend of Zelda: Echoes of Wisdom',
  'Mario Kart World','Hades II','Hollow Knight: Silksong','Clair Obscur: Expedition 33','The Witcher 3: Wild Hunt',
  'Elden Ring','Elden Ring: Shadow of the Erdtree','Stardew Valley','Super Mario Odyssey','Astro Bot'
 ];
-const fields='name,alternative_names.name,game_localizations.name,game_type.type,parent_game.id,version_parent.id,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id,release_dates.date,release_dates.date_format.format,release_dates.platform.id,release_dates.release_region.region,involved_companies.company.name,involved_companies.developer,involved_companies.publisher';
+const fields='name,alternative_names.name,game_localizations.name,game_type.type,parent_game.id,version_parent.id,platforms.name,cover.image_id,cover.width,cover.height,artworks.image_id,artworks.width,artworks.height,screenshots.image_id,screenshots.width,screenshots.height,release_dates.date,release_dates.date_format.format,release_dates.platform.id,release_dates.release_region.region,involved_companies.company.name,involved_companies.developer,involved_companies.publisher';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const enc=new TextEncoder();
 async function seal(rows,passphrase,now=new Date()){

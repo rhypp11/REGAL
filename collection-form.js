@@ -64,6 +64,41 @@
   identityColumn.append(identitySection,associated);
   body.insertBefore(contextColumn,edition);
   contextColumn.append(edition,purchase,pictures);
+  // Only new catalogue entries get the two-step journey; edits, editions and receipts stay direct.
+  const progress=document.createElement('p');progress.className='rgl-add-progress';progress.hidden=true;
+  progress.setAttribute('aria-live','polite');body.prepend(progress);
+  const recap=document.createElement('p');recap.className='rgl-add-recap';recap.hidden=true;contextColumn.before(recap);
+  const previous=document.createElement('button');previous.type='button';previous.id='collection-step-back';
+  previous.className='btn btn-ghost';previous.textContent='Retour';previous.hidden=true;
+  $('save-btn').before(previous);
+  let step=0;
+  function showStep(value,focus=false){
+    step=value;
+    if(value)overlay.dataset.collectionStep=String(value);else delete overlay.dataset.collectionStep;
+    progress.hidden=!value;recap.hidden=value!==2;previous.hidden=value!==2;
+    if(value){
+      progress.textContent=value===1?'1 / 2 · Jeu':'2 / 2 · Acquisition';
+      recap.textContent=$('f-nom').value.trim()+' · '+$('f-plateforme').value;
+      $('save-btn').textContent=value===1?'Continuer':'Ajouter';
+      associated.before(pictures);
+    }else contextColumn.append(pictures);
+    if(focus){body.scrollTop=0;progress.tabIndex=-1;progress.focus({preventScroll:true});}
+  }
+  function begin(active){
+    showStep(active?1:0);
+    if(active)imageOptions.open=true;
+  }
+  function advance(){
+    if(step!==1)return false;
+    window.JTDDialogs.clearErrors(overlay);
+    if(!$('f-nom').value.trim()){window.JTDDialogs.error('f-nom','Indique le nom du jeu.');return true;}
+    if(!$('f-plateforme').value){window.JTDDialogs.error('f-plateforme','Choisis une plateforme.');return true;}
+    try {readDigitalFields();}catch(error){window.JTDDialogs.error(error.field||'f-parent',error.message);return true;}
+    showStep(2,true);return true;
+  }
+  previous.onclick=()=>showStep(1,true);
+  function revealError(field){if(step===2&&identityColumn.contains($(field)))showStep(1);}
+  function nextBundle(){if(step)showStep(1,true);}
   purchase.classList.add('essentiel-purchase-section');
   contextEditor.classList.add('essentiel-form-card');
   // A single optional switch drives the original purchase mode select.
@@ -109,5 +144,5 @@
   }
   function reset(){gameSupport=$('f-media').value;sync();window.RGLIgdbDemo?.reset();}
   imageOptions.addEventListener('input',sync,true);imageOptions.addEventListener('change',sync,true);
-  window.RGLCollectionForm={sync,reset};sync();
+  window.RGLCollectionForm={sync,reset,begin,advance,revealError,nextBundle};sync();
 })();

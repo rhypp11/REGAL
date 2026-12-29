@@ -514,3 +514,16 @@
 @media(max-width:1023px) {
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body { gap:18px; }
 }
+
+/* Creation only: keep the original controls and hide the inactive phase, never the draft. */
+#modal-overlay .rgl-add-progress[hidden],#modal-overlay .rgl-add-recap[hidden],#modal-overlay #collection-step-back[hidden] { display:none !important; }
+#modal-overlay[data-collection-step] .rgl-add-progress { margin:0; color:var(--ui-text-muted); font-weight:650; font-size:13px; grid-column:1/-1; }
+#modal-overlay[data-collection-step] .rgl-add-recap { margin:0; grid-column:1/-1; font-weight:650; overflow-wrap:anywhere; }
+#modal-overlay[data-collection-step="1"] .rgl-editor-context,
+#modal-overlay[data-collection-step="2"] :is(#essentiel-type-section,.rgl-editor-identity) { display:none !important; }
+#modal-overlay[data-collection-step="1"] #essentiel-pictures-section { border-top:0; }
+#modal-overlay[data-collection-step] .modal-primary-actions { flex-wrap:wrap; }
+@media(min-width:1024px){
+  #modal-overlay.essentiel-collection-form[data-collection-step="1"] .rgl-editor-identity { grid-column:1/-1 !important; }
+  #modal-overlay.essentiel-collection-form[data-collection-step="2"] .rgl-editor-context { grid-column:1/-1 !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding-left:0 !important; border-left:0 !important; }
+}

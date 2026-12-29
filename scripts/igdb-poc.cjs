@@ -17,7 +17,7 @@ async function run(){
  if(!tokenResponse.ok)throw Error('OAuth HTTP '+tokenResponse.status);
  const token=(await tokenResponse.json()).access_token;
  if(!token)throw Error('Jeton OAuth absent');
- const fields='name,alternative_names.name,game_localizations.name,game_type.type,parent_game.id,version_parent.id,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id,release_dates.date,release_dates.date_format.format,release_dates.platform.id,release_dates.release_region.region,involved_companies.company.name,involved_companies.developer,involved_companies.publisher';
+ const fields='name,alternative_names.name,game_localizations.name,game_type.type,parent_game.id,version_parent.id,platforms.name,cover.image_id,cover.width,cover.height,artworks.image_id,artworks.width,artworks.height,screenshots.image_id,screenshots.width,screenshots.height,release_dates.date,release_dates.date_format.format,release_dates.platform.id,release_dates.release_region.region,involved_companies.company.name,involved_companies.developer,involved_companies.publisher';
  let report={tested:samples.length,exact:0,ambiguous:0,notFound:0,cover:0,banner:0,screenshot:0,date:0,company:0,dlcParent:0};
  for(const [title,platform] of samples){
    const query='search '+JSON.stringify(title)+'; fields '+fields+'; limit 30;';

@@ -2055,11 +2055,13 @@ function openModal(id, collection = 'games', content = null){
   setGameSheetViewing(!!editingId && editingCollection === 'games');
   window.RGLGallery?.sheet(editingCollection === 'games' ? identityItem : null);
   document.getElementById('save-btn').textContent = editingId ? 'Enregistrer' : 'Ajouter';
+  window.RGLCollectionForm?.begin(!editingId && editingCollection==='games' && !content?.editionOf);
   openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
   if(!editingId) document.getElementById(window.RGL_GALLERY_ENABLED?'modal-title':'f-nom').focus({preventScroll:true});
 }
 
 function closeModal(){
+  window.RGLCollectionForm?.begin(false);
   window.RGLIgdbDemo?.reset();
   window.RGLGallery?.resetEditor();
   window.RGLGallery?.resetSheetNavigation();
@@ -2086,17 +2088,19 @@ function dismissCollectionEditor(){
 }
 
 function saveModal({stageBundle=false}={}){
+  if(!stageBundle && window.RGLCollectionForm?.advance())return;
   if(window.RGLGallery?.saveEditor()) return;
   const {nom, plateforme, collector, japanese, image, imageFit, ...artwork} = readIdentityFields('f');
   window.JTDDialogs.clearErrors(document.getElementById('modal-overlay'));
-  if(!nom){ window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
-  if(!plateforme){ window.JTDDialogs.error('f-plateforme','Choisis une plateforme.'); return; }
+  if(!nom){ window.RGLCollectionForm?.revealError('f-nom'); window.JTDDialogs.error('f-nom','Indique le nom du jeu.'); return; }
+  if(!plateforme){ window.RGLCollectionForm?.revealError('f-plateforme'); window.JTDDialogs.error('f-plateforme','Choisis une plateforme.'); return; }
   const owned = GAMES.find(game => game.id === editingId);
   const fields = {nom, plateforme, collector, japanese, image, imageFit, ...artwork, ...window.RGLIgdbDemo?.read()};
   try {
     Object.assign(fields, readDigitalFields());
     Object.assign(fields, readPurchaseFields(JTDData.isDigital(fields)));
   } catch(error){
+    window.RGLCollectionForm?.revealError(error.field || 'f-parent');
     window.JTDDialogs.error(error.field || 'f-parent',error.message);
     return;
   }
@@ -2120,6 +2124,7 @@ function saveModal({stageBundle=false}={}){
     document.getElementById('f-parent-search').value = '';
     updateParentAttachment();
     updateImagePreview();
+    window.RGLCollectionForm?.nextBundle();
     document.getElementById('f-nom').focus();
     return;
   }
@@ -2856,6 +2861,7 @@ function deleteArrival(){
 }
 
 function addArrivalToCollection(id, draft){
+  window.RGLCollectionForm?.begin(false);
   const item = draft || ARRIVALS.find(x => x.id === id);
   if(!item) return;
 

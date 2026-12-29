@@ -21,12 +21,36 @@
     if(!first)return null;
     return {date:new Date(first.date*1000).toISOString().slice(0,[10,7,4][precision(first)]),region:first.release_region?.region};
   }
+  function rankArtwork(choices,variant){
+    const target=variant==='square'?1:16/9;
+    const min=variant==='square'?.85:1.4,max=variant==='square'?1.18:2.2;
+    const rank=choice=>{
+      const ratio=choice.width>0&&choice.height>0?choice.width/choice.height:0;
+      const compatible=ratio>=min&&ratio<=max;
+      return {...choice,compatible,score:ratio?Math.abs(Math.log(ratio/target)):Infinity};
+    };
+    const priority={artwork:0,cover:1,screenshot:2};
+    return (choices||[]).map(rank).sort((a,b)=>Number(b.compatible)-Number(a.compatible)||a.score-b.score||(priority[a.kind]??3)-(priority[b.kind]??3));
+  }
   function normalize(r){
+    const artworkChoices=[];
+    const seen=new Set();
+    function add(source,kind,size){
+      const url=image(source?.image_id,size);
+      if(!url||seen.has(source.image_id))return;
+      seen.add(source.image_id);
+      artworkChoices.push({url,kind,width:Number.isFinite(source.width)?source.width:null,height:Number.isFinite(source.height)?source.height:null});
+    }
+    add(r.cover,'cover','cover_big');
+    for(const entry of r.artworks??[])add(entry,'artwork','1080p');
+    for(const entry of r.screenshots??[])add(entry,'screenshot','1080p');
+    const best=variant=>rankArtwork(artworkChoices,variant).find(choice=>choice.compatible)?.url??null;
+
     return {id:r.id,name:r.name,aliases:names(r).slice(1),kind:r.game_type?.type??'Unknown',
       parent:r.parent_game?.id??null,versionParent:r.version_parent?.id??null,
       platforms:(r.platforms??[]).map(p=>({id:p.id,name:p.name})),
-      cover:image(r.cover?.image_id,'cover_big'),squareCover:image(r.cover?.image_id,'cover_big'),
-      banner:image(r.artworks?.[0]?.image_id,'1080p'),screenshot:image(r.screenshots?.[0]?.image_id,'screenshot_big'),
+      cover:image(r.cover?.image_id,'cover_big'),squareCover:best('square'),
+      banner:best('banner'),screenshot:image(r.screenshots?.[0]?.image_id,'screenshot_big'),artworkChoices,
       releases:r.release_dates??[],companies:(r.involved_companies??[]).filter(c=>c.developer||c.publisher).map(c=>({name:c.company?.name,developer:!!c.developer,publisher:!!c.publisher}))};
   }
   function search(rows,query,platform,kind){
@@ -43,5 +67,5 @@
     if(!existing.squareImage && selected.squareCover){candidates.squareImage=selected.squareCover;candidates.squareImageFit='contain';}
     return Object.fromEntries(Object.entries(candidates).filter(([k,v])=>v!=null&&(existing[k]===undefined||existing[k]===null||existing[k]==='')));
   }
-  return {normalize,search,release,patch,fold};
+  return {normalize,search,release,patch,fold,rankArtwork};
 });

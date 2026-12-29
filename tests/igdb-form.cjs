@@ -39,22 +39,18 @@ const server=createSandboxServer({gallery:true});
         await form.locator('#f-nom').fill('');
         assert.equal(await form.locator('#igdb-preview-passphrase').inputValue(),'');
       }
-      const order=await form.locator(':is(#essentiel-type-section,#f-identity-editor,#essentiel-edition-section,#f-quick-hide-fields,#essentiel-pictures-section):visible').evaluateAll(elements=>elements.map(el=>({id:el.id,top:el.getBoundingClientRect().top,left:el.getBoundingClientRect().left})));
-      assert.deepEqual(order.map(x=>x.id),['essentiel-type-section','f-identity-editor','essentiel-edition-section','f-quick-hide-fields','essentiel-pictures-section']);
-      if(width<1024){
-        assert.ok(order.every((x,i)=>i===0||x.top>order[i-1].top),'Same vertical section order on mobile');
-      }else{
-        assert.ok(order[0].top<order[1].top && order[0].top<order[2].top,'Type precedes both columns');
-        assert.ok(order[1].left<order[2].left && order[2].top<order[3].top && order[3].top<order[4].top,'Identity left, edition and purchase on right');
+      const order=await form.locator(':is(#essentiel-type-section,#f-identity-editor,#essentiel-pictures-section):visible').evaluateAll(elements=>elements.map(el=>({id:el.id,top:el.getBoundingClientRect().top})));
+      assert.deepEqual(order.map(x=>x.id),['essentiel-type-section','f-identity-editor','essentiel-pictures-section']);
+      assert.ok(order.every((x,i)=>i===0||x.top>order[i-1].top),'Same step-one order on every viewport');
+      assert.equal(await form.locator('#f-prix').isVisible(),false);
+      assert.equal(await form.locator('#save-btn').innerText(),'Continuer');
+      if(width>=1024){
         const desktopWidth=(await form.locator('.modal').boundingBox()).width;
         assert.ok(desktopWidth>=1000&&desktopWidth<=1080,'Readable wide desktop dialog');
       }
       assert.equal(await form.locator('#f-identity-editor').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','No nested identity background');
       const manual=await page.evaluate(()=>new URL('preview-assets/lighthouse.svg',location.href).href);
       await page.locator('#f-image').evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));},manual);
-      await form.locator('#f-prix').fill('24,50');
-      await form.locator('#f-date').fill('2026-12-28');
-      await form.locator('#f-source').fill('Boutique fictive');
       await form.locator('#f-nom').fill('Les Jardins de verre');
       await form.getByRole('button',{name:'Rechercher dans IGDB (démo)'}).click();
       await form.locator('.igdb-demo-result').filter({hasText:'Les Jardins de verre'}).click();
@@ -70,6 +66,21 @@ const server=createSandboxServer({gallery:true});
       assert.equal(await form.locator('#f-igdb-demo-release-date').inputValue(),'2024-10-10');
       assert.equal(await form.locator('#f-image').inputValue(),manual,'Existing manual artwork retained');
       assert.ok(await form.locator('#f-square-image').inputValue());
+      const picker=form.locator('#igdb-artwork-square');
+      await picker.locator('summary').click();
+      const alternative=picker.locator('button[data-art-url]').filter({hasText:'360 × 360'}).nth(1);
+      const alternateUrl=await alternative.getAttribute('data-art-url');
+      await alternative.click();
+      assert.equal(await form.locator('#f-square-image').inputValue(),alternateUrl,'User can choose an alternate square image');
+      await form.locator('#save-btn').click();
+      assert.equal(await form.locator('#f-nom').isVisible(),false);
+      assert.equal(await form.locator('#f-prix').isVisible(),true);
+      assert.equal(await form.locator('#save-btn').innerText(),'Ajouter');
+      await form.locator('#f-prix').fill('24,50');
+      await form.locator('#f-date').fill('2026-12-28');
+      await form.locator('#f-source').fill('Boutique fictive');
+      await form.locator('#collection-step-back').click();
+      assert.equal(await form.locator('#f-square-image').inputValue(),alternateUrl,'Returning preserves chosen image');
       assert.equal(await form.locator('#f-prix').inputValue(),'24,50');
       assert.equal(await form.locator('#f-date').inputValue(),'2026-12-28');
       assert.equal(await form.locator('#f-source').inputValue(),'Boutique fictive');
@@ -92,6 +103,7 @@ const server=createSandboxServer({gallery:true});
       await form.locator('#f-nom').fill('Les Jardins de verre');
       await form.getByRole('button',{name:'Rechercher dans IGDB (démo)'}).click();
       await form.locator('.igdb-demo-result').filter({hasText:'Les Jardins de verre'}).click();
+      await form.locator('#save-btn').click();
       await form.locator('#save-btn').click();
       await page.waitForFunction(()=>GAMES.some(game=>game.nom==='Les Jardins de verre'));
       const item=await page.evaluate(()=>GAMES.find(game=>game.nom==='Les Jardins de verre'));

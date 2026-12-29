@@ -129,3 +129,14 @@
 .essentiel-collection-form .igdb-unlock { display:grid; gap:6px; min-width:0; }
 .essentiel-collection-form .igdb-unlock label { font-size:12px; color:var(--ui-text-muted); }
 .essentiel-collection-form .igdb-unlock input { min-height:44px; width:100%; min-width:0; }
+.essentiel-collection-form .igdb-artwork-picker[hidden] { display:none !important; }
+.essentiel-collection-form .igdb-artwork-picker { min-width:0; margin-top:8px; }
+.essentiel-collection-form .igdb-artwork-picker summary { min-height:44px; cursor:pointer; padding:10px 0; font-size:13px; font-weight:650; }
+.essentiel-collection-form .igdb-artwork-note { font-size:12px; color:var(--ui-text-muted); margin:0 0 8px; }
+.essentiel-collection-form .igdb-artwork-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; max-height:320px; overflow:auto; padding:2px; margin-bottom:8px; }
+.essentiel-collection-form .igdb-artwork-option { min-width:0; min-height:44px; padding:6px; border:1px solid var(--ui-border); border-radius:8px; background:var(--ui-surface); color:var(--ui-text); text-align:left; cursor:pointer; }
+.essentiel-collection-form .igdb-artwork-option img { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:var(--ui-surface-raised); border-radius:4px; }
+.essentiel-collection-form #igdb-artwork-square .igdb-artwork-option img { aspect-ratio:1; }
+.essentiel-collection-form .igdb-artwork-option span { display:block; font-size:11px; margin-top:4px; overflow-wrap:anywhere; }
+.essentiel-collection-form .igdb-artwork-picker button[aria-pressed="true"] { border-color:var(--ui-accent); outline:1px solid var(--ui-accent); }
+.essentiel-collection-form .igdb-artwork-picker button:focus-visible { outline:2px solid var(--ui-accent); outline-offset:2px; }

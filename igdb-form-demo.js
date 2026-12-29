@@ -15,8 +15,18 @@
   const matchesKind=row=>kind.value==='dlc' ? /dlc|expansion/i.test(row.kind) :
     kind.value==='upgrade' ? /expanded game|upgrade/i.test(row.kind) : !/dlc|expansion/i.test(row.kind);
   const allowed=()=>!editingId && !convertingArrivalId && editingCollection==='games';
-  const picture=(row,variant)=>real?(variant==='square'?row.squareCover:row.banner||row.screenshot):row.id===900006?null:new URL('preview-assets/'+
-    (variant==='square'?'garden':row.id<=900003?'lighthouse':'mountains')+'.svg',location.href).href;
+  const syntheticAsset=file=>new URL('preview-assets/'+file+'.svg',location.href).href;
+  function choicesFor(row,variant){
+    const sample=row.id===900006?[]:[
+      {url:syntheticAsset('igdb-square'),kind:'artwork',width:360,height:360},
+      {url:syntheticAsset('igdb-square-alt'),kind:'artwork',width:360,height:360},
+      {url:syntheticAsset(row.id<=900003?'lighthouse':'mountains'),kind:'artwork',width:640,height:360},
+      {url:syntheticAsset('garden'),kind:'screenshot',width:640,height:360}
+    ];
+    return engine.rankArtwork(real?row.artworkChoices:sample,variant);
+  }
+  const recommended=(row,variant)=>choicesFor(row,variant).find(choice=>choice.compatible)?.url||null;
+  const picture=(row,variant)=>recommended(row,variant)||(real?row.cover:null);
   const section=document.createElement('div');section.className='igdb-demo-picker';
   const button=document.createElement('button');button.type='button';button.className='btn btn-ghost';
   button.textContent='Rechercher dans IGDB (démo)';button.setAttribute('aria-controls','igdb-demo-results');
@@ -33,13 +43,52 @@
   section.append(unlock,unlockPanel,button,status,results,card,date);
   name.closest('.collection-identity-fields').after(section);
   let selected=null, automatic=new Map(), searchContext='';
+  const imageSlots=[
+    {input:banner,variant:'banner',fit:$('f-image-fit')},
+    {input:square,variant:'square',fit:$('f-square-image-fit')}
+  ];
+  for(const slot of imageSlots){
+    slot.picker=document.createElement('details');slot.picker.className='igdb-artwork-picker';slot.picker.hidden=true;
+    slot.picker.id='igdb-artwork-'+slot.variant;
+    slot.input.closest('.switch-'+(slot.variant==='square'?'square':'banner')+'-field').append(slot.picker);
+    slot.input.addEventListener('input',()=>syncArtwork(slot));
+  }
+  function syncArtwork(slot){
+    for(const choice of slot.picker.querySelectorAll('button[data-art-url]'))choice.setAttribute('aria-pressed',String(choice.dataset.artUrl===slot.input.value.trim()));
+  }
+  function renderArtwork(row){
+    const labels={cover:'Jaquette',artwork:'Illustration',screenshot:'Capture'};
+    for(const slot of imageSlots){
+      const options=choicesFor(row,slot.variant);
+      slot.picker.hidden=false;slot.picker.open=false;
+      const summary=document.createElement('summary');summary.textContent=options.length?'Choisir parmi '+options.length+' visuels IGDB':'Aucun visuel IGDB disponible';
+      const list=document.createElement('div');list.className='igdb-artwork-options';
+      const note=document.createElement('p');note.className='igdb-artwork-note';note.textContent=options.some(option=>option.compatible)?'Les formats les plus adaptés apparaissent en premier.':'Aucun format idéal : choix libre ou image manuelle.';
+      const choose=(url)=>{
+        if(!valid())return;
+        if(url){slot.fit.value='contain';automatic.set(slot.input,url);}else automatic.delete(slot.input);
+        setField(slot.input,url);slot.picker.open=false;
+      };
+      for(const option of options){
+        const choice=document.createElement('button');choice.type='button';choice.className='igdb-artwork-option';choice.dataset.artUrl=option.url;
+        const img=document.createElement('img');img.src=option.url;img.alt='';img.loading='lazy';
+        const copy=document.createElement('span');copy.textContent=(labels[option.kind]||'Visuel')+' · '+(option.width&&option.height?option.width+' × '+option.height:'format inconnu');
+        choice.append(img,copy);choice.onclick=()=>choose(option.url);list.append(choice);
+      }
+      const none=document.createElement('button');none.type='button';none.className='btn btn-ghost';none.textContent='Sans image';none.dataset.artUrl='';none.onclick=()=>choose('');
+      slot.picker.replaceChildren(summary,note,list,none);syncArtwork(slot);
+    }
+  }
+
   function setField(input,value){
     input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function invalidate(clearArt=true){
     const previous=[...automatic];
     selected=null;automatic.clear();date.value='';searchContext='';results.replaceChildren();button.removeAttribute('aria-expanded');
-    card.replaceChildren();card.hidden=true;button.hidden=false;unlock.hidden=false;status.classList.remove('is-announcement');
+    card.replaceChildren();card.hidden=true;button.hidden=false;unlock.hidden=false;
+    for(const slot of imageSlots){slot.picker.hidden=true;slot.picker.replaceChildren();}
+    status.classList.remove('is-announcement');
     if(clearArt) for(const [input,value] of previous) if(input.value===value)setField(input,'');
   }
   function reset(){
@@ -88,8 +137,8 @@
     selected={row,platform:platform.value,kind:kind.value};
     const release=engine.release({release_dates:row.releases},id,'Europe');
     date.value=release?.date||'';
-    for(const [input,variant,fit] of [[banner,'banner',$('f-image-fit')],[square,'square',$('f-square-image-fit')]]){
-      const value=picture(row,variant);
+    for(const {input,variant,fit} of imageSlots){
+      const value=recommended(row,variant);
       if(input && !input.value.trim() && value){
         if(fit) fit.value='contain';
         automatic.set(input,value);setField(input,value);
@@ -98,6 +147,8 @@
     const source=release?.date?'Sortie : '+dateFR(release.date)+' · '+(release.region==='Worldwide'?'Monde':release.region):'Date de sortie indisponible';
     status.textContent='Jeu rattaché à '+sourceLabel()+' · '+source;
     renderSelected(row,release);
+    renderArtwork(row);
+    $('f-image-options').open=true;
     name.focus({preventScroll:true});
   }
   function search(){
