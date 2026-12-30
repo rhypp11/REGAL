@@ -28,8 +28,8 @@
   if(release && /^[1-9]\d*$/.test(pullRequest || '')){
    const date=document.createElement('small');
    date.className='profile-version-date';
-   date.textContent='('+release[2]+')';
-   label.append('Version '+release[1]+'-'+pullRequest+' ',date);
+   date.textContent=Number(release[1])>=4?'(Build '+pullRequest+' - '+release[2]+')':'('+release[2]+')';
+   label.append('Version '+release[1]+(Number(release[1])>=4?' ':'-'+pullRequest+' '),date);
   }else label.textContent=version;
   label.title='Version du site · '+build;
  }

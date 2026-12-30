@@ -480,6 +480,7 @@
     return {year,completed:completedExperiences(entries).filter(entry=>entry.date.startsWith(year)).length,playing:entries.filter(entry=>entry.group==='playing').length,backlog:entries.filter(entry=>entry.group==='backlog').length};
   };
   window.RGLHomePlaying=()=>records().map(withPurchaseIdentity).filter(entry=>entry.group==='playing').slice(0,4).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),open:()=>afterJournalDraft(()=>detail(entry))}));
+  window.RGLHomeRecent=()=>completedExperiences(records()).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(withPurchaseIdentity).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),open:()=>afterJournalDraft(()=>detail(entry))}));
   const select = (name,options,value) => '<select id="journal-field-'+name+'" name="'+name+'">'+Object.entries(options).map(([key,label])=>
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
   const field = (label,content) => {

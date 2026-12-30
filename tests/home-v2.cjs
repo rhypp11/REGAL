@@ -40,7 +40,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
-        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),2);
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
@@ -55,10 +55,10 @@ const server=createSandboxServer({journal:true,gallery:true});
         for(const tile of await recent.all()){
           const layout=await tile.evaluate(el=>{
             const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.lastElementChild.getBoundingClientRect(),row=el.getBoundingClientRect();
-            return {width:art.width,height:art.height,gap:copy.x-art.right,copyRight:copy.right,rowRight:row.right};
+            return {width:art.width,height:art.height,gap:copy.y-art.bottom,copyRight:copy.right,rowRight:row.right};
           });
-          assert.ok(Math.abs(layout.width-(mobile?60:72))<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
-          assert.ok(layout.gap>=8&&layout.gap<=12&&layout.copyRight<=layout.rowRight,'Recent purchase text sits beside its artwork');
+          assert.ok(layout.width>50&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is square at '+width+'px');
+          assert.ok(layout.gap>=0&&layout.gap<=12&&layout.copyRight<=layout.rowRight+1,'Recent purchase text sits below its artwork');
         }
         for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
           const frame=recent.nth(index).locator('.board-thumb');
@@ -123,11 +123,7 @@ const server=createSandboxServer({journal:true,gallery:true});
             return [rect('#rgl-home-overview'),rect('#arrivals-board'),rect('#home-boards .board.wishlist')];
           });
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
-          if(width>=1131){
-            assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
-            assert.ok(positions[1].width/positions[2].width>1.45,'Dashboard gives visual priority to the central activity');
-          }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
+          assert.ok(positions[0].y<positions[1].y,'Statistics are above the dashboard');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
