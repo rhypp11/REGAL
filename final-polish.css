@@ -517,7 +517,7 @@
 .rgl-redesign #page-home .rgl-stat-card:nth-child(2) { --stat-tint:var(--status-multi); }
 .rgl-v4-spending { margin-top:12px; border-top:1px solid var(--ui-border); padding-top:10px; }
 .rgl-v4-spending summary { cursor:pointer; padding-block:4px; }
-.rgl-v4-spending .rgl-spending-total { font-size:inherit; letter-spacing:normal; }
+.rgl-redesign #page-home .rgl-v4-spending .rgl-spending-total { font-size:inherit; letter-spacing:normal; }
 .rgl-v4-sales-link { display:block; margin:12px 0 0; width:100%; text-align:left; padding:12px 16px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface); color:var(--ui-text); cursor:pointer; }
 .rgl-redesign #page-home .rgl-dashboard-activity[hidden] { display:none; }
 .rgl-redesign #page-home .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
@@ -541,6 +541,6 @@
   .rgl-redesign #page-home .rgl-v4-sales-link { margin-bottom:22px; }
   .rgl-redesign #page-home .rgl-dashboard-gallery .rgl-dashboard-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .rgl-redesign #page-collection .top-row { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:'filters search appearance' 'active active active'; }
-  #grid[data-presentation="detail"][data-density="4"] :is(.card-identity,.card-name-text) { display:none; }
+  #collection-gallery-controls .rgl-density.hidden { display:none; }
   #grid[data-view="rgl"][data-density="4"] .gallery-art-tags .gallery-linked { font-size:9px; padding:2px 3px; }
 }

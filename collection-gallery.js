@@ -174,7 +174,8 @@ function collectionGameVersions(game){
     grid.dataset.view='rgl';
     grid.dataset.presentation=presentationMode;
     for(const button of presentation.children) button.setAttribute('aria-pressed',String(button.dataset.presentation===presentationMode));
-    grid.dataset.density=controls.querySelector('input[name="gallery-density"]:checked').value;
+    grid.dataset.density=presentationMode==='detail'?'2':controls.querySelector('input[name="gallery-density"]:checked').value;
+    controls.querySelector('.rgl-density').classList.toggle('hidden',presentationMode==='detail');
     const singlePlatform=!!state.platform;
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;

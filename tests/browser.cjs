@@ -38,7 +38,7 @@ async function restore(page, value, confirm=true){
         const target=route.request().url();
         if(/gstatic\.com\/firebase|firestore\.googleapis|identitytoolkit|securetoken/.test(target)){firebaseRequests.push(target);return route.abort();}
         if(/fonts\.googleapis|fonts\.gstatic/.test(target))return route.abort();
-        const release=revision===1?baseRelease:{version:'3_08.11.26-'+revision,build:revision.toString(16).padStart(24,'0')};
+        const release=revision===1?baseRelease:{version:releaseConfig.major+'_08.11.26-'+revision,build:revision.toString(16).padStart(24,'0')};
         const parsedURL=new URL(target);
         if(parsedURL.pathname.endsWith('/site-version.json')){versionRequests++;return route.fulfill({json:release});}
         if(parsedURL.hostname==='127.0.0.1'&&['/','/index.html'].includes(parsedURL.pathname)){
