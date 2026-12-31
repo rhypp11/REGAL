@@ -38,7 +38,7 @@ async function restore(page, value, confirm=true){
         const target=route.request().url();
         if(/gstatic\.com\/firebase|firestore\.googleapis|identitytoolkit|securetoken/.test(target)){firebaseRequests.push(target);return route.abort();}
         if(/fonts\.googleapis|fonts\.gstatic/.test(target))return route.abort();
-        const release=revision===1?baseRelease:{version:'3_08.11.26-'+revision,build:revision.toString(16).padStart(24,'0')};
+        const release=revision===1?baseRelease:{version:releaseConfig.major+'_08.11.26-'+revision,build:revision.toString(16).padStart(24,'0')};
         const parsedURL=new URL(target);
         if(parsedURL.pathname.endsWith('/site-version.json')){versionRequests++;return route.fulfill({json:release});}
         if(parsedURL.hostname==='127.0.0.1'&&['/','/index.html'].includes(parsedURL.pathname)){
@@ -89,7 +89,7 @@ async function restore(page, value, confirm=true){
       await page.evaluate(()=>dispatchEvent(new Event('online')));await page.waitForTimeout(150);
       assert.equal(await page.getByRole('button',{name:'Actualiser',exact:true}).count(),0,'A dismissed release is not announced on every wake-up');
       assert.equal(await page.locator('#site-update-btn').evaluate(el=>el.classList.contains('hidden')),false,'Update stays available in the profile menu');
-      assert.equal(await page.locator('#site-version-label').innerText(),'Version '+releaseConfig.major+'-'+releaseConfig.pullRequest+' ('+baseRelease.version.split('_')[1].split('-')[0]+')','Profile shows the loaded version, not a version not yet installed');
+      assert.equal(await page.locator('#site-version-label').innerText(),(releaseConfig.major>=4?'Version '+releaseConfig.major+' (Build '+releaseConfig.pullRequest+' - ':'Version '+releaseConfig.major+'-'+releaseConfig.pullRequest+' (')+baseRelease.version.split('_')[1].split('-')[0]+')','Profile shows the loaded version, not a version not yet installed');
       await openGlobalAdd(page, '#add-btn');
       await page.locator('#site-update-btn').evaluate(el=>el.click());
       // Background controls are inert while a dialog is open. Invoke the
@@ -107,7 +107,7 @@ async function restore(page, value, confirm=true){
       await navigation;await page.locator('#app-shell').waitFor({state:'visible'});
       await page.evaluate(()=>dispatchEvent(new Event('online')));await page.waitForTimeout(150);
       assert.equal(await page.getByRole('button',{name:'Actualiser',exact:true}).count(),0,'Successful action refresh must not announce the same update again');
-      assert.equal(await page.locator('#site-version-label').innerText(),'Version '+releaseConfig.major+'-'+releaseConfig.pullRequest+' ('+clientRelease.version.split('_')[1].split('-')[0]+')');
+      assert.equal(await page.locator('#site-version-label').innerText(),(releaseConfig.major>=4?'Version '+releaseConfig.major+' (Build '+releaseConfig.pullRequest+' - ':'Version '+releaseConfig.major+'-'+releaseConfig.pullRequest+' (')+clientRelease.version.split('_')[1].split('-')[0]+')');
       await page.locator('#reset-btn').evaluate(el=>el.click());
       console.log('PASS navigation '+width+'px '+theme+': reload, saved root, Back/Forward, board, invalid URL; update guards');
       await restore(page,payload);
@@ -119,7 +119,7 @@ async function restore(page, value, confirm=true){
       await page.locator('[data-page="collection"]').click();
       assert.equal(await page.locator('#page-collection .card-name-text').innerText(),payload.data.games[0].nom);
       assert.equal(await page.locator('#page-collection .card-source').count(),0);
-      await page.locator('#page-collection .card-name-text').click();
+      await page.locator('#page-collection .card-open-control').click();
       assert.ok((await page.locator('#f-context-summary').innerText()).includes(payload.data.games[0].source));
       assert.equal(await page.locator('.context-summary-values b, .context-summary-values img').count(),0,'Purchase source is escaped in details');
       await page.locator('#cancel-btn').click();

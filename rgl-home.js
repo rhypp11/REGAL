@@ -4,8 +4,82 @@
   const overview = document.getElementById('rgl-home-overview');
   const home = document.getElementById('page-home');
   const track = overview.querySelector('.rgl-stat-track');
-  const pagination = overview.querySelector('.rgl-stat-pagination');
   const previews = overview.querySelector('.rgl-home-previews');
+  const pagination=overview.querySelector('.rgl-stat-pagination');
+  const compact=matchMedia('(max-width:820px)');
+  const previous=overview.querySelector('.rgl-carousel-prev');
+  const next=overview.querySelector('.rgl-carousel-next');
+  let activePanel='collection';
+  let scrollFrame=0;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const cards=()=>[...track.querySelectorAll('[data-home-panel]')];
+  function pageIndex(){
+    return Math.max(0,cards().findIndex(card=>card.dataset.homePanel===activePanel));
+  }
+  function updateCarousel(index){
+    const slides=cards();
+    if(!compact.matches){
+      for(const card of slides){card.dataset.current='true';card.inert=false;}
+      return;
+    }
+    const slide=slides[index];
+    if(!slide) return;
+    activePanel=slide.dataset.homePanel;
+    for(const card of slides){
+      const current=card===slide;
+      card.dataset.current=String(current);
+      card.inert=!current;
+    }
+    for(const [i,button] of [...pagination.children].entries()) button.setAttribute('aria-current',String(i===index));
+    previous.disabled=index===0;next.disabled=index===slides.length-1;
+  }
+  function goToSlide(index,animate=true){
+    if(!compact.matches){updateCarousel(0);return;}
+    const slides=cards();
+    if(!slides.length) return;
+    index=Math.max(0,Math.min(index,slides.length-1));
+    updateCarousel(index);
+    track.scrollTo({left:slides[index].offsetLeft,behavior:animate&&!motion.matches?'smooth':'instant'});
+  }
+  function rebuildPagination(){
+    pagination.replaceChildren();
+    track.tabIndex=compact.matches?0:-1;
+    if(!compact.matches){track.scrollLeft=0;updateCarousel(0);return;}
+    for(const [i,card] of cards().entries()){
+      const button=document.createElement('button');button.type='button';
+      button.setAttribute('aria-label',card.querySelector('h2').textContent);
+      button.setAttribute('aria-controls',card.id);
+      button.addEventListener('click',()=>goToSlide(i));
+      pagination.append(button);
+    }
+    goToSlide(pageIndex(),false);
+  }
+  previous.addEventListener('click',()=>goToSlide(pageIndex()-1));
+  next.addEventListener('click',()=>goToSlide(pageIndex()+1));
+  track.addEventListener('keydown',event=>{
+    if(!compact.matches || event.target!==track || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const index=event.key==='Home'?0:event.key==='End'?cards().length-1:pageIndex()+(event.key==='ArrowRight'?1:-1);
+    goToSlide(index,false);
+  });
+  // Only mobile scrolls. Flex cross-axis stretching keeps every slide the same height.
+  track.addEventListener('scroll',()=>{
+    if(!compact.matches || scrollFrame) return;
+    scrollFrame=requestAnimationFrame(()=>{
+      scrollFrame=0;
+      if(!compact.matches || !track.clientWidth) return;
+      const slides=cards();
+      if(!slides.length) return;
+      const index=slides.reduce((best,card,i)=>Math.abs(card.offsetLeft-track.scrollLeft)<Math.abs(slides[best].offsetLeft-track.scrollLeft)?i:best,0);
+      updateCarousel(index);
+    });
+  },{passive:true});
+  compact.addEventListener('change',()=>rebuildPagination());
+  let lastWidth=0;
+  window.addEventListener('resize',()=>{
+    if(!compact.matches || !track.clientWidth || track.clientWidth===lastWidth) return;
+    lastWidth=track.clientWidth;goToSlide(pageIndex(),false);
+  });
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not(.hidden)');
   const listBack = document.getElementById('rgl-home-list-back');
   const homeTitle = home.querySelector('.home-title-row h1');
@@ -51,29 +125,14 @@
     listBack.classList.toggle('hidden',!homeBoardView);
     homeTitle.textContent = boardTitles[homeBoardView] || 'Accueil';
     if(homeBoardView && navigationPage==='home') document.title=homeTitle.textContent;
+    if(navigationPage==='home' && !homeBoardView){refresh();goToSlide(pageIndex(),false);}
   }
 
-  const labels=['Collection','Achats',window.REGAL_JOURNAL_ENABLED?'Journal':'Statuts'];
-  let activeSlide=0;
-  function updatePagination(){
-    const left=track.getBoundingClientRect().left;
-    const offsets=[...track.children].map(card=>Math.abs(card.getBoundingClientRect().left-left));
-    if(!offsets.length || !track.clientWidth) return;
-    activeSlide=offsets.indexOf(Math.min(...offsets));
-    [...pagination.children].forEach((button,index)=>button.setAttribute('aria-pressed',String(index===activeSlide)));
+  function stat(key,label,symbol,value,detail,action=''){
+    return '<article class="rgl-stat-card" id="rgl-home-panel-'+key+'" data-home-panel="'+key+'"><header><h2>'+symbol+label+'</h2>'+action+'</header><div class="rgl-home-stat-summary">'+value+detail+'</div></article>';
   }
-  labels.forEach((label,index)=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.setAttribute('aria-label',label);
-    button.setAttribute('aria-pressed',String(index===0));
-    button.onclick=()=>track.scrollTo({left:track.children[index].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    pagination.append(button);
-  });
-  track.addEventListener('scroll',updatePagination,{passive:true});
-
-  function stat(label,symbol,value,detail,action=''){
-    return '<article class="rgl-stat-card"><header><h2>'+symbol+label+'</h2>'+action+'</header>'+value+detail+'</article>';
+  function recentPanel(key){
+    return '<article class="rgl-stat-card rgl-home-recent" id="rgl-home-panel-'+key+'" data-home-panel="'+key+'"></article>';
   }
   function spending(purchases){
     return '<span>'+escapeHTML(purchaseMoney({prix:JTDData.purchaseTotal(purchases)}))+'</span>';
@@ -89,18 +148,17 @@
   const center=document.createElement('div');center.className='rgl-dashboard-main';
   boards.insertBefore(center,arrivalsBoard);center.append(arrivalsBoard);
   const desktopPlaying=document.createElement('section');desktopPlaying.className='rgl-dashboard-activity';
-  const desktopRecent=document.createElement('section');desktopRecent.className='rgl-dashboard-activity';
-  center.prepend(desktopPlaying);center.append(desktopRecent);
+  center.prepend(desktopPlaying);
   function activity(section,title,items,action){
     section.replaceChildren();
     section.classList.toggle('rgl-dashboard-gallery',title==='Derniers achats');
     section.classList.toggle('rgl-dashboard-playing',title==='En cours');
     const header=document.createElement('header'),heading=document.createElement('h2'),link=document.createElement('button');
-    heading.textContent=title;link.type='button';link.className='rgl-report';link.textContent='Tout voir';link.onclick=action;header.append(heading,link);section.append(header);
+    heading.textContent=title;header.append(heading);if(action){link.type='button';link.className='rgl-report';link.textContent='Tout voir';link.onclick=action;header.append(link);}section.append(header);
     const list=document.createElement('div');list.className='rgl-dashboard-tiles';
     for(const item of items){
       const button=document.createElement('button');button.type='button';button.className='rgl-dashboard-tile';
-      const copy=document.createElement('span');copy.innerHTML='<strong>'+escapeHTML(item.name||'')+'</strong>'+(item.platform?'<small class="rgl-activity-platform">'+getPlatformOptionIconHtml(item.platform)+'<span>'+escapeHTML(item.platform)+'</span></small>':'');
+      const copy=document.createElement('span');copy.innerHTML='<strong>'+escapeHTML(item.name||'')+'</strong>'+(item.platform?'<small class="rgl-activity-platform">'+getPlatformOptionIconHtml(item.platform)+'<span>'+escapeHTML(item.platform)+'</span></small>':'')+(item.completionHtml||'');
       button.innerHTML=item.art;button.append(copy);button.onclick=item.open;list.append(button);
     }
     if(!items.length){const empty=document.createElement('p');empty.className='rgl-preview-empty';empty.textContent='Aucun jeu à afficher.';list.append(empty);}
@@ -135,32 +193,43 @@
     const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
       .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
     const journalSummary=window.RGLHomeSummary?.();
-    const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
+    const pending=CEMETERY.filter(game=>game.saleStatus==='pending');
+    const sold=CEMETERY.filter(game=>game.saleStatus==='sold');
+    const received=[...new Map(sold.map(game=>[saleKey(game),Number(game.salePrice)||0])).values()].reduce((sum,price)=>sum+price,0);
+    const stats='<div class="rgl-home-column">'+stat('collection','Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
       '<strong class="rgl-stat-total">'+games.length+'</strong><span class="rgl-stat-caption">Jeux possédés</span>',breakdown(formats(games.length,digital))+
-        '<h3>Contenus additionnels</h3>'+breakdown(contentTypes))+
-      stat('Achats',icon('<path d="M4 8h16l1 13H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>'),
-        '<strong class="rgl-spending-total">'+spending(priced)+'</strong>',
-        '<dl class="rgl-spending-support">'+spendingBySupport+'</dl>','<button type="button" class="rgl-report">Bilan annuel</button>')+
-      stat(journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
+        '<h3>Contenus additionnels</h3>'+breakdown(contentTypes)+
+        '<details class="rgl-v4-spending"><summary>Achats · <strong class="rgl-spending-total">'+spending(priced)+'</strong></summary><dl class="rgl-spending-support">'+spendingBySupport+'</dl></details>',
+        '<button type="button" class="rgl-report rgl-stat-purchase-link">Bilan annuel</button>')+recentPanel('purchases')+'</div><div class="rgl-home-column">'+
+      stat('journal',journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
         '<strong class="rgl-stat-total">'+(journalSummary?journalSummary.completed:completed.length)+'</strong><span class="rgl-stat-caption">Jeux terminés</span>',
-        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'');
-    if(track.dataset.content!==stats){
+        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'')+(journalSummary?recentPanel('catalogued'):'')+'</div><div class="rgl-home-column">'+
+      stat('sales','Ventes',icon('<path d="M20 13 12 21l-9-9V3h9l8 8a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1"/>'),
+        '<strong class="rgl-stat-total">'+escapeHTML(euros(received))+'</strong><span class="rgl-stat-caption">Encaissé</span>',
+        '<dl class="rgl-stat-legend rgl-home-sales-counts"><div><dt>À vendre</dt><dd>'+pending.length+'</dd></div><div><dt>Vendus</dt><dd>'+sold.length+'</dd></div></dl>',
+        '<button type="button" class="rgl-report rgl-stat-sales-link">Voir les ventes</button>')+'</div>';
+    const rebuilt=track.dataset.content!==stats;
+    if(rebuilt){
       track.innerHTML=stats;
       track.dataset.content=stats;
-      track.querySelector('.rgl-report').onclick=()=>document.getElementById('purchase-report-open')?.click();
+      track.querySelector('.rgl-stat-purchase-link').onclick=()=>document.getElementById('purchase-report-open')?.click();
       const journalLink=track.querySelector('.rgl-stat-journal-link');if(journalLink)journalLink.onclick=()=>navigate('journal');
-      if(track.children[activeSlide]) track.scrollLeft=track.children[activeSlide].offsetLeft;
+      track.querySelector('.rgl-stat-sales-link').onclick=()=>navigate('cemetery');
+
     }
     const playing=window.RGLHomePlaying?.() || [];
     const recent=[...games].filter(game=>JTDData.purchaseInfo(game).date).sort((a,b)=>String(JTDData.purchaseInfo(b).date).localeCompare(String(JTDData.purchaseInfo(a).date))).slice(0,4).map(game=>({name:game.nom,platform:game.plateforme,art:boardThumb(game,true),open:()=>openModal(game.id)}));
     activity(desktopPlaying,'En cours',playing,()=>navigate('journal'));
-    activity(desktopRecent,'Derniers achats',recent,()=>navigate('collection'));
+    activity(track.querySelector('[data-home-panel="purchases"]'),'Derniers achats',recent,()=>navigate('collection'));
+    const journalRecent=window.RGLHomeRecent?.() || [];
+    const journalSection=track.querySelector('[data-home-panel="catalogued"]');
+    if(journalSection) activity(journalSection,'Derniers jeux catalogués',journalRecent);
+    if(rebuilt) rebuildPagination();
+    else if(track.clientWidth) updateCarousel(pageIndex());
     const mobilePlaying=document.createElement('section');mobilePlaying.className='rgl-dashboard-activity';
-    const mobileRecent=document.createElement('section');mobileRecent.className='rgl-dashboard-activity';
     previews.replaceChildren(
       activity(mobilePlaying,'En cours',playing,()=>navigate('journal')),
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
-      activity(mobileRecent,'Derniers achats',recent,()=>navigate('collection')),
       renderPreview(boardTitles.wishlist,'wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
     );
   }

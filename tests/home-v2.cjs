@@ -40,25 +40,52 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
-        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        const mobile=width<=820;
+        const carousel=page.locator('.rgl-stat-track');
+        const panelNav=page.locator('.rgl-stat-pagination');
+        const selectSlide=async key=>{
+          await panelNav.locator('button[aria-controls~="rgl-home-panel-'+key+'"]').click();
+          await page.waitForFunction(key=>{
+            const track=document.querySelector('.rgl-stat-track'),card=document.getElementById('rgl-home-panel-'+key);
+            const t=track.getBoundingClientRect(),r=card.getBoundingClientRect();
+            return card.dataset.current==='true' && r.left>=t.left-2 && r.right<=t.right+2;
+          },key);
+        };
+        assert.equal(await carousel.locator('.rgl-stat-card').count(),5);
+        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:5);
+        assert.equal(await panelNav.locator('button').count(),mobile?5:0);
+        const initialHeight=(await carousel.boundingBox()).height;
+        if(mobile){
+          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-collection');
+          assert.equal(await carousel.evaluate(el=>getComputedStyle(el).scrollSnapType),'x mandatory');
+          const heights=await carousel.locator('.rgl-stat-card').evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().height));
+          assert.ok(Math.max(...heights)-Math.min(...heights)<1,'Every mobile carousel card has the same height');
+        }else{
+          assert.equal(await page.locator('.rgl-carousel-controls').isVisible(),false);
+          assert.equal(await carousel.evaluate(el=>getComputedStyle(el).overflowY),'visible');
+          const columns=await carousel.locator('.rgl-home-column').evaluateAll(columns=>columns.map(col=>{const r=col.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}));
+          assert.ok(columns.length===3&&columns[0].x<columns[1].x&&columns[1].x<columns[2].x);
+          assert.ok(new Set(columns.map(col=>Math.round(col.y))).size===1);
+          assert.ok(Math.max(...columns.map(col=>col.w))-Math.min(...columns.map(col=>col.w))<2,'Desktop has three balanced columns');
+        }
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
-        const mobile=width<=820;
         const homePlaying=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-playing .rgl-dashboard-tile').first();
         const activeGeometry=await homePlaying.locator('.board-thumb').boundingBox();
         assert.ok(activeGeometry && Math.abs(activeGeometry.width-activeGeometry.height)<1);
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
 
-        const recent=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-gallery .rgl-dashboard-tile');
+        if(mobile){await selectSlide('purchases');assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to purchases');}
+        const recent=page.locator('#rgl-home-panel-purchases .rgl-dashboard-tile');
         assert.equal(await recent.count(),4);
         for(const tile of await recent.all()){
           const layout=await tile.evaluate(el=>{
             const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.lastElementChild.getBoundingClientRect(),row=el.getBoundingClientRect();
             return {width:art.width,height:art.height,gap:copy.x-art.right,copyRight:copy.right,rowRight:row.right};
           });
-          assert.ok(Math.abs(layout.width-(mobile?60:72))<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
-          assert.ok(layout.gap>=8&&layout.gap<=12&&layout.copyRight<=layout.rowRight,'Recent purchase text sits beside its artwork');
+          assert.ok(Math.abs(layout.width-48)<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
+          assert.ok(layout.gap>=0&&layout.gap<=12&&layout.copyRight<=layout.rowRight+1,'Recent purchase text sits beside its artwork');
         }
         for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
           const frame=recent.nth(index).locator('.board-thumb');
@@ -79,7 +106,37 @@ const server=createSandboxServer({journal:true,gallery:true});
         }
         assert.equal(await recent.nth(3).locator('.game-art-image').count(),0);
         assert.equal(await recent.nth(3).locator('.board-image-fallback').isVisible(),true);
-
+        if(mobile){
+          await selectSlide('journal');
+          assert.equal(await carousel.locator('[data-home-panel=collection]').getAttribute('data-current'),'false');
+          assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to Journal');
+          await selectSlide('catalogued');
+          assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to recent games');
+        }
+        assert.equal(await page.locator('#rgl-home-panel-catalogued .journal-completion-badge').first().isVisible(),true);
+        assert.equal(await page.locator('#rgl-home-panel-catalogued .rgl-report').count(),0,'Only one journal link in the whole carousel');
+        assert.equal(await page.locator('#rgl-home-panel-journal .rgl-stat-journal-link').count(),1);
+        if(mobile){
+          await carousel.focus();
+          await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-sales').dataset.current==='true');
+          assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to sales');
+        }
+        assert.equal(await page.getByRole('button',{name:'Voir les ventes'}).isVisible(),true);
+        await page.getByRole('button',{name:'Voir les ventes'}).click();
+        assert.equal(await page.locator('#page-cemetery').isVisible(),true);
+        await page.evaluate(()=>goToPage('home'));
+        if(mobile){
+          await selectSlide('collection');
+          const section=await page.locator('.rgl-home-carousel').boundingBox();
+          const playing=await page.locator('.rgl-home-previews .rgl-dashboard-playing').boundingBox();
+          assert.ok(playing.y>=section.y+section.height+20,'Carousel is separated from current games');
+          // Simulate native swiping by scrolling to a snap point, not clicking a tab.
+          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=purchases]').offsetLeft,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-purchases').dataset.current==='true');
+          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-purchases');
+          await selectSlide('collection');
+        }
 
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
         if(mobile){
@@ -123,11 +180,7 @@ const server=createSandboxServer({journal:true,gallery:true});
             return [rect('#rgl-home-overview'),rect('#arrivals-board'),rect('#home-boards .board.wishlist')];
           });
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
-          if(width>=1131){
-            assert.ok(positions[0].right<=positions[1].x,'Statistics occupy the left panel');
-            assert.ok(Math.abs(positions[0].width-(width>=1440?Math.min(420,Math.max(320,width*.20)):Math.min(300,Math.max(252,width*.195))))<1,'Statistics use the shared desktop panel width');
-            assert.ok(positions[1].width/positions[2].width>1.45,'Dashboard gives visual priority to the central activity');
-          }else assert.ok(positions[0].y<positions[1].y,'Intermediate desktop stacks statistics');
+          assert.ok(positions[0].y<positions[1].y,'Statistics are above the dashboard');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
@@ -143,7 +196,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#home-boards .wishlist-filters').isVisible(),false);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           assert.equal(await page.locator('#wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
-          for(const selector of ['.home-app','.home-main','#rgl-home-overview','.rgl-stat-track','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
+          for(const selector of ['.home-app','.home-main','#rgl-home-overview','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
             const pane=page.locator('#page-home '+selector);
             assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'visible','No nested vertical scroller: '+selector);
           }

@@ -32,6 +32,22 @@ function collectionGameVersions(game){
   });
   controls.classList.remove('hidden');
   byId('collection-view-switch').classList.add('hidden');
+  const presentation=document.createElement('div');
+  presentation.id='collection-presentation';
+  presentation.setAttribute('role','group');
+  presentation.setAttribute('aria-label','Présentation de la collection');
+  let presentationMode='art';
+  try { if(localStorage.getItem('rgl:gallery-presentation')==='detail') presentationMode='detail'; } catch {}
+  for(const [mode,label] of [['art','Jaquettes'],['detail','Détails']]){
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.presentation=mode;
+    button.addEventListener('click',()=>{
+      presentationMode=mode;
+      try { localStorage.setItem('rgl:gallery-presentation',mode); } catch {}
+      render();
+    });
+    presentation.append(button);
+  }
+  byId('collection-view-switch').before(presentation);
   const appearance = byId('gallery-appearance');
   const appearanceFields = byId('gallery-appearance-fields');
   const sort = byId('sort-select').closest('label');
@@ -107,6 +123,7 @@ function collectionGameVersions(game){
     line.append(platformLabel,name);
     marks.append(line);
 
+    const artTags=document.createElement('div');artTags.className='gallery-art-tags';
     if(!JTDData.isAddon(game)){
       const possessions=document.createElement('div');
       possessions.className='gallery-possessions';
@@ -137,8 +154,8 @@ function collectionGameVersions(game){
         badge.title=kind==='dlc' ? (count>1 ? count+' DLC' : 'DLC') : 'Mise à niveau';
         badge.setAttribute('role','img');
         badge.setAttribute('aria-label',badge.title);
-        badge.innerHTML=MEDIA_ICONS[kind]+(kind==='dlc' && count>1 ? '<span aria-hidden="true">'+count+'</span>' : '');
-        possessions.append(badge);
+        badge.innerHTML=MEDIA_ICONS[kind]+'<span>'+escapeHTML(badge.title)+'</span>';
+        artTags.append(badge);
       }
       marks.append(possessions);
     }
@@ -146,14 +163,19 @@ function collectionGameVersions(game){
     if(JTDData.isAddon(game)){
       const label=document.createElement('span');
       label.className='gallery-addon-ribbon';
-      label.textContent=game.contentType==='upgrade' ? 'Mise à niveau' : 'DLC seul';
-      card.querySelector('.card-banner').append(label);
+      label.classList.add('gallery-linked', 'gallery-linked-'+game.contentType);
+      label.innerHTML=MEDIA_ICONS[game.contentType]+(game.contentType==='upgrade'?'Mise à niveau':'DLC seul');
+      artTags.append(label);
     }
+    if(artTags.childElementCount) card.querySelector('.card-banner').append(artTags);
     return card;
   }
   function renderGallery(grid,games){
     grid.dataset.view='rgl';
-    grid.dataset.density=controls.querySelector('input[name="gallery-density"]:checked').value;
+    grid.dataset.presentation=presentationMode;
+    for(const button of presentation.children) button.setAttribute('aria-pressed',String(button.dataset.presentation===presentationMode));
+    grid.dataset.density=presentationMode==='detail'?'2':controls.querySelector('input[name="gallery-density"]:checked').value;
+    controls.querySelector('.rgl-density').classList.toggle('hidden',presentationMode==='detail');
     const singlePlatform=!!state.platform;
     group.querySelector('[value="platform"]').disabled=singlePlatform;
     group.value=singlePlatform && preferredGroup==='platform' ? 'none' : preferredGroup;
