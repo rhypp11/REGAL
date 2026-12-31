@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="4_31.12.26-4">
+<meta name="regal-version" content="4_31.12.26-5">
 <meta name="regal-pull-request" content="173">
-<meta name="regal-build" content="baab15b6bb9e95bc0f99c26e">
+<meta name="regal-build" content="ff5c035a176fd9876da762d1">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -220,10 +220,13 @@
     </header>
 
     <div id="rgl-home-overview" class="hidden">
-      <section aria-label="Statistiques">
-        <h2 class="rgl-stats-heading">Statistiques</h2>
-        <div class="rgl-stat-pagination" role="group" aria-label="Choisir les statistiques"></div>
-        <div class="rgl-stat-track" tabindex="0" aria-label="Collection, journal et ventes"></div>
+      <section class="rgl-home-carousel" aria-label="Carrousel de l'accueil">
+        <div class="rgl-stat-track" tabindex="0" aria-label="Collection, achats, journal et ventes"></div>
+        <div class="rgl-carousel-controls">
+          <button type="button" class="rgl-carousel-prev" aria-label="Carte précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="rgl-stat-pagination" role="group" aria-label="Choisir une carte"></div>
+          <button type="button" class="rgl-carousel-next" aria-label="Carte suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
       </section>
       <div class="rgl-home-previews"></div>
     </div>

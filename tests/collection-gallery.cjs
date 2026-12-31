@@ -189,11 +189,11 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
         const stats=await page.locator('#rgl-home-overview').boundingBox();
         const boards=await page.locator('#home-boards').boundingBox();
-        const cards=await page.locator('.rgl-stat-card:visible').evaluateAll(elements=>elements.map(card=>({
+        const cards=await page.locator('.rgl-stat-card[data-current=true]').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage,
           color:getComputedStyle(card.querySelector('h2')).color,
-          iconColor:getComputedStyle(card.querySelector('h2 svg')).color,
+          iconColor:card.querySelector('h2 svg')?getComputedStyle(card.querySelector('h2 svg')).color:null,
           surface:getComputedStyle(card).backgroundColor,
           radius:parseFloat(getComputedStyle(card).borderRadius)
         })));
@@ -201,14 +201,14 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(new Set(cards.map(card=>card.y)).size,1);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
         assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
-        assert.equal(cards.length,1,'Only the selected carousel panel is visible');
+        assert.equal(cards.length,2,'Collection and purchases form the first desktop carousel page');
         assert.ok(cards.every(card=>card.surface==='rgb(32, 32, 32)'&&card.radius>=18),'Statistics use the rounded panel surface');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
-        const recent=page.locator('#rgl-home-panel-collection .rgl-home-recent');
+        const recent=page.locator('#rgl-home-panel-purchases');
         assert.equal(await playing.locator('h2').innerText(),'En cours');
-        assert.equal(await recent.locator('h3').innerText(),'Derniers achats');
+        assert.equal(await recent.locator('h2').innerText(),'Derniers achats');
         const playingBox=await playing.boundingBox(), recentBox=await recent.boundingBox();
         assert.ok(playingBox.x+playingBox.width < wishlist.x && playingBox.y===wishlist.y,'Dashboard activity and release catalogue start at the same height');
         assert.ok(recentBox.y+recentBox.height<=boards.y && playingBox.y+playingBox.height<=arrivals.y,'Recent purchases stay in the carousel above current games and arrivals');
@@ -234,7 +234,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         await cards.first().getByRole('button',{name:/Ouvrir la fiche de/}).press('Enter');
         await page.locator('#gallery-sheet-back').click();
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
-        assert.equal(await page.locator('.rgl-stat-card').count(),3);
+        assert.equal(await page.locator('.rgl-stat-card').count(),4);
         assert.equal(await page.locator('.rgl-spending-total > span').count(),1);
         assert.match(await page.locator('.rgl-spending-total').innerText(),/2\s?812,00\s*€/);
         await page.locator('.rgl-v4-spending summary').click();
@@ -243,7 +243,8 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
         assert.equal(await page.locator('.rgl-stat-pagination').isVisible(),true);
         await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Ventes',exact:true}).click();
-        assert.equal(await page.locator('.rgl-stat-card:visible').count(),1);
+        await page.waitForFunction(()=>{const card=document.querySelector('#rgl-home-panel-sales'),track=document.querySelector('.rgl-stat-track');return card.dataset.current==='true'&&Math.abs(card.offsetLeft-track.scrollLeft)<2;});
+        assert.equal(await page.locator('.rgl-stat-card[data-current=true]').count(),1);
         assert.equal(await page.getByRole('button',{name:'Voir les ventes'}).isVisible(),true);
         await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Collection',exact:true}).click();
         const nav=page.locator('#rgl-mobile-nav');

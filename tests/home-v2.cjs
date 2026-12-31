@@ -40,19 +40,32 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
-        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
-        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card:visible').count(),1);
-        assert.equal(await page.locator('.rgl-stat-pagination button[aria-pressed=true]').innerText(),'Collection');
+        const mobile=width<=820;
+        const carousel=page.locator('.rgl-stat-track');
+        const panelNav=page.locator('.rgl-stat-pagination');
+        const selectSlide=async key=>{
+          await panelNav.locator('button[aria-controls~="rgl-home-panel-'+key+'"]').click();
+          await page.waitForFunction(key=>{
+            const track=document.querySelector('.rgl-stat-track'),card=document.getElementById('rgl-home-panel-'+key);
+            const t=track.getBoundingClientRect(),r=card.getBoundingClientRect();
+            return card.dataset.current==='true' && r.left>=t.left-2 && r.right<=t.right+2;
+          },key);
+        };
+        assert.equal(await carousel.locator('.rgl-stat-card').count(),5);
+        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:2);
+        assert.equal(await panelNav.locator('button').count(),mobile?5:3);
+        assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),mobile?'rgl-home-panel-collection':'rgl-home-panel-collection rgl-home-panel-purchases');
+        assert.equal(await carousel.evaluate(el=>getComputedStyle(el).scrollSnapType),'x mandatory');
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
-        const mobile=width<=820;
         const homePlaying=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-playing .rgl-dashboard-tile').first();
         const activeGeometry=await homePlaying.locator('.board-thumb').boundingBox();
         assert.ok(activeGeometry && Math.abs(activeGeometry.width-activeGeometry.height)<1);
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
 
-        const recent=page.locator('#rgl-home-panel-collection .rgl-home-recent .rgl-dashboard-tile');
+        if(mobile) await selectSlide('purchases');
+        const recent=page.locator('#rgl-home-panel-purchases .rgl-dashboard-tile');
         assert.equal(await recent.count(),4);
         for(const tile of await recent.all()){
           const layout=await tile.evaluate(el=>{
@@ -81,21 +94,30 @@ const server=createSandboxServer({journal:true,gallery:true});
         }
         assert.equal(await recent.nth(3).locator('.game-art-image').count(),0);
         assert.equal(await recent.nth(3).locator('.board-image-fallback').isVisible(),true);
-        const panelNav=page.locator('.rgl-stat-pagination');
-        await panelNav.getByRole('button',{name:'Journal',exact:true}).click();
-        assert.equal(await page.locator('#rgl-home-panel-collection').isVisible(),false);
-        assert.equal(await page.locator('#rgl-home-panel-journal .journal-completion-badge').first().isVisible(),true);
-        await page.locator('.rgl-stat-track').focus();
+        await selectSlide('journal');
+        assert.equal(await carousel.locator('[data-home-panel=collection]').getAttribute('data-current'),'false');
+        if(mobile) await selectSlide('catalogued');
+        assert.equal(await page.locator('#rgl-home-panel-catalogued .journal-completion-badge').first().isVisible(),true);
+        assert.equal(await page.locator('#rgl-home-panel-catalogued .rgl-report').count(),0,'Only one journal link in the whole carousel');
+        assert.equal(await page.locator('#rgl-home-panel-journal .rgl-stat-journal-link').count(),1);
+        await carousel.focus();
         await page.keyboard.press('ArrowRight');
-        assert.equal(await page.locator('#rgl-home-panel-sales').isVisible(),true);
+        await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-sales').dataset.current==='true');
         assert.equal(await page.getByRole('button',{name:'Voir les ventes'}).isVisible(),true);
         await page.getByRole('button',{name:'Voir les ventes'}).click();
         assert.equal(await page.locator('#page-cemetery').isVisible(),true);
         await page.evaluate(()=>goToPage('home'));
-        await panelNav.getByRole('button',{name:'Collection',exact:true}).click();
-        assert.equal(await page.locator('#rgl-home-panel-collection').isVisible(),true);
-
-
+        await selectSlide('collection');
+        if(mobile){
+          const section=await page.locator('.rgl-home-carousel').boundingBox();
+          const playing=await page.locator('.rgl-home-previews .rgl-dashboard-playing').boundingBox();
+          assert.ok(playing.y>=section.y+section.height+20,'Carousel is separated from current games');
+          // Simulate native swiping by scrolling to a snap point, not clicking a tab.
+          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=purchases]').offsetLeft,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-purchases').dataset.current==='true');
+          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-purchases');
+          await selectSlide('collection');
+        }
 
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');
         if(mobile){
@@ -155,7 +177,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           assert.equal(await page.locator('#home-boards .wishlist-filters').isVisible(),false);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           assert.equal(await page.locator('#wishlist-rows [data-id=w-none] .wishlist-tags').count(),0);
-          for(const selector of ['.home-app','.home-main','#rgl-home-overview','.rgl-stat-track','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
+          for(const selector of ['.home-app','.home-main','#rgl-home-overview','#home-boards','.rgl-dashboard-main','#arrivals-rows','#wishlist-rows']){
             const pane=page.locator('#page-home '+selector);
             assert.equal(await pane.evaluate(el=>getComputedStyle(el).overflowY),'visible','No nested vertical scroller: '+selector);
           }
