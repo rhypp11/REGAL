@@ -11,49 +11,44 @@
   const next=overview.querySelector('.rgl-carousel-next');
   let activePanel='collection';
   let scrollFrame=0;
-  let resizeFrame=0;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  function pages(){
-    const cards=[...track.children];
-    if(compact.matches) return cards.map(card=>[card]);
-    return [cards.filter(card=>['collection','purchases'].includes(card.dataset.homePanel)),
-      cards.filter(card=>['journal','catalogued'].includes(card.dataset.homePanel)),
-      cards.filter(card=>card.dataset.homePanel==='sales')].filter(page=>page.length);
-  }
+  const cards=()=>[...track.querySelectorAll('[data-home-panel]')];
   function pageIndex(){
-    const all=pages();
-    const index=all.findIndex(page=>page.some(card=>card.dataset.homePanel===activePanel));
-    return Math.max(0,index);
+    return Math.max(0,cards().findIndex(card=>card.dataset.homePanel===activePanel));
   }
   function updateCarousel(index){
-    const all=pages(), page=all[index];
-    if(!page) return;
-    activePanel=page[0].dataset.homePanel;
-    for(const card of track.children){
-      const current=page.includes(card);
+    const slides=cards();
+    if(!compact.matches){
+      for(const card of slides){card.dataset.current='true';card.inert=false;}
+      return;
+    }
+    const slide=slides[index];
+    if(!slide) return;
+    activePanel=slide.dataset.homePanel;
+    for(const card of slides){
+      const current=card===slide;
       card.dataset.current=String(current);
       card.inert=!current;
     }
     for(const [i,button] of [...pagination.children].entries()) button.setAttribute('aria-current',String(i===index));
-    previous.disabled=index===0;next.disabled=index===all.length-1;
-    const height=Math.max(...page.map(card=>card.getBoundingClientRect().height));
-    if(height>0) track.style.height=Math.ceil(height)+2+'px';
+    previous.disabled=index===0;next.disabled=index===slides.length-1;
   }
   function goToSlide(index,animate=true){
-    const all=pages();
-    if(!all.length) return;
-    index=Math.max(0,Math.min(index,all.length-1));
-    const page=all[index];
+    if(!compact.matches){updateCarousel(0);return;}
+    const slides=cards();
+    if(!slides.length) return;
+    index=Math.max(0,Math.min(index,slides.length-1));
     updateCarousel(index);
-    track.scrollTo({left:page[0].offsetLeft,behavior:animate&&!motion.matches?'smooth':'instant'});
+    track.scrollTo({left:slides[index].offsetLeft,behavior:animate&&!motion.matches?'smooth':'instant'});
   }
   function rebuildPagination(){
     pagination.replaceChildren();
-    const all=pages();
-    for(const [i,page] of all.entries()){
+    track.tabIndex=compact.matches?0:-1;
+    if(!compact.matches){track.scrollLeft=0;updateCarousel(0);return;}
+    for(const [i,card] of cards().entries()){
       const button=document.createElement('button');button.type='button';
-      button.setAttribute('aria-label',page.map(card=>card.querySelector('h2').textContent).join(' et '));
-      button.setAttribute('aria-controls',page.map(card=>card.id).join(' '));
+      button.setAttribute('aria-label',card.querySelector('h2').textContent);
+      button.setAttribute('aria-controls',card.id);
       button.addEventListener('click',()=>goToSlide(i));
       pagination.append(button);
     }
@@ -62,43 +57,27 @@
   previous.addEventListener('click',()=>goToSlide(pageIndex()-1));
   next.addEventListener('click',()=>goToSlide(pageIndex()+1));
   track.addEventListener('keydown',event=>{
-    if(event.target!==track || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    if(!compact.matches || event.target!==track || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
     event.preventDefault();
-    const index=event.key==='Home'?0:event.key==='End'?pages().length-1:pageIndex()+(event.key==='ArrowRight'?1:-1);
+    const index=event.key==='Home'?0:event.key==='End'?cards().length-1:pageIndex()+(event.key==='ArrowRight'?1:-1);
     goToSlide(index,false);
   });
-  // Native horizontal scrolling / snap, including touch and trackpad.
+  // Only mobile scrolls. Flex cross-axis stretching keeps every slide the same height.
   track.addEventListener('scroll',()=>{
-    if(scrollFrame) return;
+    if(!compact.matches || scrollFrame) return;
     scrollFrame=requestAnimationFrame(()=>{
       scrollFrame=0;
-      if(!track.clientWidth) return;
-      const all=pages();
-      if(!all.length) return;
-      const index=all.reduce((best,page,i)=>Math.abs(page[0].offsetLeft-track.scrollLeft)<Math.abs(all[best][0].offsetLeft-track.scrollLeft)?i:best,0);
+      if(!compact.matches || !track.clientWidth) return;
+      const slides=cards();
+      if(!slides.length) return;
+      const index=slides.reduce((best,card,i)=>Math.abs(card.offsetLeft-track.scrollLeft)<Math.abs(slides[best].offsetLeft-track.scrollLeft)?i:best,0);
       updateCarousel(index);
     });
   },{passive:true});
   compact.addEventListener('change',()=>rebuildPagination());
-  if(window.ResizeObserver){
-    const observer=new ResizeObserver(()=>{
-      if(resizeFrame) return;
-      resizeFrame=requestAnimationFrame(()=>{
-        resizeFrame=0;
-        if(track.clientWidth) updateCarousel(pageIndex());
-      });
-    });
-    observer.observe(track);
-    // Observe card height as expandable payment details or recent rows change.
-    track.addEventListener('rgl-carousel-updated',()=>{
-      observer.disconnect();
-      observer.observe(track);
-      for(const card of track.children) observer.observe(card);
-    });
-  }
   let lastWidth=0;
   window.addEventListener('resize',()=>{
-    if(!track.clientWidth || track.clientWidth===lastWidth) return;
+    if(!compact.matches || !track.clientWidth || track.clientWidth===lastWidth) return;
     lastWidth=track.clientWidth;goToSlide(pageIndex(),false);
   });
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not(.hidden)');
@@ -217,18 +196,18 @@
     const pending=CEMETERY.filter(game=>game.saleStatus==='pending');
     const sold=CEMETERY.filter(game=>game.saleStatus==='sold');
     const received=[...new Map(sold.map(game=>[saleKey(game),Number(game.salePrice)||0])).values()].reduce((sum,price)=>sum+price,0);
-    const stats=stat('collection','Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
+    const stats='<div class="rgl-home-column">'+stat('collection','Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
       '<strong class="rgl-stat-total">'+games.length+'</strong><span class="rgl-stat-caption">Jeux possédés</span>',breakdown(formats(games.length,digital))+
         '<h3>Contenus additionnels</h3>'+breakdown(contentTypes)+
         '<details class="rgl-v4-spending"><summary>Achats · <strong class="rgl-spending-total">'+spending(priced)+'</strong></summary><dl class="rgl-spending-support">'+spendingBySupport+'</dl></details>',
-        '<button type="button" class="rgl-report rgl-stat-purchase-link">Bilan annuel</button>')+recentPanel('purchases')+
+        '<button type="button" class="rgl-report rgl-stat-purchase-link">Bilan annuel</button>')+recentPanel('purchases')+'</div><div class="rgl-home-column">'+
       stat('journal',journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
         '<strong class="rgl-stat-total">'+(journalSummary?journalSummary.completed:completed.length)+'</strong><span class="rgl-stat-caption">Jeux terminés</span>',
-        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'')+(journalSummary?recentPanel('catalogued'):'')+
+        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'')+(journalSummary?recentPanel('catalogued'):'')+'</div><div class="rgl-home-column">'+
       stat('sales','Ventes',icon('<path d="M20 13 12 21l-9-9V3h9l8 8a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1"/>'),
         '<strong class="rgl-stat-total">'+escapeHTML(euros(received))+'</strong><span class="rgl-stat-caption">Encaissé</span>',
         '<dl class="rgl-stat-legend rgl-home-sales-counts"><div><dt>À vendre</dt><dd>'+pending.length+'</dd></div><div><dt>Vendus</dt><dd>'+sold.length+'</dd></div></dl>',
-        '<button type="button" class="rgl-report rgl-stat-sales-link">Voir les ventes</button>');
+        '<button type="button" class="rgl-report rgl-stat-sales-link">Voir les ventes</button>')+'</div>';
     const rebuilt=track.dataset.content!==stats;
     if(rebuilt){
       track.innerHTML=stats;
@@ -245,10 +224,8 @@
     const journalRecent=window.RGLHomeRecent?.() || [];
     const journalSection=track.querySelector('[data-home-panel="catalogued"]');
     if(journalSection) activity(journalSection,'Derniers jeux catalogués',journalRecent);
-    if(rebuilt){
-      rebuildPagination();
-      track.dispatchEvent(new Event('rgl-carousel-updated'));
-    }else if(track.clientWidth) updateCarousel(pageIndex());
+    if(rebuilt) rebuildPagination();
+    else if(track.clientWidth) updateCarousel(pageIndex());
     const mobilePlaying=document.createElement('section');mobilePlaying.className='rgl-dashboard-activity';
     previews.replaceChildren(
       activity(mobilePlaying,'En cours',playing,()=>navigate('journal')),

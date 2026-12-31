@@ -189,7 +189,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
         const stats=await page.locator('#rgl-home-overview').boundingBox();
         const boards=await page.locator('#home-boards').boundingBox();
-        const cards=await page.locator('.rgl-stat-card[data-current=true]').evaluateAll(elements=>elements.map(card=>({
+        const cards=await page.locator('.rgl-home-column > .rgl-stat-card:first-child').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage,
           color:getComputedStyle(card.querySelector('h2')).color,
@@ -201,7 +201,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(new Set(cards.map(card=>card.y)).size,1);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
         assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
-        assert.equal(cards.length,2,'Collection and purchases form the first desktop carousel page');
+        assert.equal(cards.length,3,'Desktop shows Collection, Statuts and Ventes as three columns');
         assert.ok(cards.every(card=>card.surface==='rgb(32, 32, 32)'&&card.radius>=18),'Statistics use the rounded panel surface');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
