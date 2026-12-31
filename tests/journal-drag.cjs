@@ -82,7 +82,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   });
   assert.equal(geometry.artWidth,geometry.artHeight);
   assert.equal(geometry.platformX,geometry.titleX);
-  assert.ok(geometry.dateX>=geometry.platformX,'Date is a compact tag beside the platform');
+  assert.ok(geometry.dateX<geometry.platformX,'Date is a discreet column before the cover');
   assert.equal(await completion.locator('.journal-experience-icons').isVisible(),false,'Secondary metadata belongs to the detail sheet');
   assert.ok(geometry.platformY>=geometry.titleBottom);
   if(width<=820){
@@ -97,7 +97,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   }else{
    const stats=await page.locator('#journal-sidebar').boundingBox();
    const controls=await toolbar.boundingBox();
-   assert.ok(stats.x+stats.width<controls.x && stats.y<=controls.y,'Statistics sit beside completions');
+   assert.ok(stats.x>=controls.x+controls.width && stats.y<=controls.y,'Statistics sit to the right of completions');
   }
   await drawer.locator('[data-journal-entry="journal-demo-3"]').click();
   const sheet=page.locator('#journal-overlay');
