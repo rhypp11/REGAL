@@ -40,7 +40,9 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
-        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),2);
+        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card').count(),3);
+        assert.equal(await page.locator('.rgl-stat-track .rgl-stat-card:visible').count(),1);
+        assert.equal(await page.locator('.rgl-stat-pagination button[aria-pressed=true]').innerText(),'Collection');
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
         const mobile=width<=820;
@@ -50,15 +52,15 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
 
-        const recent=page.locator((mobile?'#rgl-home-overview':'#home-boards')+' .rgl-dashboard-gallery .rgl-dashboard-tile');
+        const recent=page.locator('#rgl-home-panel-collection .rgl-home-recent .rgl-dashboard-tile');
         assert.equal(await recent.count(),4);
         for(const tile of await recent.all()){
           const layout=await tile.evaluate(el=>{
             const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.lastElementChild.getBoundingClientRect(),row=el.getBoundingClientRect();
-            return {width:art.width,height:art.height,gap:copy.y-art.bottom,copyRight:copy.right,rowRight:row.right};
+            return {width:art.width,height:art.height,gap:copy.x-art.right,copyRight:copy.right,rowRight:row.right};
           });
-          assert.ok(layout.width>50&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is square at '+width+'px');
-          assert.ok(layout.gap>=0&&layout.gap<=12&&layout.copyRight<=layout.rowRight+1,'Recent purchase text sits below its artwork');
+          assert.ok(Math.abs(layout.width-48)<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
+          assert.ok(layout.gap>=0&&layout.gap<=12&&layout.copyRight<=layout.rowRight+1,'Recent purchase text sits beside its artwork');
         }
         for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
           const frame=recent.nth(index).locator('.board-thumb');
@@ -79,6 +81,20 @@ const server=createSandboxServer({journal:true,gallery:true});
         }
         assert.equal(await recent.nth(3).locator('.game-art-image').count(),0);
         assert.equal(await recent.nth(3).locator('.board-image-fallback').isVisible(),true);
+        const panelNav=page.locator('.rgl-stat-pagination');
+        await panelNav.getByRole('button',{name:'Journal',exact:true}).click();
+        assert.equal(await page.locator('#rgl-home-panel-collection').isVisible(),false);
+        assert.equal(await page.locator('#rgl-home-panel-journal .journal-completion-badge').first().isVisible(),true);
+        await page.locator('.rgl-stat-track').focus();
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await page.locator('#rgl-home-panel-sales').isVisible(),true);
+        assert.equal(await page.getByRole('button',{name:'Voir les ventes'}).isVisible(),true);
+        await page.getByRole('button',{name:'Voir les ventes'}).click();
+        assert.equal(await page.locator('#page-cemetery').isVisible(),true);
+        await page.evaluate(()=>goToPage('home'));
+        await panelNav.getByRole('button',{name:'Collection',exact:true}).click();
+        assert.equal(await page.locator('#rgl-home-panel-collection').isVisible(),true);
+
 
 
         const arrivalCard=mobile?page.locator('.rgl-preview-arrivals .rgl-preview-row').filter({hasText:'Arrivage exact fictif'}):page.locator('#arrivals-rows [data-id=a-exact] .board-row-open');

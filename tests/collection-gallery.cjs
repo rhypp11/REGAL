@@ -189,7 +189,7 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(await page.locator('#home-sidebar').isVisible(),false);
         const stats=await page.locator('#rgl-home-overview').boundingBox();
         const boards=await page.locator('#home-boards').boundingBox();
-        const cards=await page.locator('.rgl-stat-card').evaluateAll(elements=>elements.map(card=>({
+        const cards=await page.locator('.rgl-stat-card:visible').evaluateAll(elements=>elements.map(card=>({
           y:card.getBoundingClientRect().y,
           background:getComputedStyle(card).backgroundImage,
           color:getComputedStyle(card.querySelector('h2')).color,
@@ -201,17 +201,17 @@ const server=createSandboxServer({journal:false,gallery:true});
         assert.equal(new Set(cards.map(card=>card.y)).size,1);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
         assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
-        assert.equal(new Set(cards.map(card=>card.iconColor)).size,2,'Icons retain restrained semantic colors');
+        assert.equal(cards.length,1,'Only the selected carousel panel is visible');
         assert.ok(cards.every(card=>card.surface==='rgb(32, 32, 32)'&&card.radius>=18),'Statistics use the rounded panel surface');
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
-        const recent=page.locator('.rgl-dashboard-main .rgl-dashboard-gallery');
+        const recent=page.locator('#rgl-home-panel-collection .rgl-home-recent');
         assert.equal(await playing.locator('h2').innerText(),'En cours');
-        assert.equal(await recent.locator('h2').innerText(),'Derniers achats');
+        assert.equal(await recent.locator('h3').innerText(),'Derniers achats');
         const playingBox=await playing.boundingBox(), recentBox=await recent.boundingBox();
         assert.ok(playingBox.x+playingBox.width < wishlist.x && playingBox.y===wishlist.y,'Dashboard activity and release catalogue start at the same height');
-        assert.ok(playingBox.y+playingBox.height<=recentBox.y && recentBox.y+recentBox.height<=arrivals.y,'Recent purchases follow current games before arrivals');
+        assert.ok(recentBox.y+recentBox.height<=boards.y && playingBox.y+playingBox.height<=arrivals.y,'Recent purchases stay in the carousel above current games and arrivals');
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }
@@ -234,15 +234,18 @@ const server=createSandboxServer({journal:false,gallery:true});
         await cards.first().getByRole('button',{name:/Ouvrir la fiche de/}).press('Enter');
         await page.locator('#gallery-sheet-back').click();
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
-        assert.equal(await page.locator('.rgl-stat-card').count(),2);
+        assert.equal(await page.locator('.rgl-stat-card').count(),3);
         assert.equal(await page.locator('.rgl-spending-total > span').count(),1);
         assert.match(await page.locator('.rgl-spending-total').innerText(),/2\s?812,00\s*€/);
         await page.locator('.rgl-v4-spending summary').click();
         assert.match(await page.locator('.rgl-spending-support dd').first().innerText(),/12/);
         assert.equal(await page.locator('.rgl-spending-support small').last().innerText(),'1 avec prix');
         assert.equal(await page.locator('.topnav-nav').isVisible(),false);
-        assert.equal(await page.locator('.rgl-stat-pagination').isVisible(),false);
-        assert.equal(await page.getByRole('button',{name:/Ventes ·/}).isVisible(),true);
+        assert.equal(await page.locator('.rgl-stat-pagination').isVisible(),true);
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Ventes',exact:true}).click();
+        assert.equal(await page.locator('.rgl-stat-card:visible').count(),1);
+        assert.equal(await page.getByRole('button',{name:'Voir les ventes'}).isVisible(),true);
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Collection',exact:true}).click();
         const nav=page.locator('#rgl-mobile-nav');
         assert.deepEqual(await nav.getByRole('button').allTextContents(),['Accueil','Collection','Pokédex']);
         assert.equal(await page.locator('#cloud-sync-status').innerText(),'Sync locale');

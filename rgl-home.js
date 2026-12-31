@@ -5,6 +5,43 @@
   const home = document.getElementById('page-home');
   const track = overview.querySelector('.rgl-stat-track');
   const previews = overview.querySelector('.rgl-home-previews');
+  const pagination=overview.querySelector('.rgl-stat-pagination');
+  const panels=[['collection','Collection'],['journal',window.REGAL_JOURNAL_ENABLED?'Journal':'Statuts'],['sales','Ventes']];
+  let activePanel='collection';
+  function selectPanel(key){
+    if(!panels.some(([id])=>id===key)) return;
+    activePanel=key;
+    for(const card of track.children) card.hidden=card.dataset.homePanel!==key;
+    for(const button of pagination.children) button.setAttribute('aria-pressed',String(button.dataset.panel===key));
+  }
+  for(const [key,label] of panels){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.panel=key;button.textContent=label;
+    button.setAttribute('aria-controls','rgl-home-panel-'+key);
+    button.addEventListener('click',()=>selectPanel(key));
+    pagination.append(button);
+  }
+  // Manual carousel: swipe on touch or select a labelled destination. No auto-rotation.
+  function stepPanel(delta){
+    const next=panels.findIndex(([key])=>key===activePanel)+delta;
+    if(panels[next]) selectPanel(panels[next][0]);
+  }
+  let touchStart=null;
+  track.addEventListener('touchstart',event=>{
+    touchStart=event.touches.length===1 ? {x:event.touches[0].clientX,y:event.touches[0].clientY} : null;
+  },{passive:true});
+  track.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
+  track.addEventListener('touchend',event=>{
+    if(!touchStart || !event.changedTouches.length) return;
+    const dx=event.changedTouches[0].clientX-touchStart.x,dy=event.changedTouches[0].clientY-touchStart.y;
+    touchStart=null;
+    if(Math.abs(dx)>=55 && Math.abs(dx)>Math.abs(dy)*1.5) stepPanel(dx<0?1:-1);
+  },{passive:true});
+  track.addEventListener('keydown',event=>{
+    if(event.target!==track || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();stepPanel(event.key==='ArrowRight'?1:-1);
+  });
+
   const mainTabs = document.querySelectorAll('.topnav-nav .nav-tab:not(.hidden)');
   const listBack = document.getElementById('rgl-home-list-back');
   const homeTitle = home.querySelector('.home-title-row h1');
@@ -50,10 +87,11 @@
     listBack.classList.toggle('hidden',!homeBoardView);
     homeTitle.textContent = boardTitles[homeBoardView] || 'Accueil';
     if(homeBoardView && navigationPage==='home') document.title=homeTitle.textContent;
+    if(navigationPage==='home' && !homeBoardView) refresh();
   }
 
-  function stat(label,symbol,value,detail,action=''){
-    return '<article class="rgl-stat-card"><header><h2>'+symbol+label+'</h2>'+action+'</header>'+value+detail+'</article>';
+  function stat(key,label,symbol,value,detail,action='',recent=false){
+    return '<article class="rgl-stat-card" id="rgl-home-panel-'+key+'" data-home-panel="'+key+'"><header><h2>'+symbol+label+'</h2>'+action+'</header><div class="rgl-home-panel-body'+(recent?' has-recent':'')+'"><div class="rgl-home-stat-summary">'+value+detail+'</div>'+(recent?'<section class="rgl-home-recent" data-recent="'+key+'"></section>':'')+'</div></article>';
   }
   function spending(purchases){
     return '<span>'+escapeHTML(purchaseMoney({prix:JTDData.purchaseTotal(purchases)}))+'</span>';
@@ -69,12 +107,7 @@
   const center=document.createElement('div');center.className='rgl-dashboard-main';
   boards.insertBefore(center,arrivalsBoard);center.append(arrivalsBoard);
   const desktopPlaying=document.createElement('section');desktopPlaying.className='rgl-dashboard-activity';
-  const desktopRecent=document.createElement('section');desktopRecent.className='rgl-dashboard-activity';
-  center.prepend(desktopPlaying,desktopRecent);
-  const desktopJournal=document.createElement('section');desktopJournal.className='rgl-dashboard-activity';
-  desktopRecent.after(desktopJournal);
-  const salesLink=document.createElement('button');salesLink.type='button';salesLink.className='rgl-v4-sales-link';salesLink.onclick=()=>navigate('cemetery');
-  track.after(salesLink);
+  center.prepend(desktopPlaying);
   function activity(section,title,items,action){
     section.replaceChildren();
     section.classList.toggle('rgl-dashboard-gallery',title==='Derniers achats');
@@ -84,11 +117,17 @@
     const list=document.createElement('div');list.className='rgl-dashboard-tiles';
     for(const item of items){
       const button=document.createElement('button');button.type='button';button.className='rgl-dashboard-tile';
-      const copy=document.createElement('span');copy.innerHTML='<strong>'+escapeHTML(item.name||'')+'</strong>'+(item.platform?'<small class="rgl-activity-platform">'+getPlatformOptionIconHtml(item.platform)+'<span>'+escapeHTML(item.platform)+'</span></small>':'');
+      const copy=document.createElement('span');copy.innerHTML='<strong>'+escapeHTML(item.name||'')+'</strong>'+(item.platform?'<small class="rgl-activity-platform">'+getPlatformOptionIconHtml(item.platform)+'<span>'+escapeHTML(item.platform)+'</span></small>':'')+(item.completionHtml||'');
       button.innerHTML=item.art;button.append(copy);button.onclick=item.open;list.append(button);
     }
     if(!items.length){const empty=document.createElement('p');empty.className='rgl-preview-empty';empty.textContent='Aucun jeu à afficher.';list.append(empty);}
     section.append(list);return section;
+  }
+  function recentActivity(section,title,items,action){
+    activity(section,title,items,action);
+    const heading=section.querySelector('h2');
+    const subheading=document.createElement('h3');
+    subheading.textContent=heading.textContent;heading.replaceWith(subheading);
   }
   function refresh(){
     const games=GAMES.filter(game=>!JTDData.isAddon(game));
@@ -119,39 +158,39 @@
     const statuses=[...STATUS_OPTIONS,{label:'Sans statut',key:'',color:'var(--ui-text-muted)'}]
       .map(status=>({...status,count:counts.get(status.key) || 0})).filter(status=>status.count);
     const journalSummary=window.RGLHomeSummary?.();
-    const stats=stat('Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
+    const pending=CEMETERY.filter(game=>game.saleStatus==='pending');
+    const sold=CEMETERY.filter(game=>game.saleStatus==='sold');
+    const received=[...new Map(sold.map(game=>[saleKey(game),Number(game.salePrice)||0])).values()].reduce((sum,price)=>sum+price,0);
+    const stats=stat('collection','Collection',icon('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>'),
       '<strong class="rgl-stat-total">'+games.length+'</strong><span class="rgl-stat-caption">Jeux possédés</span>',breakdown(formats(games.length,digital))+
         '<h3>Contenus additionnels</h3>'+breakdown(contentTypes)+
         '<details class="rgl-v4-spending"><summary>Achats · <strong class="rgl-spending-total">'+spending(priced)+'</strong></summary><dl class="rgl-spending-support">'+spendingBySupport+'</dl></details>',
-        '<button type="button" class="rgl-report rgl-stat-purchase-link">Bilan annuel</button>')+
-      stat(journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
+        '<button type="button" class="rgl-report rgl-stat-purchase-link">Bilan annuel</button>',true)+
+      stat('journal',journalSummary?'Journal · '+journalSummary.year:'Statuts',icon('<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'),
         '<strong class="rgl-stat-total">'+(journalSummary?journalSummary.completed:completed.length)+'</strong><span class="rgl-stat-caption">Jeux terminés</span>',
-        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'');
+        journalSummary?'<dl class="rgl-stat-legend rgl-journal-home-counts"><div><dt>En cours</dt><dd>'+journalSummary.playing+'</dd></div><div><dt>À faire</dt><dd>'+journalSummary.backlog+'</dd></div></dl>':(statuses.length ? breakdown(statuses) : '<p>Aucun statut à afficher</p>'),journalSummary?'<button type="button" class="rgl-report rgl-stat-journal-link">Journal</button>':'',!!journalSummary)+
+      stat('sales','Ventes',icon('<path d="M20 13 12 21l-9-9V3h9l8 8a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1"/>'),
+        '<strong class="rgl-stat-total">'+escapeHTML(euros(received))+'</strong><span class="rgl-stat-caption">Encaissé</span>',
+        '<dl class="rgl-stat-legend rgl-home-sales-counts"><div><dt>À vendre</dt><dd>'+pending.length+'</dd></div><div><dt>Vendus</dt><dd>'+sold.length+'</dd></div></dl>',
+        '<button type="button" class="rgl-report rgl-stat-sales-link">Voir les ventes</button>');
     if(track.dataset.content!==stats){
       track.innerHTML=stats;
       track.dataset.content=stats;
       track.querySelector('.rgl-stat-purchase-link').onclick=()=>document.getElementById('purchase-report-open')?.click();
       const journalLink=track.querySelector('.rgl-stat-journal-link');if(journalLink)journalLink.onclick=()=>navigate('journal');
-
+      track.querySelector('.rgl-stat-sales-link').onclick=()=>navigate('cemetery');
+      selectPanel(activePanel);
     }
     const playing=window.RGLHomePlaying?.() || [];
     const recent=[...games].filter(game=>JTDData.purchaseInfo(game).date).sort((a,b)=>String(JTDData.purchaseInfo(b).date).localeCompare(String(JTDData.purchaseInfo(a).date))).slice(0,4).map(game=>({name:game.nom,platform:game.plateforme,art:boardThumb(game,true),open:()=>openModal(game.id)}));
     activity(desktopPlaying,'En cours',playing,()=>navigate('journal'));
-    activity(desktopRecent,'Derniers achats',recent,()=>navigate('collection'));
+    recentActivity(track.querySelector('[data-recent="collection"]'),'Derniers achats',recent,()=>navigate('collection'));
     const journalRecent=window.RGLHomeRecent?.() || [];
-    desktopJournal.hidden=!window.REGAL_JOURNAL_ENABLED;
-    activity(desktopJournal,'Derniers jeux catalogués',journalRecent,()=>navigate('journal'));
-    const pending=CEMETERY.filter(game=>game.saleStatus==='pending').length;
-    const sold=CEMETERY.filter(game=>game.saleStatus==='sold').length;
-    salesLink.textContent='Ventes · '+pending+' à vendre · '+sold+' vendus';
+    const journalSection=track.querySelector('[data-recent="journal"]');
+    if(journalSection) recentActivity(journalSection,'Derniers jeux catalogués',journalRecent,()=>navigate('journal'));
     const mobilePlaying=document.createElement('section');mobilePlaying.className='rgl-dashboard-activity';
-    const mobileRecent=document.createElement('section');mobileRecent.className='rgl-dashboard-activity';
-    const mobileJournal=document.createElement('section');mobileJournal.className='rgl-dashboard-activity';
-    mobileJournal.hidden=!window.REGAL_JOURNAL_ENABLED;
     previews.replaceChildren(
       activity(mobilePlaying,'En cours',playing,()=>navigate('journal')),
-      activity(mobileRecent,'Derniers achats',recent,()=>navigate('collection')),
-      activity(mobileJournal,'Derniers jeux catalogués',journalRecent,()=>navigate('journal')),
       renderPreview('Arrivages','arrivals',ARRIVALS,openArrivalModal),
       renderPreview(boardTitles.wishlist,'wishlist',wishlistForHome(),id=>window.openJournalRelease?.(id)||openWishlistModal(id))
     );
