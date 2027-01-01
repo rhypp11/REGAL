@@ -108,20 +108,11 @@ const server=createSandboxServer({journal:false,gallery:true});
       assert.equal(await page.locator('[data-dialog-trigger="game:switch"] .gallery-platform-icon').count(),1);
       const filters=page.locator('.collection-filter-summary #global-filter-toggle');
       const sidebar=page.locator('#collection-sidebar');
-      assert.equal(await page.locator('#collection-overview .collection-overview-icon svg').count(),4);
+      assert.equal(await page.locator('#collection-overview .collection-overview-icon svg').count(),0);
       assert.equal(await page.locator('#page-collection .collection-stat-toggle, #collection-stats').count(),0);
       assert.equal(await page.locator('#collection-media-tabs [aria-pressed="true"]').getAttribute('data-media'),'all');
-      const statsToggle=page.getByRole('button',{name:'Statistiques',exact:true});
-      assert.equal(await statsToggle.getAttribute('aria-expanded'),'false');
-      assert.equal(await page.locator('#collection-overview-stats').isVisible(),false);
-      await statsToggle.click();
-      assert.equal(await page.locator('#collection-overview-stats').isVisible(),true);
-      const statsBox=await overview.boundingBox(),contextBanner=await page.locator('#platform-banner').boundingBox();
-      assert.ok(statsBox.y+statsBox.height<=contextBanner.y,'Expanded statistics appear above the platform banner');
-      await page.reload();await page.locator('#app-shell').waitFor({state:'visible'});
-      assert.equal(await statsToggle.getAttribute('aria-expanded'),'true');
-      await statsToggle.click();
-      assert.equal(await overview.isVisible(),false);
+      assert.equal(await page.getByRole('button',{name:'Statistiques',exact:true}).count(),0);
+      assert.equal(await page.locator('#collection-overview-stats').count(),0);
       if(width===390){
         await page.locator('#search-input').fill('Aster');
         assert.equal(await filters.locator('..').locator('#results-reset-btn').isVisible(),true);
@@ -197,8 +188,8 @@ const server=createSandboxServer({journal:false,gallery:true});
           surface:getComputedStyle(card).backgroundColor,
           radius:parseFloat(getComputedStyle(card).borderRadius)
         })));
-        assert.ok(stats.y+stats.height<=boards.y && Math.abs(stats.x-boards.x)<2);
-        assert.equal(new Set(cards.map(card=>card.y)).size,1);
+        assert.ok(stats.x+stats.width<=boards.x && Math.abs(stats.y-boards.y)<2);
+        assert.equal(new Set(cards.map(card=>card.y)).size,3);
         assert.ok(cards.every(card=>card.background==='none'),'Desktop stats use a plain sidebar');
         assert.equal(new Set(cards.map(card=>card.color)).size,1,'Section headings are neutral');
         assert.equal(cards.length,3,'Desktop shows Collection, Statuts and Ventes as three columns');
@@ -206,12 +197,11 @@ const server=createSandboxServer({journal:false,gallery:true});
         const arrivals=await page.locator('#arrivals-board').boundingBox();
         const wishlist=await page.locator('#home-boards .wishlist').boundingBox();
         const playing=page.locator('.rgl-dashboard-main .rgl-dashboard-activity').first();
-        const recent=page.locator('#rgl-home-panel-purchases');
         assert.equal(await playing.locator('h2').innerText(),'En cours');
-        assert.equal(await recent.locator('h2').innerText(),'Derniers achats');
-        const playingBox=await playing.boundingBox(), recentBox=await recent.boundingBox();
+        assert.equal(await page.locator('#rgl-home-panel-purchases').count(),0);
+        const playingBox=await playing.boundingBox();
         assert.ok(playingBox.x+playingBox.width < wishlist.x && playingBox.y===wishlist.y,'Dashboard activity and release catalogue start at the same height');
-        assert.ok(recentBox.y+recentBox.height<=boards.y && playingBox.y+playingBox.height<=arrivals.y,'Recent purchases stay in the carousel above current games and arrivals');
+        assert.ok(playingBox.y+playingBox.height<=arrivals.y,'Current games precede arrivals');
         for(const layout of ['#page-home .home-app','#page-collection .app']){
           assert.equal(await page.locator(layout).evaluate(el=>getComputedStyle(el).backgroundImage),'none');
         }

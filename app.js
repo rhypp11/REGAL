@@ -1123,9 +1123,7 @@ document.addEventListener('scroll', requestCollectionContextUpdate, {passive:tru
 window.addEventListener('resize', requestCollectionContextUpdate);
 
 let collectionStatsOpen=false;
-const overviewStatsKey='regal:collection-stats-visible';
-let overviewStatsVisible=false;
-try { overviewStatsVisible=localStorage.getItem(overviewStatsKey)==='true'; } catch {}
+
 function renderPlatformBanner(cards){
   const games = collectionPurchases(cards);
   const banner = document.getElementById('platform-banner');
@@ -1203,33 +1201,11 @@ function renderPlatformBanner(cards){
         ${redesigned ? `<h2 class="platform-banner-title">${escapeHTML(title)}</h2><p>Collection de jeux</p>`
           : `<h1 class="platform-banner-title">${escapeHTML(title)}</h1>`}
       </div>
-      ${redesigned ? `<button type="button" class="btn btn-ghost" id="collection-overview-toggle" aria-label="Statistiques" aria-controls="collection-overview-stats" aria-expanded="${overviewStatsVisible}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M8 16v-5m4 5V5m4 11V8"/></svg></button>` : statsToggle}
+      ${redesigned ? '' : statsToggle}
     </div>
     ${redesigned ? '' : statsPanel}
   `;
-  if(redesigned){
-    const overview = document.getElementById('collection-overview');
-    overview.hidden = false;
-    const statsRoot = document.getElementById('collection-overview-stats');
-    statsRoot.hidden=!overviewStatsVisible;
-    banner.querySelector('#collection-overview-toggle').onclick=event=>{
-      overviewStatsVisible=!overviewStatsVisible;
-      statsRoot.hidden=!overviewStatsVisible;
-      event.currentTarget.setAttribute('aria-expanded',String(overviewStatsVisible));
-      try { localStorage.setItem(overviewStatsKey,String(overviewStatsVisible)); } catch {}
-      requestCollectionContextUpdate();
-    };
-    const baseGames = GAMES.filter(game => !JTDData.isAddon(game));
-    const physical = baseGames.filter(game => !JTDData.isDigital(game));
-    const entries = [
-      [new Set(baseGames.map(game => JSON.stringify([game.plateforme,game.gameGroup || game.id]))).size,'Jeux',statIcons.games],
-      [physical.length,'Physiques',statIcons.physical],
-      [baseGames.length - physical.length,'Numériques',statIcons.digital],
-      [physical.filter(game => game.collector).length,'Collectors',statIcons.collectors]
-    ];
-    statsRoot.innerHTML = `<div class="collection-overview-counts">${entries.map(([value,label,icon]) =>
-      `<div class="collection-overview-count"><strong>${value}</strong><span>${label}</span><span class="collection-overview-icon" aria-hidden="true">${icon}</span></div>`).join('')}</div>`;
-  } else {
+  if(!redesigned){
     const stats = banner.querySelector('#collection-stats');
     const toggle = banner.querySelector('.collection-stat-toggle');
     toggle.addEventListener('click',()=>{
@@ -1282,7 +1258,7 @@ function renderCard(g, options = {}){
   const editionMarks = options.readOnly ? physicalEditionMarks([g]) : '';
   const purchase = JTDData.purchaseInfo(g);
 
-  const art = window.RGLGallery?.active ? collectionSquareArtwork(g) : purchaseArtwork(g,!options.readOnly && collectionView !== 'cards');
+  const art = options.readOnly ? purchaseArtwork(g,true) : window.RGLGallery?.active ? collectionSquareArtwork(g) : purchaseArtwork(g,collectionView !== 'cards');
   const bannerInner = art.image
     ? gameImageHtml(art, g.nom, false, options.imageLoading || 'lazy')
     : '';

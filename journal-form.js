@@ -78,19 +78,11 @@ function applyEssentielJournalForm(form, glyphs,{commentOnly=false}={}){
   }
   const play=form.querySelector('.journal-play-options');
   const ratings=form.querySelector('.journal-direct-ratings');
-  if(ratings&&ratings.children.length){
-    const children=[...ratings.children];
-    ratings.replaceWith(disclosure('ratings','Évaluation détaillée',children,()=>{
-      const count=ratingCount();return count?count+' / 5 critères renseignés':'Non renseignée';
-    }));
-  }
   if(play){
     const fields=play.querySelector('.journal-optional-fields');
     if(fields){
-      const evaluation=form.querySelector('[data-disclosure="ratings"]');
-      const details=disclosure('information','Informations complémentaires',[fields,evaluation],()=>ratingCount()? 'Renseignées':infoStatus());
+      const details=disclosure('information','Informations complémentaires',[fields,ratings],()=>ratingCount()? 'Renseignées':infoStatus());
       play.replaceWith(details);
-
     }
   }
   const comment=field('comment');

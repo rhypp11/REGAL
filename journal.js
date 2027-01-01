@@ -162,10 +162,10 @@
     hundred:'<path d="M6 18 18 6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
     achievements:'<path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H5v2a3 3 0 0 0 3 3m8-5h3v2a3 3 0 0 1-3 3m-4 3v5m-4 0h8"/>'
   };
-  function completionBadge(value, compact=false){
+  function completionBadge(value, compact=false, iconOnly=false){
     const key=Object.hasOwn(completions,value)?value:'finished';
     const label=compact ? ({hundred:'100%',achievements:'Succès'})[key] || completions[key] : completions[key];
-    return '<span class="journal-completion-badge" title="'+completions[key]+'" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+label+'</span>';
+    return '<span class="journal-completion-badge" title="'+completions[key]+'" data-completion="'+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+completionIcons[key]+'</svg>'+(iconOnly?'':label)+'</span>';
   }
   function gameThumb(entry,preferSquare=false){
     return boardThumb({nom:entry.name,plateforme:entry.platform,image:entry.image,squareImage:entry.squareImage,squareImageFit:entry.squareImageFit,nintendoTitleId:entry.nintendoTitleId,imageFit:entry.imageFit},preferSquare);
@@ -431,7 +431,7 @@
   let historyView='timeline';
   function historyGallery(entries,direction){
     const games=JTDData.distinctJournalGames(entries).sort((a,b)=>direction*a.date.localeCompare(b.date));
-    return '<div class="journal-game-gallery">'+games.map(entry=>'<button type="button" class="journal-gallery-card" data-journal-entry="'+esc(entry.id)+'" aria-label="'+esc(entry.name+(entry.platform?' · '+entry.platform:'')+' · '+(completions[entry.completion]||completions.finished))+'" title="'+esc(entry.name)+'">'+gameThumb(entry,true)+'<span class="journal-gallery-status">'+completionBadge(entry.completion,true)+(feelings[entry.feeling]||'')+(entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span></button>').join('')+'</div>';
+    return '<div class="journal-game-gallery">'+games.map(entry=>'<button type="button" class="journal-gallery-card" data-journal-entry="'+esc(entry.id)+'" aria-label="'+esc(entry.name+(entry.platform?' · '+entry.platform:'')+' · '+(completions[entry.completion]||completions.finished))+'" title="'+esc(entry.name)+'">'+gameThumb(entry,true)+'<span class="journal-gallery-status">'+completionBadge(entry.completion,true,true)+(feelings[entry.feeling]||'')+(entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span></button>').join('')+'</div>';
   }
   function render(){
     const entries = records().map(withPurchaseIdentity);
@@ -501,11 +501,10 @@
   }
   window.renderJournal = render;
   window.RGLHomeSummary=()=>{
-    const entries=records(),year=today().slice(0,4);
-    return {year,completed:JTDData.distinctJournalGames(completedExperiences(entries.map(withPurchaseIdentity)).filter(entry=>entry.date.startsWith(year))).length,playing:entries.filter(entry=>entry.group==='playing').length,backlog:entries.filter(entry=>entry.group==='backlog').length};
+    const entries=records(),year=today().slice(0,4),all=completedExperiences(entries.map(withPurchaseIdentity)),annual=all.filter(entry=>entry.date.startsWith(year));
+    return {year,completed:JTDData.distinctJournalGames(annual).length,total:JTDData.distinctJournalGames(all).length,yearExperiences:annual.length,experiences:all.length,playing:entries.filter(entry=>entry.group==='playing').length,backlog:entries.filter(entry=>entry.group==='backlog').length};
   };
   window.RGLHomePlaying=()=>records().map(withPurchaseIdentity).filter(entry=>entry.group==='playing').slice(0,4).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),open:()=>afterJournalDraft(()=>detail(entry))}));
-  window.RGLHomeRecent=()=>completedExperiences(records()).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(withPurchaseIdentity).map(entry=>({name:entry.name,platform:entry.platform,art:gameThumb(entry,true),completionHtml:completionBadge(entry.completion,true),open:()=>afterJournalDraft(()=>detail(entry))}));
   const select = (name,options,value) => '<select id="journal-field-'+name+'" name="'+name+'">'+Object.entries(options).map(([key,label])=>
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
   const field = (label,content) => {
@@ -1202,9 +1201,9 @@
     const association=purchase?'<button type="button" class="journal-v4-association" data-journal-association="view" aria-label="Voir dans ma collection : '+esc(purchase.nom)+'" title="Voir dans la Collection">'+collectionIcon+'</button>':'';
     const header='<header class="journal-v4-identity"><div class="journal-v4-backdrop" aria-hidden="true">'+gameThumb(entry,true)+'</div>'+gameThumb(entry,true)+
       '<div class="journal-v4-identity-copy"><h3>'+esc(entry.name)+'</h3>'+
-      (entry.platform?'<span class="journal-sheet-platform">'+getPlatformOptionIconHtml(entry.platform)+esc(entry.platform)+'</span>':'')+
+      '<div class="journal-v4-facts">'+(entry.platform?'<span class="journal-sheet-platform">'+getPlatformOptionIconHtml(entry.platform)+esc(entry.platform)+'</span>':'')+
       (entry.format||accessLabel(entry)?'<span class="journal-sheet-support">'+(MEDIA_ICONS[entry.format==='extension'?'dlc':entry.format]||'')+esc([formats[entry.format],accessLabel(entry)].filter(Boolean).join(' · '))+'</span>':'')+
-      '</div>'+association+'</header>';
+      '</div></div>'+association+'</header>';
     const notes=done && entry.notes?.some(Boolean)?'<ul class="journal-sheet-notes">'+criteria.map((label,index)=>
       entry.notes?.[index]?'<li>'+ratingIcons[index]+'<span>'+label+'</span>'+score(entry.notes[index],label)+'</li>':''
     ).join('')+'</ul>':'';
