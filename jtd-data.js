@@ -466,7 +466,29 @@
     },data:{journal}};
   }
 
-  const api = {distinctJournalGames,wishlistTags,purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
+  function createChatGPTPayload(data, entries, exportedAt=new Date().toISOString()){
+    const collection=createCollectionPayload(data,exportedAt);
+    const journal=createJournalPayload(entries,exportedAt);
+    // Keep the existing private consultation whitelist; no images, credentials,
+    // profile, purchases' prices/sources or archived legacy journal.
+    const normalized=normalizeData(data);
+    const withDate=(item,source)=>({...item,purchaseDate:purchaseInfo(source).date||null});
+    return {app:'REGAL',purpose:'Consultation ReGaL pour ChatGPT',exportedAt,
+      definitions:{...collection.definitions,...journal.definitions,
+        purchaseDate:'Date d’acquisition, complète ou partielle si connue.',
+        journal:'Historique actif, y compris les jeux hors collection ; une entrée par expérience, replays compris.',
+        collectionId:'Identifiant d’un exemplaire encore associé ; un jeu du Journal peut être indépendant.',
+        saleOrder:'Ordre d’enregistrement des ventes, pas une date.'},
+      data:{...collection.data,
+        games:collection.data.games.map((item,i)=>withDate(item,normalized.games[i])),
+        cemetery:collection.data.cemetery.map((item,i)=>{
+          const {saleVenue,...safe}=item;
+          return {...withDate(safe,normalized.cemetery[i]),...(Number.isFinite(normalized.cemetery[i].saleOrder)?{saleOrder:normalized.cemetery[i].saleOrder}:{})};
+        }),
+        journal:journal.data.journal}};
+  }
+
+  const api = {distinctJournalGames,wishlistTags,purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createChatGPTPayload, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
   root.JTDData = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

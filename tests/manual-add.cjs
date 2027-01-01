@@ -234,7 +234,8 @@ async function checkNintendoArtwork(page){
   assert.equal(await page.locator('#f-square-image').inputValue(),square);
   await page.selectOption('#f-plateforme','PlayStation 5');
   await page.locator('#f-nom').fill('Donkey Kong Ban');
-  assert.equal(await page.locator('#f-eshop-results button').count(),0,'No Nintendo suggestions on another console');
+  await page.locator('#f-eshop-results').getByText('Aucun visuel trouvé',{exact:false}).waitFor();
+  assert.equal(await page.locator('#f-eshop-results button').count(),0,'Switch 2 artwork is never suggested for another console');
   await page.evaluate(()=>{const field=document.querySelector('#f-plateforme');field.add(new Option('NSW','NSW'));});
   await page.selectOption('#f-plateforme','NSW');
   await page.locator('#f-eshop-results').getByText('Aucun titre Switch trouvé', {exact:false}).waitFor();
@@ -244,5 +245,21 @@ async function checkNintendoArtwork(page){
   assert.equal(await page.locator('#f-plateforme').inputValue(),'NSW2','The selected account platform is preserved');
   await page.locator('#cancel-btn').click();
   await page.locator('#confirm-modal-confirm-btn').click();
+  await page.evaluate(()=>{goToPage('collection');openModal(null);});
+  await page.selectOption('#f-plateforme','PlayStation 5');
+  await page.locator('#f-nom').fill('Hollow Knight');
+  const match=page.locator('#f-eshop-results button').filter({hasText:'Hollow Knight'}).first();
+  await match.waitFor({state:'visible'});
+  assert.match(await match.innerText(),/Nintendo · .*Illustration/);
+  assert.equal(await page.locator('#f-square-image').inputValue(),'','No artwork is applied before selection');
+  await match.click();
+  assert.equal(await page.locator('#f-plateforme').inputValue(),'PlayStation 5');
+  assert.equal(await page.locator('#f-nom').inputValue(),'Hollow Knight');
+  assert.equal(await page.locator('#f-nintendo-id').inputValue(),'');
+  const crossSquare=await page.locator('#f-square-image').inputValue();
+  assert.ok(crossSquare.startsWith('https://'));
+  await page.locator('#save-btn').click();
+  assert.deepEqual(await page.evaluate(()=>{const game=GAMES.find(g=>g.nom==='Hollow Knight'&&g.plateforme==='PlayStation 5');return [game.squareImage,game.nintendoTitleId||''];}),[crossSquare,'']);
+  await page.locator('#cancel-btn').click();
 
 }

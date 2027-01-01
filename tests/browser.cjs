@@ -148,10 +148,10 @@ async function restore(page, value, confirm=true){
       const collectionDownloadEvent=page.waitForEvent('download');
       await page.locator('#profile-menu-btn').click();await page.locator('#collection-export-btn').click();
       const collectionDownload=await collectionDownloadEvent;
-      assert.match(collectionDownload.suggestedFilename(),/^regal-export-collection-\d{4}-\d{2}-\d{2}\.json$/);
+      assert.match(collectionDownload.suggestedFilename(),/^regal-export-chatgpt-\d{4}-\d{2}-\d{2}\.json$/);
       const shared=JSON.parse(fs.readFileSync(await collectionDownload.path(),'utf8'));
-      assert.equal(shared.app,'REGAL');assert.equal(shared.purpose,'Consultation de la collection');
-      assert.deepEqual(Object.keys(shared.data).sort(),['arrivals','cemetery','games','publishedAt','version','wishlist']);
+      assert.equal(shared.app,'REGAL');assert.equal(shared.purpose,'Consultation ReGaL pour ChatGPT');
+      assert.deepEqual(Object.keys(shared.data).sort(),['arrivals','cemetery','games','journal','publishedAt','version','wishlist']);
       assert.equal(Object.hasOwn(shared.data.games[0],'prix'),false);
       assert.equal(Object.hasOwn(shared.data.games[0],'source'),false);
       const downloadEvent=page.waitForEvent('download');

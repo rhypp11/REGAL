@@ -372,7 +372,7 @@
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-context { display:grid; grid-column:2; gap:20px; min-width:0; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity .essentiel-form-card { padding:0; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity #essentiel-pictures-section .essentiel-form-card { padding:0; background:var(--ui-surface); }
-  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity #f-image-options summary { min-height:100px; padding:14px; border-radius:16px; }
+  #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-identity #f-image-options summary { min-height:44px; padding:10px 12px; border-radius:10px; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .rgl-editor-context .essentiel-form-card { padding:16px; }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing) .collection-sheet-body > p { grid-column:1/-1; }
   .rgl-redesign #journal-overlay:has(.essentiel-journal-form) #journal-dialog-body { padding:22px; }
@@ -380,7 +380,7 @@
   .rgl-redesign #journal-dialog-body .essentiel-journal-form > .journal-game-section :is(.essentiel-journal-card,.essentiel-journal-origin) { padding:0; border:0; background:transparent; }
   .rgl-redesign #journal-form.essentiel-journal-form > .form-section:not(.journal-game-section) { grid-column:2; min-width:0; }
   .rgl-redesign #journal-form.essentiel-journal-form > #journal-error { grid-column:1/-1; }
-  .rgl-redesign .essentiel-journal-form .journal-artwork-panel { order:-1; }
+
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body { padding:22px; }
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body>.form-section { min-width:0; margin-top:0; }
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body>.form-section:has(.game-identity-editor:not(.hidden)) { background:var(--ui-surface-raised); border:0; border-radius:20px; padding:18px; }
