@@ -62,7 +62,7 @@
       }
     }
     const entry = completionsByPurchase.get(id);
-    return entry && {id:entry.id,date:dateLabel(entry),result:completions[entry.completion] || completions.finished};
+    return entry && {id:entry.id,date:dateLabel(entry),result:completions[entry.completion] || completions.finished,feeling:feelings[entry.feeling]||''};
   };
   // Never infer a pair from a fuzzy title, or choose among ambiguous editions.
   const releaseKey=item=>JSON.stringify([
@@ -431,7 +431,7 @@
   let historyView='timeline';
   function historyGallery(entries,direction){
     const games=JTDData.distinctJournalGames(entries).sort((a,b)=>direction*a.date.localeCompare(b.date));
-    return '<div class="journal-game-gallery">'+games.map(entry=>'<button type="button" class="journal-gallery-card" data-journal-entry="'+esc(entry.id)+'">'+gameThumb(entry,true)+'<strong>'+esc(entry.name)+'</strong><small>'+esc(entry.platform||'')+'</small><span class="journal-gallery-status">'+completionBadge(entry.completion,true)+(feelings[entry.feeling]||'')+'</span></button>').join('')+'</div>';
+    return '<div class="journal-game-gallery">'+games.map(entry=>'<button type="button" class="journal-gallery-card" data-journal-entry="'+esc(entry.id)+'" aria-label="'+esc(entry.name+(entry.platform?' · '+entry.platform:'')+' · '+(completions[entry.completion]||completions.finished))+'" title="'+esc(entry.name)+'">'+gameThumb(entry,true)+'<span class="journal-gallery-status">'+completionBadge(entry.completion,true)+(feelings[entry.feeling]||'')+(entry.comment?'<span class="journal-comment-mark" title="Avec commentaire" aria-label="Avec commentaire">'+bubble+'</span>':'')+'</span></button>').join('')+'</div>';
   }
   function render(){
     const entries = records().map(withPurchaseIdentity);
@@ -1216,8 +1216,8 @@
       (entry.replayed||isMultiplayer(entry)?'<span>'+[entry.replayed?'Rejoué':'',isMultiplayer(entry)?modes[entry.mode]||'Multijoueur':''].filter(Boolean).join(' · ')+'</span>':'')+
       (done && feelings[entry.feeling]?'<span class="journal-sheet-feeling">Ressenti : '+esc(feelings[entry.feeling])+'</span>':'')+
       '</div>'+(done?completionBadge(entry.completion,true):'')+'</div></section>'+
-      (notes?'<section class="journal-sheet-section"><h3>Évaluation</h3><div class="journal-sheet-panel">'+notes+'</div></section>':'')+
-      (entry.comment?'<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel"><p class="journal-comment">'+esc(entry.comment)+'</p></div></section>':'')+'</div></div>';
+      (entry.comment?'<section class="journal-sheet-section"><h3>Commentaire</h3><div class="journal-sheet-panel"><p class="journal-comment">'+esc(entry.comment)+'</p></div></section>':'')+
+      (notes?'<details class="journal-sheet-section journal-v4-optional"><summary>Informations complémentaires</summary><div class="journal-sheet-panel">'+notes+'</div></details>':'')+'</div></div>';
 
   }
   function detail(entry){

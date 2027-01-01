@@ -234,9 +234,11 @@ const server=createSandboxServer({journal:false,gallery:true});
         await cards.first().getByRole('button',{name:/Ouvrir la fiche de/}).press('Enter');
         await page.locator('#gallery-sheet-back').click();
         await page.locator('#rgl-mobile-nav').getByRole('button',{name:'Accueil'}).click();
-        assert.equal(await page.locator('.rgl-stat-card').count(),4);
+        assert.equal(await page.locator('.rgl-stat-card').count(),3);
         assert.equal(await page.locator('.rgl-spending-total > span').count(),1);
-        assert.match(await page.locator('.rgl-spending-total').innerText(),/2\s?812,00\s*€/);
+        assert.match(await page.locator('.rgl-spending-total').textContent(),/2\s?812,00\s*€/);
+        await page.locator('.rgl-stat-pagination').getByRole('button',{name:'Ventes',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-sales').dataset.current==='true');
         await page.locator('.rgl-v4-spending summary').click();
         assert.match(await page.locator('.rgl-spending-support dd').first().innerText(),/12/);
         assert.equal(await page.locator('.rgl-spending-support small').last().innerText(),'1 avec prix');
@@ -317,28 +319,14 @@ const server=createSandboxServer({journal:false,gallery:true});
         await page.locator('[data-dialog-trigger="game:switch"] .card-open-control').click();
         assert.equal(await page.evaluate(()=>editingId),'switch');
       }
-      const banner=page.locator('#f-identity-summary .game-art-image');
-      assert.match(await banner.getAttribute('src'),/lighthouse\.svg$/);
-      const frame=page.locator('#f-identity-summary .identity-thumb');
-      const originalBanner=await banner.getAttribute('src');
-      await page.route('**/preview-assets/wide-banner.svg',route=>route.fulfill({
-        contentType:'image/svg+xml',
-        body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"><rect width="1200" height="400" fill="#7789ad"/></svg>'
-      }));
-      const standardBox=await frame.boundingBox();
-      assert.ok(Math.abs(standardBox.width / standardBox.height - 16 / 9)<0.02);
-      await banner.evaluate(img=>{img.src=new URL('preview-assets/wide-banner.svg',location.href);});
-      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')==='3');
-      const wideBox=await frame.boundingBox();
-      assert.ok(Math.abs(wideBox.width-standardBox.width)<1,'A wider banner still fills the sheet');
-      assert.ok(Math.abs(wideBox.width/wideBox.height-3)<0.02,'A wider banner reduces the frame height to its own ratio');
-      await banner.evaluate((img,src)=>{img.src=src;},originalBanner);
-      await page.waitForFunction(()=>document.querySelector('#f-identity-summary .identity-thumb').style.getPropertyValue('--sheet-banner-ratio')!=='3');
-      assert.ok((await page.locator('.gallery-sheet-header').boundingBox()).y+(await page.locator('.gallery-sheet-header').boundingBox()).height <= (await banner.boundingBox()).y);
+      const banner=page.locator('#f-identity-summary > .identity-thumb .game-art-image');
+      assert.match(await banner.getAttribute('src'),/garden\.svg$/);
+      const frame=await page.locator('#f-identity-summary > .identity-thumb').boundingBox();
+      assert.ok(Math.abs(frame.width-frame.height)<1,'Collection header uses square artwork');
+      assert.equal(await page.locator('#f-identity-summary > .journal-v4-backdrop').count(),1);
       assert.equal(await page.getByRole('heading',{name:'Mes éditions',exact:true}).count(),1);
       const sheetIdentityBounds=await page.locator('#f-identity-summary').boundingBox(),sheetPurchasesBounds=await page.locator('#gallery-sheet-purchases').boundingBox();
-      const sheetWide=await page.evaluate(()=>innerWidth>=1024);
-      assert.ok(sheetWide?sheetPurchasesBounds.x>=sheetIdentityBounds.x+sheetIdentityBounds.width:sheetPurchasesBounds.y>=sheetIdentityBounds.y+sheetIdentityBounds.height,'Collection identity and purchases follow the shared layout');
+      assert.ok(sheetPurchasesBounds.y>=sheetIdentityBounds.y+sheetIdentityBounds.height,'Collection identity stays above purchases on all screens');
       await page.locator('.gallery-purchase-info').click();
       assert.equal(await page.locator('#f-identity-editor').isVisible(),false);
       const actions=page.locator('#gallery-sheet-actions summary');

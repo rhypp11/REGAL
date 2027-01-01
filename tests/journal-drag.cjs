@@ -97,7 +97,7 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   }else{
    const stats=await page.locator('#journal-sidebar').boundingBox();
    const controls=await toolbar.boundingBox();
-   assert.ok(stats.x>=controls.x+controls.width && stats.y<=controls.y,'Statistics sit to the right of completions');
+   assert.ok(stats.x+stats.width<controls.x && stats.y<=controls.y,'Statistics sit to the left of completions');
   }
   await drawer.locator('[data-journal-entry="journal-demo-3"]').click();
   const sheet=page.locator('#journal-overlay');

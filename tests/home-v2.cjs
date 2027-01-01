@@ -51,9 +51,9 @@ const server=createSandboxServer({journal:true,gallery:true});
             return card.dataset.current==='true' && r.left>=t.left-2 && r.right<=t.right+2;
           },key);
         };
-        assert.equal(await carousel.locator('.rgl-stat-card').count(),5);
-        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:5);
-        assert.equal(await panelNav.locator('button').count(),mobile?5:0);
+        assert.equal(await carousel.locator('.rgl-stat-card').count(),3);
+        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:3);
+        assert.equal(await panelNav.locator('button').count(),mobile?3:0);
         const initialHeight=(await carousel.boundingBox()).height;
         if(mobile){
           assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-collection');
@@ -63,9 +63,10 @@ const server=createSandboxServer({journal:true,gallery:true});
         }else{
           assert.equal(await page.locator('.rgl-carousel-controls').isVisible(),false);
           assert.equal(await carousel.evaluate(el=>getComputedStyle(el).overflowY),'visible');
-          const columns=await carousel.locator('.rgl-home-column').evaluateAll(columns=>columns.map(col=>{const r=col.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}));
+          const columns=await carousel.locator('.rgl-home-column').evaluateAll(columns=>columns.map(col=>{const r=col.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
           assert.ok(columns.length===3&&columns[0].x<columns[1].x&&columns[1].x<columns[2].x);
           assert.ok(new Set(columns.map(col=>Math.round(col.y))).size===1);
+          assert.ok(Math.max(...columns.map(col=>col.h))-Math.min(...columns.map(col=>col.h))<2,'Desktop panels align at the bottom');
           assert.ok(Math.max(...columns.map(col=>col.w))-Math.min(...columns.map(col=>col.w))<2,'Desktop has three balanced columns');
         }
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
@@ -76,7 +77,7 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
 
-        if(mobile){await selectSlide('purchases');assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to purchases');}
+        if(mobile){await selectSlide('collection');assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to purchases');}
         const recent=page.locator('#rgl-home-panel-purchases .rgl-dashboard-tile');
         assert.equal(await recent.count(),4);
         for(const tile of await recent.all()){
@@ -110,7 +111,6 @@ const server=createSandboxServer({journal:true,gallery:true});
           await selectSlide('journal');
           assert.equal(await carousel.locator('[data-home-panel=collection]').getAttribute('data-current'),'false');
           assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to Journal');
-          await selectSlide('catalogued');
           assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to recent games');
         }
         assert.equal(await page.locator('#rgl-home-panel-catalogued .journal-completion-badge').first().isVisible(),true);
@@ -132,9 +132,9 @@ const server=createSandboxServer({journal:true,gallery:true});
           const playing=await page.locator('.rgl-home-previews .rgl-dashboard-playing').boundingBox();
           assert.ok(playing.y>=section.y+section.height+20,'Carousel is separated from current games');
           // Simulate native swiping by scrolling to a snap point, not clicking a tab.
-          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=purchases]').offsetLeft,behavior:'instant'}));
-          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-purchases').dataset.current==='true');
-          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-purchases');
+          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=journal]').offsetLeft,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-journal').dataset.current==='true');
+          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-journal');
           await selectSlide('collection');
         }
 

@@ -618,11 +618,11 @@ function collectionGameVersions(game){
     const copies=collectionGameVersions(game);
     const canonical=copies[0];
     const addon=JTDData.isAddon(game);
-    const art=copies.find(copy=>copy.image) || copies.find(copy=>copy.squareImage) || canonical;
+    const art=copies.find(copy=>copy.squareImage) || copies.find(copy=>copy.image) || canonical;
     const displayPlatform=collectionDisplayPlatform(game);
     const identity=byId('f-identity-summary');
     identity.classList.toggle('detail-addon-identity',addon);
-    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:displayPlatform,collector:false,japanese:false});
+    identity.innerHTML=identitySummaryHtml({...art,nom:canonical.nom,plateforme:displayPlatform,collector:false,japanese:false},'',true);
     identity.querySelector('.identity-edit-btn')?.remove();
     const platformLine=identity.querySelector('.identity-copy > span');
     platformLine?.classList.add('gallery-sheet-platform');
@@ -669,6 +669,7 @@ function collectionGameVersions(game){
       }
       addPurchaseSummary(copies,children);
     }
+    identity.insertAdjacentHTML('afterbegin','<div class="journal-v4-backdrop" aria-hidden="true">'+boardThumb({...art,nom:canonical.nom,plateforme:displayPlatform},true)+'</div>');
     const statusSection=byId('f-sheet-status');
     if(statusSection.nextElementSibling!==purchaseSection) purchaseSection.before(statusSection);
     purchaseSection.classList.remove('hidden');
@@ -696,6 +697,10 @@ function collectionGameVersions(game){
     current.className='detail-progress-status';
     current.textContent=status?.label || 'Sans statut';
     copy.append(current);
+    if(linked.date||linked.feeling){
+      const details=document.createElement('small');details.className='gallery-journal-summary';
+      details.textContent=[linked.date,linked.feeling].filter(Boolean).join(' · ');copy.append(details);
+    }
     if(JOURNAL_ENABLED){
       const journal=detailButton('Journal',()=>{
         closeModal();
