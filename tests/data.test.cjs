@@ -399,3 +399,20 @@ test('detaching a completed game preserves recorded and unknown play details',()
     assert.deepEqual(archive.entries,[expected]);
   }
 });
+
+test('Journal counts distinct completed games without deleting replays or merging platforms/DLC',()=>{
+  const base={name:'Les Jardins',platform:'Switch 2',group:'completed',date:'2026-02-20',completion:'finished'};
+  const records=[
+    {...base,id:'a'},
+    {...base,id:'b',name:' LES  JARDINS ',date:'2026-10-12',completion:'hundred',replayed:true},
+    {...base,id:'partial',date:'2026-01-01',yearOnly:true},
+    {...base,id:'pc',platform:'PC'},
+    {...base,id:'dlc',kind:'dlc'},
+    {...base,id:'queue',group:'playing'}
+  ];
+  const before=JSON.stringify(records);
+  const latest=D.distinctJournalGames(records);
+  assert.deepEqual(latest.map(e=>e.id),['b','pc','dlc']);
+  assert.equal(latest[0].completion,'hundred');
+  assert.equal(JSON.stringify(records),before);
+});

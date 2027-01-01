@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Accueil</title>
-<meta name="regal-version" content="4_31.12.26-6">
-<meta name="regal-pull-request" content="173">
-<meta name="regal-build" content="ca64e6b3275a7aaaf7f859d3">
+<meta name="regal-version" content="4_01.01.27-6">
+<meta name="regal-pull-request" content="174">
+<meta name="regal-build" content="0ab0ac9043c733a32a60e70f">
 <link rel="icon" type="image/svg+xml" href="logo-regal.svg?v=essentiel">
 <link rel="apple-touch-icon" href="logo-regal-apple.png?v=essentiel">
 <link rel="manifest" href="manifest.json">
@@ -437,15 +437,6 @@
 
 <div class="page hidden" id="page-collection">
 <div class="app">
-  <div class="collection-overview" id="collection-overview" hidden>
-    <div class="collection-overview-heading">
-      <h1>Ma collection</h1>
-      <div class="collection-overview-actions">
-
-      </div>
-    </div>
-    <div id="collection-overview-stats" hidden></div>
-  </div>
   <aside class="sidebar" id="collection-sidebar">
     <div class="collection-filter-heading"><h2>Filtres</h2><button type="button" class="btn btn-ghost" id="collection-filter-close" aria-label="Fermer les filtres">×</button></div>
     <div class="side-section collection-media-controls">
@@ -837,7 +828,7 @@
   </aside>
   <div class="journal-layout" id="journal-layout" data-tab="completed" data-side="backlog">
     <section class="journal-panel" data-journal-panel="completed" data-journal-drop="completed">
-      <div id="journal-history-heading"><h2>Mon journal <small id="journal-history-year"></small></h2></div><div id="journal-completed"></div>
+      <div id="journal-history-heading"><h2>Mon journal <small id="journal-history-year"></small></h2><div class="journal-history-views" aria-label="Présentation de l’historique"><button type="button" class="btn btn-ghost" data-journal-history-view="gallery" aria-pressed="false">Tous les jeux</button><button type="button" class="btn btn-ghost" data-journal-history-view="timeline" aria-pressed="true">Chronologie</button></div></div><div id="journal-completed"></div>
     </section>
     <aside class="journal-side" id="journal-side" aria-label="Backlog et sorties">
     <div class="journal-drawer-heading">

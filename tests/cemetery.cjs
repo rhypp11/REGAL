@@ -44,6 +44,7 @@ const server = createSandboxServer();
       await page.locator('#sale-save').click();
       await page.locator('.sale-game').filter({hasText:'Fire Emblem'}).click();
       assert.equal(await page.locator('#cemetery-list .sale-game.card .card-banner').count(),3);
+      assert.ok(await page.locator('#cemetery-list .sale-game.card .card-banner').evaluateAll(cards=>cards.every(el=>Math.abs(el.clientWidth-el.clientHeight)<2)),'Sale artwork is square');
       assert.ok(await page.locator('#cemetery-list .sale-game.card').first().evaluate(el=>el.getBoundingClientRect().height)<=150,'Game identity stays readable without making the row excessively tall');
       assert.ok(await page.locator('#cemetery-list .sale-game.card .card-status-badge').first().evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft)>=4&&el.clientWidth>=el.scrollWidth),'completion tag has breathing room and is not clipped');
       assert.ok(await page.locator('.sale-game').filter({hasText:'Fire Emblem'}).evaluate(el=>{

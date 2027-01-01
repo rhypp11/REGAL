@@ -213,6 +213,26 @@
       ...(!entry.artworkOverride && {...artwork,nintendoTitleId:game.nintendoTitleId || null})
     };
   }
+  // A replay of the same title on the same platform/content type is one game.
+  // Never fuzzy-match editions or conflate DLC and base games. Prefer known
+  // dates over dates with unknown month/day within the same year.
+  function distinctJournalGames(entries){
+    const normalized=value=>String(value??'').trim().normalize('NFC').replace(/\s+/gu,' ').toLocaleLowerCase('fr');
+    const key=entry=>JSON.stringify([normalized(entry.name),normalized(importPlatform(entry.platform)),
+      entry.kind==='dlc'||entry.format==='extension'?'dlc':'game']);
+    const dateKey=entry=>{
+      const date=String(entry.date||'');
+      return date.slice(0,4)+'-'+(entry.yearOnly?'00':date.slice(5,7)||'00')+'-'+
+        (entry.yearOnly||entry.estimated?'00':date.slice(8,10)||'00');
+    };
+    const latest=new Map();
+    for(const entry of entries){
+      if(!entry||entry.group!=='completed') continue;
+      const identity=key(entry), previous=latest.get(identity);
+      if(!previous||dateKey(previous)<=dateKey(entry)) latest.set(identity,entry);
+    }
+    return [...latest.values()];
+  }
   function detachJournalPurchases(journal, games, previousGames = []){
     const previous = new Map(previousGames.map(game=>[game.id,game]));
     const owned = new Set(games.filter(game => game.contentType !== 'upgrade').map(game => game.id));
@@ -446,7 +466,7 @@
     },data:{journal}};
   }
 
-  const api = {wishlistTags,purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
+  const api = {distinctJournalGames,wishlistTags,purchaseInfo,uniquePurchases,purchaseTotal,journalPurchaseIdentity,detachJournalPurchases,effectivePlatform,createJournalPayload,searchKey,isDigital,isDLC,isAddon,canAttachContent,contentParent,collectionCards,assertCloudSize, parseDelimited, foldImport, importPlatform, importKey, importCandidates, createCollectionPayload, escapeHTML, safeURL, normalizeData, normalizePokedex, parseBackup, transferItem, createStorage, createSession, createPublicSharePayload};
   root.JTDData = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

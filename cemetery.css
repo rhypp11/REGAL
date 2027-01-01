@@ -46,8 +46,8 @@
 .sale-lot-summary::-webkit-details-marker { display:none; }
 .sale-lot-summary:hover { background:color-mix(in srgb,var(--sale-accent) 7%,var(--ui-surface)); }
 .sale-lot-summary:focus-visible { outline:2px solid var(--ui-accent); outline-offset:-2px; }
-.sale-lot-thumbs { position:relative; display:block; flex:0 0 128px; width:128px; height:60px; margin-block:4px; }
-.sale-lot-thumbs .sale-lot-thumb { position:absolute; display:block; top:0; left:0; z-index:3; width:84px; height:47.25px; border:2px solid var(--ui-surface); border-radius:6px; background:var(--ui-surface-raised); box-shadow:0 2px 6px #0004; transform:rotate(-4deg); }
+.sale-lot-thumbs { position:relative; display:block; flex:0 0 128px; width:128px; height:70px; margin-block:4px; }
+.sale-lot-thumbs .sale-lot-thumb { position:absolute; display:block; top:0; left:0; z-index:3; width:56px; height:56px; border:2px solid var(--ui-surface); border-radius:6px; background:var(--ui-surface-raised); box-shadow:0 2px 6px #0004; transform:rotate(-4deg); }
 .sale-lot-thumb:nth-child(2) { top:5px; left:20px; z-index:2; transform:none; }
 .sale-lot-thumb:nth-child(3) { top:10px; left:40px; z-index:1; transform:rotate(4deg); }
 .sale-lot-thumb .board-image-fallback { position:absolute; inset:0; display:grid; place-items:center; color:var(--ui-text-muted); font-size:12px; font-weight:650; }
@@ -67,10 +67,10 @@
 .sale-order-handle:focus-visible { outline:2px solid var(--ui-accent); outline-offset:2px; }
 #cemetery-list > .sale-order-dragging { z-index:2; border-color:var(--ui-accent); box-shadow:var(--ui-panel-shadow); transform:translateY(var(--sale-drag-y,0px)); cursor:grabbing; user-select:none; }
 .sale-order-dragging .sale-order-handle { cursor:grabbing; }
-.sale-game.card { display:grid; grid-template-columns:128px minmax(0,1fr); align-items:center; gap:16px; width:100%; min-width:0; min-height:112px; padding:16px; border:0; border-radius:0; background:transparent; box-shadow:none; transition:background var(--ui-transition-fast); }
+.sale-game.card { display:grid; grid-template-columns:80px minmax(0,1fr); align-items:center; gap:16px; width:100%; min-width:0; min-height:112px; padding:16px; border:0; border-radius:0; background:transparent; box-shadow:none; transition:background var(--ui-transition-fast); }
 .sale-game.card + .sale-game.card { border-top:1px solid var(--ui-border); }
 .sale-game.card:hover { transform:none; background:rgba(var(--ui-rgb),.03); box-shadow:none; }
-.sale-game.card .card-banner { width:128px; height:72px; min-height:0; aspect-ratio:16/9; margin:0; border-radius:var(--ui-radius-sm); background:var(--ui-surface-raised); }
+.sale-game.card .card-banner { width:80px; height:80px; min-height:0; aspect-ratio:1; margin:0; border-radius:var(--ui-radius-sm); background:var(--ui-surface-raised); }
 .sale-game.card .card-banner img { object-fit:contain; }
 .sale-game.card .card-body { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; gap:8px; padding:0; }
 .sale-game.card .card-name { min-width:0; max-width:100%; white-space:normal; font-size:16px; font-weight:650; line-height:1.4; }
@@ -113,8 +113,8 @@
   .cemetery-toolbar { grid-template-columns:minmax(0,1fr); }
   .cemetery-toolbar input { font-size:16px; }
   .sale-group { grid-template-columns:minmax(0,1fr) 160px; }
-  .sale-game.card { grid-template-columns:104px minmax(0,1fr); gap:12px; padding:12px; }
-  .sale-game.card .card-banner { width:104px; height:58.5px; }
+  .sale-game.card { grid-template-columns:68px minmax(0,1fr); gap:12px; padding:12px; }
+  .sale-game.card .card-banner { width:68px; height:68px; }
   .sale-group-heading { padding:12px; }
 }
 @media(max-width:560px) {
@@ -123,11 +123,11 @@
   .sale-group-heading { order:2; flex-direction:row; justify-content:space-between; align-items:center; gap:12px; border-left:0; border-top:1px solid var(--ui-border); }
   .sale-group-heading .sale-venue { max-width:48%; }
   .sale-amount { font-size:20px; }
-  .sale-game.card { grid-template-columns:96px minmax(0,1fr); }
-  .sale-game.card .card-banner { width:96px; height:54px; }
+  .sale-game.card { grid-template-columns:60px minmax(0,1fr); }
+  .sale-game.card .card-banner { width:60px; height:60px; }
   .sale-lot-summary { display:grid; grid-template-columns:92px minmax(0,1fr) 16px; gap:12px; padding:16px; }
-  .sale-lot-thumbs { grid-column:1; grid-row:1; width:92px; height:48px; }
-  .sale-lot-thumbs .sale-lot-thumb { width:64px; height:36px; }
+  .sale-lot-thumbs { grid-column:1; grid-row:1; width:92px; height:54px; }
+  .sale-lot-thumbs .sale-lot-thumb { width:44px; height:44px; }
   .sale-lot-thumb:nth-child(2) { top:4px; left:14px; }
   .sale-lot-thumb:nth-child(3) { top:8px; left:28px; }
   .sale-lot-title { grid-column:2; grid-row:1; font-size:14px; }

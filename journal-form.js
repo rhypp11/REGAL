@@ -78,23 +78,19 @@ function applyEssentielJournalForm(form, glyphs,{commentOnly=false}={}){
   }
   const play=form.querySelector('.journal-play-options');
   const ratings=form.querySelector('.journal-direct-ratings');
-  if(ratings&&ratings.children.length){
-    const children=[...ratings.children];
-    ratings.replaceWith(disclosure('ratings','Évaluation détaillée',children,()=>{
-      const count=ratingCount();return count?count+' / 5 critères renseignés':'Non renseignée';
-    }));
-  }
   if(play){
     const fields=play.querySelector('.journal-optional-fields');
     if(fields){
-      const details=disclosure('information','Informations complémentaires',[fields],infoStatus);
+      const details=disclosure('information','Informations complémentaires',[fields,ratings],()=>ratingCount()? 'Renseignées':infoStatus());
       play.replaceWith(details);
-      // Ratings are consulted before the optional metadata.
-      const evaluation=form.querySelector('[data-disclosure="ratings"]');if(evaluation)evaluation.after(details);
     }
   }
   const comment=field('comment');
-  if(comment){comment.classList.add('essentiel-journal-card','rgl-visible-comment');}
+  if(comment){
+    comment.classList.add('essentiel-journal-card','rgl-visible-comment');
+    const optional=form.querySelector('[data-disclosure="information"]'),section=comment.closest('.form-section');
+    if(optional&&section&&!section.classList.contains('hidden')&&!commentOnly){optional.before(comment);if(!section.children.length)section.remove();}
+  }
   // The status stays directly visible when creating a backlog entry; its optional metadata is collapsed.
   if(context&&!result&&form.elements.group){
     const optional=[field('precision'),field('recommendedBy'),field('access'),form.querySelector('#journal-service')].filter(Boolean);

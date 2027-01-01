@@ -51,9 +51,9 @@ const server=createSandboxServer({journal:true,gallery:true});
             return card.dataset.current==='true' && r.left>=t.left-2 && r.right<=t.right+2;
           },key);
         };
-        assert.equal(await carousel.locator('.rgl-stat-card').count(),5);
-        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:5);
-        assert.equal(await panelNav.locator('button').count(),mobile?5:0);
+        assert.equal(await carousel.locator('.rgl-stat-card').count(),3);
+        assert.equal(await carousel.locator('.rgl-stat-card[data-current=true]').count(),mobile?1:3);
+        assert.equal(await panelNav.locator('button').count(),mobile?3:0);
         const initialHeight=(await carousel.boundingBox()).height;
         if(mobile){
           assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-collection');
@@ -63,10 +63,9 @@ const server=createSandboxServer({journal:true,gallery:true});
         }else{
           assert.equal(await page.locator('.rgl-carousel-controls').isVisible(),false);
           assert.equal(await carousel.evaluate(el=>getComputedStyle(el).overflowY),'visible');
-          const columns=await carousel.locator('.rgl-home-column').evaluateAll(columns=>columns.map(col=>{const r=col.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}));
-          assert.ok(columns.length===3&&columns[0].x<columns[1].x&&columns[1].x<columns[2].x);
-          assert.ok(new Set(columns.map(col=>Math.round(col.y))).size===1);
-          assert.ok(Math.max(...columns.map(col=>col.w))-Math.min(...columns.map(col=>col.w))<2,'Desktop has three balanced columns');
+          const columns=await carousel.locator('.rgl-home-column').evaluateAll(columns=>columns.map(col=>{const r=col.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+          assert.ok(columns.length===3&&columns[0].y<columns[1].y&&columns[1].y<columns[2].y);
+          assert.ok(columns.every(col=>Math.abs(col.x-columns[0].x)<2&&Math.abs(col.w-columns[0].w)<2),'Statistics stack in the left column');
         }
         assert.ok((await page.locator('#page-home .home-heading').boundingBox()).height<=1,'No redundant home title row');
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'sandbox');
@@ -76,45 +75,13 @@ const server=createSandboxServer({journal:true,gallery:true});
         assert.ok(mobile?Math.abs(activeGeometry.width-68)<1:activeGeometry.width>=79&&activeGeometry.width<=89,'Playing artwork stays bounded');
         assert.equal(await homePlaying.locator('strong').evaluate(el=>el.nextElementSibling?.classList.contains('rgl-activity-platform')),true);
 
-        if(mobile){await selectSlide('purchases');assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to purchases');}
-        const recent=page.locator('#rgl-home-panel-purchases .rgl-dashboard-tile');
-        assert.equal(await recent.count(),4);
-        for(const tile of await recent.all()){
-          const layout=await tile.evaluate(el=>{
-            const art=el.querySelector('.board-thumb').getBoundingClientRect(),copy=el.lastElementChild.getBoundingClientRect(),row=el.getBoundingClientRect();
-            return {width:art.width,height:art.height,gap:copy.x-art.right,copyRight:copy.right,rowRight:row.right};
-          });
-          assert.ok(Math.abs(layout.width-48)<1&&Math.abs(layout.height-layout.width)<1,'Recent purchase art is compact and square at '+width+'px');
-          assert.ok(layout.gap>=0&&layout.gap<=12&&layout.copyRight<=layout.rowRight+1,'Recent purchase text sits beside its artwork');
-        }
-        for(const [index,fit] of [[0,'contain'],[1,'cover'],[2,'contain']]){
-          const frame=recent.nth(index).locator('.board-thumb');
-          await frame.scrollIntoViewIfNeeded();
-          const art=await frame.evaluate(el=>{
-            const foreground=el.querySelector('.game-art-image'), backdrop=el.querySelector('.game-art-backdrop');
-            const r=el.getBoundingClientRect(), f=foreground.getBoundingClientRect();
-            const style=getComputedStyle(foreground), bg=getComputedStyle(backdrop);
-            return {square:Math.abs(r.width-r.height)<1,
-              aligned:Math.abs(r.x-f.x)<1&&Math.abs(r.y-f.y)<1&&Math.abs(r.width-f.width)<1&&Math.abs(r.height-f.height)<1,
-              fit:style.objectFit,transform:style.transform, backdropPosition:bg.position, backdropDisplay:bg.display};
-          });
-          assert.ok(art.square&&art.aligned,'The foreground fills its frame without cutting or swapping halves: '+width+'px');
-          assert.equal(art.fit,fit);
-          assert.equal(art.transform,'none');
-          assert.equal(art.backdropPosition,'absolute','Backdrop never participates in thumbnail flex layout');
-          assert.equal(art.backdropDisplay==='none',fit==='cover');
-        }
-        assert.equal(await recent.nth(3).locator('.game-art-image').count(),0);
-        assert.equal(await recent.nth(3).locator('.board-image-fallback').isVisible(),true);
+        assert.equal(await page.locator('#rgl-home-panel-purchases,#rgl-home-panel-catalogued').count(),0);
         if(mobile){
           await selectSlide('journal');
-          assert.equal(await carousel.locator('[data-home-panel=collection]').getAttribute('data-current'),'false');
           assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to Journal');
-          await selectSlide('catalogued');
-          assert.ok(Math.abs((await carousel.boundingBox()).height-initialHeight)<1,'Carousel height does not jump to recent games');
         }
-        assert.equal(await page.locator('#rgl-home-panel-catalogued .journal-completion-badge').first().isVisible(),true);
-        assert.equal(await page.locator('#rgl-home-panel-catalogued .rgl-report').count(),0,'Only one journal link in the whole carousel');
+        assert.equal(await page.locator('.rgl-journal-global').isVisible(),true);
+        assert.match(await page.locator('.rgl-journal-global').innerText(),/Toutes les années/);
         assert.equal(await page.locator('#rgl-home-panel-journal .rgl-stat-journal-link').count(),1);
         if(mobile){
           await carousel.focus();
@@ -132,9 +99,9 @@ const server=createSandboxServer({journal:true,gallery:true});
           const playing=await page.locator('.rgl-home-previews .rgl-dashboard-playing').boundingBox();
           assert.ok(playing.y>=section.y+section.height+20,'Carousel is separated from current games');
           // Simulate native swiping by scrolling to a snap point, not clicking a tab.
-          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=purchases]').offsetLeft,behavior:'instant'}));
-          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-purchases').dataset.current==='true');
-          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-purchases');
+          await carousel.evaluate(el=>el.scrollTo({left:el.querySelector('[data-home-panel=journal]').offsetLeft,behavior:'instant'}));
+          await page.waitForFunction(()=>document.querySelector('#rgl-home-panel-journal').dataset.current==='true');
+          assert.equal(await panelNav.locator('button[aria-current=true]').getAttribute('aria-controls'),'rgl-home-panel-journal');
           await selectSlide('collection');
         }
 
@@ -180,7 +147,7 @@ const server=createSandboxServer({journal:true,gallery:true});
             return [rect('#rgl-home-overview'),rect('#arrivals-board'),rect('#home-boards .board.wishlist')];
           });
           assert.ok(positions[1].x<positions[2].x,'Arrivals precede wishlist');
-          assert.ok(positions[0].y<positions[1].y,'Statistics are above the dashboard');
+          assert.ok(positions[0].right<=positions[1].x,'Statistics are left of the dashboard');
           assert.equal(await page.locator('#arrivals-rows .board-row').count(),3);
           assert.equal(await page.locator('#wishlist-rows .board-row[data-id^=w-]').count(),3);
           for(const selector of ['#arrivals-rows .board-thumb','#wishlist-rows .board-thumb']){
