@@ -3356,12 +3356,12 @@ restoreInput.addEventListener('change', (e) => {
 
 function downloadCollectionSnapshot(){
   try{
-    const payload = JTDData.createCollectionPayload(buildBackupPayload().data);
+    const payload = JTDData.createChatGPTPayload(buildBackupPayload().data,window.getJournalExportEntries());
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'regal-export-collection-' + new Date().toISOString().slice(0,10) + '.json';
+    link.download = 'regal-export-chatgpt-' + new Date().toISOString().slice(0,10) + '.json';
     document.body.appendChild(link);
     link.click();
     link.remove();

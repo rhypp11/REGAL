@@ -56,7 +56,15 @@ const switchArtworkMarket = (() => {
     }
     return ranked.flat().slice(0,limit);
   }
-  return {load,search,platformOf};
+  // A non-Nintendo purchase can reuse an ordinary Switch illustration, never a
+  // Switch 2 Edition asset or Nintendo title ID. This is a visual match only.
+  function visualMatches(rows,title,platform,limit=8){
+    const native=platformOf(platform);
+    if(!platform || native) return search(rows,title,native,limit);
+    const ordinary=rows.filter(row=>row.platform==='Switch' && !/switch\s*2/i.test(row.name.replace(/[™®]/g,'')));
+    return search(ordinary,title,'Switch',limit);
+  }
+  return {load,search,visualMatches,platformOf};
 })();
 
 function fillArtworkFields(prefix,item){
@@ -65,7 +73,7 @@ function fillArtworkFields(prefix,item){
   const fit=document.getElementById(prefix+'-square-image-fit');
   if(fit) fit.value=item?.squareImageFit==='cover'?'cover':'contain';
   if(square){square.value=item?.squareImage || '';square.dataset.hadValue=item?.squareImage?'1':'';square.dispatchEvent(new Event('input'));}
-  if(title){title.value=item?.nintendoTitleId || '';title.dispatchEvent(new Event('change'));}
+  if(title){title.value=item?.nintendoTitleId || '';title.dataset.hadValue=item?.nintendoTitleId?'1':'';title.dispatchEvent(new Event('change'));}
   const suggestions=document.getElementById(prefix+'-eshop-results');
   suggestions?.replaceChildren();
 }
@@ -73,7 +81,7 @@ function readArtworkFields(prefix){
   const squareImage=safeURL(document.getElementById(prefix+'-square-image')?.value.trim(),true) || null;
   const id=document.getElementById(prefix+'-nintendo-id')?.value;
   const fit=document.getElementById(prefix+'-square-image-fit');
-  return {...(squareImage || document.getElementById(prefix+'-square-image')?.dataset.hadValue ? {squareImage,...(fit ? {squareImageFit:fit.value} : {})} : {}), ...(id ? {nintendoTitleId:id} : {})};
+  return {...(squareImage || document.getElementById(prefix+'-square-image')?.dataset.hadValue ? {squareImage,...(fit ? {squareImageFit:fit.value} : {})} : {}), ...(id || document.getElementById(prefix+'-nintendo-id')?.dataset.hadValue ? {nintendoTitleId:id||null} : {})};
 }
 
 function mountSwitchArtwork(editor,{prefix,name,platform,image}){
@@ -175,18 +183,33 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
     results.replaceChildren();
     const selectedPlatform=switchArtworkMarket.platformOf(platform.value);
     const query=name.value.trim();
-    if(query.length<3 || (platform.value && !selectedPlatform) || editor.classList.contains('hidden')) return;
+    if(query.length<3 || editor.classList.contains('hidden')) return;
+    const requestedPlatform=platform.value;
+    const crossPlatform=!!requestedPlatform && !selectedPlatform;
     const generation=window.JTDAccountGeneration;
     timer=setTimeout(async()=>{
       try{
-        const rows=await switchArtworkMarket.load();
-        if(current!==revision || query!==name.value.trim() || generation!==window.JTDAccountGeneration || !results.isConnected ||
+        const rows=await switchArtworkMarket.load().catch(error=>{if(crossPlatform)return [];throw error;});
+        if(current!==revision || query!==name.value.trim() || requestedPlatform!==platform.value || generation!==window.JTDAccountGeneration || !results.isConnected ||
             !name.closest('.modal-overlay:not(.hidden)')) return;
-        const choices=switchArtworkMarket.search(rows,query,selectedPlatform);
+        const choices=switchArtworkMarket.visualMatches(rows,query,requestedPlatform);
+        // Existing personal artwork is reused only after an exact title match and a click.
+        if(crossPlatform && typeof GAMES!=='undefined'){
+          const exact=JTDData.foldImport(query);
+          const seen=new Set(choices.map(row=>row.square+'|'+row.banner));
+          for(const game of GAMES){
+            if(JTDData.isAddon(game) || switchArtworkMarket.platformOf(game.plateforme)==='Switch 2' || /^04/i.test(game.nintendoTitleId||'') ||
+                JTDData.foldImport(game.nom)!==exact || !game.squareImage && !game.image) continue;
+            const candidate={name:game.nom,platform:game.plateforme,square:safeURL(game.squareImage,true),banner:safeURL(game.image,true),local:true,squareFit:game.squareImageFit,imageFit:game.imageFit};
+            const key=candidate.square+'|'+candidate.banner;
+            if((candidate.square || candidate.banner) && !seen.has(key)){seen.add(key);choices.unshift(candidate);}
+            if(choices.length>=8)break;
+          }
+        }
         if(!choices.length) results.textContent=selectedPlatform
           ? 'Aucun titre '+selectedPlatform+' trouvé dans le catalogue Nintendo.'
-          : 'Aucun titre trouvé dans le catalogue Nintendo.';
-        for(const row of choices){
+          : 'Aucun visuel trouvé. Tu peux renseigner les liens manuellement.';
+        for(const row of choices.slice(0,8)){
           const button=document.createElement('button');
           button.type='button';
           button.className='switch-art-choice';
@@ -194,23 +217,33 @@ function mountSwitchArtwork(editor,{prefix,name,platform,image}){
           title.textContent=row.name;
           const detail=document.createElement('small');
           const alias=[...platform.options].find(option=>switchArtworkMarket.platformOf(option.value)===row.platform);
-          const label=alias?.textContent || (row.platform==='Switch' ? 'Nintendo Switch' : 'Nintendo Switch 2');
+          const label=row.local?row.platform:(alias?.textContent || (row.platform==='Switch' ? 'Nintendo Switch' : 'Nintendo Switch 2'));
           detail.innerHTML=getPlatformOptionIconHtml(alias?.value || row.platform);
           detail.append(label);
-          button.title=row.id;
-          button.append(title,detail);
+          if(crossPlatform) detail.replaceChildren(document.createTextNode((row.local?'Collection · ':'Nintendo · ')+label+' · Illustration'));
+          const thumb=document.createElement('span');thumb.className='switch-art-choice-thumb';
+          const artURL=row.square||row.banner;
+          if(artURL){
+            const pic=document.createElement('img');pic.alt='';pic.loading='lazy';pic.src=artURL;
+            pic.addEventListener('error',()=>pic.remove(),{once:true});thumb.append(pic);
+          }
+          const copy=document.createElement('span');copy.className='switch-art-choice-copy';copy.append(title,detail);
+          button.title=row.id||row.name;
+          button.append(thumb,copy);
           button.onclick=()=>{
-            name.value=row.name;
+            // Selecting artwork from a different platform never changes the
+            // title, platform, purchase details or Nintendo-linked identity.
+            if(!crossPlatform) name.value=row.name;
             if(!platform.value){
               if(!alias) platform.add(new Option(row.platform,row.platform));
               setSelectValueAndSync(platform.id,alias?.value || row.platform);
               platform.dispatchEvent(new Event('change',{bubbles:true}));
             }
-            if(row.banner){image.value=row.banner;image.dispatchEvent(new Event('input',{bubbles:true}));}
-            if(row.square){square.value=row.square;square.dispatchEvent(new Event('input',{bubbles:true}));}
+            if(row.banner){image.value=row.banner;if(row.local && fit?.querySelector('select')){const select=fit.querySelector('select');select.value=row.imageFit==='cover'?'cover':'contain';select.dispatchEvent(new Event('change',{bubbles:true}));}image.dispatchEvent(new Event('input',{bubbles:true}));}
+            if(row.square){square.value=row.square;if(row.local)squareFit.value=row.squareFit==='cover'?'cover':'contain';square.dispatchEvent(new Event('input',{bubbles:true}));}
             const details=artwork.closest('details');
             if(details) details.open=true;
-            id.value=row.id || '';
+            id.value=crossPlatform?'':row.id || '';
             id.dispatchEvent(new Event('change'));
             clear();
             name.focus({preventScroll:true});

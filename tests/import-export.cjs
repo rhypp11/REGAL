@@ -61,11 +61,16 @@ async function importFile(page,data){
   await importFile(page,[{id:'new',nom:'Jeu inédit',plateforme:'PS5',saleStatus:'pending'}]);
   await page.evaluate(()=>{CEMETERY=[...CEMETERY,{id:'concurrent',nom:'Concurrent',plateforme:'PC',saleStatus:'pending'}];});
   await page.locator('#cemetery-import-apply').click();assert.match(await page.locator('#cemetery-import-error').textContent(),/changé/);assert.equal(await page.evaluate(()=>CEMETERY.some(g=>g.id==='new')),false);await page.locator('#cemetery-import-cancel').click();
-  // Collection and journal consultation files remain separate from backups.
+  // One explicit download combines the active journal with the collection and sales.
+  await page.evaluate(()=>{LEGACY_JOURNAL.push({regalJournal:2,entries:[{id:'active-j',group:'completed',name:'Jeu fictif',platform:'PC',date:'2026-11-14',notes:['S','A','','B','C'],comment:'Avis fictif',image:'https://example.com/private.png'}]});});
   const downloadEvent=page.waitForEvent('download');await page.locator('#profile-menu-btn').click();await page.locator('#collection-export-btn').click();
   const advice=JSON.parse(fs.readFileSync(await (await downloadEvent).path(),'utf8'));
-  assert.equal('journal' in advice.data,false);
-  await page.evaluate(()=>{LEGACY_JOURNAL.push({regalJournal:2,entries:[{id:'active-j',group:'completed',name:'Jeu fictif',platform:'PC',date:'2026-11-14',notes:['S','A','','B','C'],comment:'Avis fictif',image:'https://example.com/private.png'}]});});
+  assert.equal(advice.data.journal.length,1);
+  assert.equal(advice.data.journal[0].id,'active-j');
+  assert.equal(advice.data.journal[0].comment,'Avis fictif');
+  assert.equal(advice.data.games[0].id,'copy-a');
+  assert.ok(advice.data.cemetery.some(game=>game.id==='copy-b'));
+  assert.equal(JSON.stringify(advice).includes('private.png'),false);
   const journal=await page.evaluate(()=>JTDData.createJournalPayload(getJournalExportEntries()));
   assert.equal(journal.data.journal.length,1);
   assert.equal(journal.data.journal[0].id,'active-j');

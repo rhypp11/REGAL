@@ -50,7 +50,7 @@ const server=createSandboxServer({journal:false,gallery:true});
       await form.waitFor();
       const kinds=form.locator('input[name="essentiel-kind"]'),support=form.locator('input[name="essentiel-support"]');
       const body=form.locator('.collection-sheet-body');
-      assert.deepEqual(await body.locator('.essentiel-form-heading:visible,#game-sheet-purchase-title:visible').allTextContents(),['Type de contenu','Identité','Édition','Achat']);
+      assert.deepEqual(await body.locator('.essentiel-form-heading:visible,#game-sheet-purchase-title:visible').allTextContents(),['Type de contenu','Jeu','Exemplaire','Achat']);
       const platformField=form.locator('label[for="f-plateforme"]'),nameField=form.locator('label[for="f-nom"]');
       assert.ok((await platformField.boundingBox()).y<(await nameField.boundingBox()).y);
       assert.equal(await kinds.count(),3);

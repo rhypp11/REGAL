@@ -272,7 +272,10 @@
   min-width:0; padding:8px 10px; border:1px solid var(--ui-border); border-radius:var(--ui-radius-sm);
   background:var(--ui-surface-raised); color:var(--ui-text); font:inherit; text-align:left;
 }
-.switch-art-choice { display:grid; gap:3px; min-height:44px; cursor:pointer; overflow-wrap:anywhere; }
+.switch-art-choice { display:grid; grid-template-columns:42px minmax(0,1fr); align-items:center; gap:9px; min-height:52px; cursor:pointer; overflow-wrap:anywhere; }
+.switch-art-choice-thumb { width:42px; aspect-ratio:1; display:grid; place-items:center; border-radius:5px; background:var(--ui-surface); overflow:hidden; }
+.switch-art-choice-thumb img { display:block; width:100%; height:100%; object-fit:contain; }
+.switch-art-choice-copy { min-width:0; display:grid; gap:3px; }
 .switch-art-choice small { display:flex; align-items:center; gap:5px; color:var(--ui-text-muted); font-size:12px; }
 .switch-art-choice small .icon-select-icon { width:17px; height:17px; object-fit:contain; }
 .switch-square-field [role="status"] { display:block; color:var(--ui-text-muted); }

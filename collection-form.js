@@ -36,14 +36,14 @@
   const typeSection=makeSection('essentiel-type-section','Type de contenu',identitySection);
   makeCard(typeSection,type);
   identitySection.classList.add('essentiel-identity-section');
-  identity.before(heading('Identité','essentiel-identity-title'));
+  identity.before(heading('Jeu','essentiel-identity-title'));
   // Preserve actual DOM order as well as visual/tab order.
   const row=identity.querySelector('.collection-identity-fields');
   row.prepend($('f-plateforme').closest('.field'));
   identity.classList.add('essentiel-form-card');
   const associated=makeSection('essentiel-associated-section','Jeu associé',purchase);
   makeCard(associated,$('f-digital-fields'));
-  const edition=makeSection('essentiel-edition-section','Édition',purchase);
+  const edition=makeSection('essentiel-edition-section','Exemplaire',purchase);
   const format=$('f-media-section').querySelector('.purchase-format-heading');
   const support=choiceGroup('essentiel-support','Support',[
     ['physical','Physique',MEDIA_ICONS.physical],['digital','Numérique',MEDIA_ICONS.digital]
@@ -61,7 +61,7 @@
   const identityColumn=document.createElement('div');identityColumn.className='rgl-editor-identity';
   const contextColumn=document.createElement('div');contextColumn.className='rgl-editor-context';
   body.insertBefore(identityColumn,typeSection);
-  identityColumn.append(pictures,typeSection,identitySection,associated);
+  identityColumn.append(typeSection,identitySection,pictures,associated);
   body.insertBefore(contextColumn,edition);
   contextColumn.append(edition,purchase);
   purchase.classList.add('essentiel-purchase-section');

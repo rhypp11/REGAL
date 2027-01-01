@@ -59,3 +59,19 @@ test('journal consultation exports all groups, dates, notes and comments without
   assert.deepEqual(D.createJournalPayload([]).data.journal,[]);
   assert.throws(()=>D.parseBackup(exported),/consultation/);
 });
+test('combined consultation preserves games, partial acquired dates, journal experiences and lots without private data',()=>{
+ const data={games:[game('g','Rivage','PC',{date:'2026-03',prix:100,source:'secret',image:'https://example.com/private.png'})],cemetery:[game('a','Vendu','PS5',{saleStatus:'sold',salePrice:20,saleId:'lot',saleOrder:2,saleVenue:'secret'}),game('b','Vendu B','PS5',{saleStatus:'sold',salePrice:20,saleId:'lot',saleOrder:2})],profile:{name:'secret'},journal:[record('archived','g')]};
+ const entries=[{id:'j',name:'Rivage',platform:'PC',group:'completed',date:'2026-08',collectionId:'g',comment:'Avis'},{id:'r',name:'Rivage',platform:'PC',group:'completed',date:'2026-12',replayed:true},{id:'b',name:'Autre',platform:'PC',group:'backlog'}];
+ const before=JSON.stringify({data,entries});
+ const payload=D.createChatGPTPayload(data,entries,'2027-01-01');
+ assert.equal(payload.data.games[0].purchaseDate,'2026-03');
+ assert.deepEqual(payload.data.journal.map(j=>j.id),['j','r','b']);
+ assert.equal(payload.data.journal[0].collectionId,'g');
+ assert.equal(payload.data.cemetery[0].saleId,payload.data.cemetery[1].saleId);
+ assert.equal(payload.data.cemetery[0].saleOrder,2);
+ assert.equal(JSON.stringify(payload).includes('secret'),false);
+ assert.equal(JSON.stringify(payload).includes('private.png'),false);
+ assert.equal(JSON.stringify(payload).includes('archived'),false);
+ assert.equal(JSON.stringify({data,entries}),before);
+ assert.throws(()=>D.parseBackup(payload),/consultation/);
+});
