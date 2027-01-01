@@ -29,7 +29,10 @@ const server=createSandboxServer();
    }
    await page.screenshot({path:`/tmp/jtd-image-modes-${width}-${theme}.png`,fullPage:true});
    await page.evaluate(()=>{CEMETERY.push({...GAMES.find(g=>g.id==='art-portrait'),id:'art-sale',saleStatus:'pending'});goToPage('cemetery');renderCemetery();});
-   assert.equal(await page.locator('#cemetery-list .game-art-image').first().evaluate(img=>getComputedStyle(img).objectFit),'cover','Cemetery shares the image mode');
+   assert.equal(await page.locator('#cemetery-list .game-art-image').first().evaluate(img=>getComputedStyle(img).objectFit),'contain','A horizontal banner is contained in the square sale thumbnail');
+   await page.evaluate(url=>{const game=CEMETERY.find(g=>g.id==='art-sale');game.squareImage=url+'/art-wide.svg';game.squareImageFit='cover';renderCemetery();},url);
+   assert.equal(await page.locator('#cemetery-list .game-art-image').first().evaluate(img=>getComputedStyle(img).objectFit),'cover','Cemetery respects the explicit square image fit');
+   assert.equal(await page.evaluate(()=>CEMETERY.find(g=>g.id==='art-sale').imageFit),'cover','The original banner fit is unchanged');
    await page.evaluate(()=>goToPage('collection'));
    await page.evaluate(()=>openModal('art-wide'));
    await page.locator('#f-game-actions summary').click();await page.locator('#f-edit-game').click();
