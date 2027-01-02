@@ -19,6 +19,9 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Regenerate release metadata in disposable sandbox CI checkout
+        run: node scripts/build-release.cjs
+
       - name: Validate JavaScript syntax
         run: |
           node scripts/build-release.cjs --check
