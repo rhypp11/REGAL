@@ -1,4 +1,73 @@
-# ReGaL — Essentiel
+# ReGaL — Essentiel V4
+
+**Référence cible validée par Rom : 31/12/2026.** La V3 reste la version du site jusqu'à livraison effective.  
+**Maquette figée :** [maquette HTML interactive](.github/design/v4/maquette.html) — [original dans la bibliothèque de Rom](https://chatgpt.com/library?file_id=libfile_5a55fe38fac48191bf919dd15c76b688&account_id=personal), révision Library n°4 du 30/12/2026, SHA-256 `1449dd3437099f248e10077d12b4eefaf150a568a19006ad96297ce058f7deb5`.
+
+La maquette est une référence de composition, non une nouvelle application. Ses données et interactions sont fictives ; elle n'est pas servie par Firebase (le dossier `.github/` est exclu des deux cibles Hosting). Ne jamais recopier son stockage ou ses règles simplifiées. Le code V3 fait foi pour les données, fonctions non illustrées, transitions, validations et permissions. **Les décisions V4 ci-dessous remplacent les dispositions visuelles contradictoires du socle historique Essentiel V2/V2.1 ; toutes les règles métier compatibles sont conservées.** En cas de conflit non tranché, le signaler avant d'implémenter.
+
+## V4 — principes validés
+
+- Bibliothèque personnelle, pas un outil de gestion surchargé. Jaquettes carrées au premier plan ; titre complet en fiche ; informations utiles sans sous-textes explicatifs ni badges décoratifs. Inspiration Nintendo Store et Apple Music : sobriété, hiérarchie et visuels, **identité ReGaL distincte**.
+- Thème sombre unique ; jetons, logo vectoriel blanc et deux points rouges, police système, icônes réelles et logos configurés des plateformes conservés. Cyan `#00ACC1` = navigation active/focus, bleu `#8EAFFF` = en cours/mise à niveau, vert `#75D499` = DLC/succès/encaissé, doré `#F2C56A` = collector/estimation, rouge `#FF777E` = danger. Ne pas recolorer le logo ni les plateformes. Couleur seule insuffisante ; libellé et/ou pictogramme accessible.
+- Navigation PC horizontale, mobile barre d'onglets basse, quatre destinations Accueil / Collection / Journal / Pokédex ; ajout global unique. Pas de volet gauche permanent sur l'Accueil. Pas de cinquième onglet pour les Ventes ; accès depuis l'Accueil, sans retirer les accès métier utiles existants.
+- Pages au défilement naturel, largeur disponible ; panneaux au besoin, pas de cadres en cascade, pas de scroll horizontal hors carrousel voulu. Mobile 320/390 px : contenus pleine largeur avec marges, cibles principales ≥44 px, safe areas, actions et clavier accessibles.
+- Lecture avant édition : surface de liste/galerie ouvre la fiche, menu ⋯ pour modifier/éditions, crayon uniquement sur une ligne modifiable, Retour préserve filtre/tri/recherche/position/focus. Pas de nouvel enregistrement implicite.
+
+## V4 — Accueil
+
+Deux synthèses compactes distinctes Collection et Journal, sans profil/avatar ni mention « collection personnelle » redondante. Afficher des compteurs utiles calculés sur les données réelles : jeux possédés (pas vendus/à vendre), plateformes, arrivages ; jeux joués, période et complétions. Section En cours en haut quand pertinente, puis dernières acquisitions (jaquettes défilantes), derniers jeux catalogués (liste), arrivages, wishlist/catalogue des sorties et Ventes. Sur PC répartir les sections sans colonne gauche permanente ; sur mobile les empiler. Conserver les accès et fonctions existants même non montrés.
+
+## V4 — Collection
+
+- Galerie par défaut centrée sur les jaquettes carrées ; vue Détails disponible (titre, plateforme en texte neutre et support). Recherche/tri et bouton **Filtres à gauche**, au-dessus du panneau gauche sur PC. Mobile : panneau accessible depuis la gauche, refermable sans perdre la sélection ; respecter l'ordre et les cibles.
+- Dans les filtres : **Support d'abord** (Tous / Physique / Numérique), puis Plateformes, complétion et les autres filtres métier existants (nature, possessions, comptes, etc.). Préserver le défaut et les règles de sélection réelles tant qu'une modification métier n'a pas été validée. Logos plateformes dans les filtres ; pas de doublon inutile en galerie. Réinitialisation accessible.
+- Ne pas regrouper les jeux de plateformes différentes. Conserver identifiants, exemplaires/éditions, comptes, bundles, rattachements, coûts et règles de contenus séparés. Pas de migration ni fusion de fiches. Exemple Atelier Yumia Switch, Switch 2 et PS5 : restent trois fiches distinctes selon le modèle existant.
+- Repères de contenus discrets **dans le coin inférieur droit de la jaquette** : fond noir lisible, icône bleue et texte « Mise à niveau », icône verte et « DLC » selon contenu ; pas d'aplat vif. Préserver les marqueurs d'édition Nintendo Switch 2 légitimes et l'attribution de tous les contenus, même si plusieurs existent.
+
+## V4 — Fiches de consultation
+
+Structure commune, PC large et mobile plein écran : entête avec Retour/⋯ ; **jaquette carrée à côté du titre complet, puis logo/nom de plateforme et support pertinent**. Le fond se dérive de la jaquette (cadrage, flou léger, dégradé sombre garantissant contraste). Une bannière n'est plus nécessaire à la création ; conserver les bannières historiques et utiliser le visuel disponible sans le déformer. Repli neutre si image absente. Ne pas introduire de copie exacte d'une interface tierce.
+
+**Collection :** résumé du Journal directement sous l'entête, pleine largeur PC/mobile (statut réel, date/ressenti si lié, action pour ouvrir/cataloguer). Pas de commentaires redondants ici. Sections simples: Mes éditions, Mises à niveau, Contenu téléchargeable, total si pertinent ; afficher les achats réels et informations par exemplaire, modifier une ligne au crayon. Pas de bloc de gestion des visuels sur le côté : menu ⋯. Le statut manuel non catalogué reste distinct de l'entrée Journal liée.
+
+**Journal :** fiche indépendante, y compris si le jeu n'est pas possédé ou a été vendu. Même identité visuelle, avec petite icône Collection à côté des informations du jeu si et seulement si le rattachement existe ; commande accessible et retour au Journal. Corps : type et date de complétion, ressenti global, critères renseignés et commentaire s'ils existent. Pas de « Mes éditions », pas de prix d'achat, pas d'injonction de rattachement. Modification du Journal via ⋯. Préserver les variantes métier (replay, DLC, dates partielles, accès, données détaillées et rapprochement).
+
+**Arrivages / Wishlist / sorties :** même famille de cartes et entête, rubriques propres à la livraison/intentions/achat ; actions Commander ou Réceptionner en bas si pertinentes. Préserver toutes les distinctions de destination, dates, source et transferts réels.
+
+## V4 — Journal et bilan
+
+- Deux vues principales de l'historique : **Tous les jeux** (galerie carrée) et **Chronologie** (segments par mois, colonne date discrète, jaquette, titre, plateforme, ressenti/complétion). Avec une année active, afficher le mois seul ; toutes années = mois + année. Ne jamais inventer un jour pour les dates partielles.
+- Compteur « Jeux joués », non « Expériences ». Distinguer une entrée/replay d'un jeu distinct selon identité métier (incluant plateforme lorsque pertinente) ; conserver chaque entrée en chronologie. Pour les agrégations par jeu, prendre la dernière complétion renseignée de la période lorsque le modèle le permet ; vérifier les cas historiques et soumettre les ambiguïtés à Rom. Ne pas réécrire les anciennes entrées.
+- Statistiques de droite PC : répartition plateformes (anneau avec pourcentage ET effectif au survol/toucher ou légende accessible), complétions et ressentis. Bilan accessible aussi sur mobile ; pas de barres partout. Préserver les fonctions À jouer, sorties, replays et export non simulées. Pas de journal de sessions quotidiennes ni favoris redondants.
+
+## V4 — Cimetière / Ventes
+
+Nom interne Cimetière, libellé d'accès Ventes. Deux cartes/compteurs cliquables depuis Accueil : À vendre (effectif + estimation, doré), Vendus (effectif + encaissé, vert). Écran avec mêmes compteurs, sélecteur À vendre/Vendus, recherche, filtre plateforme et liste plutôt qu'une galerie. Miniature carrée, titre, plateforme/support et canal si connu, prix à droite. Les lots restent regroupés, miniatures des jeux et montant total unique ; un clic ouvre la fiche de la vente/du lot avec contexte des achats et canal/estimation/encaissé. Marquer vendu en bas ; menu ⋯ pour modifier ou revenir à l'état antérieur. Préserver import additif et aperçu, réordonnancement manuel, lots, règles réservées au physique, transitions/confirmations et exactitude des montants (un lot compté une seule fois). Un vendu/à vendre ne compte pas dans la Collection, son Journal reste intact ; aucune date de vente obligatoire ajoutée.
+
+## V4 — Formulaires et illustrations
+
+- Création d'un jeu en deux étapes : **Jeu** (plateforme, recherche/saisie du nom, choix explicite de la jaquette juste après la recherche) puis **Acquisition** (support/édition et paiement). La modification d'une fiche existante reste directe ; réception et bundles gardent leurs parcours adaptés. Un seul bouton de fermeture, brouillon conservé en arrière/annulation selon règles réelles.
+- Support physique/numérique avec icônes et sélection claire, particularités d'édition proches du support, compatibles uniquement selon métier. Exemplaire / Paiement côte à côte PC, à la suite sur mobile, proportions compactes, éviter les cartes imbriquées. Ordre commun PC/mobile, champs principaux visibles, optionnels repliables sans perdre les valeurs. Conserver prix, date d'achat, source, devise, compte, édition, DLC, bundles et validation.
+- Recherche Nintendo conservée, étudier réutilisation des visuels Nintendo pour jeux sur d'autres plateformes si correspondance sûre du titre et de l'édition ; pas de bandeau Switch 2 Edition arbitraire sur un autre support. Ne plus viser métadonnées automatiques de sortie/studio/etc. ; nom, plateforme, illustration suffisent. Une jaquette carrée requise seulement si disponible, repli neutre et saisie manuelle possibles. Choix explicite si plusieurs visuels ; ne pas substituer une image arbitraire. Conserver les images existantes et données personnelles ; enrichissement facultatif avec aperçu, jamais écrasement.
+- IGDB est abandonné (PR #172 fermée sans fusion). Repartir de main sans réutiliser cette branche, ses scripts, secrets, workflow ou données de test. Conserver Nintendo et le repli manuel ; nouvelle source d'illustrations uniquement sur décision ultérieure de Rom. Pas d'API payante ni serveur à coût récurrent. HowLongToBeat : lien simple en priorité si correspondance fiable, non bloquant.
+- Journal : compte rendu simple (date, type, ressenti, critères détaillés facultatifs, commentaire) sans ajouter de champs obligatoires ; saisie hors Collection possible.
+
+## V4 — livraison progressive et recette
+
+1. Repartir de main après validation documentaire ; inventaire réel écrans/états/routes et tests existants. Socle partagé, shell et responsive.
+2. Collection et fiches, habitudes de filtrage et transitions ; Accueil, Journal et bilan avec calculs réels.
+3. Ventes/Cimetière, Wishlist, Arrivages, sorties, cohérence Pokédex, sans perte des fonctions non illustrées.
+4. Formulaires harmonisés et recherche/illustrations simplifiées, export volontaire JSON/CSV compatible (Collection, Journal, Ventes et historique). Lien/connexion privée seulement après validation spécifique.
+5. Tests locaux et CI Firebase Preview sandbox : 320/390/1024/1440/1920 px, titre long, repli image, navigation retour, menus/focus, saisie/annulation, filtres, acquisition/vente/restauration/lots, import/export, journal hors collection/replay/date partielle, Pokédex. Comparer captures à la référence et signaler les écarts. Validation de chaque PR par Rom avant merge ; aucun accès production.
+
+Aucun changement applicatif dans cette PR documentaire. La maquette ne teste pas le rendu Safari/clavier réel, le Pokédex complet, l'import du Cimetière, ni toutes les intégrations métier : reprendre la véritable implémentation et ajouter les tests nécessaires. **La version visible reste V3** jusqu'à première livraison V4, avec format cible `Version 4 (Build <numéro PR> - JJ.MM.AA)` à Paris. Zéro coût récurrent, usage personnel.
+
+---
+
+# Socle historique ReGaL — Essentiel V2 / V2.1
+
+Les sections suivantes conservent le référentiel antérieur pour les fondations, cas métier et recette non modifiés par V4. Les règles visuelles V4 ci-dessus priment ; les anciennes dispositions d'Accueil trois zones, panneaux, bannière obligatoire en fiche, Journal à volets, ordre du formulaire et version de maquette ne sont plus les cibles V4.
+
 ## Référentiel du design system V2
 
 **Version de référence :** 18 décembre 2026  
