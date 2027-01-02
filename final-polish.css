@@ -362,7 +362,7 @@
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) > .modal,
   .rgl-redesign #journal-overlay:has(#journal-form)>.modal,
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay).essentiel-board-form:has(.game-identity-editor:not(.hidden),.context-editor:not(.hidden))>.modal,
-  .rgl-redesign #journal-release-overlay:has(.essentiel-board-release)>.modal { width:min(1220px,94vw); max-width:1220px; border-radius:var(--rgl-dialog-radius); }
+  .rgl-redesign #journal-release-overlay:has(.essentiel-board-release)>.modal { width:min(960px,94vw); max-width:960px; border-radius:var(--rgl-dialog-radius); }
   #modal-overlay.essentiel-collection-form:not(.game-sheet-viewing):not(.cemetery-game-editor) .collection-sheet-body,
   .rgl-redesign #journal-overlay #journal-form.essentiel-journal-form,
   .rgl-redesign :is(#arrival-modal-overlay,#wishlist-modal-overlay):not(.board-sheet-viewing) .board-sheet-body { display:grid; grid-template-columns:minmax(0,42fr) minmax(0,58fr); gap:22px; align-items:start; align-content:start; }
