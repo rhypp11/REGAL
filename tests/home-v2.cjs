@@ -41,7 +41,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
         // BUG-02: a Journal write must refresh Accueil without navigation.
-        const initialJournal=await page.locator('#rgl-home-panel-journal .rgl-stat-total').textContent();
+        const initialJournal=await page.locator('#rgl-home-panel-journal .rgl-home-stat-summary > .rgl-stat-total').textContent();
         await page.evaluate(()=>{
           const entries=LEGACY_JOURNAL.find(entry=>entry?.regalJournal===2)?.entries || [];
           const next=[...entries,{id:'home-journal-regression',name:'Régression Journal Accueil',group:'completed',date:new Date().toISOString().slice(0,10),platform:'Switch 2',format:'physical',completion:'finished'}];
@@ -50,7 +50,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           LEGACY_JOURNAL=changed;
           window.dispatchEvent(new Event('rgl:journal-changed'));
         });
-        assert.notEqual(await page.locator('#rgl-home-panel-journal .rgl-stat-total').textContent(),initialJournal,
+        assert.notEqual(await page.locator('#rgl-home-panel-journal .rgl-home-stat-summary > .rgl-stat-total').textContent(),initialJournal,
           'Accueil refreshes immediately after a Journal mutation');
         const mobile=width<=820;
         const carousel=page.locator('.rgl-stat-track');
