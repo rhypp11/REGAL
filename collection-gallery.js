@@ -559,7 +559,7 @@ function collectionGameVersions(game){
     const summary=document.createElement('section');
     summary.className='detail-purchase-total';
     const breakdown=categories.map(([label,items])=>[label,JTDData.purchaseTotal(individual(items))]).filter(([,amount])=>amount!=null);
-    summary.innerHTML='<h3>Informations complémentaires</h3><p class="detail-purchase-counts">'+categories.map(([label,items])=>items.length+' '+label.toLocaleLowerCase('fr')).join(' · ')+'</p>'+ (total==null?'':'<div class="detail-summary-total"><span>Total des achats individuels</span><strong>'+escapeHTML(purchaseMoney({prix:total}))+'</strong></div>');
+    summary.innerHTML='<h3>Informations complémentaires</h3><p class="detail-purchase-counts">'+categories.map(([label,items])=>items.length+' '+(label==='DLC'?'DLC':label==='Éditions'?(items.length===1?'édition':'éditions'):(items.length===1?'mise à niveau':'mises à niveau'))).join(' · ')+'</p>'+ (total==null?'':'<div class="detail-summary-total"><span>Total des achats individuels</span><strong>'+escapeHTML(purchaseMoney({prix:total}))+'</strong></div>');
     if(breakdown.length>1){
       const bar=document.createElement('div');
       bar.className='detail-spending-bar';

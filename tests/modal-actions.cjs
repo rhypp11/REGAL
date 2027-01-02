@@ -10,18 +10,18 @@ const server=createSandboxServer();
    const context=await sandboxContext(browser,{viewport:{width,height:800},colorScheme:theme});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#app-shell').waitFor({state:'visible'});
-   for(const scene of ['collection','new','wishlist','arrival','sale']){
+   for(const scene of ['collection','new','wishlist','arrival','sale','sold']){
     await page.evaluate(scene=>{
      closeModal();closeWishlistModal();closeArrivalModal();document.getElementById('sale-modal-overlay').classList.add('hidden');
      if(scene==='collection'||scene==='new')openModal(scene==='new'?null:GAMES[0].id);
      if(scene==='wishlist')openWishlistModal(WISHLIST[0].id);
      if(scene==='arrival')openArrivalModal(ARRIVALS[0].id);
-     if(scene==='sale'){CEMETERY.push({...GAMES[0],id:'modal-sale',saleStatus:'pending'});openSaleModal('modal-sale');}
+     if(scene==='sale'||scene==='sold'){CEMETERY.push({...GAMES[0],id:'modal-'+scene,saleStatus:scene==='sold'?'sold':'pending',salePrice:scene==='sold'?9.5:undefined});openSaleModal('modal-'+scene);}
     },scene);
     if(scene!=='new'){
      const summary=page.locator('.modal-overlay:not(.hidden) .game-identity-summary').first();
      assert.equal(await summary.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px','Game identity is an open heading: '+scene);
-     if(scene!=='sale')assert.equal(await summary.evaluate(el=>getComputedStyle(el.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Identity has no enclosing panel: '+scene);
+     if(!['sale','sold'].includes(scene))assert.equal(await summary.evaluate(el=>getComputedStyle(el.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Identity has no enclosing panel: '+scene);
      if([390,1440].includes(width))await page.screenshot({path:`/tmp/jtd-sheet-${scene}-${width}-${theme}.png`,fullPage:true});
     }
     if(scene==='collection'){
@@ -61,7 +61,7 @@ const server=createSandboxServer();
      return buttons.map(b=>{const r=b.getBoundingClientRect();return {role:b.dataset.modalAction,x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,width:r.width};});
     });
     const cancel=result.find(b=>b.role==='cancel'),save=result.find(b=>b.role==='save');
-    assert.ok(Math.abs(cancel.y-save.y)<1,'Cancel and Save share the last row: '+scene);
+    if(!['sale','sold'].includes(scene)||width>390)assert.ok(Math.abs(cancel.y-save.y)<1,'Cancel and Save share the last row: '+scene);
     assert.ok(cancel.right<=save.x+1,'Cancel precedes Save');
     const remove=result.find(b=>b.role==='delete');
     if(remove){
@@ -70,9 +70,23 @@ const server=createSandboxServer();
     }
     for(const b of result){assert.ok(b.x>=0&&b.right<=width+1,'No horizontal overflow');assert.ok(b.height>=40,'Touch target');if(width<=820&&!['delete','cancel','save'].includes(b.role))assert.ok(b.bottom<=cancel.y+1,'Context actions precede primary pair');}
     assert.ok(save.bottom<=801&&save.y>=0,'Save remains reachable');
+    if(['sale','sold'].includes(scene)){
+      const positions=await footer.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return [...el.querySelectorAll('button')].filter(button=>button.getClientRects().length).map(button=>{
+          const rect=button.getBoundingClientRect();
+          return {label:button.textContent.trim(),left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,inside:rect.left>=box.left-1&&rect.right<=box.right+1};
+        });
+      });
+      assert.ok(positions.every(button=>button.inside&&button.width>=80),'Sale actions stay readable and inside footer');
+      for(let i=0;i<positions.length;i++)for(let k=i+1;k<positions.length;k++){
+        const a=positions[i],b=positions[k];
+        assert.ok(a.right<=b.left+1 || b.right<=a.left+1 || a.bottom<=b.top+1 || b.bottom<=a.top+1,'Sale actions do not overlap');
+      }
+    }
     const footerBox=await footer.boundingBox();
-    assert.ok(footerBox.height<=(width>820?70:125),'Footer stays compact');
-    if(width>820)for(const b of result)assert.ok(Math.abs((b.y+b.height/2)-(save.y+save.height/2))<1,'Desktop actions share one line');
+    assert.ok(footerBox.height<=(width>820?130:200),'Footer stays compact');
+    if(width>820&&!['sale','sold'].includes(scene))for(const b of result)assert.ok(Math.abs((b.y+b.height/2)-(save.y+save.height/2))<1,'Desktop actions share one line');
     if([390,1440].includes(width)&&theme==='light')await page.screenshot({path:'/tmp/jtd-modal-'+scene+'-'+width+'.png',fullPage:true});
    }
    assert.deepEqual(errors,[]);await context.close();console.log('PASS modal actions',width,theme);

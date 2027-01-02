@@ -124,6 +124,8 @@ const redesigned=createSandboxServer({journal:true,gallery:true});
   await body.evaluate(element=>{element.scrollTop=element.scrollHeight;});
   assert.deepEqual(await sheet.locator('#journal-actions').boundingBox(),actions);
   await sheet.locator('#journal-close').click();
+  assert.equal(await sheet.locator('#journal-back').isVisible(),true,'Cancel from a detail returns to that detail');
+  await sheet.locator('#journal-back').click();
   await page.evaluate(()=>{
    WISHLIST=[
     {id:'catalogue-play',nom:'Jeu à jouer fictif',plateforme:'Switch 2',date:'2027',wishlistTags:['play']},

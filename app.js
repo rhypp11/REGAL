@@ -613,7 +613,7 @@ function confirmAction(message, onConfirm, opts){
 
 function euros(n){
   if(n === null || n === undefined) return "—";
-  return n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + " €";
+  return Number(n).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + " €";
 }
 
 function dateFR(iso){
@@ -977,7 +977,7 @@ function buildFormatToggles(){
   setFilterAccessibility(collectorChip, state.collector);
   collectorChip.innerHTML = `<span class="toggle-chip-label">${FORMAT_ICON_STAR}<span>Collector</span></span>`;
   collectorChip.onclick = () => { state.collector = !state.collector; buildFormatToggles(); render(); };
-  container.appendChild(collectorChip);
+  if(state.media!=='digital') container.appendChild(collectorChip);
   const japaneseChip = document.createElement('div');
   japaneseChip.className = 'toggle-chip' + (state.japanese ? ' active' : '');
   japaneseChip.tabIndex = 0;
@@ -1265,7 +1265,7 @@ function renderCard(g, options = {}){
 
   const bannerHtml = `<div class="card-banner${gameImageClass(art)}${art.image ? '' : ' placeholder'}">
       ${bannerInner}
-      <span class="card-fallback${art.image ? ' hidden' : ''}">${escapeHTML(g.plateforme.slice(0,2).toUpperCase())}</span>
+      <span class="card-fallback${art.image ? ' hidden' : ''}">${escapeHTML(gameTitleInitials(g.nom))}</span>
     </div>`;
 
   const platformHtml = `${logo
@@ -2056,6 +2056,12 @@ function updateImagePreview(){
 }
 
 function dismissCollectionEditor(){
+  if(convertingArrivalId){
+    const id=convertingArrivalId;
+    closeModal();
+    openArrivalModal(id);
+    return;
+  }
   if(!window.RGLGallery?.returnFromEditor() && !window.RGLGallery?.backFromSheet()) closeModal();
 }
 
@@ -2207,16 +2213,17 @@ function renderHomeStats(){
 /* ---------- Accueil : Arrivages & Wishlist ---------- */
 
 
+function gameTitleInitials(title){
+  const words=String(title||'').trim().match(/[\p{L}\p{N}]+/gu)||[];
+  return (words.length>1 ? words.slice(0,2).map(word=>Array.from(word)[0]).join('') : Array.from(words[0]||'??').slice(0,2).join('')).toLocaleUpperCase('fr');
+}
+
 function boardThumb(item, preferSquare = false){
   item = purchaseArtwork(item,preferSquare);
-  const initials = (item.plateforme || item.nom || '??').slice(0,2).toUpperCase();
-  const logo = getPlatformLogo(item.plateforme);
-  const color = item.plateforme ? getPlatformColor(item.plateforme) : 'var(--muted)';
-  const fallback = logo
-    ? `<img src="${escapeHTML(logo)}" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:8px;">`
-    : `<span style="color:${color};font-weight:700;">${escapeHTML(initials)}</span>`;
+  const initials = gameTitleInitials(item.nom || item.name);
+  const fallback = '<span>'+escapeHTML(initials)+'</span>';
   const image = safeURL(item.image, true);
-  return `<div class="board-thumb${gameImageClass(item)}"><span class="board-image-fallback${image ? ' hidden' : ''}">${fallback}</span>${image ? gameImageHtml(item, '', true, 'lazy') : ''}</div>`;
+  return `<div class="board-thumb${gameImageClass(item)}"><span class="board-image-fallback${image ? ' hidden' : ''}" title="${escapeHTML(item.nom||item.name||'')}">${fallback}</span>${image ? gameImageHtml(item, '', true, 'lazy') : ''}</div>`;
 }
 
 document.querySelectorAll('[data-sheet-icon]').forEach(heading=>{
@@ -2754,6 +2761,12 @@ function openArrivalModal(id){
 }
 
 function dismissArrivalModal(){
+  if(convertingWishlistId){
+    const id=convertingWishlistId;
+    closeArrivalModal();
+    if(!window.openJournalRelease?.(id)) openWishlistModal(id);
+    return;
+  }
   if(editingArrivalId && !isBoardSheetViewing('a')) openArrivalModal(editingArrivalId);
   else closeArrivalModal();
 }
@@ -2851,7 +2864,7 @@ function addArrivalToCollection(id, draft){
   setContextEditor('f', {...item, date:null}, 'purchase', true);
   document.getElementById('f-quick-hide-fields').classList.remove('hidden');
   document.getElementById('save-btn').textContent = 'Ajouter à la collection';
-  openBoardEditor('modal-overlay', 'f', closeModal);
+  openBoardEditor('modal-overlay', 'f', dismissCollectionEditor);
 }
 
 /* ----- Modal Wishlist ----- */
@@ -2934,6 +2947,12 @@ function openWishlistModal(id, defaultTag){
 }
 
 function dismissWishlistModal(){
+  if(convertingArrivalToWishlistId){
+    const id=convertingArrivalToWishlistId;
+    closeWishlistModal();
+    openArrivalModal(id);
+    return;
+  }
   if(editingWishlistId && !isBoardSheetViewing('w')) openWishlistModal(editingWishlistId);
   else closeWishlistModal();
 }
@@ -3022,7 +3041,7 @@ function moveWishlistToArrivals(id, draft, version){
   document.getElementById('a-source').value = '';
   setIdentityEditor('a', item, true);
   setContextEditor('a', item, 'arrival', false);
-  openBoardEditor('arrival-modal-overlay', 'a', closeArrivalModal);
+  openBoardEditor('arrival-modal-overlay', 'a', dismissArrivalModal);
 }
 
 function moveArrivalToWishlist(id){
@@ -3046,7 +3065,7 @@ function moveArrivalToWishlist(id){
   document.getElementById('w-lien').value = linked?.lien||item.lien||'';
   setIdentityEditor('w', item, true);
   setContextEditor('w', item, 'wishlist', false);
-  openBoardEditor('wishlist-modal-overlay', 'w', closeWishlistModal);
+  openBoardEditor('wishlist-modal-overlay', 'w', dismissWishlistModal);
 }
 
 function updateImagePreviewFor(inputId, previewId){

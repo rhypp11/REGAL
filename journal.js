@@ -138,6 +138,8 @@
     if(wishlist) WISHLIST=wishlist;
     LEGACY_JOURNAL = journal;
     if(navigationPage === 'collection') window.render();
+    // Notify derived screens only after the durable journal write has succeeded.
+    window.dispatchEvent(new Event('rgl:journal-changed'));
     window.JTDDataChanged?.();
   }
   function dateLabel(entry,short=false){
@@ -489,7 +491,7 @@
           wrapper.className='journal-queue-row';
           button.before(wrapper);
           const menu=sheetActions([
-            ['Modifier la fiche', () => afterJournalDraft(()=>edit(entry,false,'full')), null, 'edit'],
+            ['Modifier la fiche', () => afterJournalDraft(()=>edit(entry,false,'full',false,null)), null, 'edit'],
             ['Ajouter une complétion', () => edit({...entry,group:'completed'},true), null, 'transfer'],
             ['Supprimer', () => {detail(entry);$('journal-delete').click();}, null, 'delete']
           ]);
@@ -524,8 +526,16 @@
       confirmAction('Les modifications du Journal seront perdues.',action,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'});
     }else action();
   }
+  // Editing an existing Journal entry is a layer over its detail, not a new navigation destination.
+  let editorReturnEntry = null;
   const dismiss = () => {
-    afterJournalDraft(close);
+    const returnEntry=editorReturnEntry;
+    const action=()=>{
+      editorReturnEntry=null;
+      if(returnEntry && records().some(row=>row?.id===returnEntry.id)) detail(records().find(row=>row?.id===returnEntry.id));
+      else close();
+    };
+    afterJournalDraft(action);
   };
   window.refreshJournal = () => { if(!$('journal-overlay').classList.contains('hidden')) close(); render(); };
   function identityCard(entry,editable=false,preferSquare=true){
@@ -571,11 +581,12 @@
       catch(error){ showToast(error.message); }
     });
   }
-  function edit(entry,fromBacklog=false,section='all',linkOnly=false){
+  function edit(entry,fromBacklog=false,section='all',linkOnly=false,returnEntry){
     entry=withPurchaseIdentity(entry);
     const group=entry.group, done=group==='completed', release=group==='release';
     const date=entry.date ?? (done?today():'');
     const existing=records().some(record=>record?.id===entry.id);
+    editorReturnEntry=returnEntry===undefined?(existing&&!fromBacklog?entry:null):returnEntry;
     const generation=window.JTDAccountGeneration;
     const sources=release?WISHLIST:GAMES.filter(game=>game.contentType!=='upgrade');
     let collectionId=linkedPurchase(entry)?.id;
@@ -1220,6 +1231,7 @@
 
   }
   function detail(entry){
+    editorReturnEntry=null;
     entry=withPurchaseIdentity(entry);
     const done=entry.group==='completed';
     const generation=window.JTDAccountGeneration;
@@ -1248,7 +1260,7 @@
         '</div><p class="journal-comment">'+esc(entry.comment)+'</p></section>':''),{viewing:true,canDelete:true,canComplete:redesign && queued});
     const actions = [['Modifier la fiche', () => edit(entry,false,'full'), 'journal-detail-edit', 'edit']];
     if(queued){
-      const complete=()=>edit({...entry,group:'completed'},true);
+      const complete=()=>edit({...entry,group:'completed'},true,'all',false,entry);
       if(redesign){
         const primary=$('journal-complete');
         primary.textContent=entry.group==='playing'?'Terminer':'Commencer';
@@ -1264,7 +1276,7 @@
       }
       else actions.push(['Ajouter une complétion',complete,null,'transfer']);
     }
-    if(redesign && done) actions.push(['Rejouer',()=>edit({name:entry.name,platform:entry.platform,format:entry.format,image:entry.image,squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,collectionId:entry.collectionId,group:'playing',replayed:true}),null,'transfer']);
+    if(redesign && done) actions.push(['Rejouer',()=>edit({name:entry.name,platform:entry.platform,format:entry.format,image:entry.image,squareImage:entry.squareImage,imageFit:entry.imageFit,squareImageFit:entry.squareImageFit,collectionId:entry.collectionId,group:'playing',replayed:true},false,'all',false,entry),null,'transfer']);
     if(purchase){
       actions.push(['Délier de la collection', () => {
         if(generation!==window.JTDAccountGeneration) return;

@@ -54,6 +54,8 @@ const server=createSandboxServer();
    await page.locator('#a-received-btn').click();
    assert.equal(await page.locator('#modal-title').innerText(),'Confirmer la réception');
    await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#a-back-btn').isVisible(),true);
+   await page.locator('#a-back-btn').click();
    if(width<=820)await page.locator('[data-target="wishlist"]').click();
    const link=page.locator('#wishlist-rows .board-link'),linkBox=await link.boundingBox(),icon=await link.locator('svg').boundingBox();
    assert.ok(linkBox.width>=44 && linkBox.height>=44,'Wishlist link has a 44px target');

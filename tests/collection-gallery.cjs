@@ -173,6 +173,8 @@ const server=createSandboxServer({journal:false,gallery:true});
         await sidebar.getByRole('button',{name:'Numérique',exact:true}).click();
         assert.deepEqual(await platformNames(),originalPlatformNames,'Changing support keeps the platform rows stable');
         assert.equal(await sidebar.locator('#collector-filter-section').isVisible(),true);
+        assert.equal(await sidebar.getByRole('button',{name:'Collector',exact:true}).count(),0,'Collector cannot filter digital games');
+        assert.equal(await sidebar.getByRole('button',{name:'Japonais',exact:true}).isVisible(),true,'Japanese digital editions remain supported');
         await sidebar.getByRole('button',{name:'Tout',exact:true}).click();
         await page.keyboard.press('Escape');
         assert.equal(await sidebar.isVisible(),true);

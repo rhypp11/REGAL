@@ -670,6 +670,7 @@ function initDigitalControls(){
   }));
   const setCollectionMedia = media => {
     state.media = media;
+    if(media==='digital') state.collector=false;
     if(!window.RGL_GALLERY_ENABLED){
       if(state.media === 'physical') state.contentType = null;
       if(state.media === 'digital') state.collector = state.japanese = false;
