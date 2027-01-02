@@ -433,3 +433,10 @@ Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’
 - Confort grand écran : jaquettes Collection d’au moins 200 px à partir de 1280 px, avec une largeur cible croissante jusqu’à 260 px. Dans le résumé Journal mobile, une carte En cours par ligne, titre limité à deux lignes.
 
 - Navigation : pas de titre de page redondant sur les onglets principaux (Accueil, Collection, Journal, Ventes, liste des Pokédex) ; conserver les intitulés des sous-vues, des fiches et les commandes utiles. En Collection, aucune ligne réservée aux statistiques repliées ; les filtres Nature et Possessions sont disposés par paires lorsque la largeur le permet, sans réduire les cibles de 44 px.
+
+## Annexe V4 — pieds de modales et actualisation des vues (issue #176)
+
+- Les pieds de dialogue partagent un espace intérieur d'au moins 12 px et un écart de 8 px entre commandes, même dans les fiches Ventes et Plateformes. La zone cliquable d'un bouton est d'au moins 44 px de haut. Aucun libellé ne doit être écrasé par une autre action ; les groupes se réorganisent ou reviennent à la ligne quand l'espace manque.
+- Les actions secondaires de contexte (par exemple « Marquer vendu ») restent distinctes du duo Annuler / Enregistrer. Sur petit écran, la ligne de contexte peut précéder la ligne de validation ; les actions destructrices restent séparées.
+- Une mutation du Journal doit actualiser les statistiques de l'Accueil si celui-ci est affiché, sans imposer de navigation ni de rechargement. L'événement local `rgl:journal-changed` est émis après une écriture réussie et écouté par la vue d'ensemble V4. Ne pas déclencher de rafraîchissement pour une simple annulation.
+- Ces règles ne modifient ni les données ni les décisions métier de la V4 ; les divergences de parcours et les autres éléments de recette restent suivis dans l'issue #176.
