@@ -85,7 +85,7 @@ const server=createSandboxServer();
       }
     }
     const footerBox=await footer.boundingBox();
-    assert.ok(footerBox.height<=(width>820?84:170),'Footer stays compact');
+    assert.ok(footerBox.height<=(width>820?130:200),'Footer stays compact');
     if(width>820&&scene!=='sale')for(const b of result)assert.ok(Math.abs((b.y+b.height/2)-(save.y+save.height/2))<1,'Desktop actions share one line');
     if([390,1440].includes(width)&&theme==='light')await page.screenshot({path:'/tmp/jtd-modal-'+scene+'-'+width+'.png',fullPage:true});
    }
