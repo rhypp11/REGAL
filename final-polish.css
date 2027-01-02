@@ -681,6 +681,23 @@ html:not(.rgl-redesign) .journal-history-views { display:none; }
 .journal-v4-facts { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
 .journal-v4-identity-copy h3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions { display:flex!important; flex-wrap:wrap; }
-.rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-secondary-actions:has(> button:not(.hidden)) { flex:0 0 100%; }
-.rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-primary-actions { flex:1 1 100%; min-width:0; width:100%; }
+@media(max-width:820px){
+  .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-secondary-actions:has(> button:not(.hidden)) { flex:0 0 auto; width:100%; }
+  .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-primary-actions { flex:0 0 auto; min-width:0; width:100%; }
+}
+@media(min-width:821px){
+  .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-secondary-actions:has(> button:not(.hidden)) { flex:0 1 auto; }
+  .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions .modal-primary-actions { flex:0 0 auto; width:auto; margin-inline-start:auto; }
+}
 .rgl-redesign #journal-overlay:not(.board-sheet-viewing) #journal-actions #journal-complete:not(.hidden) { min-width:max-content; width:auto; white-space:nowrap; }
+
+/* The identity editor has only one meaningful column; avoid reserving an empty context column. */
+@media(min-width:821px){
+  #modal-overlay.essentiel-collection-form[data-gallery-editor="identity"] > .modal {
+    width:min(600px,94vw); max-width:600px;
+  }
+  #modal-overlay.essentiel-collection-form[data-gallery-editor="identity"] .collection-sheet-body {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #modal-overlay.essentiel-collection-form[data-gallery-editor="identity"] .rgl-editor-context { display:none; }
+}

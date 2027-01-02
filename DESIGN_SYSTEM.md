@@ -445,3 +445,5 @@ Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’
 - En l’absence d’illustration, le rendu partagé des cartes et miniatures utilise les initiales du titre du jeu, plutôt que le logo ou les initiales de plateforme. Celle-ci reste affichée dans ses métadonnées.
 - Le filtre Collector ne s’applique pas au support numérique ; le choix Japonais reste disponible pour les éditions numériques existantes. La sélection Collector est effacée lorsque l’on passe au numérique.
 - La saisie V4 reste organisée en groupes visuels sur une même modale (pas d’assistant multi-écrans ajouté). Les dates natives conservent les valeurs ISO et la précision partielle ; le format de présentation dépend du navigateur.
+
+- Les formulaires réduits à l’identité (Modifier la fiche Collection) passent à une seule colonne d’environ 600 px sur grand écran ; les formulaires complets à deux colonnes conservent leur largeur adaptée. Sur desktop, les commandes de validation du Journal ne prennent pas toute la largeur du dialogue.

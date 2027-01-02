@@ -209,7 +209,7 @@
 #platform-modal-overlay .swatch-preview img { object-fit:contain; }
 #platform-modal-overlay .platform-edit-btn { opacity:1; width:44px; height:44px; border-radius:10px; background:color-mix(in srgb,var(--ui-text) 4%,transparent); }
 #platform-modal-overlay .row-order-btns { opacity:1; gap:4px; }
-#platform-modal-overlay .order-btn { width:44px; min-height:44px; height:44px; border-radius:6px; color:var(--ui-text-muted); }
+#platform-modal-overlay .order-btn { flex:0 0 44px; width:44px; min-height:44px; height:44px; border-radius:6px; color:var(--ui-text-muted); }
 #platform-modal-overlay .order-btn svg { width:14px; height:14px; }
 #platform-modal-overlay .order-btn:disabled { opacity:.25; }
 #platform-modal-overlay .platform-row-editor { margin:0 12px 12px; padding:14px 0 0; gap:14px; border-top:1px solid var(--ui-border); }
