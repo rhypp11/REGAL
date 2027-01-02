@@ -138,6 +138,8 @@
     if(wishlist) WISHLIST=wishlist;
     LEGACY_JOURNAL = journal;
     if(navigationPage === 'collection') window.render();
+    // Notify derived screens only after the durable journal write has succeeded.
+    window.dispatchEvent(new Event('rgl:journal-changed'));
     window.JTDDataChanged?.();
   }
   function dateLabel(entry,short=false){
