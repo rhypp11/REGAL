@@ -583,7 +583,10 @@ body:has(#modal-overlay.gallery-sheet.game-sheet-viewing:not(.hidden)) #sandbox-
 .rgl-redesign #collection-sidebar #collection-possessions:not(:empty) {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
 }
-.rgl-redesign #collection-sidebar #content-type-options { grid-template-columns:minmax(0,1fr); }
+@media(min-width:821px){
+  /* The desktop sidebar is narrower than the mobile drawer. */
+  .rgl-redesign #collection-sidebar #content-type-options { grid-template-columns:minmax(0,1fr); }
+}
 .rgl-redesign #collection-sidebar #content-type-options [data-content-type="upgrade"] { grid-column:1 / -1; }
 .rgl-redesign #collection-sidebar :is(#format-toggles,#content-type-options,#collection-possessions) .toggle-chip { min-width:0; min-height:44px; gap:6px; }
 .rgl-redesign #collection-sidebar :is(#content-type-options,#collection-possessions) .toggle-chip > span { min-width:0; white-space:normal; overflow-wrap:normal; word-break:normal; }
