@@ -37,3 +37,49 @@
   #collection-content-overlay .secondary-dialog-body { flex:1; }
   #sale-modal-overlay .sale-channel-tiles button { font-size:12px; }
 }
+
+/* V4 shared dialog action contract (#176): readable, non-overlapping, padded. */
+.rgl-redesign :is(#sale-modal-overlay,#collection-content-overlay,#collection-bundle-overlay,#platform-modal-overlay) .modal-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+  min-width:0;
+  margin:0;
+  padding:12px;
+  border-top:1px solid var(--ui-border);
+}
+.rgl-redesign :is(#sale-modal-overlay,#collection-content-overlay,#platform-modal-overlay) .modal-actions :is(.modal-primary-actions,.modal-secondary-actions) {
+  display:flex;
+  flex:0 1 auto;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.rgl-redesign #sale-modal-overlay .modal-secondary-actions { margin-right:auto; }
+.rgl-redesign #sale-modal-overlay .modal-primary-actions { margin-left:auto; }
+.rgl-redesign :is(#sale-modal-overlay,#collection-content-overlay,#platform-modal-overlay) .modal-actions button {
+  flex:0 1 auto;
+  width:auto;
+  min-width:112px;
+  min-height:44px;
+  height:auto;
+  padding:10px 12px;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  line-height:1.35;
+}
+.rgl-redesign #sale-modal-overlay #sale-complete { min-width:144px; }
+.rgl-redesign #platform-modal-overlay .platform-modal-actions { justify-content:flex-end; }
+.rgl-redesign #platform-modal-overlay .platform-modal-actions #close-platform-modal-btn { margin:0; }
+@media (max-width:560px) {
+  .rgl-redesign #sale-modal-overlay .modal-actions .modal-secondary-actions { flex:1 1 100%; }
+  .rgl-redesign #sale-modal-overlay .modal-actions .modal-primary-actions { flex:1 1 100%; justify-content:flex-end; }
+  .rgl-redesign #sale-modal-overlay .modal-actions button { min-width:0; }
+  .rgl-redesign #sale-modal-overlay #sale-complete { min-width:0; }
+}
