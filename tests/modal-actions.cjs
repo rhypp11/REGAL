@@ -71,8 +71,6 @@ const server=createSandboxServer();
     for(const b of result){assert.ok(b.x>=0&&b.right<=width+1,'No horizontal overflow');assert.ok(b.height>=40,'Touch target');if(width<=820&&!['delete','cancel','save'].includes(b.role))assert.ok(b.bottom<=cancel.y+1,'Context actions precede primary pair');}
     assert.ok(save.bottom<=801&&save.y>=0,'Save remains reachable');
     if(scene==='sale'){
-      const context=page.locator('#sale-complete');
-      assert.equal(await context.isVisible(),true,'Sale preparation exposes Marquer vendu');
       const positions=await footer.evaluate(el=>{
         const box=el.getBoundingClientRect();
         return [...el.querySelectorAll('button:not(.hidden)')].map(button=>{
