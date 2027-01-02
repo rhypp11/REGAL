@@ -228,7 +228,7 @@ const server=createSandboxServer({journal:true,gallery:true});
       await shot('journal-edition');
       await page.locator('#journal-close').click();
       assert.equal(await page.locator('#journal-overlay').isVisible(),true,'Cancel restores the Journal detail');
-      assert.equal(await page.locator('#journal-overlay').getAttribute('class').includes('board-sheet-viewing'),true);
+      assert.equal((await page.locator('#journal-overlay').getAttribute('class')).includes('board-sheet-viewing'),true);
       assert.equal(await page.locator('#journal-dialog-title').innerText(),'Journal');
       await page.locator('#journal-back').click();
       await history.locator('[data-journal-entry=a]').click();
