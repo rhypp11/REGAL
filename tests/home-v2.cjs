@@ -40,7 +40,7 @@ const server=createSandboxServer({journal:true,gallery:true});
           ];
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
-        // BUG-02: simulate a genuine completed-Journal write from Accueil.
+        // BUG-02: a Journal write must refresh Accueil without navigation.
         const initialJournal=await page.locator('#rgl-home-panel-journal .rgl-stat-total').textContent();
         await page.evaluate(()=>{
           const entries=LEGACY_JOURNAL.find(entry=>entry?.regalJournal===2)?.entries || [];
