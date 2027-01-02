@@ -440,3 +440,8 @@ Recette visuelle ciblée : captures CI du lot 4C examinées, corrections de l’
 - Les actions secondaires de contexte (par exemple « Marquer vendu ») restent distinctes du duo Annuler / Enregistrer. Sur petit écran, la ligne de contexte peut précéder la ligne de validation ; les actions destructrices restent séparées.
 - Une mutation du Journal doit actualiser les statistiques de l'Accueil si celui-ci est affiché, sans imposer de navigation ni de rechargement. L'événement local `rgl:journal-changed` est émis après une écriture réussie et écouté par la vue d'ensemble V4. Ne pas déclencher de rafraîchissement pour une simple annulation.
 - Ces règles ne modifient ni les données ni les décisions métier de la V4 ; les divergences de parcours et les autres éléments de recette restent suivis dans l'issue #176.
+
+- Les transitions de consultation vers une saisie (réception, commande, retour en wishlist et édition Journal) reviennent à la fiche source en cas d’annulation. Le brouillon est abandonné après confirmation si nécessaire et aucune donnée n’est modifiée.
+- En l’absence d’illustration, le rendu partagé des cartes et miniatures utilise les initiales du titre du jeu, plutôt que le logo ou les initiales de plateforme. Celle-ci reste affichée dans ses métadonnées.
+- Le filtre Collector ne s’applique pas au support numérique ; le choix Japonais reste disponible pour les éditions numériques existantes. La sélection Collector est effacée lorsque l’on passe au numérique.
+- La saisie V4 reste organisée en groupes visuels sur une même modale (pas d’assistant multi-écrans ajouté). Les dates natives conservent les valeurs ISO et la précision partielle ; le format de présentation dépend du navigateur.

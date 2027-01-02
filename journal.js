@@ -586,7 +586,7 @@
     const group=entry.group, done=group==='completed', release=group==='release';
     const date=entry.date ?? (done?today():'');
     const existing=records().some(record=>record?.id===entry.id);
-    editorReturnEntry=existing && !fromBacklog ? entry : null;
+    editorReturnEntry=existing ? entry : null;
     const generation=window.JTDAccountGeneration;
     const sources=release?WISHLIST:GAMES.filter(game=>game.contentType!=='upgrade');
     let collectionId=linkedPurchase(entry)?.id;

@@ -95,7 +95,7 @@
    const values=Object.entries(tracker.states).filter(([id])=>ids.has(id)).map(([,state])=>state),done=values.filter(s=>s===2).length,pending=values.filter(s=>s===1).length,total=ids.size;
    const title=isHome?'Pokémon HOME'+(tracker.catalogId==='home-shiny'?' · Shiny':''):(choices.find(c=>c.id===tracker.choice)?.name||dex?.name.split(' — ')[0]||'Catalogue indisponible')+' — '+(dex?.name.split(' — ')[1]||tracker.catalogId);
    return '<article class="dex-tracker-card"><button type="button" class="dex-tracker-open" data-tracker="'+esc(tracker.id)+'"><span class="dex-card-heading">'+iconHtml(tracker.catalogId,tracker.choice)+'<strong>'+esc(tracker.name)+'</strong></span><span class="dex-tracker-catalog">'+esc(title)+'</span><strong class="dex-tracker-total">'+(done+pending)+' / '+total+'</strong><span class="dex-card-legend">'+badges(total,pending,done)+'</span><span class="dex-progress-track" aria-hidden="true"><span class="dex-progress-home" style="width:'+(total?done/total*100:0)+'%"></span><span class="dex-progress-pending" style="width:'+(total?pending/total*100:0)+'%"></span></span></button></article>';
-  }).join(''):'<p class="dex-empty-library">Aucun Pokédex pour le moment.</p>';
+  }).join(''):'<p class="dex-empty-library">Aucun Pokédex pour le moment. Utilise Ajouter pour en créer un.</p>';
   $('dex-tracker-list').querySelectorAll('.dex-tracker-card').forEach((card,index)=>{
    const tracker=trackers[index];
    // Un catalogue absent doit rester administrable sans perdre sa progression.

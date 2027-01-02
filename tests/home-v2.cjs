@@ -41,17 +41,25 @@ const server=createSandboxServer({journal:true,gallery:true});
           renderArrivals();renderWishlist();window.RGLHome?.refresh();goToPage('home');
         });
         // BUG-02: a Journal write must refresh Accueil without navigation.
-        const initialJournal=await page.locator('#rgl-home-panel-journal > .rgl-home-stat-summary > .rgl-stat-total').textContent();
-        await page.evaluate(()=>{
-          const entries=LEGACY_JOURNAL.find(entry=>entry?.regalJournal===2)?.entries || [];
-          const next=[...entries,{id:'home-journal-regression',name:'Régression Journal Accueil',group:'completed',date:new Date().toISOString().slice(0,10),platform:'Switch 2',format:'physical',completion:'finished'}];
-          const changed=LEGACY_JOURNAL.map(entry=>entry?.regalJournal===2?{...entry,entries:next}:entry);
-          if(!LEGACY_JOURNAL.some(entry=>entry?.regalJournal===2)) changed.push({regalJournal:2,entries:next});
-          LEGACY_JOURNAL=changed;
-          window.dispatchEvent(new Event('rgl:journal-changed'));
-        });
-        assert.notEqual(await page.locator('#rgl-home-panel-journal > .rgl-home-stat-summary > .rgl-stat-total').textContent(),initialJournal,
-          'Accueil refreshes immediately after a Journal mutation');
+        const total=page.locator('#rgl-home-panel-journal > .rgl-home-stat-summary > .rgl-stat-total');
+        const initialJournal=await total.textContent();
+        const initialCount=await page.evaluate(()=>getJournalExportEntries().length);
+        await page.locator('#global-add-toggle').click();
+        await page.locator('#add-journal').click();
+        await page.locator('[data-journal-add=completed]').click();
+        await page.locator('#journal-field-name').fill('Régression Journal Accueil');
+        await page.locator('#journal-platform').selectOption('Switch 2');
+        await page.locator('.essentiel-journal-option[data-value="physical"]').click();
+        await page.locator('#journal-save').click();
+        await page.waitForFunction(count=>getJournalExportEntries().length===count+1,initialCount);
+        assert.notEqual(await total.textContent(),initialJournal,'Accueil refreshes immediately after a real Journal save');
+        assert.equal(await page.locator('#page-home').isVisible(),true);
+        await page.evaluate(()=>openJournalEntry(getJournalExportEntries().find(row=>row.name==='Régression Journal Accueil').id));
+        await page.locator('#journal-detail-actions summary').click();
+        await page.locator('#journal-detail-actions').getByRole('button',{name:'Supprimer',exact:true}).click();
+        await page.locator('#confirm-modal-confirm-btn').click();
+        await page.waitForFunction(count=>getJournalExportEntries().length===count,initialCount);
+        assert.equal(await total.textContent(),initialJournal,'Accueil refreshes immediately after deleting the fictitious entry');
         const mobile=width<=820;
         const carousel=page.locator('.rgl-stat-track');
         const panelNav=page.locator('.rgl-stat-pagination');

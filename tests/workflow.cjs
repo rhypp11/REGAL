@@ -37,7 +37,8 @@ const fixture = {games:[],arrivals:[],wishlist:[
    assert.equal(await page.locator('#a-date').inputValue(),'');
    assert.equal(await page.locator('#a-received-btn').isVisible(),false);
    await page.locator('#a-cancel-btn').click();assert.equal(await page.evaluate(()=>WISHLIST.length),3);assert.equal(await page.evaluate(()=>ARRIVALS.length),0);
-   await action();await page.locator('#a-prix').fill('49,90');await page.locator('#a-source').fill('Fnac');
+   assert.equal(await page.locator('#w-back-btn').isVisible(),true,'Cancel order restores the wishlist sheet');
+   await page.locator('#w-order-btn').click();await page.locator('#a-prix').fill('49,90');await page.locator('#a-source').fill('Fnac');
    await page.screenshot({path:`/tmp/jtd-workflow-${width}-${theme}-order.png`,fullPage:true});
    await page.locator('#a-save-btn').click();
    assert.equal(await page.locator('#arrival-modal-overlay').isVisible(),false);
@@ -50,8 +51,7 @@ const fixture = {games:[],arrivals:[],wishlist:[
    await received();assert.equal(await page.locator('#arrival-modal-overlay').isVisible(),false);
    assert.equal(await page.locator('#f-identity-editor').isVisible(),false);assert.equal(await page.locator('#f-context-editor').isVisible(),false);
    await page.locator('#cancel-btn').click();assert.equal(await page.evaluate(()=>ARRIVALS.length),1);assert.equal(await page.evaluate(()=>GAMES.length),0);
-   await page.locator('#arrivals-rows [data-id="wish-year"]').click();
-   assert.equal(await page.locator('#a-back-btn').isVisible(),true);
+   assert.equal(await page.locator('#a-back-btn').isVisible(),true,'Cancel receipt restores the arrival sheet');
    assert.equal(await page.locator('#a-save-btn').isVisible(),false);
    assert.equal(await page.locator('#a-cancel-btn').isVisible(),false);
    await page.locator('#a-sheet-actions summary').click();await page.locator('#a-edit-sheet').click();
