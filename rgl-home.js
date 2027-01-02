@@ -274,6 +274,8 @@
     }
     return section;
   }
+  // Journal writes do not necessarily navigate away from Accueil. Keep its counters live.
+  window.addEventListener('rgl:journal-changed',()=>{ if(navigationPage==='home' && !homeBoardView) refresh(); });
   window.RGLHome={refresh,syncNavigation};
   if(IS_PREVIEW_MODE){
     const sync=document.getElementById('cloud-sync-status');
