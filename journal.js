@@ -526,8 +526,16 @@
       confirmAction('Les modifications du Journal seront perdues.',action,{title:'Abandonner la saisie ?',confirmLabel:'Abandonner'});
     }else action();
   }
+  // Editing an existing Journal entry is a layer over its detail, not a new navigation destination.
+  let editorReturnEntry = null;
   const dismiss = () => {
-    afterJournalDraft(close);
+    const returnEntry=editorReturnEntry;
+    const action=()=>{
+      editorReturnEntry=null;
+      if(returnEntry && records().some(row=>row?.id===returnEntry.id)) detail(records().find(row=>row?.id===returnEntry.id));
+      else close();
+    };
+    afterJournalDraft(action);
   };
   window.refreshJournal = () => { if(!$('journal-overlay').classList.contains('hidden')) close(); render(); };
   function identityCard(entry,editable=false,preferSquare=true){
@@ -578,6 +586,7 @@
     const group=entry.group, done=group==='completed', release=group==='release';
     const date=entry.date ?? (done?today():'');
     const existing=records().some(record=>record?.id===entry.id);
+    editorReturnEntry=existing && !fromBacklog ? entry : null;
     const generation=window.JTDAccountGeneration;
     const sources=release?WISHLIST:GAMES.filter(game=>game.contentType!=='upgrade');
     let collectionId=linkedPurchase(entry)?.id;
@@ -1222,6 +1231,7 @@
 
   }
   function detail(entry){
+    editorReturnEntry=null;
     entry=withPurchaseIdentity(entry);
     const done=entry.group==='completed';
     const generation=window.JTDAccountGeneration;
