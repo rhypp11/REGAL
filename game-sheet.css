@@ -231,7 +231,7 @@
   justify-content:flex-end;
   width:auto;
   margin:0 !important;
-  padding:12px 0 0 !important;
+  padding:12px !important;
   background:var(--ui-surface);
   backdrop-filter:none;
 }
