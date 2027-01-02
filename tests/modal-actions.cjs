@@ -70,6 +70,22 @@ const server=createSandboxServer();
     }
     for(const b of result){assert.ok(b.x>=0&&b.right<=width+1,'No horizontal overflow');assert.ok(b.height>=40,'Touch target');if(width<=820&&!['delete','cancel','save'].includes(b.role))assert.ok(b.bottom<=cancel.y+1,'Context actions precede primary pair');}
     assert.ok(save.bottom<=801&&save.y>=0,'Save remains reachable');
+    if(scene==='sale'){
+      const context=page.locator('#sale-complete');
+      assert.equal(await context.isVisible(),true,'Sale preparation exposes Marquer vendu');
+      const positions=await footer.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return [...el.querySelectorAll('button:not(.hidden)')].map(button=>{
+          const rect=button.getBoundingClientRect();
+          return {label:button.textContent.trim(),left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,inside:rect.left>=box.left-1&&rect.right<=box.right+1};
+        });
+      });
+      assert.ok(positions.every(button=>button.inside&&button.width>=80),'Sale actions stay readable and inside footer');
+      for(let i=0;i<positions.length;i++)for(let k=i+1;k<positions.length;k++){
+        const a=positions[i],b=positions[k];
+        assert.ok(a.right<=b.left+1 || b.right<=a.left+1 || a.bottom<=b.top+1 || b.bottom<=a.top+1,'Sale actions do not overlap');
+      }
+    }
     const footerBox=await footer.boundingBox();
     assert.ok(footerBox.height<=(width>820?70:125),'Footer stays compact');
     if(width>820)for(const b of result)assert.ok(Math.abs((b.y+b.height/2)-(save.y+save.height/2))<1,'Desktop actions share one line');
